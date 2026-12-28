@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const productFiles = ["index.mjs", "render.mjs", "frozen.mjs", "metrics.mjs"];
+
+test("report product modules have no Pi, SQLite, shell, fs, network or Arc Loop core imports", () => {
+  const allowedSpecifiers = new Set([
+    "../projection/index.mjs",
+    "./frozen.mjs",
+    "./render.mjs",
+    "./metrics.mjs",
+  ]);
+  for (const file of productFiles) {
+    const source = readFileSync(join(here, file), "utf8");
+    const imports = [...source.matchAll(/^\s*import(?:[\s\S]*?)\s+from\s+["']([^"']+)["']/gm)].map(
+      (match) => match[1],
+    );
+    for (const specifier of imports) {
+      assert.ok(allowedSpecifiers.has(specifier), `${file}: unexpected import ${specifier}`);
+    }
+    for (const pattern of [
+      /node:fs/u,
+      /node:child_process/u,
+      /node:sqlite/u,
+      /node:net/u,
+      /node:http/u,
+      /@earendil/u,
+      /pi-roam/u,
+      /better-sqlite/u,
+      /\.sqlite/u,
+      /\.arc-loop/u,
+      /history\/index/u,
+      /\bfetch\s*\(/u,
+      /process\.env/u,
+      /Date\.now/u,
+      /Math\.random/u,
+    ]) {
+      assert.equal(pattern.test(source), false, `${file}: forbidden pattern ${pattern}`);
+    }
+  }
+});
+
+test("report product modules do not import tests or fixtures", () => {
+  for (const file of productFiles) {
+    const source = readFileSync(join(here, file), "utf8");
+    assert.equal(/fixtures|\.test\./u.test(source), false, `${file}: references tests/fixtures`);
+  }
+});
