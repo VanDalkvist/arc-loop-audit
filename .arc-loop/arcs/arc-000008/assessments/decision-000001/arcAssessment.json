@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000008",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "31904114b52c81ac66dfea5d0078076c2614d704da1442c0426351aa052d1df6",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "31904114b52c81ac66dfea5d0078076c2614d704da1442c0426351aa052d1df6",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "31904114b52c81ac66dfea5d0078076c2614d704da1442c0426351aa052d1df6",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Wave 2 compact comparison map delivered at v0.4.1 candidate 7f441e4033f2aac2a9c807ded7c1bcc825950fdb (tar sha256 01e835edb15bc6baf7f87def22dd6d65e45d6f08986c00ba4f4237c32376de44): map schema v2 default compact axes/sparse cells/count-only groups/no composite/unknown!=zero/missing distinction; separate deterministic details sidecar+renderDetailsMarkdown with unambiguous length-prefixed detailIds and exact addresses, every primary fact/negative reachable; renderReport options/full opt-in; frozen.mjs/hash/cells/negatives/original assessment unchanged; opt-in source-addressed defaultHistoricalOverlay 3 entries verified against VanDalkvist/arc-loop@9e0c954 (A/B48 same task+tool availability; reader6/6 vs native first candidate2/6). audit-guard-max PASS exact tar/clean install; durable-reuse-max independent frozen-base verification PASS (8/8 checks: compact/full details/reachability/immutability/overlay source hashes/determinism); suite 52 pass/0 fail/1 conditional skip under producer 0.2.3. Assignment published 69886cf before work; remote tag v0.4.1 exact commit; historical premature v0.4.0 untouched/unaccepted; old v0.1.0-v0.3.3 unchanged; no npm publish/deploy/real DB. Main readiness sent before reached; durable-reuse independent verifier PASS recorded.",
+  "verdict": "reached"
+}

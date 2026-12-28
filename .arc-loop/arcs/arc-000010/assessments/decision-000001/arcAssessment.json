@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000010",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000010",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "0ed52263b1e472099a5d4b287a4748cd5b96bfa5df0ee0b475ee235622f69510",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000010",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "0ed52263b1e472099a5d4b287a4748cd5b96bfa5df0ee0b475ee235622f69510",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000010",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "0ed52263b1e472099a5d4b287a4748cd5b96bfa5df0ee0b475ee235622f69510",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Corrected-producer integration delivered separately at v0.4.2 candidate 17558bcf0b9b0f7619d73318f4ecf388644b6b3e (tar sha256 3e4290494f74d7832d5456e1f27889689fd8948c080d94771cdb2689d17cf1d7): exact producer 0.3.1 (tar b0d2652b..., commit 922557a/tag v0.3.1; rejected 0.3.0 excluded) verified separately from exact 0.2.3; old 0.2.3 docs decode under 0.3.1; additive NestedFact/nested.* metrics absence!=zero, author/owner/inputPhases/phase-method/window/paging/tasksFields supported; packaged metrics modules/CLI 0.3.1 flags/decoder verified; adapter+report identical strict schema-bound canonical paging.continuation validation (canonical base64url/JSON===canonicalJson/bounded safe metadata scan), continuation forbidden elsewhere, no echo; peer >=0.2.3 <1 supports both baselines separately; audit-guard-max PASS exact tar/clean install; durable-reuse-max independent frozen-base verification PASS separate clean consumers with 0.3.1 and 0.2.3 (continuation positives/negatives, old docs, report facts/no token echo); suites 55/0/0 with 0.3.1 and 52/0/3 conditional skips with 0.2.3. Assignment published 91e438f before work; remote tag v0.4.2 exact commit; old tags unchanged; no npm publish/deploy/real DB. Main readiness sent before reached; durable-reuse independent verifier PASS recorded.",
+  "verdict": "reached"
+}

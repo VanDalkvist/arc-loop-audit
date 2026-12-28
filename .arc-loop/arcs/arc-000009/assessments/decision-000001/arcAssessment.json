@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000009",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "2560644787f3d440aaacddf8c8380ca7397b994d973a4d87d01bb9ce07a6556f",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "2560644787f3d440aaacddf8c8380ca7397b994d973a4d87d01bb9ce07a6556f",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "2560644787f3d440aaacddf8c8380ca7397b994d973a4d87d01bb9ce07a6556f",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Limited local semantic projection delivered at v0.5.2 candidate d1693d9b6ded195d7f477e11c4fbb579d70037df (tar sha256 17510cd9fd691d786b182b08a79c9197437fa22df5eb5bb4ef0d57505ae41e9b) with @arc-loop/audit/semantics pure leaf over explicit scoped safe Input A decoded metadata + optional Input B normalized pairs envelope: no SQL/Pi/fs/network/DB/path discovery/raw args/results/text/new log; strict recursive privacy scanner raw+percent/paths/credentials/canary/controls/surrogates no echo; strict decoded-audit allowlist (extra/case-variant/forbidden raw keys rejected); exact schema-bound canonical paging.continuation validation with shared forbidden-key policy and continuation forbidden elsewhere; printable producer toolCallIds/head accepted without raw echo; error placeholders never observed success under contradictory Input B; duplicate pair identities rejected order-independently; availability/discovery/invocation/signal/action/result/non-use/manual distinctions preserved; active!=executable; prose/source/handoff text never invocation; details.calls metadata only; Input A provenance limit documented. audit-guard-max PASS exact tar/clean install; durable-reuse-max independent frozen-base verification PASS separate clean consumers with producer 0.3.1 and 0.2.3 (semantics 21/21 both, full 76/0/0 and 73/0/3 conditional skips, clean imports/no fs/no SQL); real external scope/independent reader not re-run (real DB prohibited; synthetic/public controls only). Assignment published 69886cf before work; remote tag v0.5.2 exact commit; historical premature v0.5.0/v0.5.1 untouched/unaccepted and explicitly marked; earlier tags unchanged; no npm publish/deploy/real DB. Main readiness sent before reached; durable-reuse independent verifier PASS recorded.",
+  "verdict": "reached"
+}
