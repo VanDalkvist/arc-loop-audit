@@ -62,7 +62,7 @@ const ATIF_NESTED_KEYS = Object.freeze({
     "modified_fields",
     "extensions",
   ],
-  agent: ["name"],
+  agent: ["name", "role"],
   final_metrics: [
     "total_input_tokens",
     "total_output_tokens",
@@ -252,6 +252,51 @@ function checkKeys(value, allowed, add) {
   return true;
 }
 
+const PRIVACY_FORBIDDEN_KEYS = new Set([
+  "content", "reasoning", "reasoning_content", "arguments", "args", "output",
+  "citations", "citation", "summary", "command", "commands", "cwd", "parameters",
+  "parameter", "approval", "notes", "note", "title", "titles", "tags", "tag",
+  "principal", "system_instructions", "systeminstructions", "tools", "tool",
+  "environments", "environment", "session", "sessions", "extension", "messages",
+  "message", "prompt", "prompts", "thinking", "toolresult", "toolresults", "raw",
+  "transcript", "transcripts", "sqlite", "database", "path", "paths", "secret",
+  "secrets", "apikey", "api_key", "password", "passwd", "credential", "credentials",
+  "working_directory", "workdir", "stdout", "stderr", "stdin", "url", "uri", "link",
+  "links", "metadata",
+]);
+
+function checkExtensionPayload(value, add, usageContext = false) {
+  if (typeof value === "string") {
+    if (!safeMetadataString(value)) add("PRIVACY_UNSAFE_METADATA_VALUE");
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) checkExtensionPayload(item, add, false);
+    return;
+  }
+  if (!isObject(value)) return;
+  for (const [key, nested] of Object.entries(value)) {
+    if (key !== ATIF_AUDIT_EXTENSION_NAMESPACE && !safeMetadataString(key)) {
+      add("PRIVACY_UNSAFE_METADATA_VALUE");
+    }
+    const lower = key.toLowerCase();
+    const usageField = usageContext && (lower === "reasoning" || lower === "output");
+    const allowedUsageField =
+      usageField &&
+      (nested === null || (typeof nested === "number" && Number.isFinite(nested)));
+    if (PRIVACY_FORBIDDEN_KEYS.has(lower) && !allowedUsageField) {
+      add("PRIVACY_FIELD_FORBIDDEN");
+    }
+    if (key === "usage" && isObject(nested)) {
+      checkExtensionPayload(nested, add, true);
+    } else if ((key === "modelUsages" || key === "toolUsages") && Array.isArray(nested)) {
+      for (const item of nested) checkExtensionPayload(item, add, isObject(item));
+    } else {
+      checkExtensionPayload(nested, add, false);
+    }
+  }
+}
+
 function checkExtensions(value, add) {
   if (!isObject(value)) {
     add("PRIVACY_EXTENSION_NAMESPACE");
@@ -266,7 +311,7 @@ function checkExtensions(value, add) {
       add("PRIVACY_EXTENSION_NAMESPACE");
       continue;
     }
-    checkStringValues(payload, add);
+    checkExtensionPayload(payload, add);
   }
 }
 

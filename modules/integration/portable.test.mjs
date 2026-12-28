@@ -12,11 +12,14 @@ import {
   SCHEMA,
   ReportInputError,
 } from "../report/index.mjs";
+import { auditAtif } from "../project-tool/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const positive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl"), "utf8");
 const negative = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-negative.atif.jsonl"), "utf8");
 const systemPositive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section.atif.jsonl"), "utf8");
+const reasoningNull = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/reasoning-null.atif.jsonl"), "utf8");
+const positiveSimple = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
 
 const input = (extra = {}) => ({
   schema: SCHEMA.reportInput,
@@ -134,6 +137,58 @@ test("producer 0.2.3 system section fixture maps without arbitrary section strin
   assert.equal(serialized.includes("/Users/example/"), false);
   const cells = new Map(map.cells.map((cell) => [cell.row, cell]));
   assert.equal(cells.get("fact:entries.total").value, 5);
+});
+
+test("valid schema-bound usage.reasoning null passes both sensor and map and stays unknown/null, not zero", () => {
+  const sensor = auditAtif({ atif: reasoningNull });
+  assert.equal(sensor.status, "ok");
+  assert.equal(sensor.audit.threads[0].entries.find((entry) => entry.id === "e2").usage.reasoning, null);
+
+  const map = buildComparisonMap({
+    schema: SCHEMA.reportInput,
+    schemaVersion: 2,
+    sessions: [{ rowId: "rn", label: "rn", role: "reviewer", atif: reasoningNull }],
+  });
+  assert.equal(map.rows.length, 16);
+  const cell = map.cells.find((item) => item.column === "session:rn" && item.row === "fact:tokens.reasoning");
+  assert.equal(cell.state, "unknown");
+  assert.equal(cell.value, null);
+  assert.notEqual(cell.value, 0);
+  assert.match(cell.boundary, /subset of output/);
+  const markdown = renderMarkdown(map);
+  const line = markdown.split("\n").find((row) => row.includes("| fact:tokens.reasoning |"));
+  assert.ok(line.includes("| unknown |"));
+  assert.equal(line.includes("| 0 |"), false);
+});
+
+test("sensor-admitted metadata-only controls pass map; wrong-field reasoning rejected by both", () => {
+  for (const atif of [positiveSimple, positive, systemPositive, reasoningNull]) {
+    assert.equal(auditAtif({ atif }).status, "ok");
+    const map = buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 2,
+      sessions: [{ rowId: "p", label: "p", role: "reviewer", atif }],
+    });
+    assert.equal(map.schema, "arc-loop-audit.map");
+  }
+  const ns = "https://github.com/VanDalkvist/pi-durable-audit/schema/audit/v1";
+  const mutated = positive.trimEnd().split("\n").map((line) => JSON.parse(line));
+  mutated[0].meta.extensions[ns].metrics = [{ reasoning: 1 }];
+  const wrong = mutated.map((line) => JSON.stringify(line)).join("\n") + "\n";
+  let sensorError;
+  try { auditAtif({ atif: wrong }); } catch (error) { sensorError = error; }
+  assert.ok(sensorError);
+  let reportError;
+  try {
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 2,
+      sessions: [{ rowId: "bad", label: "bad", role: "reviewer", atif: wrong }],
+    });
+  } catch (error) { reportError = error; }
+  assert.ok(reportError);
+  assert.equal(JSON.stringify(sensorError).includes("reasoning"), false);
+  assert.equal(JSON.stringify(reportError).includes("reasoning"), false);
 });
 
 test("negative ATIF input is rejected with sanitized findings and no echo", () => {

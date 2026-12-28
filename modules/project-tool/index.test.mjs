@@ -24,6 +24,7 @@ const negative = read("docs/research/2026-12-28/control-examples/atif/negative.a
 const producerPositive = read("docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl");
 const producerNegative = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-negative.atif.jsonl");
 const producerSystem = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section.atif.jsonl");
+const reasoningNull = read("docs/research/2026-12-28/control-examples/atif/reasoning-null.atif.jsonl");
 const records = (text) => text.trimEnd().split("\n").map((line) => JSON.parse(line));
 const serialize = (lines) => lines.map((line) => JSON.stringify(line)).join("\n") + "\n";
 
@@ -292,6 +293,42 @@ test("credential boundaries, encoded probes and producer printable metadata matc
   withAction[2].step.actions = [{ action_id: "call 1", type: "tool", name: "my tool" }];
   const actionOut = auditAtif({ atif: serialize(withAction) });
   assert.equal(actionOut.status, "ok");
+});
+
+test("schema-valid usage.reasoning null is accepted; wrong-field reasoning and strings fail closed", () => {
+  const out = auditAtif({ atif: reasoningNull });
+  assert.equal(out.status, "ok");
+  const e2 = out.audit.threads[0].entries.find((entry) => entry.id === "e2");
+  assert.equal(e2.usage.reasoning, null);
+  assert.notEqual(e2.usage.reasoning, 0);
+  assert.equal(out.audit.threads[0].ledger.modelUsages[0].reasoning, null);
+
+  const wrongField = records(producerPositive);
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  wrongField[0].meta.extensions[ns].metrics[0].value = { reasoning: 1 };
+  let error = expectError({ atif: serialize(wrongField) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
+  assert.equal(JSON.stringify(error).includes("reasoning"), false);
+
+  const wrongOutput = records(producerPositive);
+  wrongOutput[0].meta.extensions[ns].metrics[0].value = { output: 1 };
+  error = expectError({ atif: serialize(wrongOutput) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
+  assert.equal(JSON.stringify(error).includes("output"), false);
+
+  const textReasoning = records(producerPositive);
+  textReasoning[1].trajectory.extensions[ns].entries[1].usage.reasoning =
+    "CANARY_REASONING /Users/example/secret";
+  let caught;
+  try {
+    auditAtif({ atif: serialize(textReasoning) });
+  } catch (failure) {
+    caught = failure;
+  }
+  assert.ok(caught instanceof AtifSensorError);
+  assert.ok(["INVALID_ATIF_DOCUMENT", "METADATA_ONLY_POLICY_VIOLATION"].includes(caught.code));
+  assert.equal(JSON.stringify(caught).includes("CANARY_REASONING"), false);
+  assert.equal(JSON.stringify(caught).includes("/Users/example/"), false);
 });
 
 test("producer 0.2.3 system fixture exposes only sectionCount and keeps path negatives", () => {
