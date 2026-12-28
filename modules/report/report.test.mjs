@@ -880,6 +880,10 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
     "%2500",
     "sk%00-ABCDEFGHIJKLMNOP",
     "sk%0A-ABCDEFGHIJKLMNOP",
+    "a\u2028b",
+    "a\u2029b",
+    "a%E2%80%A8b",
+    "a%E2%80%A9b",
     "CANARY",
     "my CANARY token",
   ];

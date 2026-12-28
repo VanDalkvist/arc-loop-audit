@@ -83,7 +83,7 @@ const SAFE_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._:#-]{0,127}$/u;
 const SAFE_LABEL_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/u;
 const SAFE_ROW_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/u;
 const SAFE_ROLE_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/u;
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/u;
+const CONTROL_CHARS = /[\u0000-\u001f\u007f\u2028\u2029]/u;
 
 const LOCAL_PATH_SEGMENTS =
   /\/+(?:Users|home|private|tmp|var|opt|root|etc|mnt|media|Volumes|usr|bin|srv|Library|System|Applications)\//iu;
