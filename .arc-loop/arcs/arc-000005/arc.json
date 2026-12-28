@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000005",
+  "criteria": [
+    {
+      "criterion": "Current-slice test paths are fully neutralized (no real local username; neutral /Users/example/ and home/example/), U+2028/U+2029 parity in adapter/report remains fail-closed on raw and percent-decoded candidates with regression tests, and the strict path/credential/control privacy filter is not weakened.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Producer 0.2.3 sectionCount replaces arbitrary sectionKeys; consumer accepts the synthetic system fixture with sectionCount/no sectionKeys and keeps path/credential/old-sectionKeys negatives; version 0.3.2 is synchronized across package.json, package-lock.json, README, docs/contract.md, release/integration tests and tar filename; docs explicitly mark v0.3.0 as rejected and v0.3.1 as premature/unaccepted historical tags that are never used or moved.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Arc Loop assignment is published before measurements; independent audit-guard-max rechecks the exact v0.3.2 candidate tar and clean disposable install; all findings are fixed/rechecked; old tags v0.1.0/v0.2.0/v0.3.0/v0.3.1/v0.2.2 are never moved; after PASS, new tag v0.3.2 points to the accepted commit with verified remote ref, SHA-256 and tar SHA-256; no npm publish, live install or deploy occurs.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "Ship a clean immutable v0.3.2 patch on main: neutral test paths, U+2028 parity, producer 0.2.3 sectionCount compatibility, synchronized 0.3.2 version/docs marking rejected v0.3.0 and premature v0.3.1, independent exact-tar/clean-install recheck, no moved old tags, verified new v0.3.2 tag, no npm publish/deploy.",
+  "schemaVersion": 4
+}

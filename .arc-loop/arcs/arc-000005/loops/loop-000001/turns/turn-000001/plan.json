@@ -1,0 +1,27 @@
+{
+  "alternative": "If any privacy, path, version, tar/clean-install or reviewer finding remains, do not push version 0.3.2 to main/tag and do not move any old tag; fix locally and issue a further patch if needed.",
+  "arcId": "arc-000005",
+  "checks": [
+    {
+      "criterion": "Current-slice test paths are fully neutralized (no real local username; neutral /Users/example/ and home/example/), U+2028/U+2029 parity in adapter/report remains fail-closed on raw and percent-decoded candidates with regression tests, and the strict path/credential/control privacy filter is not weakened.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Producer 0.2.3 sectionCount replaces arbitrary sectionKeys; consumer accepts the synthetic system fixture with sectionCount/no sectionKeys and keeps path/credential/old-sectionKeys negatives; version 0.3.2 is synchronized across package.json, package-lock.json, README, docs/contract.md, release/integration tests and tar filename; docs explicitly mark v0.3.0 as rejected and v0.3.1 as premature/unaccepted historical tags that are never used or moved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop assignment is published before measurements; independent audit-guard-max rechecks the exact v0.3.2 candidate tar and clean disposable install; all findings are fixed/rechecked; old tags v0.1.0/v0.2.0/v0.3.0/v0.3.1/v0.2.2 are never moved; after PASS, new tag v0.3.2 points to the accepted commit with verified remote ref, SHA-256 and tar SHA-256; no npm publish, live install or deploy occurs.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any real username/private path in current slice, moved old tag, U+2028 acceptance, weakened privacy filter, sectionKeys leakage, version/lock/docs/tar mismatch, missing pre-measurement published assignment, unreviewed exact tar/clean install, npm publish/deploy, failed Arc Loop assessment/verify, or unaddressed reviewer finding.",
+  "goal": "Ship a clean immutable v0.3.2 patch after guard found a remaining real-username test path and an automation-created premature v0.3.1 tag on the previous candidate, without ever moving historical tags.",
+  "hypothesis": "Neutralizing the remaining test path to home/example/key, bumping synchronized metadata to 0.3.2 with explicit rejected v0.3.0/premature v0.3.1 documentation, keeping all privacy protections and sectionCount behavior, and obtaining independent exact-tar/clean-install recheck before pushing main yields a safe immutable v0.3.2 release tag.",
+  "intervention": "Publish this plan and assignment through Arc Loop; neutralize current test path; bump version/lock/docs/tests to 0.3.2; run exact-archive tests; commit candidate locally and publish exact tar hash for audit-guard-max recheck; after PASS push main, verify/ensure new v0.3.2 tag at accepted commit and remote SHA-256/tar SHA-256, record Arc Loop observe/assess/verify, no npm publish/deploy.",
+  "loopId": "loop-000001",
+  "loopSha256": "685280018601102cd7210e523dd28c4f0d35d02bc8c650a44ea0655c6ea62e86",
+  "observation": "Guard recheck of d4aad9b confirmed U+2028 parity, producer 0.2.3 sectionCount compatibility, exact tar 5a137c79…, clean install and 39/39 tests, but found home/vanya/key in modules/project-tool/index.test.mjs and remote auto-tag v0.3.1 created on push before PASS. Old tags must never move.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
