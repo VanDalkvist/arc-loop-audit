@@ -124,7 +124,7 @@ const PATH_ROOT_SEGMENTS = new Set([
 ]);
 const CREDENTIAL_PATTERNS = [
   /\b(?:sk|pk|rk)[-_](?:live|test|prod|proj|ant)(?:[-_]\S*)?/iu,
-  /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{12,}/iu,
+  /\b(?:sk|pk|rk)[-_][A-Za-z0-9_-]{12,}/iu,
   /\bgh[pousr]_[A-Za-z0-9]{8,}/iu,
   /\bgithub_pat_[A-Za-z0-9_]{8,}/iu,
   /\bxox[baprs]-[A-Za-z0-9-]{8,}/iu,
@@ -138,16 +138,19 @@ const CREDENTIAL_PATTERNS = [
   /CANARY/iu,
 ];
 
-function decodePercent(value) {
+function decodePercentCandidates(value) {
+  const candidates = [value];
   let current = value;
-  for (let pass = 0; pass < 4; pass += 1) {
+  for (let pass = 0; pass < 64; pass += 1) {
     const next = current.replace(/%([0-9A-Fa-f]{2})/gu, (_, hex) =>
       String.fromCharCode(Number.parseInt(hex, 16)),
     );
     if (next === current) break;
     current = next;
+    candidates.push(current);
   }
-  return current;
+  if (/%[0-9A-Fa-f]{2}/u.test(current)) return null;
+  return candidates;
 }
 
 function hasUnpairedSurrogate(text) {
@@ -166,9 +169,8 @@ function hasUnpairedSurrogate(text) {
 
 function safeMetadataString(value, { tokenOnly = false } = {}) {
   if (typeof value !== "string" || value.length === 0 || value.length > 256) return false;
-  const candidates = [value];
-  const decoded = decodePercent(value);
-  if (decoded !== value) candidates.push(decoded);
+  const candidates = decodePercentCandidates(value);
+  if (candidates === null) return false;
   for (const text of candidates) {
     if (text.length === 0 || text.length > 256) return false;
     if (UNSAFE_CHARS.test(text) || hasUnpairedSurrogate(text)) return false;

@@ -293,6 +293,42 @@ test("credential boundaries, encoded probes and producer printable metadata matc
   assert.equal(actionOut.status, "ok");
 });
 
+test("nested percent encodings, underscore credentials and canaries fail closed", () => {
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const encodeLayers = (text, layers) => {
+    let encoded = text.replace(/-/gu, "%2D").replace(/\//gu, "%2F").replace(/:/gu, "%3A");
+    for (let layer = 1; layer < layers; layer += 1) {
+      encoded = encoded.replace(/%/gu, "%25");
+    }
+    return encoded;
+  };
+  const probes = [];
+  for (const text of ["sk-ABCDEFGHIJKLMNOP", "/Users/private/secret", "file:/secret"]) {
+    for (const layers of [5, 17, 65]) {
+      const encoded = encodeLayers(text, layers);
+      if (encoded.length <= 256) probes.push(encoded);
+    }
+  }
+  probes.push("sk_ABCDEFGHIJKLMNOP", "pk_ABCDEFGHIJKLMNOP", "rk_ABCDEFGHIJKLMNOP", "CANARY", "my CANARY token");
+  for (const value of probes) {
+    const lines = records(producerPositive);
+    lines[0].meta.extensions[ns].metrics.find((metric) => metric.id === "total:cost.provenance").value = value;
+    let caught;
+    try {
+      auditAtif({ atif: serialize(lines) });
+    } catch (error) {
+      caught = error;
+    }
+    assert.ok(caught instanceof AtifSensorError, value);
+    assert.ok(
+      ["METADATA_ONLY_POLICY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(caught.code),
+      value + " -> " + caught.code,
+    );
+    assert.equal(JSON.stringify(caught).includes(value), false);
+    assert.equal(JSON.stringify(caught).includes("CANARY"), false);
+  }
+});
+
 test("extra raw metadata fields and malformed strings fail closed as safe errors", () => {
   const withParent = records(positive);
   withParent[1].trajectory.parent_reason = "CANARY_RAW_PARENT /Users/vanya/CANARY";
