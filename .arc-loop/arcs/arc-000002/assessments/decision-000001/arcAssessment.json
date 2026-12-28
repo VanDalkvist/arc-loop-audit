@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000002",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "c7531e88ed003fe90a60919825bf26cb12274b2576748b5155b8558bb52a4fa1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "c7531e88ed003fe90a60919825bf26cb12274b2576748b5155b8558bb52a4fa1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "c7531e88ed003fe90a60919825bf26cb12274b2576748b5155b8558bb52a4fa1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "c7531e88ed003fe90a60919825bf26cb12274b2576748b5155b8558bb52a4fa1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Delivered v0.2.0 at ab5b2af: fixed Pi Roam 1.12.0 schema gate to official Chord row-version semantics (tasks/submissions v2 rows $v=2; v1 tables $v=1; record$v=1; strict rejection of mixed/old/wrong versions), recognized standard metadata-only pi.harness.input, handled manual abort/unfilled/invalid task flags, and verified byte-identical durable-readonly/metadata-sql/auto on a realistic synthetic fixture with official Durable/Chord APIs. Release 0.2.0 synchronized across root/pi-reader/lock/constants/docs/tests; v0.1.0 untouched; v0.2.0 tag and clean archive install verified. Independent audit-guard-max rechecked and accepted; main reported real-snapshot aggregate only (both modes identical canonicalJson, 154+84 entries, status partial, 132 pairs). Not full coverage, no phase-boundary transfer, no real DB opened by agent, old synthetic run not proof of real data. Awaiting only main/owner final external acceptance.",
+  "verdict": "reached"
+}

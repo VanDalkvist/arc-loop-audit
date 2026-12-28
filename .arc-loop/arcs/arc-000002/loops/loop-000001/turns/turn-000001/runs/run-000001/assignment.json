@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "The Pi Roam 1.12.0 schema gate accepts official Chord row-version semantics on a realistic synthetic worker snapshot: each Durable table row's $v must equal its table definition version (tasks/submissions version 2 -> rows $v=2; conversations/entries/entry_heads/record_ids version 1 -> rows $v=1; empty tables allowed) and record$v must equal the record json column version 1; table definition versions/state/columns still gate; mixed, old, wrong or unknown row/record versions are rejected as explicit unsupported; both durable-readonly and metadata-sql accept the realistic fixture and produce byte-identical valid snapshots.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "pi.harness.input is recognized as a standard portable entry kind (metadata-only common fields only) and does not mark standard real-like threads unknown or partial; unknown fields inside standard entries are ignored safely and cannot empty or zero other threads; truly unknown entry kinds remain explicitly unknown/partial without discarding other threads; tasks with manual abort true/false and missing/unfilled abortRequested/background flags are preserved or null explicitly (invalid non-boolean present values flagged truncated) identically in both reader branches.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Release 0.2.0 is synchronized across root package/lock, modules/pi-reader package/lock/constants/README, docs/contract.md, README and tests; existing v0.1.0 tag is not modified; v0.2.0 is tagged only on independently rechecked code and verified on remote plus clean disposable consumer install and pack; no private data, paths, real database contents or old synthetic Run claim are published.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Independent reviewer audit-guard-max rechecks the exact fix candidate and release boundary; every actual finding is recorded, fixed and rechecked; the fix is reported to main for verification on the owner's real snapshot before final acceptance, without claiming the agent opened real data or that the previous synthetic Run proves real-data behavior.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "8d4f7364fa83a8e7074e5af0405a4d9a561e72df766775cdd1fe21d61c9081a7",
+  "revision": "39060fed479ea5210374062caf21832a604cda731bbe274d191904f95c1868c2",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}

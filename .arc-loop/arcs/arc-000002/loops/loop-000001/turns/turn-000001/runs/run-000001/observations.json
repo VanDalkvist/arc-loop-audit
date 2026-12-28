@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "8517daa5038538676667805a477d47598d22aa3b813691cc93d4488c4b8ac2e6",
+  "checks": [
+    {
+      "evidence": "commit ab5b2af; modules/pi-reader/test/realistic-1.12.test.mjs; modules/pi-reader/src/sqlite-gate.mjs; modules/pi-reader/test/schema-gate.test.mjs; pi-reader suite 28 pass; independent audit-guard-max recheck",
+      "id": "check-0001",
+      "observed": "Realistic Pi Roam 1.12.0 synthetic fixture (official Chord/Durable table definitions and write APIs; tasks/submissions v2 rows $v=2 record$v=1; v1 tables $v=1) is accepted identically by durable-readonly, metadata-sql and auto; gate still rejects mixed/old/wrong row/record/table versions.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit ab5b2af; modules/pi-reader/src/projection.mjs; modules/pi-reader/test/realistic-1.12.test.mjs; modules/projection/index.mjs; modules/report/metrics.mjs; pi-reader suite 28 pass; root suite 40 pass",
+      "id": "check-0002",
+      "observed": "pi.harness.input is standard metadata-only; unknown fields are ignored without canary leak or thread loss; unknown kinds mark only their thread partial; manual abort and missing task flags stay explicit null/false/true and invalid non-boolean flags flag truncation identically in both branches.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "tags v0.2.0->ab5b2af, v0.1.0->feeb9e8 unchanged; clean git archive v0.2.0 npm test 40 pass; tarball arc-loop-audit-0.2.0.tgz sha256 e1dd287f8f1d6e8c45d15054ef5ed9451a307f9376658e4418c5d9f5f317e73c; audit-guard-max release recheck PASS",
+      "id": "check-0003",
+      "observed": "Release 0.2.0 synchronized across root and pi-reader package/locks/constants/README/docs/schema/tools/tests; v0.1.0 tag unchanged; v0.2.0 tag points to independently rechecked ab5b2af and clean archive install/pack reproduces the reviewed tarball; remote tag process timing was recorded by reviewer.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "audit-guard-max report on ab5b2af (ISC-1..4 PASS; v0.2.0 accepted with process note); main message 2026-12-28 aggregate-only real check; arc-000002 plan committed before product edits in c28c2dc",
+      "id": "check-0004",
+      "observed": "Independent reviewer rechecked fixes and release boundary; main reported real-snapshot verification aggregate only: both modes produced identical canonicalJson, 154+84 entries, status partial, 132 pairs. This is not claimed as full coverage or transferable to tasks without phase boundaries; agent did not open real data; old synthetic run is not used as real-data proof.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
