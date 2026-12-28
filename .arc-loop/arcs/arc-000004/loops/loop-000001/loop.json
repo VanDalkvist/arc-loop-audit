@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000004",
+  "arcSha256": "f7e3b1e06f5a258dd1f70453dea38360e065c755e3c9ce517fed49b3525dc698",
+  "loopId": "loop-000001",
+  "question": "Can we ship a safe v0.3.1 patch on main fixing U+2028/U+2029 parity and the producer sectionKeys release-blocker without moving old tags?",
+  "schemaVersion": 2
+}

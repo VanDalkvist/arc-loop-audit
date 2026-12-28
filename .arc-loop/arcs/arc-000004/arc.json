@@ -1,0 +1,23 @@
+{
+  "arcId": "arc-000004",
+  "criteria": [
+    {
+      "criterion": "U+2028/U+2029 parity is enforced fail-closed in both adapter and report on raw and percent-decoded candidates, with regression tests in both suites.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "The real A/B release-blocker is fixed safely without weakening the privacy filter: producer patch removes or replaces arbitrary sectionKeys strings with safe structural facts and passes independent producer review; consumer is updated to that producer patch, accepts synthetic real-shaped system entries with slash/path-like source keys without exposing raw strings, and still rejects path/credential/control/encoded/lone-surrogate/canary probes.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Version 0.3.1 is synchronized across package.json, package-lock.json, README, docs/contract.md, release/integration tests and runtime metadata; docs explicitly state rejected v0.3.0 is not used; historical v0.1.0/v0.2.0/v0.3.0/v0.2.2 tags are never moved.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The published Arc Loop assignment is recorded before measurements; independent audit-guard-max rechecks the exact candidate tar and clean disposable install, all findings are fixed/rechecked via Arc Loop observe/assess CLI, no npm publish/live install/deploy occurs, and remote tag v0.3.1 points to the accepted commit with verified SHA-256 and tar SHA-256.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "Ship v0.3.1 as a safe patch on main: U+2028/U+2029 parity in adapter/report, safe producer patch removing/replacing arbitrary sectionKeys without weakening privacy, synchronized version/lock/docs explicitly not using rejected v0.3.0, independent exact-tar and clean-install recheck, immutable historical tags, and verified new v0.3.1 release.",
+  "schemaVersion": 4
+}

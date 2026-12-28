@@ -1,0 +1,31 @@
+{
+  "alternative": "If producer patch, consumer compatibility, privacy parity, tests, exact tar/clean install or independent review finds a defect, do not move any tag and do not publish; fix on main and issue a further patch version if needed.",
+  "arcId": "arc-000004",
+  "checks": [
+    {
+      "criterion": "U+2028/U+2029 parity is enforced fail-closed in both adapter and report on raw and percent-decoded candidates, with regression tests in both suites.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "The real A/B release-blocker is fixed safely without weakening the privacy filter: producer patch removes or replaces arbitrary sectionKeys strings with safe structural facts and passes independent producer review; consumer is updated to that producer patch, accepts synthetic real-shaped system entries with slash/path-like source keys without exposing raw strings, and still rejects path/credential/control/encoded/lone-surrogate/canary probes.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Version 0.3.1 is synchronized across package.json, package-lock.json, README, docs/contract.md, release/integration tests and runtime metadata; docs explicitly state rejected v0.3.0 is not used; historical v0.1.0/v0.2.0/v0.3.0/v0.2.2 tags are never moved.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "The published Arc Loop assignment is recorded before measurements; independent audit-guard-max rechecks the exact candidate tar and clean disposable install, all findings are fixed/rechecked via Arc Loop observe/assess CLI, no npm publish/live install/deploy occurs, and remote tag v0.3.1 points to the accepted commit with verified SHA-256 and tar SHA-256.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Any U+2028/U+2029 acceptance by adapter/report, weakened privacy filter, raw sectionKeys or path/credential leak, consumer rejecting valid new producer output, moved historical tag, premature v0.3.1 tag, unreviewed tar/clean install, npm publish/deploy, missing Arc Loop evidence, or unaddressed reviewer finding.",
+  "goal": "Ship a safe v0.3.1 patch release on main fixing U+2028/U+2029 parity and the real producer sectionKeys false-positive release-blocker without moving old tags.",
+  "hypothesis": "Adding U+2028/U+2029 to report's unsafe scanner, making a separate reviewed producer patch that removes or replaces arbitrary sectionKeys with a safe structural fact, updating consumer to that producer patch without weakening its path/credential filter, bumping synchronized release metadata to 0.3.1 with explicit rejected-v0.3.0 wording, and verifying exact tar and clean install independently yields an acceptable v0.3.1 patch.",
+  "intervention": "Publish this plan and assignment through Arc Loop before product edits; coordinate durable-owner-max on minimal sectionKeys producer patch with independent review; have audit-map-impl-max add U+2028/U+2029 report parity; update adapter/tests/version/lock/docs and producer dependency; run exact-archive suite; publish candidate tag; have audit-guard-max recheck exact candidate tar and clean install by assignment address; record observe/assess, then create and verify new tag v0.3.1 on accepted commit with no npm publish/deploy.",
+  "loopId": "loop-000001",
+  "loopSha256": "3514b017363f1effd5da859da1a6161dbbf64c397c29fefc49a7ce670e0deda0",
+  "observation": "main is at 58599df; candidate 77fc2b8 was PASSed for code but report still accepts literal U+2028/U+2029, and main's real A/B 238-entry producer 0.2.2 check hit four consumer privacy rejections all in arbitrary sectionKeys (slash-bearing 31/40-char values). Consumer and producer metrics do not use sectionKeys; historical v0.3.0 tag must never move.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
