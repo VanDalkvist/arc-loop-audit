@@ -19,7 +19,7 @@ function usage(overrides = {}) {
 function source(completeness = "complete") {
   return {
     kind: "synthetic-fixture",
-    reader: "synthetic-report-test",
+    reader: "synthetic",
     inputFormatVersion: "pi-roam-1.12.0",
     storeSchemaVersion: 4,
     redaction: "metadata-only-allowlist",
@@ -259,7 +259,7 @@ export function allStatesProjection() {
     status: "partial",
     source: {
       kind: "synthetic-fixture",
-      reader: "synthetic-report-test",
+      reader: "synthetic",
       inputFormatVersion: "pi-roam-1.12.0",
       storeSchemaVersion: 4,
       redaction: "metadata-only-allowlist",

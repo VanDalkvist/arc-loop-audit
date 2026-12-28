@@ -378,7 +378,7 @@ test("missing data stays unknown/unsupported with null value and is never emitte
   const emptyMd = renderMarkdown(emptyThread);
   assert.ok(emptyMd.includes("∅"));
   assert.ok(emptyMd.includes("○"));
-  assert.match(emptyMd, /not-applicable=16/);
+  assert.match(emptyMd, /not-applicable=22/);
   assert.match(emptyMd, /not-observed=1/);
   assert.ok(emptyMd.includes("Agent-session evidence comes only from structured portable projection cells"));
 });
@@ -810,6 +810,380 @@ test("custom frozen input is preserved exactly and optional artifacts/input are 
   const fromMap = renderReport(map);
   assert.equal(fromMap.markdown, customMd);
   assert.equal(fromMap.data, map);
+});
+
+test("error details never echo raw input values or raw key names", () => {
+  const canary = "CANARY_SECRET_VALUE_7f3a";
+  const thrown = (fn) => {
+    try {
+      fn();
+      assert.fail("expected error");
+    } catch (error) {
+      return error;
+    }
+  };
+
+  const schemaError = thrown(() =>
+    buildComparisonMap({ schema: SCHEMA.reportInput, schemaVersion: `/Users/alice/${canary}` }),
+  );
+  assert.equal(schemaError.code, "UNSUPPORTED_SCHEMA");
+  assert.equal(schemaError.message.includes(canary), false);
+  assert.equal(schemaError.detail.includes(canary), false);
+  assert.equal(schemaError.message.includes("/Users/"), false);
+
+  const keyError = thrown(() =>
+    buildComparisonMap({ schema: SCHEMA.reportInput, schemaVersion: 1, [`KEY_${canary}`]: 1 }),
+  );
+  assert.equal(keyError.code, "INVALID_INPUT");
+  assert.equal(keyError.message.includes(canary), false);
+  assert.equal(keyError.detail.includes(canary), false);
+
+  const rawKeyError = thrown(() =>
+    buildComparisonMap({ schema: SCHEMA.reportInput, schemaVersion: 1, entries: [] }),
+  );
+  assert.equal(rawKeyError.code, "RAW_FIELD_NOT_ALLOWED");
+  assert.equal(rawKeyError.message.includes("entries"), false);
+
+  const dupColumnError = thrown(() =>
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 1,
+      frozen: {
+        columns: [
+          { id: `dup-${canary}`, label: "a", order: 0, frozen: true },
+          { id: `dup-${canary}`, label: "b", order: 1, frozen: true },
+        ],
+        rows: [{ id: "r1", title: "row" }],
+        cells: [],
+      },
+    }),
+  );
+  assert.equal(dupColumnError.code, "DUPLICATE_COLUMN");
+  assert.equal(dupColumnError.message.includes(canary), false);
+
+  const dupSessionError = thrown(() =>
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 1,
+      sessions: [
+        { rowId: `row-${canary}`, snapshot: completeSnapshot() },
+        { rowId: `row-${canary}`, snapshot: completeSnapshot() },
+      ],
+    }),
+  );
+  assert.equal(dupSessionError.code, "DUPLICATE_COLUMN");
+  assert.equal(dupSessionError.message.includes(canary), false);
+
+  const dupArtifactError = thrown(() =>
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 1,
+      artifacts: [
+        {
+          id: `art-${canary}`,
+          kind: "note",
+          state: "observed",
+          basis: "judgment",
+          value: "x",
+          address: { sourceKind: "artifact", sourceId: "s1", field: "f" },
+        },
+        {
+          id: `art-${canary}`,
+          kind: "note",
+          state: "observed",
+          basis: "judgment",
+          value: "x",
+          address: { sourceKind: "artifact", sourceId: "s2", field: "f" },
+        },
+      ],
+    }),
+  );
+  assert.equal(dupArtifactError.code, "DUPLICATE_ARTIFACT");
+  assert.equal(dupArtifactError.message.includes(canary), false);
+
+  const dupCellError = thrown(() =>
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 1,
+      frozen: defaultFrozenInput(),
+      artifacts: [
+        {
+          id: "art-1",
+          column: "session:s1",
+          row: "agent.orients",
+          kind: "note",
+          state: "observed",
+          basis: "judgment",
+          value: "a",
+          address: { sourceKind: "artifact", sourceId: "a1", field: "f" },
+        },
+        {
+          id: "art-2",
+          column: "session:s1",
+          row: "agent.orients",
+          kind: "note",
+          state: "observed",
+          basis: "judgment",
+          value: "b",
+          address: { sourceKind: "artifact", sourceId: "a2", field: "f" },
+        },
+      ],
+      sessions: [{ rowId: "s1", snapshot: completeSnapshot() }],
+    }),
+  );
+  assert.equal(dupCellError.code, "DUPLICATE_CELL");
+  assert.equal(dupCellError.message.includes("session:s1"), false);
+  assert.equal(dupCellError.message.includes("agent.orients"), false);
+});
+
+test("local path and traversal forms are rejected across values, labels, ids, columns and addresses", () => {
+  const paths = [
+    "/Users/alice/canary",
+    "/home/alice/canary",
+    "/private/var/canary",
+    "/tmp/canary",
+    "/var/folders/ab/canary",
+    "../../canary",
+    "a/../../canary",
+    "C:/Users/canary",
+    "C:\\Users\\canary",
+    "..\\..\\canary",
+    "~/.canary",
+  ];
+  const expectPath = (fn, label) => {
+    assert.throws(fn, (error) => {
+      assert.ok(error instanceof ReportInputError, `${label}: expected ReportInputError`);
+      assert.equal(error.code, "LOCAL_PATH_NOT_ALLOWED", `${label}: wrong code ${error.code}`);
+      return true;
+    });
+  };
+  for (const path of paths) {
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          artifacts: [
+            {
+              id: "a1",
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: path,
+              address: { sourceKind: "artifact", sourceId: "a1", field: "value" },
+            },
+          ],
+        }),
+      `artifact value ${path}`,
+    );
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          sessions: [{ rowId: "s1", label: path, snapshot: {} }],
+        }),
+      `session label ${path}`,
+    );
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          sessions: [{ rowId: path, label: "s1", snapshot: {} }],
+        }),
+      `session rowId ${path}`,
+    );
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          artifacts: [
+            {
+              id: path,
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: "x",
+              address: { sourceKind: "artifact", sourceId: "a1", field: "value" },
+            },
+          ],
+        }),
+      `artifact id ${path}`,
+    );
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          artifacts: [
+            {
+              id: "a1",
+              column: path,
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: "x",
+              address: { sourceKind: "artifact", sourceId: "a1", field: "value" },
+            },
+          ],
+        }),
+      `artifact column ${path}`,
+    );
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          artifacts: [
+            {
+              id: "a1",
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: "x",
+              address: { sourceKind: "artifact", sourceId: path, field: "value" },
+            },
+          ],
+        }),
+      `artifact address sourceId ${path}`,
+    );
+    expectPath(
+      () =>
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: 1,
+          artifacts: [
+            {
+              id: "a1",
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: "x",
+              address: { sourceKind: "artifact", sourceId: "a1", field: path },
+            },
+          ],
+        }),
+      `artifact address field ${path}`,
+    );
+  }
+});
+
+test("projection validation requires address.field, unique cell ids, empty cells when unsupported and known status", () => {
+  const projection = (overrides = {}) => ({
+    schema: "arc-loop-audit.projection",
+    schemaVersion: 1,
+    status: "partial",
+    source: { kind: "synthetic" },
+    cells: [],
+    issues: [],
+    ...overrides,
+  });
+  const cell = (overrides = {}) => ({
+    id: "total:x",
+    scope: { type: "total" },
+    metric: "x",
+    state: "observed",
+    basis: "exact",
+    value: 1,
+    coverage: null,
+    address: {
+      sourceKind: "portable-snapshot",
+      sourceId: "total",
+      threadId: null,
+      entryId: null,
+      field: "entries",
+    },
+    method: "synthetic",
+    ...overrides,
+  });
+  const buildWith = (proj) =>
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 1,
+      sessions: [{ rowId: "s1", projection: proj }],
+    });
+
+  expectCode(() => buildWith(projection({ cells: [cell({ address: undefined })] })), "INVALID_INPUT");
+  expectCode(() => buildWith(projection({ cells: [cell({ address: "not-an-object" })] })), "INVALID_INPUT");
+  expectCode(
+    () =>
+      buildWith(
+        projection({
+          cells: [
+            cell({
+              address: {
+                sourceKind: "portable-snapshot",
+                sourceId: "total",
+                threadId: null,
+                entryId: null,
+              },
+            }),
+          ],
+        }),
+      ),
+    "INVALID_INPUT",
+  );
+  expectCode(
+    () =>
+      buildWith(
+        projection({
+          cells: [
+            cell({
+              address: {
+                sourceKind: "portable-snapshot",
+                sourceId: "total",
+                threadId: null,
+                entryId: null,
+                field: null,
+              },
+            }),
+          ],
+        }),
+      ),
+    "INVALID_INPUT",
+  );
+  expectCode(
+    () =>
+      buildWith(
+        projection({
+          cells: [
+            cell({
+              address: {
+                sourceKind: "portable-snapshot",
+                sourceId: "total",
+                threadId: null,
+                entryId: null,
+                field: "   ",
+              },
+            }),
+          ],
+        }),
+      ),
+    "INVALID_INPUT",
+  );
+  expectCode(
+    () =>
+      buildWith(
+        projection({
+          cells: [cell({ id: "dup-id" }), cell({ id: "dup-id", metric: "y" })],
+        }),
+      ),
+    "DUPLICATE_CELL",
+  );
+  expectCode(
+    () => buildWith(projection({ status: "unsupported", cells: [cell()] })),
+    "INVALID_PROJECTION",
+  );
+  expectCode(
+    () => buildWith(projection({ status: "not-a-status", cells: [] })),
+    "INVALID_PROJECTION",
+  );
+  // Supported statuses still work.
+  assert.equal(buildWith(projection({ status: "observed", cells: [cell()] })).sessions.length, 1);
+  assert.equal(buildWith(projection({ status: "unknown", cells: [] })).columns[0].status, "unknown");
+  assert.equal(buildWith(projection({ status: "unsupported", cells: [] })).columns[0].status, "unsupported");
 });
 
 test("schema constants and basis values are exported for integration", () => {

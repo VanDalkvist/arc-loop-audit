@@ -60,7 +60,7 @@ const SAFE_LABEL_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
 const SAFE_ROW_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/;
 const SAFE_ROLE_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
 const SAFE_METRIC = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
-const LOCAL_PATH = /\/Users\/|\/home\/|\/private\/|file:\/\/|[A-Za-z]:\\/u;
+const LOCAL_PATH = /(?:^|[\s"'([=:,])(?:\/(?:Users|home|private|tmp|var|opt|root|etc|mnt|media|Volumes)\/|\.\.[\\/]|[A-Za-z]:[\\/]|\\\\[A-Za-z0-9._-]+\\|\\Users\\|\\home\\)|~[\\/]|file:\/\/|(?:^|[\\/])\.\.[\\/]/u;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/u;
 
 const FROZEN_STATES = Object.freeze([...new Set([...STATE, ...LEGACY_STATES])]);
@@ -103,10 +103,14 @@ function checkObject(value, path) {
 }
 
 function checkKeys(value, allowed, path) {
-  for (const key of Object.keys(value)) {
+  const keys = Object.keys(value);
+  for (let index = 0; index < keys.length; index += 1) {
+    const key = keys[index];
     if (!allowed.includes(key)) {
-      if (RAW_FIELD_NAMES.has(key)) fail("RAW_FIELD_NOT_ALLOWED", `${path}.${key}`);
-      fail("INVALID_INPUT", `${path}.${key}: unexpected field`);
+      if (RAW_FIELD_NAMES.has(key)) {
+        fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
+      }
+      fail("INVALID_INPUT", `${path}: unexpected field at key index ${index}`);
     }
   }
 }
@@ -122,6 +126,9 @@ function checkText(value, path, { min = 1, max = 240 } = {}) {
 }
 
 function checkToken(value, path, pattern = SAFE_TOKEN) {
+  if (typeof value === "string" && LOCAL_PATH.test(value)) {
+    fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
+  }
   if (typeof value !== "string" || !pattern.test(value)) {
     fail("INVALID_INPUT", `${path}: invalid token`);
   }
@@ -159,14 +166,18 @@ function cloneJson(value, path = "value", depth = 0) {
     const keys = Object.keys(value);
     if (keys.length > 256) fail("INPUT_TOO_LARGE", `${path}: object has too many fields`);
     const out = {};
-    for (const key of keys) {
-      if (CONTROL_CHARS.test(key) || LOCAL_PATH.test(key)) {
-        fail("INVALID_INPUT", `${path}: invalid field name`);
+    for (let index = 0; index < keys.length; index += 1) {
+      const key = keys[index];
+      if (LOCAL_PATH.test(key)) {
+        fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
+      }
+      if (CONTROL_CHARS.test(key)) {
+        fail("INVALID_INPUT", `${path}: invalid field name at key index ${index}`);
       }
       if (RAW_FIELD_NAMES.has(key)) {
-        fail("RAW_FIELD_NOT_ALLOWED", `${path}.${key}`);
+        fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
       }
-      out[key] = cloneJson(value[key], `${path}.${key}`, depth + 1);
+      out[key] = cloneJson(value[key], `${path}[field ${index}]`, depth + 1);
     }
     return out;
   }
@@ -187,6 +198,9 @@ function validateAddress(address, path, { allowedExtraKeys = [], requireField = 
       if (requireField) fail("INVALID_INPUT", `${path}.field: required`);
     } else {
       checkText(address.field, `${path}.field`, { min: 1, max: 160 });
+      if (address.field.trim().length === 0) {
+        fail("INVALID_INPUT", `${path}.field: required`);
+      }
     }
   } else if (requireField) {
     fail("INVALID_INPUT", `${path}.field: required`);
@@ -207,7 +221,7 @@ function validateCoverageObject(coverage, path) {
     const value = coverage[key];
     if (value === null) continue;
     if (!Number.isInteger(value) || value < 0) {
-      fail("INVALID_INPUT", `${path}.${key}: expected non-negative integer or null`);
+      fail("INVALID_INPUT", `${path}: coverage field expected non-negative integer or null`);
     }
   }
   if (
@@ -237,7 +251,7 @@ function validateFrozenInput(frozen) {
   checkObject(frozen, "frozen");
   checkKeys(frozen, ["columns", "rows", "cells", "negatives"], "frozen");
   for (const key of ["columns", "rows", "cells"]) {
-    if (!Array.isArray(frozen[key])) fail("INVALID_INPUT", `frozen.${key}: expected array`);
+    if (!Array.isArray(frozen[key])) fail("INVALID_INPUT", "frozen: expected array field");
   }
   if (frozen.columns.length > 64) {
     fail("INVALID_INPUT", "frozen.columns: expected at most 64 columns");
@@ -258,7 +272,7 @@ function validateFrozenInput(frozen) {
     checkObject(column, path);
     checkKeys(column, ["id", "label", "order", "frozen", "source"], path);
     checkToken(column.id, `${path}.id`, SAFE_TOKEN);
-    if (columnIds.has(column.id)) fail("DUPLICATE_COLUMN", `${path}.id: ${column.id}`);
+    if (columnIds.has(column.id)) fail("DUPLICATE_COLUMN", `${path}.id: duplicate id`);
     columnIds.add(column.id);
     checkText(column.label, `${path}.label`, { min: 1, max: 60 });
     checkOrder(column.order, `${path}.order`);
@@ -282,7 +296,7 @@ function validateFrozenInput(frozen) {
     checkObject(row, path);
     checkKeys(row, ["id", "title", "group", "groupId", "order"], path);
     checkToken(row.id, `${path}.id`, SAFE_TOKEN);
-    if (rowIds.has(row.id)) fail("DUPLICATE_ROW", `${path}.id: ${row.id}`);
+    if (rowIds.has(row.id)) fail("DUPLICATE_ROW", `${path}.id: duplicate id`);
     rowIds.add(row.id);
     checkText(row.title, `${path}.title`, { min: 1, max: 160 });
     checkOptionalText(row.group, `${path}.group`, { max: 160 });
@@ -322,7 +336,7 @@ function validateFrozenInput(frozen) {
         path,
       );
       checkToken(negative.id, `${path}.id`, SAFE_TOKEN);
-      if (negativeIds.has(negative.id)) fail("DUPLICATE_NEGATIVE", `${path}.id: ${negative.id}`);
+      if (negativeIds.has(negative.id)) fail("DUPLICATE_NEGATIVE", `${path}.id: duplicate id`);
       negativeIds.add(negative.id);
       checkText(negative.text, `${path}.text`, { min: 1, max: 400 });
       if (negative.column !== undefined) checkToken(negative.column, `${path}.column`, SAFE_TOKEN);
@@ -360,7 +374,11 @@ function validateProjection(projection, path) {
   }
   cloneJson(issues, `${path}.issues`);
 
+  if (projection.status === "unsupported" && projection.cells.length !== 0) {
+    fail("INVALID_PROJECTION", `${path}.cells: expected empty cells for unsupported status`);
+  }
   const cells = [];
+  const cellIds = new Set();
   for (const [index, cell] of projection.cells.entries()) {
     const cellPath = `${path}.cells[${index}]`;
     checkObject(cell, cellPath);
@@ -370,6 +388,10 @@ function validateProjection(projection, path) {
       cellPath,
     );
     checkText(cell.id, `${cellPath}.id`, { min: 1, max: 256 });
+    if (cellIds.has(cell.id)) {
+      fail("DUPLICATE_CELL", `${cellPath}.id: duplicate cell id`);
+    }
+    cellIds.add(cell.id);
     checkObject(cell.scope, `${cellPath}.scope`);
     checkKeys(cell.scope, ["type", "id"], `${cellPath}.scope`);
     if (!["total", "thread"].includes(cell.scope.type)) {
@@ -385,11 +407,12 @@ function validateProjection(projection, path) {
     if (!BASIS.includes(cell.basis)) fail("INVALID_PROJECTION", `${cellPath}.basis`);
     const value = cell.value === undefined ? null : cloneJson(cell.value, `${cellPath}.value`);
     if (!["observed", "partial"].includes(cell.state) && value !== null) {
-      fail("UNKNOWN_VALUE_NOT_ALLOWED", `${cellPath}.value: must be null for state ${cell.state}`);
+      fail("UNKNOWN_VALUE_NOT_ALLOWED", `${cellPath}.value: must be null for a non-data state`);
     }
     const coverage = validateProjectionCoverage(cell.coverage, `${cellPath}.coverage`);
     validateAddress(cell.address, `${cellPath}.address`, {
       allowedExtraKeys: ["threadId", "entryId"],
+      requireField: true,
     });
     const method = cell.method === undefined || cell.method === null
       ? null
@@ -451,7 +474,7 @@ function validateSessions(input, frozenColumnIds) {
       ? session.label
       : session.rowId;
     const columnId = `session:${suffix}`;
-    if (usedColumns.has(columnId)) fail("DUPLICATE_COLUMN", `${path}: column ${columnId} already exists`);
+    if (usedColumns.has(columnId)) fail("DUPLICATE_COLUMN", `${path}: duplicate column`);
     usedColumns.add(columnId);
     out.push({ rowId: session.rowId, label, role, columnId, projection });
   }
@@ -476,7 +499,7 @@ function validateArtifacts(input) {
       path,
     );
     checkToken(artifact.id, `${path}.id`, SAFE_TOKEN);
-    if (ids.has(artifact.id)) fail("DUPLICATE_ARTIFACT", `${path}.id: ${artifact.id}`);
+    if (ids.has(artifact.id)) fail("DUPLICATE_ARTIFACT", `${path}.id: duplicate id`);
     ids.add(artifact.id);
     if (artifact.column !== undefined) checkToken(artifact.column, `${path}.column`, SAFE_TOKEN);
     if (artifact.row !== undefined) checkToken(artifact.row, `${path}.row`, SAFE_TOKEN);
@@ -487,7 +510,7 @@ function validateArtifacts(input) {
     if (artifact.value !== undefined) {
       cloneJson(artifact.value, `${path}.value`);
       if (!["observed", "partial"].includes(artifact.state) && artifact.value !== null) {
-        fail("UNKNOWN_VALUE_NOT_ALLOWED", `${path}.value: must be null for state ${artifact.state}`);
+        fail("UNKNOWN_VALUE_NOT_ALLOWED", `${path}.value: must be null for a non-data state`);
       }
     }
     if (artifact.coverage !== undefined && artifact.coverage !== null) {
@@ -519,7 +542,7 @@ export function buildComparisonMap(input) {
   checkKeys(input, ["schema", "schemaVersion", "frozen", "artifacts", "sessions"], "input");
   if (input.schema !== SCHEMA.reportInput) fail("INVALID_SCHEMA", "input.schema");
   if (input.schemaVersion !== SCHEMA.version) {
-    fail("UNSUPPORTED_SCHEMA", `input.schemaVersion: ${String(input.schemaVersion)}`);
+    fail("UNSUPPORTED_SCHEMA", "input.schemaVersion: unsupported schema version");
   }
 
   const frozen = input.frozen === undefined
@@ -591,7 +614,7 @@ export function buildComparisonMap(input) {
         rowById.set(rowId, row);
       }
       if (cellsForColumn.has(rowId)) {
-        fail("DUPLICATE_CELL", `${columnId}/${rowId}: projection cells map to the same row`);
+        fail("DUPLICATE_CELL", "projection cells map to the same report row");
       }
       const role = session.role ?? (cell.scope.type === "total" ? "all" : `thread:${cell.scope.id}`);
       const record = {
@@ -640,11 +663,11 @@ export function buildComparisonMap(input) {
     }
     const cellsForColumn = cellMaps.get(artifact.column);
     if (cellsForColumn.has(artifact.row)) {
-      fail("DUPLICATE_CELL", `${artifact.column}/${artifact.row}: artifact binding conflicts with existing cell`);
+      fail("DUPLICATE_CELL", "artifact binding conflicts with an existing cell");
     }
     const state = artifact.state;
     const value = ["observed", "partial"].includes(state)
-      ? (artifact.value === undefined ? null : cloneJson(artifact.value, `artifacts/${artifact.id}.value`))
+      ? (artifact.value === undefined ? null : cloneJson(artifact.value, "artifact.value"))
       : null;
     cellsForColumn.set(artifact.row, {
       column: artifact.column,
@@ -652,7 +675,7 @@ export function buildComparisonMap(input) {
       state,
       basis: artifact.basis,
       value,
-      coverage: artifact.coverage === undefined ? null : cloneJson(artifact.coverage, `artifacts/${artifact.id}.coverage`),
+      coverage: artifact.coverage === undefined ? null : cloneJson(artifact.coverage, "artifact.coverage"),
       boundary: artifact.boundary ?? "artifact evidence; not execution proof",
       address: { ...artifact.address, rowId: artifact.row },
       method: artifact.method ?? null,
