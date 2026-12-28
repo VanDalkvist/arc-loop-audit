@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000009",
+  "checks": [
+    {
+      "criterion": "Define and validate a limited local scoped semantic projection of allowed facts with exact source addresses from matched tool call/result and native Arc records, without raw arguments/results/private text in ATIF or a parallel log; distinguish availability, discovery, actual invocation, received signal, subsequent action, proven outcome, non-use/unknown and manual work; command text in prose/handoff is not invocation/causality; no causal claim without comparable controlled evidence.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Source comparators/recognizers and completeness/negative controls are independently verified on the external-audit scope (44/49/48 and two new developments): restore CONTRACT_UNAVAILABLE 30023→30025 / recovery 30031→30033, retain 89/89 44 and 63/63 49 source pairs, 399 explicit 48 callsites with known exclusions; source-only/handoff controls are not executable; details.calls is observable structure, not business meaning; independent reader answers useful questions and source spotcheck checks completeness.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop plan and assignments are published before measurements/product edits; ownership boundaries (durable-reuse-max source/recognizer analysis, map/lead implementation as agreed) are respected; independent audit-guard-max rechecks exact candidate/tar/clean install; all findings fixed/rechecked; main verifies before reached; no raw args/results/private paths/DB, no new parallel log/collector, no npm publish/deploy, old tags immutable and new SemVer tag verified after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "42a67f37da115df87a6c98e0fe93d2042276477e43c54d535fe8eb81a205962b",
+  "revision": "6e2f040416875f231317390b3597d185801923fc4a0e16d13861acc549f796e3",
+  "runId": "run-000001",
+  "sample": "semantic-means-usage",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "Default report view is compact and decision-useful: groups comparable axes (metric/unit/role/window/task type) with coverage, separates details/drill-down from summary, avoids cross-product explosion, keeps every primary non-null fact and negative result reachable with exact source ID/address, introduces no composite score, and preserves unknown ≠ zero; verified on external-audit scope and independent reader questions.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Historical frozen baseline corrections are applied only via an explicit source-addressed overlay/new version reference without rewriting the original map/assessment: (1) A/B 48 same task with differing tool availability; (2) independent reader 6/6 vs native first candidate 2/6; independently verified against primary sources in VanDalkvist/arc-loop@9e0c954; original data/assessment remains immutable; deterministic opt-in/version semantics and source addresses documented.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop plan and assignments are published before product edits/measurements; audit-map-impl-max owns modules/report/** and lead owns shared contract/integration/root/docs/version with SemVer sync; audit-guard-max independently rechecks exact candidate/tar/clean install; findings fixed/rechecked; main verifies frozen base before reached; no raw args/results/private data/DB, no npm publish/deploy, old tags never moved, new immutable tag after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "6eacdebcfd670ab36e0becf6f3177a546add190312920baded078379e7b4e1f3",
+  "revision": "6e2f040416875f231317390b3597d185801923fc4a0e16d13861acc549f796e3",
+  "runId": "run-000001",
+  "sample": "compact-axes-map",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}

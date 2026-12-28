@@ -1,0 +1,27 @@
+{
+  "alternative": "If allowed metadata and existing native records cannot distinguish invocation from prose or restore required source pairs, mark unresolved/unknown and report the gap; do not infer from text, invent a new logger, or expand collection without authorization.",
+  "arcId": "arc-000009",
+  "checks": [
+    {
+      "criterion": "Define and validate a limited local scoped semantic projection of allowed facts with exact source addresses from matched tool call/result and native Arc records, without raw arguments/results/private text in ATIF or a parallel log; distinguish availability, discovery, actual invocation, received signal, subsequent action, proven outcome, non-use/unknown and manual work; command text in prose/handoff is not invocation/causality; no causal claim without comparable controlled evidence.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Source comparators/recognizers and completeness/negative controls are independently verified on the external-audit scope (44/49/48 and two new developments): restore CONTRACT_UNAVAILABLE 30023→30025 / recovery 30031→30033, retain 89/89 44 and 63/63 49 source pairs, 399 explicit 48 callsites with known exclusions; source-only/handoff controls are not executable; details.calls is observable structure, not business meaning; independent reader answers useful questions and source spotcheck checks completeness.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop plan and assignments are published before measurements/product edits; ownership boundaries (durable-reuse-max source/recognizer analysis, map/lead implementation as agreed) are respected; independent audit-guard-max rechecks exact candidate/tar/clean install; all findings fixed/rechecked; main verifies before reached; no raw args/results/private paths/DB, no new parallel log/collector, no npm publish/deploy, old tags immutable and new SemVer tag verified after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any raw argument/result/private text stored or published, command text treated as invocation/causality, invented call/result without source address, new parallel log/collector, dropped required source pairs, failed restoration of 30023→30025/30031→30033, false completeness/causal claim, unreviewed candidate/tar, moved tag, or private data/DB access.",
+  "goal": "Establish a verifiable, limited local semantic projection of actual harness means usage from existing allowed facts with addresses, distinguishing real invocation/signals/results from command text in prose, without raw data or a new collector/log.",
+  "hypothesis": "A bounded local projection using only allowed metadata/native records and matched tool call/result pairs with stable source addresses can classify availability/discovery/invocation/signal/action/result/non-use/unknown/manual work and prove source completeness on the scoped corpus without storing raw arguments/results or creating a new log, while explicitly refusing command-text-as-causality claims.",
+  "intervention": "Publish Arc Loop plans/assignments before work; durable-reuse-max analyzes existing recognizers/signals and source-address controls including frozen corrections and point 6; propose and verify a narrow safe metadata contract/local projection design on synthetic and scoped source-address checks without opening real DBs; map/lead implement only after interface agreement; independent reader/source spotcheck; audit-guard-max rechecks exact candidate/tar/clean install; fix findings; main verifies before reached; no raw/private data, no new log, no publish/deploy.",
+  "loopId": "loop-000001",
+  "loopSha256": "9cf7e67229eabf900c595a86545757b96648cde9b0aa0b2953957b79b873c326",
+  "observation": "External audit VanDalkvist/arc-loop@9e0c954 issues.md P1 semantic section: ATIF metadata omits raw args/results/body; cannot by itself reconstruct 399 explicit callsites of 48, 32 capability rows, 0/2 publication-before-handoff or two real ISC confirmations; 44 has 151 execution and 262 separately confirmed acceptance-script children; 49 has 143 explicit events; prose `tools call audit-atif` in source writes 50180/50190 and handoff prose 50408 is not an executed command; details.calls adds structure but not business meaning; 13207 source entries vs old producer 8957 export (not completeness).",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

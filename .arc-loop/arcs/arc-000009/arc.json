@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000009",
+  "criteria": [
+    {
+      "criterion": "Define and validate a limited local scoped semantic projection of allowed facts with exact source addresses from matched tool call/result and native Arc records, without raw arguments/results/private text in ATIF or a parallel log; distinguish availability, discovery, actual invocation, received signal, subsequent action, proven outcome, non-use/unknown and manual work; command text in prose/handoff is not invocation/causality; no causal claim without comparable controlled evidence.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Source comparators/recognizers and completeness/negative controls are independently verified on the external-audit scope (44/49/48 and two new developments): restore CONTRACT_UNAVAILABLE 30023→30025 / recovery 30031→30033, retain 89/89 44 and 63/63 49 source pairs, 399 explicit 48 callsites with known exclusions; source-only/handoff controls are not executable; details.calls is observable structure, not business meaning; independent reader answers useful questions and source spotcheck checks completeness.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Arc Loop plan and assignments are published before measurements/product edits; ownership boundaries (durable-reuse-max source/recognizer analysis, map/lead implementation as agreed) are respected; independent audit-guard-max rechecks exact candidate/tar/clean install; all findings fixed/rechecked; main verifies before reached; no raw args/results/private paths/DB, no new parallel log/collector, no npm publish/deploy, old tags immutable and new SemVer tag verified after PASS.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "Wave 2 semantic means usage: limited local scoped projection of allowed facts with exact addresses distinguishing actual invocation/signal/action/result/non-use/unknown/manual work; command text is not invocation or causality; no raw data, no new log, no second engine.",
+  "schemaVersion": 4
+}

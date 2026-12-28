@@ -1,0 +1,27 @@
+{
+  "alternative": "Any composite score, hidden dropping of primary non-null facts/negatives, rewriting original frozen map/assessment, loss of exact addresses, or unknown-to-zero conversion is rejected; keep current view opt-in or report blocker if compact view cannot preserve exactness.",
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "Default report view is compact and decision-useful: groups comparable axes (metric/unit/role/window/task type) with coverage, separates details/drill-down from summary, avoids cross-product explosion, keeps every primary non-null fact and negative result reachable with exact source ID/address, introduces no composite score, and preserves unknown ≠ zero; verified on external-audit scope and independent reader questions.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Historical frozen baseline corrections are applied only via an explicit source-addressed overlay/new version reference without rewriting the original map/assessment: (1) A/B 48 same task with differing tool availability; (2) independent reader 6/6 vs native first candidate 2/6; independently verified against primary sources in VanDalkvist/arc-loop@9e0c954; original data/assessment remains immutable; deterministic opt-in/version semantics and source addresses documented.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop plan and assignments are published before product edits/measurements; audit-map-impl-max owns modules/report/** and lead owns shared contract/integration/root/docs/version with SemVer sync; audit-guard-max independently rechecks exact candidate/tar/clean install; findings fixed/rechecked; main verifies frozen base before reached; no raw args/results/private data/DB, no npm publish/deploy, old tags never moved, new immutable tag after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any cross-product default retention, composite score, unknown→zero, dropped primary non-null fact/negative or exact address, rewritten frozen map/assessment, unverified historical correction, missing source address, failed deterministic/read/independent reader checks, unreviewed candidate/tar, private data exposure, or moved tag.",
+  "goal": "Replace the default sparse cross-product report view with compact comparable axes plus separate exact details/drill-down and source-addressed historical overlays, without changing primary evidence or converting unknown to zero.",
+  "hypothesis": "A compact default view grouping comparable metric/unit/role/window/task-type axes with coverage, separate deterministic detail/drill-down sidecar or linked view preserving all primary facts/negatives/addresses, and a source-addressed frozen overlay over immutable original frozen data will make the report decision-useful without losing exact evidence or changing unknown semantics.",
+  "intervention": "Publish Arc Loop plans/assignments before edits; audit-map-impl-max owns report implementation; durable-reuse-max independently verifies the two frozen source questions and source-addressed overlay requirements; lead owns shared contract/integration/root/docs/version; verify on synthetic/equivalent large-scope controls plus external source addresses and independent reader questions; test deterministic rendering and exact drill-down; request audit-guard-max exact candidate/tar/clean-install recheck; fix all findings; main verifies frozen base before reached; no publish/deploy/private data.",
+  "loopId": "loop-000001",
+  "loopSha256": "2301ec90c557e05e5a62dde4cc6a928d094853422883e0c3ca0bb3e2c965d376",
+  "observation": "External audit VanDalkvist/arc-loop@9e0c954 issues.md P1 and coverage.json: 21 accepted threads without frozen yield 257733 cells, 245006 null, 13,598,403 bytes Markdown; with defaultFrozenInput() 30 columns, 12,319 rows, 259,113 cells, 245,972 null (94.93%), 14,072,153 bytes; 46 frozen mechanism + 5747 metric + 6382 tasks + 123 phases + 21 ledger rows; two frozen statements need explicit source-addressed corrections: A/B 48 same task/tool availability differed; reader 6/6 vs native first candidate 2/6. Our combined map uses no historical columns unless explicit opt-in.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

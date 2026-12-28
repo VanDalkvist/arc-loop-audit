@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000008",
+  "criteria": [
+    {
+      "criterion": "Default report view is compact and decision-useful: groups comparable axes (metric/unit/role/window/task type) with coverage, separates details/drill-down from summary, avoids cross-product explosion, keeps every primary non-null fact and negative result reachable with exact source ID/address, introduces no composite score, and preserves unknown ≠ zero; verified on external-audit scope and independent reader questions.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Historical frozen baseline corrections are applied only via an explicit source-addressed overlay/new version reference without rewriting the original map/assessment: (1) A/B 48 same task with differing tool availability; (2) independent reader 6/6 vs native first candidate 2/6; independently verified against primary sources in VanDalkvist/arc-loop@9e0c954; original data/assessment remains immutable; deterministic opt-in/version semantics and source addresses documented.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Arc Loop plan and assignments are published before product edits/measurements; audit-map-impl-max owns modules/report/** and lead owns shared contract/integration/root/docs/version with SemVer sync; audit-guard-max independently rechecks exact candidate/tar/clean install; findings fixed/rechecked; main verifies frozen base before reached; no raw args/results/private data/DB, no npm publish/deploy, old tags never moved, new immutable tag after PASS.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "Wave 2 compact comparison: default compact comparable axes with details separate, coverage and exact drill-down, unknown not zero, and source-addressed historical overlays without rewriting original frozen map/assessment.",
+  "schemaVersion": 4
+}
