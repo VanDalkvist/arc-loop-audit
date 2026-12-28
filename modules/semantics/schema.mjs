@@ -1,0 +1,600 @@
+// Effect Schema definitions for the limited local semantic projection.
+// Pure: effect only; no filesystem, Pi, SQLite, network or Arc Loop core.
+
+import { Schema } from "effect";
+
+export const SEMANTIC_INPUT_SCHEMA = "arc-loop-audit.semantic-input";
+export const SEMANTIC_INPUT_VERSION = 1;
+export const SEMANTIC_PAIRS_SCHEMA = "arc-loop-audit.semantic-pairs";
+export const SEMANTIC_PAIRS_VERSION = 1;
+export const SEMANTIC_FACTS_SCHEMA = "arc-loop-audit.semantic-facts";
+export const SEMANTIC_FACTS_VERSION = 1;
+export const SEMANTIC_RECOGNIZER_VERSION = "arc-loop-audit-semantics-v1";
+
+export const STATES = Object.freeze([
+  "observed",
+  "partial",
+  "not-observed",
+  "unavailable",
+  "unknown",
+  "not-applicable",
+  "unsupported",
+]);
+export const BASES = Object.freeze(["exact", "derived", "heuristic", "judgment"]);
+export const KINDS = Object.freeze([
+  "capability",
+  "callsite",
+  "pair",
+  "availability",
+  "discovery",
+  "invocation",
+  "signal",
+  "action",
+  "result",
+  "non-use",
+  "manual",
+  "unknown",
+]);
+export const ROLES = Object.freeze(["main", "worker", "reviewer", "unknown"]);
+export const SOURCE_KINDS = Object.freeze([
+  "pi-roam-worker-snapshot",
+  "pi-durable-store",
+  "published-aggregate-control",
+]);
+export const TRANSPORTS = Object.freeze(["CLI", "MCP", "codemode", "nested", "direct", "unknown"]);
+export const SCOPES = Object.freeze([
+  "ordinary",
+  "test",
+  "help-schema",
+  "fixture",
+  "handoff",
+  "source-only",
+  "unknown",
+]);
+export const TOOL_CLASSES = Object.freeze([
+  "bash",
+  "read",
+  "write",
+  "edit",
+  "codemode",
+  "tools",
+  "arc",
+  "prepare",
+  "vision",
+  "memory",
+  "history",
+  "npm",
+  "node",
+  "git",
+  "mcp",
+  "other",
+  "unknown",
+]);
+export const COMMAND_CLASSES = Object.freeze([
+  "arc",
+  "prepare",
+  "tools",
+  "vision",
+  "memory",
+  "history",
+  "npm",
+  "node",
+  "git",
+  "other",
+  "unknown",
+  "not-applicable",
+]);
+export const CAPABILITY_CLASSES = Object.freeze([
+  "semver-change-guide",
+  "isa-draft-guide",
+  "isa-draft-review",
+  "experience-guide",
+  "harness-change-guide",
+  "repeated-work-guide",
+  "git-release-observation",
+  "git-release-claim",
+  "effect-file-diagnostics",
+  "outcome-review",
+  "harness-repetition-sensor",
+  "comparison-sheet-draft",
+  "notice-draft",
+  "approved-variant-sensor",
+  "decisions-sensor",
+  "flags-sensor",
+  "exclusion-sensor",
+  "tooling-sensor",
+  "field-notes-editorial",
+  "portable-tool-contract",
+  "other",
+  "unknown",
+]);
+export const SIGNAL_CODES = Object.freeze([
+  "contract-unavailable",
+  "instrument-mismatch",
+  "command-not-found",
+  "verified",
+  "refused",
+  "error",
+  "ok",
+  "none",
+  "unknown",
+]);
+export const RESULT_CLASSES = Object.freeze([
+  "ok",
+  "verified",
+  "pass",
+  "fail",
+  "error",
+  "not-verified",
+  "refused",
+  "unavailable",
+  "unknown",
+]);
+export const AVAILABILITY_VALUES = Object.freeze([
+  "shipped",
+  "default",
+  "config",
+  "active",
+  "executable",
+  "unavailable",
+  "unknown",
+]);
+export const DISCOVERY_VALUES = Object.freeze(["observed", "not-observed", "unknown"]);
+export const LIMIT_CODES = Object.freeze([
+  "no-full-ast",
+  "args-truncated",
+  "scope-limited",
+  "truncation",
+  "ambiguity",
+  "causal-not-claimed",
+  "historical-receipts-not-new-measurement",
+  "active-not-executable",
+  "keyword-not-classifier",
+  "recognized-shape-only",
+  "no-input-pairs",
+  "no-details-metadata",
+  "unknown-insufficient-evidence",
+  "manual-external-not-derivable",
+  "nested-completeness-unknown",
+  "error-zero-placeholder",
+  "source-only-not-executable",
+  "handoff-not-invocation",
+  "prose-not-invocation",
+  "test-not-transfer",
+  "fixture-not-transfer",
+  "help-schema-not-invocation",
+  "self-report-not-primary",
+  "orphan-result",
+  "unmatched-call",
+  "nested-malformed",
+  "nested-ambiguous",
+  "partial-scope",
+  "native-flag-not-result",
+  "pair-outside-audit-view",
+]);
+export const ISSUE_CODES = Object.freeze([
+  "INPUT_PAIRS_ABSENT",
+  "AUDIT_THREAD_MISSING",
+  "TOOL_RESULT_ORPHAN",
+  "TOOL_CALL_UNMATCHED",
+  "NESTED_AMBIGUOUS",
+  "NESTED_MALFORMED",
+  "NESTED_INCOMPLETE",
+  "SIGNAL_UNKNOWN",
+  "RESULT_UNKNOWN",
+  "CAPABILITY_UNKNOWN",
+  "MANUAL_EXTERNAL_UNKNOWN",
+  "SCOPE_NOT_EXECUTABLE",
+  "PAIR_DUPLICATE",
+  "PAIR_OUTSIDE_AUDIT",
+  "RAW_FIELD_REJECTED",
+  "INVALID_SEMANTIC_INPUT",
+  "INVALID_AUDIT_METADATA",
+  "OUT_OF_SCOPE_THREAD",
+  "INPUT_BOUNDS_EXCEEDED",
+]);
+export const MANUAL_PROXIES = Object.freeze([
+  "manual-joins",
+  "files-opened",
+  "wrappers",
+  "self-report-actions",
+  "self-report-time-ms",
+  "editor-bash-calls",
+  "cells-null",
+  "other",
+  "unknown",
+]);
+export const MANUAL_METHODS = Object.freeze([
+  "self-report",
+  "derived-proxy",
+  "external-measure",
+  "unknown",
+]);
+
+const safeToken = (max = 64) =>
+  Schema.String.check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(max),
+    Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u),
+  );
+const safeId = () =>
+  Schema.String.check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(128),
+    Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u),
+  );
+const sha256Hex = () =>
+  Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/u));
+const revisionHex = () =>
+  Schema.String.check(Schema.isPattern(/^[0-9a-f]{40}$/u));
+const intNonNegative = (max = Number.MAX_SAFE_INTEGER) =>
+  Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(max));
+const finiteNonNegative = () =>
+  Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
+const literalList = (values) => Schema.Literals([...values]);
+
+export const SafeIdSchema = safeId();
+export const RoleSchema = literalList(ROLES);
+export const BasisSchema = literalList(BASES);
+export const StateSchema = literalList(STATES);
+export const KindSchema = literalList(KINDS);
+export const TransportSchema = literalList(TRANSPORTS);
+export const ScopeSchema = literalList(SCOPES);
+export const ToolClassSchema = literalList(TOOL_CLASSES);
+export const CommandClassSchema = literalList(COMMAND_CLASSES);
+export const CapabilityClassSchema = literalList(CAPABILITY_CLASSES);
+export const SignalCodeSchema = literalList(SIGNAL_CODES);
+export const ResultClassSchema = literalList(RESULT_CLASSES);
+export const AvailabilityValueSchema = literalList(AVAILABILITY_VALUES);
+export const DiscoveryValueSchema = literalList(DISCOVERY_VALUES);
+export const LimitCodeSchema = literalList(LIMIT_CODES);
+export const IssueCodeSchema = literalList(ISSUE_CODES);
+export const ManualProxySchema = literalList(MANUAL_PROXIES);
+export const ManualMethodSchema = literalList(MANUAL_METHODS);
+
+export const EntryRangeSchema = Schema.Struct({
+  from: intNonNegative(),
+  to: intNonNegative(),
+}).annotate({ identifier: "SemanticEntryRange" });
+
+export const SourceSchema = Schema.Struct({
+  datasetId: safeId(),
+  sha256: sha256Hex(),
+  sourceKind: literalList(SOURCE_KINDS),
+  scope: Schema.Struct({
+    threads: Schema.Array(
+      Schema.Struct({
+        id: safeId(),
+        role: RoleSchema,
+        entryRanges: Schema.optionalKey(
+          Schema.Array(EntryRangeSchema).check(Schema.isMaxLength(32)),
+        ),
+      }),
+    ).check(Schema.isMaxLength(16), Schema.isMinLength(1)),
+    bounds: Schema.optionalKey(
+      Schema.Struct({
+        maxEvents: Schema.optionalKey(intNonNegative(20000)),
+        maxEntriesPerThread: Schema.optionalKey(intNonNegative(100000)),
+      }),
+    ),
+  }),
+}).annotate({ identifier: "SemanticSource" });
+
+// Producer-decoded metadata view. We consume only the documented allowlisted
+// fields; additive producer fields are ignored by the decode options, while raw
+// keys and local-path-like strings are rejected by the separate raw scanner.
+const NullableOptional = (schema) => Schema.optionalKey(Schema.NullOr(schema));
+const UsageView = Schema.Struct({
+  input: NullableOptional(finiteNonNegative()),
+  output: NullableOptional(finiteNonNegative()),
+  cacheRead: NullableOptional(finiteNonNegative()),
+  cacheWrite: NullableOptional(finiteNonNegative()),
+  reasoning: NullableOptional(finiteNonNegative()),
+  totalTokens: NullableOptional(finiteNonNegative()),
+  costTotal: NullableOptional(finiteNonNegative()),
+  totalFromProvider: NullableOptional(Schema.Boolean),
+}).annotate({ identifier: "SemanticUsageView" });
+
+const NestedView = Schema.Struct({
+  present: Schema.Boolean,
+  complete: Schema.NullOr(Schema.Boolean),
+  count: intNonNegative(10000),
+  okCount: NullableOptional(intNonNegative(10000)),
+  errorCount: NullableOptional(intNonNegative(10000)),
+  incompleteCallCount: NullableOptional(intNonNegative(10000)),
+  unknownStatusCount: NullableOptional(intNonNegative(10000)),
+  source: NullableOptional(safeToken(64)),
+  ambiguous: NullableOptional(Schema.Boolean),
+  malformed: NullableOptional(Schema.Boolean),
+}).annotate({ identifier: "SemanticNestedView" });
+
+const AuditEntryView = Schema.Struct({
+  id: safeId(),
+  kind: safeToken(64),
+  timestamp: NullableOptional(finiteNonNegative()),
+  durationMs: NullableOptional(finiteNonNegative()),
+  stopReason: NullableOptional(safeToken(64)),
+  error: NullableOptional(Schema.Boolean),
+  toolCalls: NullableOptional(
+    Schema.Array(
+      Schema.Struct({ id: safeId(), name: safeToken(64) }),
+    ).check(Schema.isMaxLength(64)),
+  ),
+  toolCallId: NullableOptional(safeId()),
+  toolName: NullableOptional(safeToken(64)),
+  isError: NullableOptional(Schema.Boolean),
+  nested: NullableOptional(NestedView),
+  usage: NullableOptional(UsageView),
+  authorKind: NullableOptional(safeToken(64)),
+  authorMain: NullableOptional(Schema.Boolean),
+  authorOutcome: NullableOptional(safeToken(64)),
+  authorConversationId: NullableOptional(safeId()),
+  sectionCount: NullableOptional(intNonNegative(10000)),
+  toolsAdded: NullableOptional(Schema.Array(safeToken(64)).check(Schema.isMaxLength(64))),
+  toolsRemoved: NullableOptional(Schema.Array(safeToken(64)).check(Schema.isMaxLength(64))),
+  reason: NullableOptional(safeToken(64)),
+  head: NullableOptional(safeId()),
+  hadHandoff: NullableOptional(Schema.Boolean),
+}).annotate({ identifier: "SemanticAuditEntryView" });
+
+export const AuditViewSchema = Schema.Struct({
+  threads: Schema.Array(
+    Schema.Struct({
+      id: safeId(),
+      role: NullableOptional(RoleSchema),
+      parentId: NullableOptional(safeId()),
+      present: NullableOptional(Schema.Boolean),
+      completeness: NullableOptional(safeToken(64)),
+      entries: Schema.Array(AuditEntryView).check(Schema.isMaxLength(500)),
+    }),
+  ).check(Schema.isMaxLength(16)),
+}).annotate({ identifier: "SemanticAuditView" });
+
+const DetailsSummarySchema = Schema.Struct({
+  present: Schema.Boolean,
+  complete: Schema.NullOr(Schema.Boolean),
+  count: intNonNegative(10000),
+  okCount: NullableOptional(intNonNegative(10000)),
+  errorCount: NullableOptional(intNonNegative(10000)),
+  incompleteCallCount: NullableOptional(intNonNegative(10000)),
+  unknownStatusCount: NullableOptional(intNonNegative(10000)),
+  source: NullableOptional(safeToken(64)),
+  ambiguous: NullableOptional(Schema.Boolean),
+  malformed: NullableOptional(Schema.Boolean),
+}).annotate({ identifier: "SemanticDetailsSummary" });
+
+const ReceiptRefSchema = Schema.Struct({
+  arcId: Schema.String.check(Schema.isPattern(/^arc-[0-9]{6}$/u)),
+  loopId: Schema.String.check(Schema.isPattern(/^loop-[0-9]{6}$/u)),
+  turnId: Schema.String.check(Schema.isPattern(/^turn-[0-9]{6}$/u)),
+  runId: Schema.String.check(Schema.isPattern(/^run-[0-9]{6}$/u)),
+  checkId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^check-[0-9]{4}$/u))),
+}).annotate({ identifier: "SemanticReceiptRef" });
+
+export const PairSchema = Schema.Struct({
+  threadId: safeId(),
+  role: RoleSchema,
+  callEntryId: safeId(),
+  resultEntryId: safeId(),
+  toolCallId: NullableOptional(safeId()),
+  toolName: ToolClassSchema,
+  transport: TransportSchema,
+  scope: ScopeSchema,
+  timestamp: NullableOptional(finiteNonNegative()),
+  durationMs: NullableOptional(finiteNonNegative()),
+  isError: NullableOptional(Schema.Boolean),
+  signalCode: NullableOptional(SignalCodeSchema),
+  resultClass: NullableOptional(ResultClassSchema),
+  commandClass: NullableOptional(CommandClassSchema),
+  capabilityClass: NullableOptional(CapabilityClassSchema),
+  details: NullableOptional(DetailsSummarySchema),
+  receiptRefs: NullableOptional(
+    Schema.Array(ReceiptRefSchema).check(Schema.isMaxLength(16)),
+  ),
+}).annotate({ identifier: "SemanticPair" });
+
+const RestoreStateSchema = literalList(["observed", "unavailable", "unknown"]);
+export const CapabilityObservationSchema = Schema.Struct({
+  capabilityClass: CapabilityClassSchema,
+  role: Schema.optionalKey(RoleSchema),
+  availability: AvailabilityValueSchema,
+  discovery: DiscoveryValueSchema,
+  manifestRevision: NullableOptional(revisionHex()),
+  manifestBlobSha: NullableOptional(sha256Hex()),
+  evidenceEntryIds: Schema.optionalKey(
+    Schema.Array(safeId()).check(Schema.isMaxLength(32)),
+  ),
+  stateDeclared: NullableOptional(literalList(["active", "default", "optional", "unknown"])),
+  catalogRows: NullableOptional(intNonNegative(1000)),
+  packageVersion: NullableOptional(
+    Schema.String.check(Schema.isPattern(/^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$/u)),
+  ),
+  runtimeBeforeRestore: NullableOptional(RestoreStateSchema),
+  runtimeAfterRestore: NullableOptional(RestoreStateSchema),
+  reasonCode: NullableOptional(
+    literalList([
+      "missing-package-files-dangling-symlink",
+      "absent-in-snapshot",
+      "not-configured",
+      "unknown",
+    ]),
+  ),
+  resultCode: NullableOptional(literalList(["verified-4-of-4", "restored", "unknown"])),
+}).annotate({ identifier: "SemanticCapabilityObservation" });
+
+export const ManualObservationSchema = Schema.Struct({
+  role: Schema.optionalKey(RoleSchema),
+  proxy: ManualProxySchema,
+  value: Schema.NullOr(finiteNonNegative()),
+  method: ManualMethodSchema,
+  basis: BasisSchema,
+}).annotate({ identifier: "SemanticManualObservation" });
+
+export const PairsEnvelopeSchema = Schema.Struct({
+  schema: Schema.Literal(SEMANTIC_PAIRS_SCHEMA),
+  schemaVersion: Schema.Literal(SEMANTIC_PAIRS_VERSION),
+  recognizerVersion: safeToken(64),
+  items: Schema.Array(PairSchema).check(Schema.isMaxLength(2000)),
+  capabilities: Schema.optionalKey(
+    Schema.Array(CapabilityObservationSchema).check(Schema.isMaxLength(256)),
+  ),
+  manualWork: Schema.optionalKey(
+    Schema.Array(ManualObservationSchema).check(Schema.isMaxLength(128)),
+  ),
+}).annotate({ identifier: "SemanticPairsEnvelope" });
+
+const NativeOutcomeSchema = literalList([
+  "PASS",
+  "FAIL",
+  "INCONCLUSIVE",
+  "BLOCKED",
+  "NOT_RUN",
+  "VERIFIED",
+  "SATISFIED",
+  "INCOMPLETE",
+  "IN_PLAN",
+  "reached",
+  "open",
+  "unknown",
+]);
+export const NativeRecordSchema = Schema.Struct({
+  kind: literalList(["assignment", "observations", "result", "assessment"]),
+  arcId: Schema.String.check(Schema.isPattern(/^arc-[0-9]{6}$/u)),
+  loopId: Schema.String.check(Schema.isPattern(/^loop-[0-9]{6}$/u)),
+  turnId: Schema.String.check(Schema.isPattern(/^turn-[0-9]{6}$/u)),
+  runId: Schema.String.check(Schema.isPattern(/^run-[0-9]{6}$/u)),
+  decisionId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^decision-[0-9]{6}$/u))),
+  checkId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^check-[0-9]{4}$/u))),
+  outcome: NullableOptional(NativeOutcomeSchema),
+  status: NullableOptional(NativeOutcomeSchema),
+  verdict: NullableOptional(literalList(["reached", "open", "unknown"])),
+  sha256: NullableOptional(sha256Hex()),
+  timestamp: NullableOptional(finiteNonNegative()),
+}).annotate({ identifier: "SemanticNativeRecord" });
+
+export const SemanticInputEnvelopeSchema = Schema.Struct({
+  schema: Schema.Literal(SEMANTIC_INPUT_SCHEMA),
+  schemaVersion: Schema.Literal(SEMANTIC_INPUT_VERSION),
+  source: SourceSchema,
+  audit: Schema.Json,
+  nativeRecords: Schema.optionalKey(
+    Schema.Array(NativeRecordSchema).check(Schema.isMaxLength(1000)),
+  ),
+  pairs: Schema.optionalKey(PairsEnvelopeSchema),
+}).annotate({ identifier: "SemanticInput" });
+
+const AddressSchema = Schema.Struct({
+  sourceKind: literalList([
+    "semantic-input",
+    "snapshot",
+    "atif-document",
+    "native-record",
+    "published-aggregate",
+  ]),
+  sourceId: safeId(),
+  datasetSha256: Schema.optionalKey(sha256Hex()),
+  threadId: Schema.optionalKey(safeId()),
+  role: Schema.optionalKey(RoleSchema),
+  phaseId: Schema.optionalKey(safeId()),
+  callEntryId: Schema.optionalKey(safeId()),
+  resultEntryId: Schema.optionalKey(safeId()),
+  entryId: Schema.optionalKey(safeId()),
+  arcId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^arc-[0-9]{6}$/u))),
+  loopId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^loop-[0-9]{6}$/u))),
+  turnId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^turn-[0-9]{6}$/u))),
+  runId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^run-[0-9]{6}$/u))),
+  checkId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^check-[0-9]{4}$/u))),
+  decisionId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^decision-[0-9]{6}$/u))),
+  field: Schema.optionalKey(safeToken(96)),
+}).annotate({ identifier: "SemanticAddress" });
+
+const SubjectSchema = Schema.Struct({
+  capabilityClass: Schema.optionalKey(CapabilityClassSchema),
+  toolClass: Schema.optionalKey(ToolClassSchema),
+  commandClass: Schema.optionalKey(CommandClassSchema),
+  transport: Schema.optionalKey(TransportSchema),
+  scope: Schema.optionalKey(ScopeSchema),
+  role: Schema.optionalKey(RoleSchema),
+}).annotate({ identifier: "SemanticSubject" });
+
+const CountsValueSchema = Schema.Struct({
+  count: Schema.optionalKey(intNonNegative(1000000)),
+  ok: Schema.optionalKey(intNonNegative(1000000)),
+  error: Schema.optionalKey(intNonNegative(1000000)),
+  other: Schema.optionalKey(intNonNegative(1000000)),
+}).annotate({ identifier: "SemanticCountsValue" });
+
+const ValueSchema = Schema.Union(
+  [
+    Schema.Null,
+    Schema.Boolean,
+    finiteNonNegative(),
+    Schema.String.check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(96),
+      Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/u),
+    ),
+    CountsValueSchema,
+  ],
+  { mode: "oneOf" },
+).annotate({ identifier: "SemanticValue" });
+
+const CoverageSchema = Schema.Struct({
+  observed: Schema.NullOr(intNonNegative(1000000)),
+  total: Schema.NullOr(intNonNegative(1000000)),
+}).annotate({ identifier: "SemanticCoverage" });
+
+export const FactSchema = Schema.Struct({
+  id: Schema.String.check(
+    Schema.isMinLength(3),
+    Schema.isMaxLength(160),
+    Schema.isPattern(/^[a-z0-9][a-z0-9.:_-]{2,159}$/u),
+  ),
+  kind: KindSchema,
+  subject: SubjectSchema,
+  state: StateSchema,
+  value: ValueSchema,
+  basis: BasisSchema,
+  coverage: Schema.NullOr(CoverageSchema),
+  address: AddressSchema,
+  method: safeToken(64),
+  recognizerVersion: safeToken(64),
+  limits: Schema.Array(LimitCodeSchema).check(Schema.isMaxLength(24), Schema.isUnique()),
+  causality: Schema.Literal("not-claimed"),
+}).annotate({ identifier: "SemanticFact" });
+
+export const IssueSchema = Schema.Struct({
+  code: IssueCodeSchema,
+  address: Schema.optionalKey(AddressSchema),
+}).annotate({ identifier: "SemanticIssue" });
+
+export const SemanticFactsDocumentSchema = Schema.Struct({
+  schema: Schema.Literal(SEMANTIC_FACTS_SCHEMA),
+  schemaVersion: Schema.Literal(SEMANTIC_FACTS_VERSION),
+  source: Schema.Struct({
+    datasetId: safeId(),
+    sha256: sha256Hex(),
+    sourceKind: literalList(SOURCE_KINDS),
+    scope: Schema.Struct({
+      threads: Schema.Array(
+        Schema.Struct({
+          id: safeId(),
+          role: RoleSchema,
+          entryRanges: Schema.optionalKey(
+            Schema.Array(EntryRangeSchema).check(Schema.isMaxLength(32)),
+          ),
+        }),
+      ).check(Schema.isMaxLength(16)),
+      bounds: Schema.optionalKey(
+        Schema.Struct({
+          maxEvents: Schema.optionalKey(intNonNegative(20000)),
+          maxEntriesPerThread: Schema.optionalKey(intNonNegative(100000)),
+        }),
+      ),
+    }),
+    recognizerVersion: safeToken(64),
+    pairsRecognizerVersion: Schema.optionalKey(safeToken(64)),
+  }),
+  facts: Schema.Array(FactSchema).check(Schema.isMaxLength(50000)),
+  issues: Schema.Array(IssueSchema).check(Schema.isMaxLength(256)),
+}).annotate({ identifier: "SemanticFactsDocument" });

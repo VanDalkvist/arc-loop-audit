@@ -1,0 +1,407 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { canonicalJson } from "pi-durable-audit/schema";
+import {
+  buildSemanticFacts,
+  decodeSemanticInput,
+  validateSemanticFacts,
+  validateSemanticInput,
+  SemanticInputError,
+  SEMANTIC_FACTS_SCHEMA,
+  SEMANTIC_FACTS_VERSION,
+  SEMANTIC_INPUT_SCHEMA,
+  SEMANTIC_INPUT_VERSION,
+  SEMANTIC_RECOGNIZER_VERSION,
+  semanticInputJsonSchema,
+  semanticFactsJsonSchema,
+} from "./index.mjs";
+import {
+  SYNTHETIC_SHA256,
+  semanticInput,
+  pairItem,
+  genericPairs,
+  emptyAuditThread,
+  control48Input,
+  control48Aggregate,
+  controlExclusionsInput,
+  control44Pairs,
+  control49Pairs,
+  controlAuditPairInput,
+  controlDetailsVariants,
+  controlErrorPlaceholderInput,
+} from "./fixtures/synthetic.mjs";
+
+const sha = (value) => createHash("sha256").update(canonicalJson(value)).digest("hex");
+const factsOf = (doc, predicate) => doc.facts.filter(predicate);
+const addressesText = (doc) => JSON.stringify(doc);
+
+test("public schema identifiers and operators are exported", () => {
+  assert.equal(SEMANTIC_INPUT_SCHEMA, "arc-loop-audit.semantic-input");
+  assert.equal(SEMANTIC_INPUT_VERSION, 1);
+  assert.equal(SEMANTIC_FACTS_SCHEMA, "arc-loop-audit.semantic-facts");
+  assert.equal(SEMANTIC_FACTS_VERSION, 1);
+  assert.equal(SEMANTIC_RECOGNIZER_VERSION, "arc-loop-audit-semantics-v1");
+  for (const schema of [semanticInputJsonSchema(), semanticFactsJsonSchema()]) {
+    assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
+    assert.ok(schema.type === "object" || schema.$ref);
+  }
+});
+
+test("Input A exact metadata pairing produces invocation/callsite facts and keeps unknown explicit", () => {
+  const input = semanticInput({
+    threads: [{ id: "thread-1", role: "worker" }],
+    auditThreads: [{
+      id: "thread-1",
+      role: "worker",
+      entries: [
+        {
+          id: "1",
+          kind: "pi.assistant",
+          timestamp: 1000,
+          durationMs: 100,
+          stopReason: "toolUse",
+          error: false,
+          toolCalls: [{ id: "call-1", name: "bash" }],
+        },
+        {
+          id: "2",
+          kind: "pi.tool-result",
+          timestamp: 1100,
+          durationMs: 50,
+          toolCallId: "call-1",
+          toolName: "bash",
+          isError: false,
+          nested: { present: true, complete: true, count: 2, okCount: 2, errorCount: 0 },
+        },
+      ],
+    }],
+    pairsPresent: false,
+  });
+  const doc = buildSemanticFacts(input);
+  assert.equal(validateSemanticFacts(doc).ok, true);
+  assert.equal(doc.schema, SEMANTIC_FACTS_SCHEMA);
+  assert.equal(doc.schemaVersion, SEMANTIC_FACTS_VERSION);
+  assert.equal(doc.source.recognizerVersion, SEMANTIC_RECOGNIZER_VERSION);
+  assert.equal(factsOf(doc, (f) => f.kind === "pair" && f.value === "matched").length, 1);
+  assert.equal(factsOf(doc, (f) => f.kind === "invocation" && f.value === "performed").length, 1);
+  const callsite = factsOf(doc, (f) => f.kind === "callsite")[0];
+  assert.deepEqual(callsite.value, { count: 2, ok: 2, error: 0 });
+  assert.equal(callsite.state, "observed");
+  const signal = factsOf(doc, (f) => f.kind === "signal")[0];
+  assert.equal(signal.state, "unavailable");
+  assert.equal(signal.value, null);
+  assert.ok(signal.limits.includes("no-input-pairs"));
+  assert.ok(signal.limits.includes("keyword-not-classifier"));
+  const result = factsOf(doc, (f) => f.kind === "result")[0];
+  assert.equal(result.state, "unknown");
+  assert.equal(result.value, null);
+  assert.ok(result.limits.includes("native-flag-not-result"));
+  assert.ok(doc.issues.some((issue) => issue.code === "INPUT_PAIRS_ABSENT"));
+  const manual = factsOf(doc, (f) => f.kind === "manual")[0];
+  assert.equal(manual.state, "unknown");
+  assert.equal(manual.value, null);
+  for (const fact of doc.facts) {
+    assert.equal(fact.causality, "not-claimed");
+    if (["not-observed", "unavailable", "unknown", "not-applicable", "unsupported"].includes(fact.state)) {
+      assert.equal(fact.value, null);
+    }
+  }
+});
+
+test("orphan results and unmatched calls are explicit pair/invocation facts", () => {
+  const input = semanticInput({
+    threads: [{ id: "thread-1", role: "worker" }],
+    auditThreads: [{
+      id: "thread-1",
+      role: "worker",
+      entries: [
+        {
+          id: "1",
+          kind: "pi.assistant",
+          error: false,
+          toolCalls: [{ id: "call-a", name: "bash" }],
+        },
+        {
+          id: "2",
+          kind: "pi.tool-result",
+          toolCallId: "call-b",
+          toolName: "read",
+          isError: true,
+        },
+      ],
+    }],
+    pairsPresent: false,
+  });
+  const doc = buildSemanticFacts(input);
+  assert.equal(factsOf(doc, (f) => f.kind === "invocation" && f.value === "performed").length, 0);
+  assert.equal(factsOf(doc, (f) => f.kind === "invocation" && f.value === "attempted").length, 1);
+  assert.equal(factsOf(doc, (f) => f.kind === "pair" && f.value === "orphan-result").length, 1);
+  assert.ok(doc.issues.some((issue) => issue.code === "TOOL_CALL_UNMATCHED"));
+  assert.ok(doc.issues.some((issue) => issue.code === "TOOL_RESULT_ORPHAN"));
+});
+
+test("48 aggregate control: 399 explicit callsites with role counts, e398/e399 and exclusions", () => {
+  const doc = buildSemanticFacts(control48Input());
+  assert.equal(validateSemanticFacts(doc).ok, true);
+  const invocations = factsOf(doc, (f) => f.kind === "invocation" && f.value === "performed");
+  assert.equal(invocations.length, 399);
+  assert.equal(invocations.filter((f) => f.subject.role === "reviewer").length, 87);
+  assert.equal(invocations.filter((f) => f.subject.role === "worker").length, 312);
+  assert.equal(factsOf(doc, (f) => f.kind === "pair" && f.value === "matched").length, 399);
+
+  const findPair = (call, result) => factsOf(doc, (f) => f.address.callEntryId === call && f.address.resultEntryId === result);
+  const unavailable = findPair("30023", "30025");
+  assert.ok(unavailable.some((f) => f.kind === "invocation" && f.value === "performed"));
+  assert.ok(unavailable.some((f) => f.kind === "signal" && f.value === "contract-unavailable"));
+  assert.ok(unavailable.some((f) => f.kind === "result" && f.value === "not-verified"));
+  assert.equal(unavailable.some((f) => f.kind === "result" && f.value === "ok"), false);
+
+  const recovery = findPair("30031", "30033");
+  assert.ok(recovery.some((f) => f.kind === "result" && f.value === "verified" &&
+    f.limits.includes("historical-receipts-not-new-measurement")));
+  assert.ok(factsOf(doc, (f) => f.kind === "result" && f.method === "native-receipt-ref-v1" &&
+    f.value === "referenced" && f.address.arcId === "arc-000048").length === 1);
+  assert.ok(factsOf(doc, (f) => f.kind === "result" && f.method === "native-receipt-v1" &&
+    f.value === "VERIFIED" && f.address.arcId === "arc-000048").length === 1);
+  assert.ok(findPair("31220", "31222").some((f) => f.kind === "invocation" && f.value === "performed"));
+
+  const availability = factsOf(doc, (f) => f.kind === "availability" && f.subject.capabilityClass === "field-notes-editorial");
+  assert.ok(availability.some((f) => f.value === "active"));
+  assert.ok(availability.some((f) => f.value === "unavailable" && f.limits.includes("active-not-executable")));
+  assert.ok(availability.some((f) => f.value === "observed" && f.method === "runtime-result-v1"));
+  assert.ok(availability.some((f) => f.value === 5 && f.method === "manifest-catalog-v1"));
+  assert.equal(availability.some((f) => f.value === "executable"), false);
+  const recoverySummary = factsOf(doc, (f) => f.kind === "result" && f.method === "recovery-receipt-v1");
+  assert.ok(recoverySummary.some((f) => f.value === "verified-4-of-4" &&
+    f.limits.includes("historical-receipts-not-new-measurement")));
+
+  const actions = factsOf(doc, (f) => f.kind === "action");
+  assert.ok(actions.length > 0);
+  for (const action of actions) {
+    assert.equal(action.value, "subsequent-observed");
+    assert.equal(action.causality, "not-claimed");
+    assert.ok(action.limits.includes("causal-not-claimed"));
+  }
+});
+
+test("44 89/89 and 49 63/63 source pairs are retained independently of ATIF cap", () => {
+  const doc44 = buildSemanticFacts(control44Pairs());
+  assert.equal(factsOf(doc44, (f) => f.kind === "invocation" && f.value === "performed").length, 89);
+  assert.ok(factsOf(doc44, (f) => f.address.callEntryId === "27886" && f.address.resultEntryId === "27898" &&
+    f.kind === "invocation" && f.value === "performed").length === 1);
+  const doc49 = buildSemanticFacts(control49Pairs());
+  assert.equal(factsOf(doc49, (f) => f.kind === "invocation" && f.value === "performed").length, 63);
+});
+
+test("prose/source/handoff controls are not executable and never become invocation", () => {
+  const doc = buildSemanticFacts(controlExclusionsInput());
+  assert.equal(factsOf(doc, (f) => f.kind === "invocation").length, 0);
+  const nonUse = factsOf(doc, (f) => f.kind === "non-use");
+  assert.equal(nonUse.length, 14);
+  for (const fact of nonUse) {
+    assert.equal(fact.value, "not-executable");
+    assert.ok(fact.limits.includes("prose-not-invocation"));
+  }
+  assert.ok(nonUse.some((f) => f.address.callEntryId === "50180" && f.limits.includes("source-only-not-executable")));
+  assert.ok(nonUse.some((f) => f.address.callEntryId === "50408" && f.limits.includes("handoff-not-invocation")));
+  assert.ok(doc.issues.some((issue) => issue.code === "SCOPE_NOT_EXECUTABLE"));
+  assert.equal(factsOf(doc, (f) => f.kind === "non-use" && f.value === "0").length, 0);
+});
+
+test("details.calls metadata variants: observed zero, incomplete, ambiguous, malformed, absent", () => {
+  const doc = buildSemanticFacts(controlDetailsVariants());
+  const byCall = (id) => factsOf(doc, (f) => f.kind === "callsite" && f.address.callEntryId === `call-${id}`)[0];
+  assert.deepEqual(byCall("complete").value, { count: 253, ok: 250, error: 3 });
+  assert.equal(byCall("complete").state, "observed");
+  assert.deepEqual(byCall("complete-clean").value, { count: 20, ok: 20, error: 0 });
+  assert.deepEqual(byCall("empty").value, { count: 0, ok: 0, error: 0 });
+  assert.equal(byCall("empty").state, "observed");
+  assert.equal(byCall("incomplete").state, "partial");
+  assert.ok(byCall("incomplete").limits.includes("nested-completeness-unknown"));
+  assert.equal(byCall("ambiguous").state, "partial");
+  assert.ok(byCall("ambiguous").limits.includes("nested-ambiguous"));
+  assert.equal(byCall("malformed").state, "unknown");
+  assert.equal(byCall("malformed").value, null);
+  assert.ok(byCall("malformed").limits.includes("nested-malformed"));
+  assert.equal(byCall("absent").state, "not-observed");
+  assert.equal(byCall("absent").value, null);
+  assert.ok(doc.issues.some((issue) => issue.code === "NESTED_INCOMPLETE"));
+  assert.ok(doc.issues.some((issue) => issue.code === "NESTED_AMBIGUOUS"));
+  assert.ok(doc.issues.some((issue) => issue.code === "NESTED_MALFORMED"));
+});
+
+test("keyword/error-placeholder controls: flight result unknown is never zero or success", () => {
+  const doc = buildSemanticFacts(controlErrorPlaceholderInput());
+  const signal = factsOf(doc, (f) => f.kind === "signal")[0];
+  assert.equal(signal.state, "observed");
+  assert.equal(signal.value, "contract-unavailable");
+  assert.ok(signal.limits.includes("keyword-not-classifier"));
+  const results = factsOf(doc, (f) => f.kind === "result");
+  assert.equal(results.some((f) => f.state === "observed" && f.value === "ok"), false);
+  assert.equal(results.some((f) => f.value === 0), false);
+  assert.ok(results.some((f) => f.state === "unknown" && f.value === null &&
+    f.limits.includes("error-zero-placeholder")));
+});
+
+test("manual work is explicit proxy/unknown and never inferred from session metadata", () => {
+  const explicit = buildSemanticFacts(semanticInput({
+    items: [pairItem({ signalCode: "none", resultClass: "ok" })],
+    manualWork: [
+      { role: "reviewer", proxy: "manual-joins", value: 4, method: "derived-proxy", basis: "derived" },
+      { proxy: "self-report-actions", value: 79, method: "self-report", basis: "derived" },
+      { proxy: "files-opened", value: null, method: "unknown", basis: "judgment" },
+    ],
+  }));
+  const manual = factsOf(explicit, (f) => f.kind === "manual");
+  assert.equal(manual.length, 3);
+  assert.ok(manual.some((f) => f.value === 4 && f.method === "manual-proxy-v1"));
+  assert.ok(manual.some((f) => f.value === 79 && f.limits.includes("self-report-not-primary")));
+  assert.ok(manual.some((f) => f.state === "unknown" && f.value === null &&
+    f.limits.includes("manual-external-not-derivable")));
+  const absent = buildSemanticFacts(semanticInput({ items: [], pairsPresent: false }));
+  const fallback = factsOf(absent, (f) => f.kind === "manual");
+  assert.equal(fallback.length, 1);
+  assert.equal(fallback[0].state, "unknown");
+  assert.equal(fallback[0].value, null);
+  assert.ok(absent.issues.some((issue) => issue.code === "MANUAL_EXTERNAL_UNKNOWN"));
+});
+
+test("policy/validation rejects raw/forged/extra/path/canary inputs without echo and drops raw fields", () => {
+  const CANARY = "CANARY_SEMANTIC_SECRET_7f2a";
+  const PATH = "/Users/example/private/secret.txt";
+  const assertRejected = (input, code, forbidden = CANARY) => {
+    const result = validateSemanticInput(input);
+    assert.equal(result.ok, false);
+    assert.ok(result.findings.length > 0);
+    assert.ok(result.findings.every((finding) => typeof finding.code === "string"));
+    assert.equal(JSON.stringify(result.findings).includes(forbidden), false);
+    assert.throws(() => buildSemanticFacts(input), (error) => {
+      assert.ok(error instanceof SemanticInputError);
+      assert.equal(error.message.includes(forbidden), false);
+      assert.equal(JSON.stringify(error.findings).includes(forbidden), false);
+      return true;
+    });
+  };
+  const valid = semanticInput({ items: [pairItem()] });
+  assertRejected({ ...valid, extra: CANARY }, "INVALID_SEMANTIC_INPUT");
+  assertRejected({ ...valid, source: { ...valid.source, extra: CANARY } }, "INVALID_SEMANTIC_INPUT");
+  assertRejected({
+    ...valid,
+    pairs: { ...valid.pairs, items: [{ ...valid.pairs.items[0], reasoning: CANARY }] },
+  }, "INVALID_SEMANTIC_INPUT");
+  assertRejected({
+    ...valid,
+    nativeRecords: [{ kind: "result", arcId: "arc-000001", loopId: "loop-000001",
+      turnId: "turn-000001", runId: "run-000001", extra: CANARY }],
+  }, "INVALID_SEMANTIC_INPUT");
+  assertRejected({
+    ...valid,
+    audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", content: CANARY }] }] },
+  }, "RAW_FIELD_REJECTED");
+  assertRejected({
+    ...valid,
+    audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", note: PATH }] }] },
+  }, "RAW_FIELD_REJECTED", PATH);
+  assertRejected({
+    ...valid,
+    audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", output: CANARY }] }] },
+  }, "RAW_FIELD_REJECTED");
+  // Numeric usage.output/reasoning and ledger usages are valid producer metadata.
+  const numericUsage = semanticInput({
+    items: [pairItem()],
+    auditThreads: [{
+      id: "thread-1",
+      role: "worker",
+      entries: [{
+        id: "1",
+        kind: "pi.assistant",
+        usage: { input: 1, output: 2, cacheRead: 3, cacheWrite: 4, reasoning: 1,
+          totalTokens: 10, costTotal: 0.1, totalFromProvider: false },
+        toolCalls: [],
+      }],
+    }],
+  });
+  assert.equal(validateSemanticInput(numericUsage).ok, true);
+  const doc = buildSemanticFacts(numericUsage);
+  assert.equal(addressesText(doc).includes(CANARY), false);
+  assert.equal(addressesText(doc).includes(PATH), false);
+  assert.equal(JSON.stringify(doc).includes("CANARY"), false);
+  // Unrecognized tool name from Input A is normalized to allowlist, not echoed.
+  const rawTool = semanticInput({
+    pairsPresent: false,
+    auditThreads: [{
+      id: "thread-1", role: "worker",
+      entries: [
+        { id: "1", kind: "pi.assistant", toolCalls: [{ id: "c1", name: CANARY }] },
+        { id: "2", kind: "pi.tool-result", toolCallId: "c1", toolName: CANARY, isError: false },
+      ],
+    }],
+  });
+  const rawDoc = buildSemanticFacts(rawTool);
+  assert.equal(JSON.stringify(rawDoc).includes(CANARY), false);
+  assert.ok(factsOf(rawDoc, (f) => f.kind === "invocation")[0].subject.toolClass === "other");
+  // Forged output validation.
+  assert.equal(validateSemanticFacts({ ...doc, extra: true }).ok, false);
+  assert.equal(validateSemanticFacts({ ...doc, facts: [{ ...doc.facts[0], causality: "caused" }] }).ok, false);
+});
+
+test("scoped input boundaries: out-of-scope threads, bounds and missing audit threads", () => {
+  const outOfScope = semanticInput({
+    items: [pairItem({ threadId: "other" })],
+  });
+  const rejected = validateSemanticInput(outOfScope);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.findings[0].code, "OUT_OF_SCOPE_THREAD");
+  assert.equal(JSON.stringify(rejected.findings).includes("other"), false);
+
+  const overBound = semanticInput({
+    sourceOverrides: { scope: { threads: [{ id: "thread-1", role: "worker" }], bounds: { maxEvents: 1 } } },
+    items: genericPairs(2),
+  });
+  assert.equal(validateSemanticInput(overBound).findings[0].code, "INPUT_BOUNDS_EXCEEDED");
+
+  const missingThread = semanticInput({
+    threads: [{ id: "thread-1", role: "worker" }],
+    pairsPresent: false,
+  });
+  // audit has thread-1; add a scoped thread absent from audit to check issue.
+  const missing = structuredClone(missingThread);
+  missing.source.scope.threads.push({ id: "thread-2", role: "worker" });
+  const doc = buildSemanticFacts(missing);
+  assert.ok(doc.issues.some((issue) => issue.code === "AUDIT_THREAD_MISSING"));
+});
+
+test("determinism: repeated and reordered inputs yield identical canonical output/hash", () => {
+  const input = controlAuditPairInput();
+  const a = buildSemanticFacts(input);
+  const b = buildSemanticFacts(structuredClone(input));
+  assert.equal(sha(a), sha(b));
+  const reversed = structuredClone(input);
+  reversed.pairs.items = [...reversed.pairs.items].reverse();
+  assert.equal(sha(buildSemanticFacts(reversed)), sha(a));
+  const big = control48Input();
+  const bigA = buildSemanticFacts(big);
+  const bigB = buildSemanticFacts(structuredClone(big));
+  assert.equal(sha(bigA), sha(bigB));
+  assert.equal(sha(bigA), sha(buildSemanticFacts({
+    ...structuredClone(big),
+    pairs: { ...big.pairs, items: [...big.pairs.items].reverse() },
+  })));
+  for (const fact of bigA.facts) {
+    assert.match(fact.id, /^[a-z0-9][a-z0-9.:_-]{2,159}$/u);
+    assert.equal(fact.causality, "not-claimed");
+  }
+});
+
+test("decodeSemanticInput is safe and non-throwing on malformed values", () => {
+  for (const value of [null, undefined, 1, "x", [], {}, { schema: SEMANTIC_INPUT_SCHEMA }]) {
+    const result = decodeSemanticInput(value);
+    assert.equal(result.ok, false);
+    assert.ok(result.findings[0].code);
+  }
+  const valid = semanticInput({ items: [pairItem()] });
+  const decoded = decodeSemanticInput(valid);
+  assert.equal(decoded.ok, true);
+  assert.equal(decoded.input.source.sha256, SYNTHETIC_SHA256);
+});
