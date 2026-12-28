@@ -123,15 +123,18 @@ function assertMap(map) {
   if (typeof map !== "object" || map === null || Array.isArray(map)) {
     throw new TypeError("renderMarkdown: map must be an object");
   }
-  if (map.schema !== "arc-loop-audit.map" || map.schemaVersion !== 1) {
-    throw new TypeError("renderMarkdown: expected arc-loop-audit.map schemaVersion 1");
+  if (map.schema !== "arc-loop-audit.map" || map.schemaVersion !== 2) {
+    throw new TypeError("renderMarkdown: expected arc-loop-audit.map schemaVersion 2");
+  }
+  if (map.view !== "compact" && map.view !== "full") {
+    throw new TypeError("renderMarkdown: map.view must be compact or full");
   }
   for (const key of ["columns", "rows", "cells", "artifacts", "sessions"]) {
     if (!Array.isArray(map[key])) throw new TypeError(`renderMarkdown: map.${key} must be an array`);
   }
 }
 
-export function renderMarkdown(map) {
+function renderFullMarkdown(map) {
   assertMap(map);
   const columns = map.columns;
   const rows = map.rows;
@@ -277,7 +280,7 @@ export function renderMarkdown(map) {
 
   lines.push("## Sessions");
   lines.push("");
-  lines.push("Agent-session evidence comes only from the public pi-durable-audit ATIF v2.0 decoder; artifacts never supply it.");
+  lines.push("Agent-session evidence comes only from the single public pi-durable-audit ATIF v2.0 decoder; artifacts never supply it.");
   lines.push("");
   if (sessions.length === 0) {
     lines.push("None supplied.");
@@ -402,5 +405,426 @@ export function renderMarkdown(map) {
   );
   lines.push("- No causal, equivalence or ROI claim is made from co-occurrence, one pair or neighboring timestamps.");
   lines.push("");
+  const overlays = Array.isArray(map.overlays) ? map.overlays : [];
+  if (overlays.length > 0) {
+    lines.push(...overlaySectionLines(overlays));
+    lines.push("");
+  }
   return lines.join("\n");
+}
+
+function formatCompactValue(value) {
+  if (typeof value === "string") return escapeMarkdown(truncate(value, 60));
+  if (typeof value === "number" || typeof value === "boolean") return escapeMarkdown(String(value));
+  return escapeMarkdown(truncate(safeCanonicalJson(value), 60));
+}
+
+function compactCellText(cell, column) {
+  if (!cell) return "·";
+  if (column && column.frozen === true && cell.kind === undefined) {
+    if (typeof cell.value === "string" && cell.value.length > 0) return escapeMarkdown(cell.value);
+    return escapeMarkdown(LEGACY_SYMBOL_BY_STATE[cell.state] ?? "?");
+  }
+  if (cell.kind === "group") {
+    const stateEntries = cell.states && typeof cell.states === "object"
+      ? Object.entries(cell.states)
+      : [];
+    const parts = stateEntries
+      .filter(([, count]) => count > 0)
+      .map(([state, count]) => `${escapeMarkdown(DYNAMIC_SYMBOL_BY_STATE[state] ?? state)}${escapeMarkdown(count)}`)
+      .join(" ");
+    return `×${escapeMarkdown(cell.factCount)}${parts.length > 0 ? ` ${parts}` : ""}`;
+  }
+  const symbol = escapeMarkdown(DYNAMIC_SYMBOL_BY_STATE[cell.state] ?? "?");
+  if (cell.value === null || cell.value === undefined) return symbol;
+  return `${symbol} ${formatCompactValue(cell.value)}`;
+}
+
+function artifactsSectionLines(artifacts) {
+  const lines = ["## Artifacts", ""];
+  lines.push("Project artifacts are a separate evidence section; they are not agent sessions and do not prove command usage.");
+  lines.push("");
+  if (artifacts.length === 0) {
+    lines.push("None supplied.");
+    return lines;
+  }
+  lines.push(
+    ...table(
+      ["Id", "Kind", "State", "Basis", "Role", "Value", "Coverage", "Boundary", "Column", "Row", "Address", "Method"],
+      artifacts.map((artifact) => [
+        escapeMarkdown(artifact.id),
+        escapeMarkdown(artifact.kind),
+        escapeMarkdown(artifact.state),
+        escapeMarkdown(artifact.basis),
+        escapeMarkdown(artifact.role ?? "n/a"),
+        formatValue(artifact.value),
+        formatCoverage(artifact.coverage),
+        escapeMarkdown(truncate(artifact.boundary ?? "n/a", 160)),
+        escapeMarkdown(artifact.column ?? "n/a"),
+        escapeMarkdown(artifact.row ?? "n/a"),
+        formatAddress(artifact.address),
+        escapeMarkdown(truncate(artifact.method ?? "n/a", 160)),
+      ]),
+    ),
+  );
+  return lines;
+}
+
+function sessionsSectionLines(sessions) {
+  const lines = ["## Sessions", ""];
+  lines.push("Agent-session evidence comes only from the single public pi-durable-audit ATIF v2.0 decoder; artifacts never supply it.");
+  lines.push("");
+  if (sessions.length === 0) {
+    lines.push("None supplied.");
+    return lines;
+  }
+  lines.push(
+    ...table(
+      ["Column", "Row id", "Label", "Role", "Status", "Source", "Audit sha256", "Threads", "Metrics", "Phases", "Tasks", "Issues"],
+      sessions.map((session) => [
+        escapeMarkdown(session.column),
+        escapeMarkdown(session.rowId),
+        escapeMarkdown(session.label),
+        escapeMarkdown(session.role ?? "n/a"),
+        escapeMarkdown(session.status),
+        formatSource(session.source ?? null),
+        escapeMarkdown(session.auditSha256 ?? "n/a"),
+        escapeMarkdown(session.threadCount ?? 0),
+        escapeMarkdown(session.metricCount ?? 0),
+        escapeMarkdown(session.phaseCount ?? 0),
+        escapeMarkdown(session.taskCount ?? 0),
+        escapeMarkdown(
+          Array.isArray(session.issues) && session.issues.length > 0
+            ? session.issues.map((issue) => issue.code ?? "issue").join(", ")
+            : "none",
+        ),
+      ]),
+    ),
+  );
+  return lines;
+}
+
+function negativesSectionLines(negatives) {
+  const lines = ["## Legacy negatives", ""];
+  if (negatives.length === 0) {
+    lines.push("No frozen negatives supplied.");
+    return lines;
+  }
+  for (const negative of negatives) {
+    const flags = [];
+    if (negative.column !== undefined) flags.push(`column ${negative.column}`);
+    if (negative.kind !== undefined) flags.push(String(negative.kind));
+    lines.push(
+      `- **${escapeMarkdown(negative.id)}**` +
+        (flags.length > 0 ? ` (${escapeMarkdown(flags.join(", "))})` : "") +
+        `: ${escapeMarkdown(negative.text)}`,
+    );
+  }
+  return lines;
+}
+
+function overlayTargetText(target) {
+  if (!target) return "n/a";
+  if (target.kind === "column-coverage") {
+    return `column-coverage ${escapeMarkdown(target.column)} field ${escapeMarkdown(target.field)}`;
+  }
+  if (target.kind === "negative") return `negative ${escapeMarkdown(target.id)}`;
+  if (target.kind === "frozen-cell") {
+    return `frozen-cell ${escapeMarkdown(target.column)}/${escapeMarkdown(target.row)}`;
+  }
+  return escapeMarkdown(target.kind ?? "n/a");
+}
+
+function sourceRefText(ref) {
+  const parts = [`${escapeMarkdown(ref.repo)}@${escapeMarkdown(ref.ref)}`];
+  if (ref.path !== undefined) parts.push(escapeMarkdown(ref.path));
+  if (ref.section !== undefined) parts.push(`section ${escapeMarkdown(ref.section)}`);
+  if (ref.lines !== undefined) parts.push(`lines ${escapeMarkdown(ref.lines)}`);
+  if (ref.sha256 !== undefined) parts.push(`sha256 ${escapeMarkdown(ref.sha256)}`);
+  return parts.join(" ");
+}
+
+function overlaySectionLines(overlays) {
+  const lines = ["## Overlays", ""];
+  if (overlays.length === 0) {
+    lines.push("None supplied.");
+    return lines;
+  }
+  for (const overlay of overlays) {
+    lines.push(`### ${escapeMarkdown(overlay.id)}`);
+    lines.push("");
+    if (overlay.base && typeof overlay.base === "object") {
+      lines.push(`- base: ${escapeMarkdown(truncate(safeCanonicalJson(overlay.base), 240))}`);
+    }
+    for (const entry of overlay.entries) {
+      lines.push(`- **${escapeMarkdown(entry.id)}** target: ${overlayTargetText(entry.target)}; basis: ${escapeMarkdown(entry.basis)}`);
+      lines.push(`  - original: ${escapeMarkdown(truncate(entry.original, 600))}`);
+      lines.push(`  - correction: ${escapeMarkdown(truncate(entry.correction, 900))}`);
+      if (entry.limits !== undefined) lines.push(`  - limits: ${escapeMarkdown(truncate(entry.limits, 600))}`);
+      for (const ref of entry.sourceRefs) lines.push(`  - source: ${sourceRefText(ref)}`);
+    }
+    lines.push("");
+  }
+  return lines;
+}
+
+function summaryLines(summary) {
+  if (!summary || typeof summary !== "object") return ["- summary: n/a"];
+  const lines = [];
+  lines.push(
+    `- columns: total=${summary.columns.total}, frozen=${summary.columns.frozen}, dynamic=${summary.columns.dynamic}`,
+  );
+  lines.push(
+    `- rows: total=${summary.rows.total}, frozen=${summary.rows.frozen}, metric=${summary.rows.metric}, ` +
+      `phase=${summary.rows.phase}, task=${summary.rows.task}, ledger=${summary.rows.ledger}`,
+  );
+  lines.push(
+    `- cells: total=${summary.cells.total}, present=${summary.cells.present}, primary=${summary.cells.primary}, ` +
+      `grouped=${summary.cells.grouped}, synthesized=${summary.cells.synthesized}, missing=${summary.cells.missing}`,
+  );
+  const kinds = Object.entries(summary.facts.byKind)
+    .map(([kind, count]) => `${kind}=${count}`)
+    .join(", ");
+  lines.push(`- primary facts: total=${summary.facts.total}${kinds.length > 0 ? ` (${kinds})` : ""}`);
+  const states = Object.entries(summary.facts.states)
+    .map(([state, count]) => `${state}=${count}`)
+    .join(", ");
+  lines.push(`- primary fact states: ${states}`);
+  lines.push(
+    `- negatives=${summary.negatives}, artifacts=${summary.artifacts}, sessions=${summary.sessions}, overlays=${summary.overlays}`,
+  );
+  return lines;
+}
+
+function renderCompactMarkdown(map) {
+  assertMap(map);
+  const columns = map.columns;
+  const rows = map.rows;
+  const columnById = new Map(columns.map((column) => [column.id, column]));
+  const cellByKey = new Map();
+  for (const cell of map.cells) cellByKey.set(cellKey(cell.column, cell.row), cell);
+  const lines = [];
+  lines.push("# Arc Loop Audit Compact Comparison Map");
+  lines.push("");
+  lines.push(`- schema: ${escapeMarkdown(map.schema)} v${escapeMarkdown(map.schemaVersion)}`);
+  lines.push(`- view: ${escapeMarkdown(map.view)}`);
+  lines.push(`- content sha256: ${escapeMarkdown(map.contentSha256 ?? "n/a")}`);
+  lines.push(`- frozen sha256: ${escapeMarkdown(map.frozenSha256 ?? "n/a")}`);
+  lines.push(`- dynamic sha256: ${escapeMarkdown(map.dynamicSha256 ?? "n/a")}`);
+  lines.push(`- details sha256: ${escapeMarkdown(map.detailsSha256 ?? "n/a")}`);
+  lines.push(`- overlay sha256: ${escapeMarkdown(map.overlaySha256 ?? "n/a")}`);
+  const sourceColumn = columns.find((column) => column.frozen === true && column.source && column.source.ref);
+  if (sourceColumn) {
+    lines.push(
+      `- frozen source: ${escapeMarkdown(sourceColumn.source.ref)}` +
+        (sourceColumn.source.sha256 ? ` (sha256 ${escapeMarkdown(sourceColumn.source.sha256)})` : ""),
+    );
+  }
+  lines.push(
+    "- legend: 🟢 observed · 🟡 partial · 🔴 failed (frozen legacy) · ○ not-observed · " +
+      "— unavailable-or-not-applicable (frozen legacy, fused in published map) · ? explicit unknown primary fact · " +
+      "⛔ unavailable · ∅ not-applicable · ⚠ unsupported · · not recorded (no primary fact in this axis/column)",
+  );
+  lines.push("");
+  lines.push("## Coverage summary");
+  lines.push("");
+  lines.push(...summaryLines(map.summary));
+  lines.push("");
+  lines.push("## Compact axes");
+  lines.push("");
+  if (columns.length === 0) {
+    lines.push("No columns supplied.");
+  } else {
+    lines.push(`| Comparable axis / item | ${columns.map((column) => escapeMarkdown(column.label)).join(" | ")} |`);
+    lines.push(`| ${["---", ...columns.map(() => "---")].join(" | ")} |`);
+    let currentGroup = null;
+    for (const row of rows) {
+      if (row.group && row.group !== currentGroup) {
+        currentGroup = row.group;
+        lines.push(
+          `| **${escapeMarkdown(row.group)}** | ${columns.map((column) => escapeMarkdown(column.label)).join(" | ")} |`,
+        );
+      }
+      const rendered = columns.map((column) => {
+        const cell = cellByKey.get(cellKey(column.id, row.id));
+        return compactCellText(cell, columnById.get(column.id));
+      });
+      lines.push(`| ${escapeMarkdown(row.title)} | ${rendered.join(" | ")} |`);
+    }
+  }
+  lines.push("");
+  lines.push(
+    "`·` means no primary fact was recorded for this axis/column; it is distinct from an explicit primary " +
+      "`?` unknown (value null). Compact cells show a single primary fact's state and short value, or grouped " +
+      "counts of primary facts by state (`×N`); group cells carry no composite value, state or score.",
+  );
+  lines.push("");
+  lines.push("## Axis coverage");
+  lines.push("");
+  if (rows.length === 0) {
+    lines.push("No axes supplied.");
+  } else {
+    lines.push(
+      ...table(
+        ["Axis", "Group", "Columns with facts", "Total columns", "Primary facts"],
+        rows.map((row) => [
+          escapeMarkdown(row.title),
+          escapeMarkdown(row.group ?? "n/a"),
+          escapeMarkdown(row.coverage?.columnsWithFacts ?? 0),
+          escapeMarkdown(row.coverage?.totalColumns ?? columns.length),
+          escapeMarkdown(row.coverage?.factCount ?? 0),
+        ]),
+      ),
+    );
+  }
+  lines.push("");
+  lines.push("## Details");
+  lines.push("");
+  lines.push(
+    `Primary facts and negatives are separated from this compact summary (${map.details?.facts?.length ?? 0} primary facts). ` +
+      "Use `renderDetailsMarkdown(map, filters)` or read `map.details`; detail IDs have the form " +
+      "`d:<column>:<sourceRowId>`.",
+  );
+  lines.push("");
+  lines.push(...overlaySectionLines(Array.isArray(map.overlays) ? map.overlays : []));
+  lines.push("");
+  lines.push(...artifactsSectionLines(map.artifacts));
+  lines.push("");
+  lines.push(...sessionsSectionLines(map.sessions));
+  lines.push("");
+  lines.push(...negativesSectionLines(Array.isArray(map.negatives) ? map.negatives : []));
+  lines.push("");
+  lines.push("## Boundaries");
+  lines.push("");
+  lines.push("- No composite score; descriptive counts, producer coverage and primary states only.");
+  lines.push("- Missing/not recorded (`·`) is distinct from explicit unknown (`?`, value null) and not-applicable (`∅`).");
+  lines.push("- Unknown is never zero; explicit null/unknown values stay visible and null.");
+  lines.push("- ATIF validation and session metrics/phases come only from the public pi-durable-audit decoder; no analytics recomputation.");
+  lines.push("- Artifacts are project records, not execution evidence; cost is catalog estimate, not payment.");
+  lines.push("- Original frozen map/assessment is immutable; overlays are a separate explicit source-addressed layer.");
+  lines.push("- Details/drill-down is separate from this compact summary; every primary fact keeps its exact address.");
+  lines.push("");
+  return lines.join("\n");
+}
+
+function validateDetailsOptions(options) {
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("renderDetailsMarkdown: options must be an object");
+  }
+  const allowed = ["column", "axis", "kind", "state", "detailId"];
+  for (const key of Object.keys(options)) {
+    if (!allowed.includes(key)) throw new TypeError(`renderDetailsMarkdown: unexpected option ${key}`);
+    if (options[key] !== undefined && typeof options[key] !== "string") {
+      throw new TypeError(`renderDetailsMarkdown: option ${key} must be a string`);
+    }
+  }
+  return options;
+}
+
+export function renderDetailsMarkdown(map, options = {}) {
+  assertMap(map);
+  if (typeof map.details !== "object" || map.details === null || !Array.isArray(map.details.facts)) {
+    throw new TypeError("renderDetailsMarkdown: map.details.facts must be an array");
+  }
+  const filters = validateDetailsOptions(options);
+  const facts = map.details.facts.filter(
+    (fact) =>
+      (filters.column === undefined || fact.column === filters.column) &&
+      (filters.axis === undefined || fact.axisId === filters.axis) &&
+      (filters.kind === undefined || fact.producerFactKind === filters.kind) &&
+      (filters.state === undefined || fact.state === filters.state) &&
+      (filters.detailId === undefined || fact.detailId === filters.detailId),
+  );
+  const lines = [];
+  lines.push("# Arc Loop Audit Details Drill-Down");
+  lines.push("");
+  lines.push(`- schema: ${escapeMarkdown(map.schema)} v${escapeMarkdown(map.schemaVersion)}`);
+  lines.push(`- view: ${escapeMarkdown(map.view)}`);
+  lines.push(`- content sha256: ${escapeMarkdown(map.contentSha256 ?? "n/a")}`);
+  lines.push(`- frozen sha256: ${escapeMarkdown(map.frozenSha256 ?? "n/a")}`);
+  lines.push(`- details sha256: ${escapeMarkdown(map.detailsSha256 ?? "n/a")}`);
+  lines.push(`- overlay sha256: ${escapeMarkdown(map.overlaySha256 ?? "n/a")}`);
+  const activeFilters = Object.entries(filters)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${escapeMarkdown(value)}`);
+  lines.push(`- filters: ${activeFilters.length > 0 ? activeFilters.join(", ") : "none"}`);
+  lines.push(`- matched facts: ${facts.length} of ${map.details.facts.length}`);
+  lines.push("");
+  lines.push("## Primary facts");
+  lines.push("");
+  if (facts.length === 0) {
+    lines.push("No primary facts matched the filters.");
+  } else {
+    lines.push(
+      ...table(
+        [
+          "Detail ID",
+          "Column",
+          "Axis",
+          "Source row",
+          "Producer kind",
+          "State",
+          "Basis",
+          "Role",
+          "Value",
+          "Coverage",
+          "Boundary",
+          "Address",
+          "Method",
+          "Source",
+        ],
+        facts.map((fact) => [
+          escapeMarkdown(fact.detailId),
+          escapeMarkdown(fact.column),
+          escapeMarkdown(fact.axisId),
+          escapeMarkdown(fact.sourceRowId),
+          escapeMarkdown(fact.producerFactKind),
+          escapeMarkdown(fact.state),
+          escapeMarkdown(fact.basis),
+          escapeMarkdown(fact.role ?? "n/a"),
+          formatValue(fact.value),
+          formatCoverage(fact.coverage),
+          escapeMarkdown(truncate(fact.boundary ?? "n/a", 160)),
+          formatAddress(fact.address),
+          escapeMarkdown(truncate(fact.method ?? "n/a", 160)),
+          escapeMarkdown(fact.source ?? "n/a"),
+        ]),
+      ),
+    );
+  }
+  lines.push("");
+  const negatives = Array.isArray(map.details.negatives)
+    ? map.details.negatives
+    : Array.isArray(map.negatives)
+      ? map.negatives
+      : [];
+  lines.push(...negativesSectionLines(negatives));
+  lines.push("");
+  lines.push(...artifactsSectionLines(Array.isArray(map.details.artifacts) ? map.details.artifacts : map.artifacts));
+  lines.push("");
+  lines.push(...sessionsSectionLines(Array.isArray(map.details.sessions) ? map.details.sessions : map.sessions));
+  lines.push("");
+  lines.push(...overlaySectionLines(Array.isArray(map.overlays) ? map.overlays : []));
+  lines.push("");
+  lines.push("## Boundaries");
+  lines.push("");
+  lines.push("- Every primary fact and negative is reachable here with its exact detail ID, source row and address.");
+  lines.push("- Unknown stays null/unknown and is never converted to zero; missing is not recorded.");
+  lines.push("- Overlay corrections are separate source-addressed annotations; original frozen data remains immutable.");
+  lines.push("");
+  return lines.join("\n");
+}
+
+export function renderMarkdown(map, options = {}) {
+  assertMap(map);
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("renderMarkdown: options must be an object");
+  }
+  for (const key of Object.keys(options)) {
+    if (key !== "view") throw new TypeError("renderMarkdown: unexpected option");
+  }
+  if (options.view !== undefined && options.view !== map.view) {
+    throw new TypeError("renderMarkdown: view option must match map.view");
+  }
+  return map.view === "full" ? renderFullMarkdown(map) : renderCompactMarkdown(map);
 }

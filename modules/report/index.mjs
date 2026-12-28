@@ -16,12 +16,13 @@ import {
   decodeAtifAuditDocument,
 } from "pi-durable-audit/schema";
 import { defaultFrozenInput, FROZEN_SOURCE, LEGACY_STATES } from "./frozen.mjs";
-import { renderMarkdown } from "./render.mjs";
+import { renderMarkdown, renderDetailsMarkdown } from "./render.mjs";
 import { metricBoundary } from "./metrics.mjs";
 
 export {
   canonicalJson,
   renderMarkdown,
+  renderDetailsMarkdown,
   defaultFrozenInput,
   FROZEN_SOURCE,
 };
@@ -42,7 +43,14 @@ export const SCHEMA = Object.freeze({
   reportInput: "arc-loop-audit.report-input",
   reportInputVersion: 2,
   map: "arc-loop-audit.map",
-  mapVersion: 1,
+  mapVersion: 2,
+  overlay: "arc-loop-audit.overlay",
+  overlayVersion: 1,
+});
+
+export const OVERLAY_SCHEMA = Object.freeze({
+  schema: SCHEMA.overlay,
+  schemaVersion: SCHEMA.overlayVersion,
 });
 
 export class ReportInputError extends Error {
@@ -427,6 +435,49 @@ function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = fals
   }
 }
 
+function privacyOriginalViolation(value) {
+  if (typeof value !== "string") return false;
+  const { candidates, unresolved } = decodePercentCandidates(value);
+  if (unresolved) return true;
+  for (const text of candidates) {
+    if (hasUnsafeChars(text)) return true;
+    if (hasLocalPath(text)) return true;
+    for (const pattern of PRIVACY_CREDENTIAL_PATTERNS) {
+      if (pattern.test(text)) return true;
+    }
+  }
+  return false;
+}
+
+function overlayPrivacyWalk(value, path, depth, skipOriginalValue = false) {
+  if (depth > 24) privacyViolation("overlay-depth", path);
+  if (typeof value === "string") {
+    if (skipOriginalValue) return;
+    if (privacyStringViolation(value)) privacyViolation("overlay-string", path);
+    return;
+  }
+  if (value === null || typeof value === "number" || typeof value === "boolean") return;
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      overlayPrivacyWalk(value[index], `${path}[${index}]`, depth + 1, false);
+    }
+    return;
+  }
+  if (!isObject(value)) privacyViolation("overlay-value", path);
+  const keys = Object.keys(value);
+  for (let index = 0; index < keys.length; index += 1) {
+    const key = keys[index];
+    if (privacyStringViolation(key)) privacyViolation("overlay-key", `${path}[field ${index}]`);
+    if (key === "original") {
+      if (privacyOriginalViolation(value[key])) {
+        privacyViolation("overlay-original", `${path}[field ${index}]`);
+      }
+      continue;
+    }
+    overlayPrivacyWalk(value[key], `${path}[field ${index}]`, depth + 1, false);
+  }
+}
+
 function parseAtifRecords(atif) {
   if (Array.isArray(atif)) return atif;
   let text = atif;
@@ -501,13 +552,42 @@ function precheckValue(value, path, depth, skipKeys) {
   fail("INVALID_INPUT", `${path}: unsupported JSON value`);
 }
 
+function precheckOverlayTree(value, path, depth = 0) {
+  if (depth > 24) fail("INPUT_TOO_LARGE", `${path}: nested value is too deep`);
+  if (value === null || typeof value === "boolean") return;
+  if (typeof value === "string") return precheckString(value, path);
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) fail("INVALID_INPUT", `${path}: non-finite number`);
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > 512) fail("INPUT_TOO_LARGE", `${path}: array is too long`);
+    for (let index = 0; index < value.length; index += 1) {
+      precheckOverlayTree(value[index], `${path}[${index}]`, depth + 1);
+    }
+    return;
+  }
+  if (!isObject(value)) fail("INVALID_INPUT", `${path}: unsupported JSON value`);
+  const keys = Object.keys(value);
+  if (keys.length > 256) fail("INPUT_TOO_LARGE", `${path}: object has too many fields`);
+  for (let index = 0; index < keys.length; index += 1) {
+    const key = keys[index];
+    if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
+    if (hasUnsafeCharsInCandidates(key)) {
+      fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
+    }
+    precheckOverlayTree(value[key], `${path}[field ${index}]`, depth + 1);
+  }
+}
+
 function precheckReportInput(raw) {
   if (!isObject(raw)) fail("INVALID_INPUT", "input: expected object");
   if (raw.schema !== SCHEMA.reportInput) fail("INVALID_SCHEMA", "input.schema");
   if (raw.schemaVersion !== SCHEMA.reportInputVersion) {
     fail("UNSUPPORTED_SCHEMA", "input.schemaVersion: unsupported schema version");
   }
-  precheckKeys(raw, "input", new Set(["sessions"]));
+  precheckKeys(raw, "input", new Set(["sessions", "overlays"]));
+  if (raw.overlays !== undefined) precheckOverlayTree(raw.overlays, "input.overlays", 0);
   if (raw.sessions !== undefined) {
     if (!Array.isArray(raw.sessions)) fail("INVALID_INPUT", "input.sessions: expected array");
     for (let index = 0; index < raw.sessions.length; index += 1) {
@@ -641,6 +721,48 @@ const SessionInputSchema = Schema.Struct({
   role: Schema.optionalKey(tokenSchema(SAFE_ROLE_TOKEN_RE, 32)),
   atif: Schema.Unknown,
 });
+const SourceRefSchema = Schema.Struct({
+  repo: textSchema(120),
+  ref: textSchema(120),
+  path: textSchema(240),
+  section: Schema.optionalKey(textSchema(120)),
+  lines: Schema.optionalKey(textSchema(64)),
+  sha256: Schema.optionalKey(Schema.String.pipe(Schema.check(Schema.isPattern(HEX64_RE)))),
+});
+const OverlayTargetSchema = Schema.Struct({
+  kind: Schema.Literals(["column-coverage", "negative", "frozen-cell"]),
+  column: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  field: Schema.optionalKey(textSchema(64)),
+  id: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  row: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+});
+const OverlayEntrySchema = Schema.Struct({
+  id: tokenSchema(SAFE_TOKEN_RE, 128),
+  target: OverlayTargetSchema,
+  original: textSchema(600),
+  correction: textSchema(900),
+  limits: Schema.optionalKey(textSchema(600)),
+  basis: BasisSchema,
+  sourceRefs: Schema.Array(SourceRefSchema).pipe(
+    Schema.check(Schema.isMinLength(1)),
+    Schema.check(Schema.isMaxLength(8)),
+  ),
+});
+const OverlayBaseSchema = Schema.Struct({
+  mapSourceRef: Schema.optionalKey(textSchema(240)),
+  mapSha256: Schema.optionalKey(Schema.String.pipe(Schema.check(Schema.isPattern(HEX64_RE)))),
+  frozenSha256: Schema.optionalKey(Schema.String.pipe(Schema.check(Schema.isPattern(HEX64_RE)))),
+});
+const OverlaySchema = Schema.Struct({
+  schema: Schema.Literal(SCHEMA.overlay),
+  schemaVersion: Schema.Literal(SCHEMA.overlayVersion),
+  id: tokenSchema(SAFE_TOKEN_RE, 128),
+  base: Schema.optionalKey(OverlayBaseSchema),
+  entries: Schema.Array(OverlayEntrySchema).pipe(
+    Schema.check(Schema.isMinLength(1)),
+    Schema.check(Schema.isMaxLength(32)),
+  ),
+});
 const ReportInputSchema = Schema.Struct({
   schema: Schema.Literal(SCHEMA.reportInput),
   schemaVersion: Schema.Literal(SCHEMA.reportInputVersion),
@@ -650,6 +772,9 @@ const ReportInputSchema = Schema.Struct({
   ),
   sessions: Schema.optionalKey(
     Schema.Array(SessionInputSchema).pipe(Schema.check(Schema.isMaxLength(32))),
+  ),
+  overlays: Schema.optionalKey(
+    Schema.Array(OverlaySchema).pipe(Schema.check(Schema.isMaxLength(8))),
   ),
 });
 
@@ -794,6 +919,131 @@ function validateArtifactSemantics(artifacts) {
   return artifacts;
 }
 
+function validateOverlays(overlays, frozen, frozenSha256) {
+  if (overlays.length === 0) return [];
+  const columnIds = new Set(frozen.columns.map((column) => column.id));
+  const negativeById = new Map((frozen.negatives ?? []).map((negative) => [negative.id, negative]));
+  const frozenCellByKey = new Map(
+    frozen.cells.map((cell) => [`${cell.column}\u0000${cell.row}`, cell]),
+  );
+  const seenOverlayIds = new Set();
+  const seenEntryIds = new Set();
+  const seenTargets = new Set();
+  const normalizedOverlays = [];
+
+  const originalForCell = (cell) => {
+    if (cell.value !== undefined) {
+      return typeof cell.value === "string" ? cell.value : safeCanonicalJson(cell.value, "frozen cell");
+    }
+    return String(cell.state);
+  };
+
+  for (let overlayIndex = 0; overlayIndex < overlays.length; overlayIndex += 1) {
+    const overlay = overlays[overlayIndex];
+    const overlayPath = `input.overlays[${overlayIndex}]`;
+    if (seenOverlayIds.has(overlay.id)) fail("DUPLICATE_OVERLAY", `${overlayPath}: duplicate id`);
+    seenOverlayIds.add(overlay.id);
+    if (overlay.base !== undefined) {
+      if (
+        overlay.base.frozenSha256 !== undefined &&
+        overlay.base.frozenSha256 !== frozenSha256
+      ) {
+        fail("INVALID_OVERLAY_BASE", `${overlayPath}.base: frozenSha256 mismatch`);
+      }
+      if (
+        overlay.base.mapSha256 !== undefined &&
+        overlay.base.mapSha256 !== FROZEN_SOURCE.sha256
+      ) {
+        fail("INVALID_OVERLAY_BASE", `${overlayPath}.base: mapSha256 mismatch`);
+      }
+    }
+    overlayPrivacyWalk(overlay, overlayPath, 0, false);
+    const entries = [...overlay.entries]
+      .sort((a, b) => compareIds(a.id, b.id))
+      .map((entry, entryIndex) => {
+        const entryPath = `${overlayPath}.entries[${entry.id}]`;
+        if (seenEntryIds.has(entry.id)) {
+          fail("DUPLICATE_OVERLAY_ENTRY", `${overlayPath}: duplicate entry id at entry ${entryIndex}`);
+        }
+        seenEntryIds.add(entry.id);
+        const target = entry.target;
+        let targetKey;
+        let allowedOriginals;
+        if (target.kind === "column-coverage") {
+          if (
+            target.column === undefined ||
+            target.field !== "coverage" ||
+            target.id !== undefined ||
+            target.row !== undefined
+          ) {
+            fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: malformed column-coverage target`);
+          }
+          if (!columnIds.has(target.column)) {
+            fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: unknown frozen column`);
+          }
+          targetKey = `column-coverage:${target.column}:coverage`;
+          allowedOriginals = [
+            ...new Set(
+              frozen.cells
+                .filter((cell) => cell.column === target.column && typeof cell.coverage === "string")
+                .map((cell) => cell.coverage),
+            ),
+          ];
+        } else if (target.kind === "negative") {
+          if (
+            target.id === undefined ||
+            target.column !== undefined ||
+            target.field !== undefined ||
+            target.row !== undefined
+          ) {
+            fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: malformed negative target`);
+          }
+          const negative = negativeById.get(target.id);
+          if (negative === undefined) {
+            fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: unknown frozen negative`);
+          }
+          targetKey = `negative:${target.id}`;
+          allowedOriginals = [negative.text];
+        } else {
+          if (
+            target.column === undefined ||
+            target.row === undefined ||
+            target.id !== undefined ||
+            target.field !== undefined
+          ) {
+            fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: malformed frozen-cell target`);
+          }
+          const cell = frozenCellByKey.get(`${target.column}\u0000${target.row}`);
+          if (cell === undefined) {
+            fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: unknown frozen cell`);
+          }
+          targetKey = `frozen-cell:${target.column}:${target.row}`;
+          allowedOriginals = [originalForCell(cell)];
+        }
+        if (seenTargets.has(targetKey)) {
+          fail("DUPLICATE_OVERLAY_TARGET", `${entryPath}.target: duplicate overlay target`);
+        }
+        seenTargets.add(targetKey);
+        if (!allowedOriginals.includes(entry.original)) {
+          fail("INVALID_OVERLAY_TARGET", `${entryPath}.original: does not match frozen target`);
+        }
+        const sourceRefs = [...entry.sourceRefs]
+          .map((ref) => ({
+            ...ref,
+            sha256: ref.sha256,
+          }))
+          .sort((a, b) => compareIds(safeCanonicalJson(a, "source ref"), safeCanonicalJson(b, "source ref")));
+        return {
+          ...entry,
+          target: { ...target },
+          sourceRefs,
+        };
+      });
+    normalizedOverlays.push({ ...overlay, entries });
+  }
+  return normalizedOverlays.sort((a, b) => compareIds(a.id, b.id));
+}
+
 /** Empty frozen base used when the caller does not supply an explicit frozen map. */
 export function emptyFrozenInput() {
   return { columns: [], rows: [], cells: [], negatives: [] };
@@ -821,7 +1071,7 @@ function metricRowTitle(scope, metric) {
   return `${metric} (thread: ${scope.threadId}, phase: ${scope.phaseId})`;
 }
 
-function buildSessionRecords(session, document, path, columnId, frozenRows, rowState) {
+function buildSessionRecords(session, document, path, columnId) {
   const audit = document.audit;
   const threadRole = new Map();
   for (const thread of audit.threads) threadRole.set(thread.id, thread.role);
@@ -975,37 +1225,253 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
     );
   }
 
-  const ordered = [...records.values()].sort((a, b) => compareIds(a.row, b.row));
-  for (const record of ordered) {
-    if (!rowState.rowById.has(record.row)) {
-      rowState.rowOrder += 1;
-      const row = {
-        id: record.row,
-        title: record.title,
-        group: "session facts",
-        order: rowState.rowOrder,
-      };
-      rowState.rows.push(row);
-      rowState.dynamicRows.push(row);
-      rowState.rowById.set(record.row, row);
-    }
-    record.column = columnId;
-  }
-  return ordered;
+  return [...records.values()].sort((a, b) => compareIds(a.row, b.row));
 }
 
-export function buildComparisonMap(input) {
+function metricUnit(metric) {
+  if (typeof metric !== "string") return "unknown";
+  if (metric === "cost.total") return "usd-estimate";
+  if (metric === "cost.provenance" || metric === "cost.payment") return "label";
+  if (metric.startsWith("tokens.") || /^ledger\.(?:models|tools)\.totalTokens$/u.test(metric)) {
+    return "tokens";
+  }
+  if (metric.startsWith("time.") && metric.endsWith("Ms")) return "ms";
+  if (metric === "tasks.byStatus") return "count-by-status";
+  if (metric === "ledger.present") return "boolean";
+  if (
+    metric.endsWith("Count") ||
+    metric.startsWith("entries.") ||
+    metric.startsWith("toolCalls.") ||
+    metric.startsWith("toolResults.") ||
+    metric.startsWith("toolPairs.") ||
+    metric.startsWith("nested.") ||
+    metric.startsWith("tasks.") ||
+    metric.startsWith("usage.") ||
+    metric.startsWith("ledger.")
+  ) {
+    return "count";
+  }
+  return metric;
+}
+
+function taskToken(value) {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "boolean" || typeof value === "number") return String(value);
+  if (typeof value === "string") return value;
+  return safeCanonicalJson(value, "task type");
+}
+
+function dynamicAxisForRecord(record) {
+  const role = record.role ?? "all";
+  if (record.producerFactKind === "metric") {
+    const scopeType = record.scope?.type ?? "unknown";
+    const metric = record.metric;
+    const unit = metricUnit(metric);
+    const baseId = `axis:metric:${scopeType}:${metric}:${unit}:${role}`;
+    return {
+      baseId,
+      title: `${metric} · scope=${scopeType} · role=${role} · unit=${unit}`,
+      group: "metric axes",
+      sortKey: `0:${scopeType === "total" ? "0" : scopeType === "thread" ? "1" : "2"}:${metric}:${role}:${unit}`,
+      axis: { kind: "metric", metric, unit, scope: scopeType, role },
+    };
+  }
+  if (record.producerFactKind === "phase") {
+    const method = typeof record.method === "string" ? record.method : "unknown";
+    const baseId = `axis:phase:${role}:${method}`;
+    return {
+      baseId,
+      title: `phase boundary · role=${role} · method=${method}`,
+      group: "phase axes",
+      sortKey: `1:${role}:${method}`,
+      axis: { kind: "phase", role, method },
+    };
+  }
+  if (record.producerFactKind === "task") {
+    const task = isObject(record.value) ? record.value : {};
+    const status = task.status === undefined ? null : task.status;
+    const background = task.background === undefined ? null : task.background;
+    const abortRequested = task.abortRequested === undefined ? null : task.abortRequested;
+    const statusToken = taskToken(status);
+    const backgroundToken = taskToken(background);
+    const abortToken = taskToken(abortRequested);
+    const baseId =
+      `axis:task:${role}:status=${statusToken}:background=${backgroundToken}` +
+      `:abortRequested=${abortToken}`;
+    return {
+      baseId,
+      title:
+        `task · role=${role} · status=${statusToken} · background=${backgroundToken} · ` +
+        `abortRequested=${abortToken}`,
+      group: "task types",
+      sortKey: `2:${role}:${statusToken}:${backgroundToken}:${abortToken}`,
+      axis: { kind: "task", role, taskType: { status, background, abortRequested } },
+    };
+  }
+  const baseId = `axis:ledger:${role}`;
+  return {
+    baseId,
+    title: `ledger · role=${role}`,
+    group: "ledger axes",
+    sortKey: `3:${role}`,
+    axis: { kind: "ledger", role },
+  };
+}
+
+function countValues(values) {
+  const counts = new Map();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return counts;
+}
+
+function detailsFromFrozenCell(cell) {
+  const fact = {
+    detailId: `d:${cell.column}:${cell.row}`,
+    column: cell.column,
+    axisId: cell.row,
+    sourceRowId: cell.row,
+    producerFactKind: "frozen",
+    state: cell.state,
+    basis: cell.basis,
+    value: cell.value === undefined ? null : cloneValue(cell.value),
+    coverage: cell.coverage === undefined ? null : cloneValue(cell.coverage),
+    boundary: null,
+    address: cloneValue(cell.address),
+    method: cell.method === undefined ? null : cell.method,
+    role: cell.role ?? "all",
+    source: cell.address?.sourceKind ?? "frozen",
+  };
+  return fact;
+}
+
+function detailsFromRecord(record, columnId, axisId) {
+  const fact = {
+    detailId: `d:${columnId}:${record.row}`,
+    column: columnId,
+    axisId,
+    sourceRowId: record.row,
+    producerFactKind:
+      record.producerFactKind ?? (record.source === "artifact" ? "artifact" : "fact"),
+    state: record.state,
+    basis: record.basis,
+    value: record.value === undefined ? null : cloneValue(record.value),
+    coverage: record.coverage === undefined ? null : cloneValue(record.coverage),
+    boundary: record.boundary === undefined ? null : record.boundary,
+    address: cloneValue(record.address),
+    method: record.method === undefined ? null : record.method,
+    role: record.role ?? "all",
+    source: record.source ?? "unknown",
+  };
+  if (record.metric !== undefined) fact.metric = record.metric;
+  if (record.scope !== undefined) fact.scope = cloneValue(record.scope);
+  if (record.artifactId !== undefined) fact.artifactId = record.artifactId;
+  return fact;
+}
+
+function buildSummary({
+  view,
+  columns,
+  rows,
+  cells,
+  details,
+  artifacts,
+  sessions,
+  negatives,
+  overlays,
+  frozenRowIds,
+}) {
+  const stateOrder = [...new Set([...STATE, ...LEGACY_STATES])];
+  const factStateCounts = new Map(stateOrder.map((state) => [state, 0]));
+  for (const fact of details.facts) {
+    factStateCounts.set(fact.state, (factStateCounts.get(fact.state) ?? 0) + 1);
+  }
+  const factKinds = new Map();
+  for (const fact of details.facts) {
+    factKinds.set(fact.producerFactKind, (factKinds.get(fact.producerFactKind) ?? 0) + 1);
+  }
+  const rowKinds = new Map([
+    ["frozen", 0],
+    ["metric", 0],
+    ["phase", 0],
+    ["task", 0],
+    ["ledger", 0],
+  ]);
+  for (const row of rows) {
+    let kind = row.axis?.kind;
+    if (kind === undefined) {
+      if (frozenRowIds.has(row.id)) kind = "frozen";
+      else if (row.id.startsWith("fact:")) kind = "metric";
+      else if (row.id.startsWith("phase:")) kind = "phase";
+      else if (row.id.startsWith("task:")) kind = "task";
+      else if (row.id.startsWith("ledger:")) kind = "ledger";
+      else kind = "frozen";
+    }
+    rowKinds.set(kind, (rowKinds.get(kind) ?? 0) + 1);
+  }
+  const frozenColumnCount = columns.filter((column) => column.frozen === true).length;
+  const synthesizedCells = cells.filter((cell) => cell.synthesized === true).length;
+  const groupedCells = cells.filter((cell) => cell.kind === "group").length;
+  return {
+    view,
+    columns: {
+      total: columns.length,
+      frozen: frozenColumnCount,
+      dynamic: columns.length - frozenColumnCount,
+    },
+    rows: {
+      total: rows.length,
+      frozen: rowKinds.get("frozen") ?? 0,
+      metric: rowKinds.get("metric") ?? 0,
+      phase: rowKinds.get("phase") ?? 0,
+      task: rowKinds.get("task") ?? 0,
+      ledger: rowKinds.get("ledger") ?? 0,
+    },
+    cells: {
+      total: rows.length * columns.length,
+      present: cells.length,
+      primary: cells.length - synthesizedCells - groupedCells,
+      grouped: groupedCells,
+      synthesized: synthesizedCells,
+      missing: rows.length * columns.length - cells.length,
+    },
+    facts: {
+      total: details.facts.length,
+      byKind: Object.fromEntries([...factKinds.entries()].sort(([a], [b]) => compareIds(a, b))),
+      states: Object.fromEntries(
+        stateOrder.map((state) => [state, factStateCounts.get(state) ?? 0]),
+      ),
+    },
+    negatives: negatives.length,
+    artifacts: artifacts.length,
+    sessions: sessions.length,
+    overlays: overlays.length,
+  };
+}
+
+export function buildComparisonMap(input, options = {}) {
+  if (!isObject(options)) fail("INVALID_INPUT", "options: expected object");
+  for (const key of Object.keys(options)) {
+    if (key !== "view") fail("INVALID_INPUT", "options: unexpected field");
+  }
+  const view = options.view === undefined ? "compact" : options.view;
+  if (view !== "compact" && view !== "full") {
+    fail("INVALID_INPUT", "options.view: expected compact or full");
+  }
+
   precheckReportInput(input);
   const decodedInput = decodeWithSchema(ReportInputSchema, input, "input");
   const frozen = decodedInput.frozen === undefined
     ? validateFrozenSemantics(emptyFrozenInput())
     : validateFrozenSemantics(decodedInput.frozen);
+  const frozenSha256 = sha256Hex(safeCanonicalJson(frozen, "frozen"));
   const frozenColumns = frozen.columns;
   const frozenRows = frozen.rows;
   const frozenCells = frozen.cells;
   const negatives = frozen.negatives ?? [];
+  const frozenRowById = new Map(frozenRows.map((row) => [row.id, row]));
   const frozenRowIds = new Set(frozenRows.map((row) => row.id));
   const artifacts = validateArtifactSemantics(decodedInput.artifacts ?? []);
+  const overlays = validateOverlays(decodedInput.overlays ?? [], frozen, frozenSha256);
 
   const sessionsInput = decodedInput.sessions ?? [];
   const usedColumns = new Set(frozenColumns.map((column) => column.id));
@@ -1036,16 +1502,10 @@ export function buildComparisonMap(input) {
     frozenRows.length,
     ...frozenRows.map((row) => (Number.isInteger(row.order) ? row.order : 0)),
   );
-  const rowState = {
-    rows: [...frozenRows],
-    dynamicRows: [],
-    rowById: new Map(frozenRows.map((row) => [row.id, row])),
-    rowOrder: frozenMaxRowOrder,
-  };
 
   const dynamicColumns = [];
-  const dynamicCellsByColumn = new Map();
   const sessions = [];
+  const primaryByColumn = new Map();
   for (let index = 0; index < preparedSessions.length; index += 1) {
     const session = preparedSessions[index];
     const { document } = session;
@@ -1062,21 +1522,13 @@ export function buildComparisonMap(input) {
       status: audit.status,
       source: { kind: "atif", ref: session.rowId, sha256: auditSha256 },
     });
-
     const ordered = buildSessionRecords(
       session,
       document,
       `input.sessions[${index}]`,
       columnId,
-      frozenRows,
-      rowState,
     );
-    const cellsForColumn = new Map();
-    for (const record of ordered) {
-      const { title, ...cell } = record;
-      cellsForColumn.set(cell.row, { column: columnId, synthesized: false, ...cell });
-    }
-    dynamicCellsByColumn.set(columnId, cellsForColumn);
+    primaryByColumn.set(columnId, ordered);
     sessions.push({
       rowId: session.rowId,
       label: session.label,
@@ -1113,19 +1565,19 @@ export function buildComparisonMap(input) {
     if (
       artifact.column === undefined ||
       artifact.row === undefined ||
-      !dynamicCellsByColumn.has(artifact.column) ||
+      !primaryByColumn.has(artifact.column) ||
       !frozenRowIds.has(artifact.row)
     ) {
       continue;
     }
-    const cellsForColumn = dynamicCellsByColumn.get(artifact.column);
-    if (cellsForColumn.has(artifact.row)) {
+    const records = primaryByColumn.get(artifact.column);
+    if (records.some((record) => record.row === artifact.row)) {
       fail("DUPLICATE_CELL", "artifact binding conflicts with an existing cell");
     }
     const state = artifact.state;
-    cellsForColumn.set(artifact.row, {
-      column: artifact.column,
+    records.push({
       row: artifact.row,
+      title: frozenRowById.get(artifact.row)?.title ?? artifact.row,
       state,
       basis: artifact.basis,
       value: ["observed", "partial"].includes(state)
@@ -1141,56 +1593,290 @@ export function buildComparisonMap(input) {
       role: artifact.role ?? "all",
       source: "artifact",
       artifactId: artifact.id,
-      synthesized: false,
+      producerFactKind: "artifact",
     });
   }
 
-  const dynamicCells = [];
-  for (let index = 0; index < preparedSessions.length; index += 1) {
-    const session = preparedSessions[index];
-    const cellsForColumn = dynamicCellsByColumn.get(session.columnId);
-    const defaultState = session.document.audit.status === "unsupported" ? "unsupported" : "unknown";
-    for (const row of rowState.rows) {
-      let cell = cellsForColumn.get(row.id);
-      if (!cell) {
-        cell = {
-          column: session.columnId,
-          row: row.id,
-          state: defaultState,
-          basis: "judgment",
-          value: null,
-          coverage: null,
-          boundary: defaultState === "unsupported"
-            ? "audit status unsupported; no measurements"
-            : "no evidence supplied; unknown is not zero or success",
-          address: {
-            sourceKind: "report",
-            sourceId: session.columnId,
-            rowId: row.id,
-            field: `row:${row.id}`,
-          },
-          method: defaultState === "unsupported"
-            ? "synthesized: audit status unsupported"
-            : "synthesized: no evidence supplied by report input",
-          role: session.role ?? "all",
-          source: "synthesized",
-          synthesized: true,
-        };
-        cellsForColumn.set(row.id, cell);
+  const allColumns = [...frozenColumns, ...dynamicColumns];
+  const detailsFacts = frozenCells.map((cell) => detailsFromFrozenCell(cell));
+  const recordAxisId = new Map();
+  const axisBuckets = new Map();
+  const usedAxisIds = new Set(frozenRowIds);
+  const axisIdByBase = new Map();
+  const allocateAxisId = (baseId) => {
+    if (axisIdByBase.has(baseId)) return axisIdByBase.get(baseId);
+    let candidate = baseId;
+    let suffix = 2;
+    while (usedAxisIds.has(candidate)) {
+      candidate = `${baseId}:${suffix}`;
+      suffix += 1;
+    }
+    usedAxisIds.add(candidate);
+    axisIdByBase.set(baseId, candidate);
+    return candidate;
+  };
+
+  for (const session of preparedSessions) {
+    const columnId = session.columnId;
+    for (const record of primaryByColumn.get(columnId)) {
+      if (record.source === "artifact") {
+        const axisId = record.row;
+        recordAxisId.set(record, axisId);
+        detailsFacts.push(detailsFromRecord(record, columnId, axisId));
+        continue;
       }
-      dynamicCells.push(cell);
+      const descriptor = dynamicAxisForRecord(record);
+      const axisId = allocateAxisId(descriptor.baseId);
+      recordAxisId.set(record, axisId);
+      let bucket = axisBuckets.get(axisId);
+      if (bucket === undefined) {
+        bucket = {
+          axisId,
+          title: descriptor.title,
+          group: descriptor.group,
+          axis: descriptor.axis,
+          sortKey: descriptor.sortKey,
+          byColumn: new Map(),
+        };
+        axisBuckets.set(axisId, bucket);
+      }
+      const list = bucket.byColumn.get(columnId) ?? [];
+      list.push(record);
+      bucket.byColumn.set(columnId, list);
+      detailsFacts.push(detailsFromRecord(record, columnId, axisId));
     }
   }
+  detailsFacts.sort((a, b) => compareIds(a.detailId, b.detailId));
+  const details = {
+    facts: detailsFacts,
+    negatives: cloneValue(negatives),
+    artifacts: cloneValue(artifacts),
+    sessions: cloneValue(sessions),
+  };
 
-  const frozenSha256 = sha256Hex(safeCanonicalJson(frozen, "frozen"));
+  let rows;
+  let cells;
+  if (view === "full") {
+    const rowState = {
+      rows: [...frozenRows],
+      dynamicRows: [],
+      rowById: new Map(frozenRows.map((row) => [row.id, row])),
+      rowOrder: frozenMaxRowOrder,
+    };
+    const cellsByColumnMap = new Map();
+    for (const session of preparedSessions) {
+      const columnId = session.columnId;
+      const cellsForColumn = new Map();
+      for (const record of primaryByColumn.get(columnId)) {
+        if (record.source !== "artifact") {
+          const { title, ...cell } = record;
+          cellsForColumn.set(cell.row, { column: columnId, synthesized: false, ...cell });
+        } else {
+          const { title, producerFactKind, ...cell } = record;
+          cellsForColumn.set(cell.row, { column: columnId, synthesized: false, ...cell });
+        }
+      }
+      cellsByColumnMap.set(columnId, cellsForColumn);
+      for (const record of primaryByColumn.get(columnId)) {
+        if (record.source === "artifact") continue;
+        if (!rowState.rowById.has(record.row)) {
+          rowState.rowOrder += 1;
+          const row = {
+            id: record.row,
+            title: record.title,
+            group: "session facts",
+            order: rowState.rowOrder,
+          };
+          rowState.rows.push(row);
+          rowState.dynamicRows.push(row);
+          rowState.rowById.set(record.row, row);
+        }
+      }
+    }
+    const dynamicCells = [];
+    for (const session of preparedSessions) {
+      const cellsForColumn = cellsByColumnMap.get(session.columnId);
+      const defaultState = session.document.audit.status === "unsupported" ? "unsupported" : "unknown";
+      for (const row of rowState.rows) {
+        let cell = cellsForColumn.get(row.id);
+        if (!cell) {
+          cell = {
+            column: session.columnId,
+            row: row.id,
+            state: defaultState,
+            basis: "judgment",
+            value: null,
+            coverage: null,
+            boundary: defaultState === "unsupported"
+              ? "audit status unsupported; no measurements"
+              : "no evidence supplied; unknown is not zero or success",
+            address: {
+              sourceKind: "report",
+              sourceId: session.columnId,
+              rowId: row.id,
+              field: `row:${row.id}`,
+            },
+            method: defaultState === "unsupported"
+              ? "synthesized: audit status unsupported"
+              : "synthesized: no evidence supplied by report input",
+            role: session.role ?? "all",
+            source: "synthesized",
+            synthesized: true,
+          };
+          cellsForColumn.set(row.id, cell);
+        }
+        dynamicCells.push(cell);
+      }
+    }
+    rows = [...frozenRows, ...rowState.dynamicRows];
+    cells = [...frozenCells, ...dynamicCells];
+  } else {
+    const frozenCompactRows = frozenRows.map((row) => ({
+      ...cloneValue(row),
+      axis: { kind: "frozen", frozenRowId: row.id },
+    }));
+    const dynamicAxisRows = [...axisBuckets.values()]
+      .sort((a, b) => compareIds(a.sortKey, b.sortKey))
+      .map((bucket, index) => ({
+        id: bucket.axisId,
+        title: bucket.title,
+        group: bucket.group,
+        order: frozenMaxRowOrder + index + 1,
+        axis: bucket.axis,
+      }));
+    const compactRows = [...frozenCompactRows, ...dynamicAxisRows];
+    const dynamicCells = [];
+    for (const bucket of [...axisBuckets.values()].sort((a, b) => compareIds(a.sortKey, b.sortKey))) {
+      for (const column of dynamicColumns) {
+        const records = bucket.byColumn.get(column.id);
+        if (records === undefined) continue;
+        if (records.length === 1) {
+          const record = records[0];
+          const detailId = `d:${column.id}:${record.row}`;
+          const cell = {
+            column: column.id,
+            row: bucket.axisId,
+            kind: "fact",
+            synthesized: false,
+            state: record.state,
+            basis: record.basis,
+            value: record.value === undefined ? null : cloneValue(record.value),
+            coverage: record.coverage === undefined ? null : cloneValue(record.coverage),
+            boundary: record.boundary ?? null,
+            address: cloneValue(record.address),
+            method: record.method ?? null,
+            role: record.role ?? "all",
+            source: record.source,
+            producerFactKind: record.producerFactKind ?? "fact",
+            detailId,
+            sourceRowId: record.row,
+          };
+          if (record.metric !== undefined) cell.metric = record.metric;
+          if (record.scope !== undefined) cell.scope = cloneValue(record.scope);
+          if (record.artifactId !== undefined) cell.artifactId = record.artifactId;
+          dynamicCells.push(cell);
+        } else {
+          const stateCounts = [...countValues(records.map((record) => record.state)).entries()].sort(
+            ([a], [b]) => compareIds(a, b),
+          );
+          const basisCounts = [...countValues(records.map((record) => record.basis)).entries()].sort(
+            ([a], [b]) => compareIds(a, b),
+          );
+          const detailIds = records
+            .map((record) => `d:${column.id}:${record.row}`)
+            .sort(compareIds);
+          dynamicCells.push({
+            column: column.id,
+            row: bucket.axisId,
+            kind: "group",
+            factCount: records.length,
+            states: Object.fromEntries(stateCounts),
+            basisCounts: Object.fromEntries(basisCounts),
+            detailIds,
+          });
+        }
+      }
+    }
+    for (const session of preparedSessions) {
+      for (const record of primaryByColumn.get(session.columnId)) {
+        if (record.source !== "artifact") continue;
+        const detailId = `d:${record.column ?? session.columnId}:${record.row}`;
+        const columnId = record.column ?? session.columnId;
+        dynamicCells.push({
+          column: columnId,
+          row: record.row,
+          kind: "fact",
+          synthesized: false,
+          state: record.state,
+          basis: record.basis,
+          value: record.value === undefined ? null : cloneValue(record.value),
+          coverage: record.coverage === undefined ? null : cloneValue(record.coverage),
+          boundary: record.boundary ?? null,
+          address: cloneValue(record.address),
+          method: record.method ?? null,
+          role: record.role ?? "all",
+          source: record.source,
+          producerFactKind: record.producerFactKind ?? "artifact",
+          detailId,
+          sourceRowId: record.row,
+          ...(record.artifactId === undefined ? {} : { artifactId: record.artifactId }),
+        });
+      }
+    }
+    const columnIndex = new Map(allColumns.map((column, index) => [column.id, index]));
+    const rowIndex = new Map(compactRows.map((row, index) => [row.id, index]));
+    dynamicCells.sort(
+      (a, b) =>
+        (columnIndex.get(a.column) ?? 0) - (columnIndex.get(b.column) ?? 0) ||
+        (rowIndex.get(a.row) ?? 0) - (rowIndex.get(b.row) ?? 0),
+    );
+    cells = [...frozenCells, ...dynamicCells];
+    const coverageByRow = new Map(
+      compactRows.map((row) => [row.id, { columns: new Set(), factCount: 0 }]),
+    );
+    for (const cell of cells) {
+      const coverage = coverageByRow.get(cell.row);
+      if (coverage === undefined) continue;
+      coverage.columns.add(cell.column);
+      coverage.factCount += cell.kind === "group" ? cell.factCount : 1;
+    }
+    rows = compactRows.map((row) => {
+      const coverage = coverageByRow.get(row.id);
+      return {
+        ...row,
+        coverage: {
+          columnsWithFacts: coverage?.columns.size ?? 0,
+          totalColumns: allColumns.length,
+          factCount: coverage?.factCount ?? 0,
+        },
+      };
+    });
+  }
+
+  const summary = buildSummary({
+    view,
+    columns: allColumns,
+    rows,
+    cells,
+    details,
+    artifacts,
+    sessions,
+    negatives,
+    overlays,
+    frozenRowIds,
+  });
+  const detailsSha256 = sha256Hex(safeCanonicalJson(details, "details"));
+  const overlaySha256 = sha256Hex(safeCanonicalJson(overlays, "overlays"));
   const dynamicSha256 = sha256Hex(
     safeCanonicalJson(
       {
+        view,
         columns: dynamicColumns,
-        rows: rowState.dynamicRows,
-        cells: dynamicCells,
+        rows,
+        cells,
         artifacts,
         sessions,
+        overlays,
       },
       "dynamic report",
     ),
@@ -1198,17 +1884,203 @@ export function buildComparisonMap(input) {
   const base = {
     schema: SCHEMA.map,
     schemaVersion: SCHEMA.mapVersion,
-    columns: [...frozenColumns, ...dynamicColumns],
-    rows: [...frozenRows, ...rowState.dynamicRows],
-    cells: [...frozenCells, ...dynamicCells],
+    view,
+    columns: allColumns,
+    rows,
+    cells,
+    details,
     artifacts,
     sessions,
     negatives,
+    overlays,
+    summary,
     frozenSha256,
     dynamicSha256,
+    detailsSha256,
+    overlaySha256,
   };
   const contentSha256 = sha256Hex(safeCanonicalJson(base, "report map"));
   return { ...base, contentSha256 };
+}
+
+const HISTORICAL_OVERLAY_DATA = Object.freeze({
+  schema: SCHEMA.overlay,
+  schemaVersion: SCHEMA.overlayVersion,
+  id: "historical-overlay-2026-12-28-v1",
+  base: {
+    mapSourceRef:
+      "VanDalkvist/arc-loop@3aad3a506d0940a78e2b352a28cde28dcf39c715:" +
+      "docs/research/2026-12-28/arc-loop-harness-map.md",
+    mapSha256: "554fa866aaae5bf1cb2dc267424eb62bb1aad31ee263c5f09bd437b5e8eec636",
+    frozenSha256: "d76d3122e2f83a40ec768a0787e4734b36ffd4665fe4a934275004b91dd1142c",
+  },
+  entries: [
+    {
+      id: "correction-48-ab-same-task-coverage",
+      target: { kind: "column-coverage", column: "48", field: "coverage" },
+      original:
+        "published cross-role assessment; memory use without confirmed experience-guide call; " +
+        "0/2 assignments published before handoff; A/B is one pair on different inputs, not ROI",
+      correction:
+        "Corrected by source-addressed overlay: the arc-48 A and B comparison is the same task and prompt " +
+        "(only the path was substituted) with equal base inputs, connections and harness; only tool availability " +
+        "differed: A had no ready package and created its own 490-line field-notes-comparison-sheet during the run, " +
+        "while B had the pre-existing 599-line field-notes-editorial. The 606.112 to 264.260 s and 85 to 46 pair " +
+        "numbers remain; the alternate task-phase boundary is 606.022 and 264.164 s with 85 and 46 pairs. " +
+        "This is one pair and not ROI or causal proof; both used generic tools, there was no manual no-tool " +
+        "control, creation and maintenance were not isolated, and the early self-report 565 and 234 s and 79 and " +
+        "43 pairs is not the timer.",
+      limits:
+        "One pair on one task; not ROI or causal proof; no manual no-tool control; creation and maintenance " +
+        "not isolated; alternate phase boundary 606.022 and 264.164 s; early self-report is not the timer.",
+      basis: "judgment",
+      sourceRefs: [
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/first-plugin-audit/issues.md",
+          section: "P1",
+          lines: "L41",
+          sha256: "eab5bb6989085aea7ec05bedffcb73112e09d5150a013f90fa466257709d527d",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/arc-48-session-comparative-audit.md",
+          section: "sections 3 and 6.3",
+          lines: "L34, L183",
+          sha256: "521cf6f6d8c77b5232a2d84a40901c2a2170f478f4854870415fc24a1891954b",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/first-plugin-audit/arc-loop-sessions.md",
+          section: "sessions summary",
+          lines: "L48, L54",
+          sha256: "c8ddc5e87fd02006132048e20819176f38a7cd89343b609e960cce53147f27b2",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/arc-48-harness-usage.json",
+          section: "comparisons.primaryAB",
+          sha256: "479baddc9a5014c1ee16ad2782f72ca6ae04ab3399256d3994362498ae9c0e1c",
+        },
+      ],
+    },
+    {
+      id: "correction-neg-48-ab-one-pair",
+      target: { kind: "negative", id: "neg-48-ab-one-pair-not-roi" },
+      original: "Время до ответа 606.112→264.260 с, 85→46 пар: один опыт, не окупаемость.",
+      correction:
+        "Уточнение: это одна и та же задача с равными базовыми входами и подключениями; различалась только " +
+        "доступность готового средства: A без готового пакета создал свой field-notes-comparison-sheet " +
+        "(490 строк) в ходе работы, B имел заранее field-notes-editorial (599 строк). Числа 606.112→264.260 с " +
+        "и 85→46 пар остаются; альтернативная граница фазы задачи 606.022→264.164 с, 85 и 46 пар. Это одна " +
+        "пара, не ROI и не причинное доказательство; оба использовали общие средства, ручного контроля без " +
+        "средств не было, создание и обслуживание отдельно не измерены; ранний самоотчёт 565 и 234 с и 79 и " +
+        "43 пары не является таймером.",
+      limits:
+        "Одна пара на одной задаче; не ROI и не причинность; ранний самоотчёт не таймер; создание и " +
+        "обслуживание не изолированы.",
+      basis: "judgment",
+      sourceRefs: [
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/arc-48-session-comparative-audit.md",
+          section: "sections 3 and 6.3",
+          lines: "L34, L183",
+          sha256: "521cf6f6d8c77b5232a2d84a40901c2a2170f478f4854870415fc24a1891954b",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/arc48-review-0.40.1.md",
+          section: "review",
+          lines: "L15",
+          sha256: "7a094ab8337220dd80c9a972200ff843301f519394973be3f62cdc3de6c4044f",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/arc48-session-check.md",
+          section: "primary correction",
+          lines: "L17",
+          sha256: "02862c0f8a7cca9bcbf60742010bc62932e8db6f52b36a34aedc0bfbbf502a02",
+        },
+      ],
+    },
+    {
+      id: "correction-first-candidate-vs-reader",
+      target: { kind: "negative", id: "neg-audit-first-candidate-missed-two" },
+      original:
+        "Первый кандидат дал 6/6, но пропустил две команды 48 (e398/e399); 11 ложных кандидатов исключены " +
+        "вручную.",
+      correction:
+        "Уточнение: независимый свежий неавторский читатель ответил на 6 из 6 фиксированных вопросов по " +
+        "замороженному B с адресами и границами (A дал 4 из 6 полных; один последовательный читатель, не " +
+        "причинная оценка скорости). Первый нативный замороженный кандидат 947c0ef получил 2 PASS и 4 FAIL " +
+        "по ISC (PASS ISC-5 и ISC-6, FAIL ISC-1..4) и пропустил два реальных места команд 48: e398=30023→30025 " +
+        "(tools list --json; активные строки, но CONTRACT_UNAVAILABLE) и e399=31220→31222 (vision show --json). " +
+        "Одиннадцать ложных литеральных regex-кандидатов исключены. Исправленный финальный кандидат 3f4addd " +
+        "получил 6 PASS из 6 в отдельном финальном Run (не второй слепой читатель). 24 из 24 адресных пар " +
+        "совпали с raw, несмотря на два пропуска.",
+      limits:
+        "Две разные шкалы: ясность чтения (6 из 6 у независимого читателя) и полнота нативного кандидата " +
+        "(2 PASS и 4 FAIL); не смешивать; финальный Run не является вторым слепым читателем.",
+      basis: "judgment",
+      sourceRefs: [
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/audit-method-arc/first-candidate-check.md",
+          section: "first frozen candidate result",
+          lines: "L20",
+          sha256: "e453634f9b8eb09960296bc2bcd542a56ee0a9445eaf1b0f743d6eaacc0a2584",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/audit-method-arc/final-candidate-check.md",
+          section: "final candidate result",
+          lines: "L5, L13",
+          sha256: "026c004089878db9b0c208c6ab31f778c43cd92a764c431c2dba0374c680965e",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/first-plugin-audit/issues.md",
+          section: "P1",
+          lines: "L41",
+          sha256: "eab5bb6989085aea7ec05bedffcb73112e09d5150a013f90fa466257709d527d",
+        },
+        {
+          repo: "VanDalkvist/arc-loop",
+          ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+          path: "docs/research/2026-12-28/audit-method-arc/questions.md",
+          section: "reader questions",
+          sha256: "7a6348a23b4b7bc6cbe6de3989b0204f41abe099974a5912959698113924c22e",
+        },
+      ],
+    },
+  ],
+});
+
+export const HISTORICAL_OVERLAY_SOURCE = Object.freeze({
+  overlayId: HISTORICAL_OVERLAY_DATA.id,
+  primarySource: Object.freeze({
+    repo: "VanDalkvist/arc-loop",
+    ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+  }),
+  mapSourceRef: HISTORICAL_OVERLAY_DATA.base.mapSourceRef,
+  mapSha256: HISTORICAL_OVERLAY_DATA.base.mapSha256,
+  frozenSha256: HISTORICAL_OVERLAY_DATA.base.frozenSha256,
+  verification: "arc-000008/loop-000002/turn-000001/run-000001",
+});
+
+export function defaultHistoricalOverlay() {
+  return cloneValue(HISTORICAL_OVERLAY_DATA);
 }
 
 export function renderReport(input) {

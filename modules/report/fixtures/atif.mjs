@@ -302,6 +302,58 @@ export function positiveAtifNdjsonWithNullReasoning() {
   );
 }
 
+export function positiveAtifRecordsWithRepeatedAxes() {
+  const records = positiveAtifRecords();
+  const threadExt = records[1].trajectory.extensions[NS];
+  threadExt.phases.push({
+    id: "phase-2",
+    sequence: 2,
+    inputEntryId: "e4",
+    startEntryId: "e4",
+    endEntryId: "e5",
+    endStatus: "final-stop",
+    startTimestamp: 1400,
+    endTimestamp: 1500,
+    durationMs: 100,
+    completeness: "complete",
+    method: "input-to-first-final-stop-v1",
+    basis: "derived",
+  });
+  threadExt.tasks.push(
+    {
+      id: "task-2",
+      status: "completed",
+      startedAt: 1400,
+      endedAt: 1500,
+      abortRequested: false,
+      background: false,
+    },
+    {
+      id: "task-3",
+      status: "unknown",
+      startedAt: null,
+      endedAt: null,
+      abortRequested: null,
+      background: null,
+    },
+  );
+  return records;
+}
+
+export function positiveAtifRecordsWithManyTasks(count = 60) {
+  const records = positiveAtifRecords();
+  const threadExt = records[1].trajectory.extensions[NS];
+  threadExt.tasks = Array.from({ length: count }, (_, index) => ({
+    id: `task-${index + 1}`,
+    status: "completed",
+    startedAt: 1000 + index,
+    endedAt: 1050 + index,
+    abortRequested: false,
+    background: false,
+  }));
+  return records;
+}
+
 export const NEGATIVE_ATIF_CANARY = "CANARY_ATIF_NEGATIVE_001";
 
 export function negativeAtifNdjson() {

@@ -8,7 +8,11 @@ import {
 import {
   buildComparisonMap,
   renderMarkdown,
+  renderDetailsMarkdown,
   renderReport,
+  defaultHistoricalOverlay,
+  HISTORICAL_OVERLAY_SOURCE,
+  OVERLAY_SCHEMA,
   canonicalJson,
   sha256Hex,
   defaultFrozenInput,
@@ -25,16 +29,20 @@ import {
   NEGATIVE_ATIF_CANARY,
   positiveWithContentCanaryNdjson,
   positiveAtifRecordsWithNullReasoning,
+  positiveAtifRecordsWithRepeatedAxes,
+  positiveAtifRecordsWithManyTasks,
 } from "./fixtures/atif.mjs";
 
 const FROZEN_SHA256 =
   "d76d3122e2f83a40ec768a0787e4734b36ffd4665fe4a934275004b91dd1142c";
 const BASE_CONTENT_SHA256 =
-  "7be1aa66272136c626efe715086210ec125ec54cc6c3ac96a578d47dcabe09cc";
+  "bd32505241200d8fd318fddb215293fe05cba87a06195c36d8ffef42184b6550";
 const EMPTY_FROZEN_SHA256 =
   "f17180ae132c1830dc69690527a38c4a975fc0c033ad44f6de017db0f0cc61e3";
 const EMPTY_CONTENT_SHA256 =
-  "57dfb6734ddf91f52a1fd2be5615c91748ccdd8279db4d947bb32f548d4b46f0";
+  "60dd5d86938cb24a2236e92bf7ad1a2aa2d517dd6747a7e469780ba20d0d8029";
+const EMPTY_OVERLAY_SHA256 =
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945";
 const NS = ATIF_AUDIT_EXTENSION_NAMESPACE;
 
 function baseInput() {
@@ -62,7 +70,18 @@ function expectCode(fn, code) {
 }
 
 function cellOf(map, column, row) {
-  return map.cells.find((cell) => cell.column === column && cell.row === row);
+  const detailId = `d:${column}:${row}`;
+  return map.cells.find(
+    (cell) =>
+      cell.column === column &&
+      (cell.row === row ||
+        cell.sourceRowId === row ||
+        (cell.kind === "group" && Array.isArray(cell.detailIds) && cell.detailIds.includes(detailId))),
+  );
+}
+
+function detailOf(map, column, row) {
+  return map.details.facts.find((fact) => fact.column === column && fact.sourceRowId === row);
 }
 
 function mutatePositive(mutator) {
@@ -109,18 +128,25 @@ function metricFixture(overrides = {}) {
   };
 }
 
-test("empty frozen base is default; published Arc Loop example snapshot is explicit opt-in with stable hashes", () => {
+test("empty frozen base default compact; published example explicit opt-in with stable hashes", () => {
   const empty = buildComparisonMap({
     schema: SCHEMA.reportInput,
     schemaVersion: SCHEMA.reportInputVersion,
   });
+  assert.equal(empty.schema, "arc-loop-audit.map");
+  assert.equal(empty.schemaVersion, 2);
+  assert.equal(empty.view, "compact");
   assert.deepEqual(empty.columns, []);
   assert.deepEqual(empty.rows, []);
   assert.deepEqual(empty.cells, []);
+  assert.deepEqual(empty.overlays, []);
   assert.deepEqual(empty.negatives, []);
+  assert.equal(empty.details.facts.length, 0);
   assert.equal(empty.frozenSha256, EMPTY_FROZEN_SHA256);
   assert.equal(empty.frozenSha256, sha256Hex(canonicalJson(emptyFrozenInput())));
   assert.equal(empty.contentSha256, EMPTY_CONTENT_SHA256);
+  assert.equal(empty.overlaySha256, EMPTY_OVERLAY_SHA256);
+  assert.equal(empty.summary.view, "compact");
   assert.ok(renderMarkdown(empty).includes("No columns supplied"));
 
   const input = baseInput();
@@ -132,13 +158,30 @@ test("empty frozen base is default; published Arc Loop example snapshot is expli
   assert.equal(map.columns.length, 9);
   assert.equal(map.rows.length, 46);
   assert.equal(map.cells.length, 414);
+  assert.equal(map.details.facts.length, 414);
   assert.equal(map.negatives.length, 11);
   assert.equal(map.schema, "arc-loop-audit.map");
-  assert.equal(map.schemaVersion, 1);
+  assert.equal(map.schemaVersion, 2);
+  assert.equal(map.view, "compact");
   assert.equal(map.frozenSha256, FROZEN_SHA256);
   assert.equal(map.frozenSha256, sha256Hex(canonicalJson(input.frozen)));
   assert.equal(map.contentSha256, BASE_CONTENT_SHA256);
   assert.equal(canonicalJson(buildComparisonMap(baseInput())), canonicalJson(map));
+  assert.deepEqual(map.cells, input.frozen.cells);
+  for (let index = 0; index < input.frozen.rows.length; index += 1) {
+    const sourceRow = input.frozen.rows[index];
+    const row = map.rows[index];
+    assert.equal(row.id, sourceRow.id);
+    assert.equal(row.title, sourceRow.title);
+    assert.equal(row.group, sourceRow.group);
+    assert.equal(row.order, sourceRow.order);
+    assert.equal(row.axis.kind, "frozen");
+  }
+  for (const row of map.rows) {
+    assert.equal(row.coverage.columnsWithFacts, 9);
+    assert.equal(row.coverage.totalColumns, 9);
+    assert.equal(row.coverage.factCount, 9);
+  }
 
   const observed = cellOf(map, "44", "agent.orients");
   assert.equal(observed.state, "observed");
@@ -157,9 +200,12 @@ test("empty frozen base is default; published Arc Loop example snapshot is expli
   assert.match(negativeTexts, /Не найдено ≠ было включено/);
 
   const markdown = renderMarkdown(map);
-  assert.match(markdown, /^# Arc Loop Audit Comparison Map/m);
-  assert.match(markdown, /## Comparison map/);
-  assert.match(markdown, /## Legacy negatives and boundaries/);
+  assert.match(markdown, /^# Arc Loop Audit Compact Comparison Map/m);
+  assert.match(markdown, /## Compact axes/);
+  assert.match(markdown, /## Coverage summary/);
+  assert.match(markdown, /## Axis coverage/);
+  assert.match(markdown, /## Details/);
+  assert.match(markdown, /## Boundaries/);
   assert.ok(markdown.includes(FROZEN_SHA256));
   assert.ok(markdown.includes("| Ориентируется в задаче | 🟡 | 🟢 | 🟡 |"));
 });
@@ -167,6 +213,8 @@ test("empty frozen base is default; published Arc Loop example snapshot is expli
 test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger without recomputing analytics", () => {
   const map = buildComparisonMap(portableInput());
   assert.equal(map.frozenSha256, EMPTY_FROZEN_SHA256);
+  assert.equal(map.schemaVersion, 2);
+  assert.equal(map.view, "compact");
   assert.deepEqual(map.columns.map((column) => column.id), ["session:52"]);
   assert.equal(map.columns[0].frozen, false);
   assert.equal(map.columns[0].kind, "session");
@@ -174,25 +222,35 @@ test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger witho
   assert.equal(map.columns[0].source.kind, "atif");
   assert.equal(map.columns[0].source.sha256.length, 64);
 
-  const factRows = map.rows.filter((row) => row.group === "session facts");
-  assert.equal(factRows.length, 15);
   assert.equal(map.rows.length, 15);
   assert.equal(map.cells.length, 15);
-  assert.ok(map.rows.every((row) => row.id.startsWith("fact:") || row.id.startsWith("phase:") || row.id.startsWith("task:") || row.id.startsWith("ledger:")));
-  assert.ok(!map.rows.some((row) => row.id === "agent.orients" || /Аудит/.test(row.title)));
+  assert.equal(map.details.facts.length, 15);
+  assert.equal(map.summary.rows.metric, 12);
+  assert.equal(map.summary.rows.phase, 1);
+  assert.equal(map.summary.rows.task, 1);
+  assert.equal(map.summary.rows.ledger, 1);
+  assert.equal(map.summary.cells.missing, 0);
+  assert.equal(map.summary.cells.synthesized, 0);
+  assert.ok(map.rows.every((row) => row.axis && row.coverage));
+  assert.ok(map.details.facts.every((fact) => fact.detailId && fact.axisId && fact.address));
+  assert.ok(map.details.facts.every((fact) => fact.detailId.startsWith(`d:${fact.column}:`)));
 
   const tokens = cellOf(map, "session:52", "fact:tokens.totalTokens");
+  assert.equal(tokens.kind, "fact");
+  assert.equal(tokens.synthesized, false);
   assert.equal(tokens.state, "observed");
   assert.equal(tokens.basis, "derived");
   assert.equal(tokens.value, 735);
   assert.deepEqual(tokens.coverage, { observed: 2, total: 2 });
   assert.equal(tokens.role, "worker");
   assert.equal(tokens.source, "session");
-  assert.equal(tokens.synthesized, false);
   assert.equal(tokens.address.sourceKind, "audit-document");
   assert.equal(tokens.address.rowId, "fact:tokens.totalTokens");
+  assert.equal(tokens.sourceRowId, "fact:tokens.totalTokens");
+  assert.equal(tokens.detailId, "d:session:52:fact:tokens.totalTokens");
   assert.equal(tokens.method, "sum-stored-usage-v1");
   assert.match(tokens.boundary, /input\+output\+cacheRead\+cacheWrite/);
+  assert.equal(detailOf(map, "session:52", "fact:tokens.totalTokens").value, 735);
 
   assert.equal(cellOf(map, "session:52", "fact:toolPairs.matched").value, 3);
   assert.equal(cellOf(map, "session:52", "fact:entries.total").value, 3);
@@ -235,6 +293,9 @@ test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger witho
   assert.equal(map.sessions[0].metricCount, 12);
   assert.equal(map.sessions[0].phaseCount, 1);
   assert.equal(map.sessions[0].taskCount, 1);
+  assert.equal(map.details.sessions.length, 1);
+  assert.deepEqual(map.details.artifacts, []);
+  assert.deepEqual(map.details.negatives, []);
 
   const records = positiveAtifRecords();
   const fromRecords = buildComparisonMap(portableInput({ rowId: "arc-000052", label: "52", role: "worker", atif: records }));
@@ -270,13 +331,17 @@ test("valid producer 0.2.3 usage.reasoning/output null is accepted and stays nul
   assert.equal(ledger.value.modelUsages[0].output, null);
   assert.notEqual(ledger.value.modelUsages[0].reasoning, 0);
   const markdown = renderMarkdown(map);
-  const factLine = markdown.split("\n").find((line) => line.includes("| fact:tokens.reasoning |"));
+  const factLine = markdown.split("\n").find((line) => line.startsWith("| tokens.reasoning ·"));
   assert.ok(factLine);
-  assert.ok(factLine.includes("| unknown |"));
-  assert.equal(factLine.includes("| 0 |"), false);
+  assert.ok(factLine.includes("| ? |"));
+  assert.equal(factLine.includes(" 0 "), false);
+  const detail = detailOf(map, "session:rn", "fact:tokens.reasoning");
+  assert.equal(detail.state, "unknown");
+  assert.equal(detail.value, null);
+  assert.equal(renderDetailsMarkdown(map, { detailId: detail.detailId }).includes("| unknown | derived |"), true);
 });
 
-test("explicit published example: mechanism rows stay unknown/null while ATIF facts fill dynamic cells", () => {
+test("explicit published example: compact axes keep mechanism rows missing while explicit facts stay visible", () => {
   const before = buildComparisonMap(baseInput());
   const map = buildComparisonMap({
     ...baseInput(),
@@ -287,38 +352,34 @@ test("explicit published example: mechanism rows stay unknown/null while ATIF fa
   assert.equal(map.frozenSha256, FROZEN_SHA256);
   assert.equal(map.frozenSha256, before.frozenSha256);
   assert.deepEqual(map.columns.slice(0, 9), before.columns);
-  assert.deepEqual(map.rows.slice(0, 46), before.rows);
   assert.deepEqual(map.cells.slice(0, 414), before.cells);
   assert.deepEqual(map.negatives, before.negatives);
   assert.equal(map.columns.length, 10);
   assert.equal(map.columns[9].id, "session:52");
   assert.equal(map.rows.length, 61);
-  assert.equal(map.cells.length, 475);
+  assert.equal(map.cells.length, 429);
+  assert.equal(map.summary.cells.total, 610);
+  assert.equal(map.summary.cells.present, 429);
+  assert.equal(map.summary.cells.missing, 181);
+  assert.equal(map.summary.cells.synthesized, 0);
+  assert.equal(map.details.facts.length, 429);
 
-  for (const row of before.rows) {
-    const cell = cellOf(map, "session:52", row.id);
-    assert.equal(cell.state, "unknown");
-    assert.equal(cell.value, null);
-    assert.equal(cell.coverage, null);
-    assert.equal(cell.basis, "judgment");
-    assert.equal(cell.synthesized, true);
-    assert.equal(cell.address.rowId, row.id);
-    assert.equal(cell.role, "worker");
-  }
-  const mechanism = cellOf(map, "session:52", "agent.independent-check");
-  assert.equal(mechanism.state, "unknown");
-  assert.equal(mechanism.value, null);
+  // Frozen mechanism rows have no primary fact in the session column: absent, not zero.
+  assert.equal(cellOf(map, "session:52", "agent.independent-check"), undefined);
+  assert.ok(cellOf(map, "session:52", "fact:cost.payment"));
+  assert.equal(cellOf(map, "session:52", "fact:cost.payment").state, "unknown");
+  assert.equal(cellOf(map, "session:52", "fact:cost.payment").value, null);
   assert.equal(cellOf(map, "session:52", "fact:tokens.totalTokens").value, 735);
   assert.equal(cellOf(map, "session:52", "fact:toolPairs.matched").value, 3);
-  assert.equal(cellOf(map, "session:52", "fact:cost.payment").state, "unknown");
 
   const md = renderMarkdown(map);
-  const rowLine = md.split("\n").find((line) => line.startsWith("| Ориентируется в задаче |"));
-  assert.ok(rowLine);
-  assert.equal(rowLine.split("|").at(-2).trim(), "?");
-  assert.match(md, /unknown=49/);
+  const mechanismLine = md.split("\n").find((line) => line.startsWith("| Ориентируется в задаче |"));
+  assert.ok(mechanismLine);
+  assert.equal(mechanismLine.split("|").at(-2).trim(), "·");
+  const unknownLine = md.split("\n").find((line) => line.startsWith("| cost.payment · scope=total"));
+  assert.ok(unknownLine);
+  assert.ok(unknownLine.endsWith("| ? |"));
 
-  // Another session and an artifact keep the frozen part unchanged.
   const withAnother = buildComparisonMap({
     ...baseInput(),
     sessions: [
@@ -330,11 +391,17 @@ test("explicit published example: mechanism rows stay unknown/null while ATIF fa
   assert.deepEqual(withAnother.columns.slice(0, 10), map.columns);
   assert.deepEqual(withAnother.cells.slice(0, 414), before.cells);
   for (const oldCell of map.cells.filter((cell) => cell.column === "session:52")) {
-    assert.deepEqual(cellOf(withAnother, "session:52", oldCell.row), oldCell);
+    const now = withAnother.cells.find(
+      (cell) =>
+        cell.column === oldCell.column &&
+        cell.row === oldCell.row &&
+        (cell.sourceRowId ?? cell.row) === (oldCell.sourceRowId ?? oldCell.row),
+    );
+    assert.deepEqual(now, oldCell);
   }
 });
 
-test("unknown, not-applicable, unavailable and unsupported stay distinct and never become zero", () => {
+test("unknown, not-applicable, unavailable and unsupported stay distinct and missing is not recorded", () => {
   const records = mutatePositive(({ metaExt, threadExt }) => {
     metaExt.metrics.push(
       metricFixture({
@@ -342,6 +409,21 @@ test("unknown, not-applicable, unavailable and unsupported stay distinct and nev
         scope: { type: "total" },
         metric: "state.unavailable",
         state: "unavailable",
+        address: {
+          sourceKind: "audit-document",
+          sourceId: "total",
+          threadId: null,
+          phaseId: null,
+          entryId: null,
+          field: "entries",
+        },
+        method: "probe-v1",
+      }),
+      metricFixture({
+        id: "total:state.unsupported",
+        scope: { type: "total" },
+        metric: "state.unsupported",
+        state: "unsupported",
         address: {
           sourceKind: "audit-document",
           sourceId: "total",
@@ -363,19 +445,25 @@ test("unknown, not-applicable, unavailable and unsupported stay distinct and nev
   const unavailable = cellOf(map, columnId, "fact:state.unavailable");
   assert.equal(unavailable.state, "unavailable");
   assert.equal(unavailable.value, null);
+  const unsupported = cellOf(map, columnId, "fact:state.unsupported");
+  assert.equal(unsupported.state, "unsupported");
+  assert.equal(unsupported.value, null);
   const unknown = cellOf(map, columnId, "fact:cost.payment");
   assert.equal(unknown.state, "unknown");
   assert.equal(unknown.value, null);
   const markdown = renderMarkdown(map);
   for (const state of STATE) assert.ok(markdown.includes(state));
-  for (const symbol of ["🟢", "🟡", "○", "⛔", "?", "∅", "⚠"]) {
-    if (symbol === "⚠") continue;
-    assert.ok(markdown.includes(symbol), `missing ${symbol}`);
-  }
-  const unknownLine = markdown.split("\n").find((line) => line.includes("| fact:cost.payment |"));
-  assert.ok(unknownLine);
-  assert.ok(unknownLine.includes("| unknown |"));
+  const notApplicableLine = markdown.split("\n").find((line) => line.startsWith("| state.probe ·"));
+  assert.ok(notApplicableLine.endsWith("| ∅ |"));
+  const unavailableLine = markdown.split("\n").find((line) => line.startsWith("| state.unavailable ·"));
+  assert.ok(unavailableLine.endsWith("| ⛔ |"));
+  const unsupportedLine = markdown.split("\n").find((line) => line.startsWith("| state.unsupported ·"));
+  assert.ok(unsupportedLine.endsWith("| ⚠ |"));
+  const unknownLine = markdown.split("\n").find((line) => line.startsWith("| cost.payment · scope=total"));
+  assert.ok(unknownLine.endsWith("| ? |"));
   assert.equal(unknownLine.includes("| 0 |"), false);
+  const detailMd = renderDetailsMarkdown(map, { state: "unsupported" });
+  assert.ok(detailMd.includes("| unsupported |") && detailMd.includes("fact:state.unsupported"));
 
   const unsupportedRecords = mutatePositive(({ metaExt, threadExt }) => {
     metaExt.status = "unsupported";
@@ -392,15 +480,14 @@ test("unknown, not-applicable, unavailable and unsupported stay distinct and nev
   });
   const column = unsupportedMap.columns.find((entry) => entry.id === "session:unsupported-1");
   assert.equal(column.status, "unsupported");
-  const frozenRow = cellOf(unsupportedMap, "session:unsupported-1", "agent.orients");
-  assert.equal(frozenRow.state, "unsupported");
-  assert.equal(frozenRow.value, null);
-  assert.equal(frozenRow.synthesized, true);
+  assert.equal(unsupportedMap.summary.cells.synthesized, 0);
+  assert.equal(cellOf(unsupportedMap, "session:unsupported-1", "agent.orients"), undefined);
+  assert.equal(cellOf(unsupportedMap, "session:unsupported-1", "ledger:thread-1").state, "not-observed");
   const unsupportedMd = renderMarkdown(unsupportedMap);
   const rowLine = unsupportedMd.split("\n").find((line) => line.startsWith("| Ориентируется в задаче |"));
-  assert.equal(rowLine.split("|").at(-2).trim(), "⚠");
-  assert.match(unsupportedMd, /unsupported=46/);
-  assert.match(unsupportedMd, /- status: unsupported/);
+  assert.equal(rowLine.split("|").at(-2).trim(), "·");
+  assert.ok(unsupportedMd.includes("unsupported"));
+  assert.ok(unsupportedMd.includes("| unsupported |"));
 });
 
 test("negative ATIF control is rejected with safe findings and no value echo", () => {
@@ -554,13 +641,20 @@ test("artifacts stay separate; explicit column+row fills only a dynamic frozen c
       { rowId: "arc-000052", label: "52", role: "worker", atif: positiveAtifNdjson() },
     ],
   });
-  assert.deepEqual(map.rows, rowsWithoutArtifacts.rows);
+  assert.deepEqual(
+    map.rows.map((row) => [row.id, row.title, row.group, row.axis]),
+    rowsWithoutArtifacts.rows.map((row) => [row.id, row.title, row.group, row.axis]),
+  );
+  const artifactRow = map.rows.find((row) => row.id === "agent.independent-check");
+  const beforeArtifactRow = rowsWithoutArtifacts.rows.find((row) => row.id === "agent.independent-check");
+  assert.equal(artifactRow.coverage.columnsWithFacts, beforeArtifactRow.coverage.columnsWithFacts + 1);
+  assert.equal(artifactRow.coverage.factCount, beforeArtifactRow.coverage.factCount + 1);
 
   const markdown = renderMarkdown(map);
   const artifactsSection = markdown.slice(markdown.indexOf("## Artifacts"), markdown.indexOf("## Sessions"));
   const sessionsSection = markdown.slice(
     markdown.indexOf("## Sessions"),
-    markdown.indexOf("## Unknown, not-applicable and unsupported"),
+    markdown.indexOf("## Legacy negatives"),
   );
   assert.ok(artifactsSection.includes("art-1"));
   assert.ok(artifactsSection.includes("art-2"));
@@ -615,16 +709,37 @@ test("Markdown is deterministic in both modes, escapes data and names the produc
   assert.ok(markdown.includes("\\|"));
   assert.ok(markdown.includes("\\[x\\]"));
   assert.ok(markdown.includes("\\`code\\`"));
-  assert.match(markdown, /^# Arc Loop Audit Comparison Map/m);
-  assert.match(markdown, /- schema: arc-loop-audit.map v1/);
+  assert.match(markdown, /^# Arc Loop Audit Compact Comparison Map/m);
+  assert.match(markdown, /- schema: arc-loop-audit.map v2/);
+  assert.match(markdown, /- view: compact/);
   assert.match(markdown, /- content sha256: [0-9a-f]{64}/);
   assert.match(markdown, /- frozen sha256: [0-9a-f]{64}/);
   assert.match(markdown, /- frozen source: VanDalkvist\/arc-loop@/);
-  assert.ok(markdown.includes("## Dynamic columns"));
-  assert.ok(markdown.includes("## Supplied cells and facts"));
+  assert.ok(markdown.includes("## Compact axes"));
+  assert.ok(markdown.includes("## Details"));
   assert.ok(markdown.includes("## Sessions"));
   assert.ok(markdown.includes("Audit sha256"));
-  assert.ok(markdown.includes("single public pi-durable-audit decoder"));
+  assert.ok(markdown.includes("single public pi-durable-audit"));
+  const detailsMd = renderDetailsMarkdown(map);
+  assert.equal(detailsMd.includes("<script>"), false);
+  assert.ok(detailsMd.includes("## Primary facts"));
+  assert.ok(detailsMd.includes("art-xss"));
+  const fullMap = buildComparisonMap(
+    {
+      ...baseInput(),
+      sessions: [
+        {
+          rowId: "arc-000052",
+          label: "52 <b>|</b>",
+          role: "worker",
+          atif: positiveAtifNdjson(),
+        },
+      ],
+    },
+    { view: "full" },
+  );
+  assert.equal(renderMarkdown(fullMap).includes("<script>"), false);
+  assert.equal(fullMap.view, "full");
 });
 
 test("validation rejects legacy snapshot/projection inputs, raw fields, paths, invalid values and duplicates without echo", () => {
@@ -1413,6 +1528,434 @@ test("custom frozen input is preserved exactly; inputs are not mutated; renderRe
   assert.equal(fromMap.data, map);
 });
 
+test("compact axes group repeated task types and phases with counts only, keeping task null distinct", () => {
+  const records = positiveAtifRecordsWithRepeatedAxes();
+  const map = buildComparisonMap(
+    portableInput({ rowId: "repeat-1", label: "repeat", role: "worker", atif: records }),
+  );
+  const columnId = "session:repeat";
+  const phaseRow = map.rows.find((row) => row.axis.kind === "phase");
+  assert.ok(phaseRow);
+  const phaseCell = cellOf(map, columnId, "phase:thread-1:phase-1");
+  assert.equal(phaseCell.kind, "group");
+  assert.equal(phaseCell.factCount, 2);
+  assert.deepEqual(phaseCell.states, { observed: 2 });
+  assert.equal(Object.hasOwn(phaseCell, "value"), false);
+  assert.equal(Object.hasOwn(phaseCell, "state"), false);
+  assert.deepEqual(phaseCell.detailIds, [
+    "d:session:repeat:phase:thread-1:phase-1",
+    "d:session:repeat:phase:thread-1:phase-2",
+  ]);
+
+  const taskRows = map.rows.filter((row) => row.axis.kind === "task");
+  assert.equal(taskRows.length, 2);
+  const completedAxis = taskRows.find(
+    (row) =>
+      row.axis.taskType.status === "completed" &&
+      row.axis.taskType.background === false &&
+      row.axis.taskType.abortRequested === false,
+  );
+  const unknownAxis = taskRows.find(
+    (row) =>
+      row.axis.taskType.status === "unknown" &&
+      row.axis.taskType.background === null &&
+      row.axis.taskType.abortRequested === null,
+  );
+  assert.ok(completedAxis);
+  assert.ok(unknownAxis);
+  const completedCell = cellOf(map, columnId, "task:thread-1:task-1");
+  assert.equal(completedCell.kind, "group");
+  assert.equal(completedCell.factCount, 2);
+  assert.deepEqual(completedCell.detailIds, [
+    "d:session:repeat:task:thread-1:task-1",
+    "d:session:repeat:task:thread-1:task-2",
+  ]);
+  const unknownTaskCell = cellOf(map, columnId, "task:thread-1:task-3");
+  assert.equal(unknownTaskCell.kind, "fact");
+  assert.equal(unknownTaskCell.value.status, "unknown");
+  assert.equal(unknownTaskCell.value.background, null);
+  assert.equal(unknownTaskCell.value.abortRequested, null);
+  assert.notEqual(unknownTaskCell.value.background, false);
+  assert.equal(unknownTaskCell.value.background === false, false);
+  assert.equal(unknownTaskCell.synthesized, false);
+
+  const markdown = renderMarkdown(map);
+  assert.ok(markdown.includes("×2 🟢2"));
+  assert.ok(markdown.includes("status=unknown · background=null · abortRequested=null"));
+  assert.equal(markdown.includes("NaN"), false);
+});
+
+test("synthetic scale keeps compact rows independent of task count and full view opt-in", () => {
+  const count = 60;
+  const records = positiveAtifRecordsWithManyTasks(count);
+  const makeInput = () => ({
+    schema: SCHEMA.reportInput,
+    schemaVersion: SCHEMA.reportInputVersion,
+    sessions: [
+      { rowId: "many-a", label: "many-a", role: "worker", atif: records },
+      { rowId: "many-b", label: "many-b", role: "worker", atif: records },
+      { rowId: "many-c", label: "many-c", role: "worker", atif: records },
+    ],
+  });
+  const compact = buildComparisonMap(makeInput());
+  assert.equal(compact.view, "compact");
+  assert.equal(compact.columns.length, 3);
+  assert.equal(compact.rows.length, 15);
+  assert.equal(compact.cells.length, 45);
+  assert.equal(compact.summary.cells.total, 45);
+  assert.equal(compact.summary.cells.missing, 0);
+  assert.equal(compact.summary.cells.synthesized, 0);
+  assert.equal(compact.details.facts.length, (12 + 1 + count + 1) * 3);
+  for (const column of compact.columns) {
+    const cell = cellOf(compact, column.id, "task:thread-1:task-1");
+    assert.equal(cell.kind, "group");
+    assert.equal(cell.factCount, count);
+    assert.equal(cell.states.observed, count);
+    assert.equal(cell.detailIds.length, count);
+  }
+  const compactMd = renderMarkdown(compact);
+  assert.ok(compactMd.length < 200000);
+  const detailsMd = renderDetailsMarkdown(compact, { kind: "task", column: "session:many-a" });
+  assert.equal(detailsMd.includes("matched facts: 60 of "), true);
+  for (const id of ["task:thread-1:task-1", "task:thread-1:task-60"]) {
+    assert.ok(detailsMd.includes(`d:session:many-a:${id}`));
+  }
+
+  const full = buildComparisonMap(makeInput(), { view: "full" });
+  assert.equal(full.view, "full");
+  assert.equal(full.columns.length, 3);
+  assert.equal(full.rows.length, 12 + 1 + count + 1);
+  assert.equal(full.cells.length, full.rows.length * 3);
+  assert.equal(full.details.facts.length, compact.details.facts.length);
+  assert.equal(full.summary.cells.synthesized, 0);
+  const fullMd = renderMarkdown(full);
+  assert.match(fullMd, /^# Arc Loop Audit Comparison Map/m);
+  assert.ok(fullMd.includes("## Comparison map"));
+  assert.ok(fullMd.length > compactMd.length);
+  assert.equal(full.frozenSha256, compact.frozenSha256);
+  assert.notEqual(full.contentSha256, compact.contentSha256);
+});
+
+test("details sidecar keeps every primary fact and negative reachable with exact address", () => {
+  const map = buildComparisonMap({
+    ...baseInput(),
+    sessions: [
+      { rowId: "arc-000052", label: "52", role: "worker", atif: positiveAtifRecordsWithRepeatedAxes() },
+    ],
+  });
+  const detailIds = map.details.facts.map((fact) => fact.detailId);
+  assert.equal(new Set(detailIds).size, detailIds.length);
+  assert.deepEqual(detailIds, [...detailIds].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+  assert.equal(map.details.negatives.length, map.negatives.length);
+  assert.deepEqual(map.details.negatives, map.negatives);
+  assert.equal(map.details.sessions.length, 1);
+  assert.deepEqual(map.details.artifacts, []);
+
+  for (const cell of map.cells) {
+    const column = map.columns.find((entry) => entry.id === cell.column);
+    if (column?.frozen === true && cell.kind === undefined) {
+      const fact = detailOf(map, cell.column, cell.row);
+      assert.ok(fact);
+      assert.equal(fact.state, cell.state);
+      assert.equal(fact.value, cell.value);
+      assert.deepEqual(fact.address, cell.address);
+      continue;
+    }
+    if (cell.kind === "fact") {
+      const fact = map.details.facts.find((entry) => entry.detailId === cell.detailId);
+      assert.ok(fact);
+      assert.equal(fact.state, cell.state);
+      assert.equal(fact.basis, cell.basis);
+      assert.deepEqual(fact.value, cell.value);
+      assert.deepEqual(fact.address, cell.address);
+      assert.equal(fact.sourceRowId, cell.sourceRowId);
+      assert.ok(fact.address && fact.detailId && fact.column && fact.axisId);
+    } else {
+      assert.equal(cell.kind, "group");
+      assert.equal(cell.detailIds.length, cell.factCount);
+      for (const detailId of cell.detailIds) {
+        assert.ok(map.details.facts.some((fact) => fact.detailId === detailId));
+      }
+    }
+  }
+
+  const fullDetails = renderDetailsMarkdown(map);
+  assert.match(fullDetails, /^# Arc Loop Audit Details Drill-Down/m);
+  assert.ok(fullDetails.includes("## Primary facts"));
+  for (const positiveRow of ["fact:tokens.totalTokens", "phase:thread-1:phase-2", "task:thread-1:task-3"]) {
+    assert.ok(fullDetails.includes(`d:session:52:${positiveRow}`));
+  }
+  for (const negative of map.negatives) assert.ok(fullDetails.includes(`**${negative.id}**`));
+  assert.ok(fullDetails.includes("neg-48-ab-one-pair-not-roi"));
+  const filtered = renderDetailsMarkdown(map, { detailId: "d:session:52:fact:tokens.totalTokens" });
+  assert.ok(filtered.includes("matched facts: 1 of "));
+  assert.ok(filtered.includes("d:session:52:fact:tokens.totalTokens"));
+  assert.equal(filtered.includes("d:session:52:fact:entries.total"), false);
+  const unknownFiltered = renderDetailsMarkdown(map, { state: "unknown" });
+  assert.match(unknownFiltered, /matched facts: [0-9]+ of [0-9]+/);
+  assert.ok(unknownFiltered.includes("d:session:52:fact:cost.payment"));
+  assert.ok(unknownFiltered.includes("d:39:agent.receives-experience"));
+  assert.throws(() => renderDetailsMarkdown(map, { bogus: "x" }), TypeError);
+  assert.throws(() => renderDetailsMarkdown(map, { state: 1 }), TypeError);
+});
+
+test("explicit full view opt-in reproduces the full matrix without changing frozen cells", () => {
+  const input = {
+    ...baseInput(),
+    sessions: [
+      { rowId: "arc-000052", label: "52", role: "worker", atif: positiveAtifNdjson() },
+    ],
+  };
+  const compact = buildComparisonMap(input);
+  const full = buildComparisonMap(input, { view: "full" });
+  assert.equal(full.schemaVersion, 2);
+  assert.equal(full.view, "full");
+  assert.equal(full.frozenSha256, FROZEN_SHA256);
+  assert.deepEqual(full.cells.slice(0, 414), compact.cells.slice(0, 414));
+  assert.equal(full.rows.length, 61);
+  assert.equal(full.cells.length, 475);
+  assert.equal(full.details.facts.length, compact.details.facts.length);
+  const synthesized = cellOf(full, "session:52", "agent.orients");
+  assert.equal(synthesized.synthesized, true);
+  assert.equal(synthesized.state, "unknown");
+  assert.equal(synthesized.value, null);
+  assert.equal(compact.rows.length, 61);
+  assert.equal(compact.cells.length, 429);
+  assert.equal(cellOf(compact, "session:52", "agent.orients"), undefined);
+  const fullMd = renderMarkdown(full);
+  assert.match(fullMd, /^# Arc Loop Audit Comparison Map/m);
+  assert.ok(fullMd.includes("## Comparison map"));
+  assert.ok(fullMd.includes("## Supplied cells and facts"));
+  const compactMd = renderMarkdown(compact);
+  assert.match(compactMd, /^# Arc Loop Audit Compact Comparison Map/m);
+  assert.notEqual(compactMd, fullMd);
+  assert.throws(() => renderMarkdown(compact, { view: "full" }), TypeError);
+});
+
+test("overlays are explicit source-addressed corrections that never mutate frozen data", () => {
+  const base = baseInput();
+  const before = buildComparisonMap(base);
+  const overlay = defaultHistoricalOverlay();
+  assert.equal(overlay.schema, "arc-loop-audit.overlay");
+  assert.equal(overlay.schemaVersion, 1);
+  assert.equal(overlay.entries.length, 3);
+  assert.equal(HISTORICAL_OVERLAY_SOURCE.overlayId, overlay.id);
+  assert.equal(overlay.base.frozenSha256, FROZEN_SHA256);
+  const overlayCopy = defaultHistoricalOverlay();
+  overlayCopy.entries[0].correction = "mutated";
+  assert.notEqual(defaultHistoricalOverlay().entries[0].correction, "mutated");
+
+  const map = buildComparisonMap({ ...base, overlays: [overlay] });
+  assert.equal(map.frozenSha256, FROZEN_SHA256);
+  assert.deepEqual(map.cells, before.cells);
+  assert.deepEqual(map.details.facts, before.details.facts);
+  assert.deepEqual(map.negatives, before.negatives);
+  assert.deepEqual(map.rows.map((row) => [row.id, row.title, row.axis]), before.rows.map((row) => [row.id, row.title, row.axis]));
+  assert.equal(map.overlays.length, 1);
+  assert.equal(map.overlaySha256.length, 64);
+  assert.notEqual(map.overlaySha256, before.overlaySha256);
+  assert.notEqual(map.contentSha256, before.contentSha256);
+  assert.equal(map.summary.overlays, 1);
+  const overlayText = JSON.stringify(map.overlays);
+  assert.ok(overlayText.includes("same task and prompt"));
+  assert.ok(overlayText.includes("6 из 6"));
+  assert.ok(overlayText.includes("0/2 assignments published before handoff"));
+  assert.ok(overlayText.includes("9e0c954b5a1b9feedcbdd862b8be1ee860add869"));
+
+  const markdown = renderMarkdown(map);
+  assert.ok(markdown.includes("## Overlays"));
+  assert.ok(markdown.includes("correction-48-ab-same-task-coverage"));
+  assert.ok(markdown.includes("correction-first-candidate-vs-reader"));
+  assert.ok(markdown.includes("same task and prompt"));
+  const detailsMd = renderDetailsMarkdown(map);
+  assert.ok(detailsMd.includes("## Overlays"));
+  assert.ok(detailsMd.includes("correction-neg-48-ab-one-pair"));
+  const fullMd = renderMarkdown(buildComparisonMap({ ...base, overlays: [overlay] }, { view: "full" }));
+  assert.ok(fullMd.includes("## Overlays"));
+
+  // deterministic ordering independent of input order
+  const second = {
+    schema: "arc-loop-audit.overlay",
+    schemaVersion: 1,
+    id: "aaa-overlay",
+    entries: [
+      {
+        id: "z-entry",
+        target: { kind: "frozen-cell", column: "44", row: "agent.orients" },
+        original: "🟢",
+        correction: "Explicit frozen-cell correction note.",
+        basis: "judgment",
+        sourceRefs: [
+          {
+            repo: "VanDalkvist/arc-loop",
+            ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+            path: "docs/research/2026-12-28/first-plugin-audit/issues.md",
+            section: "P1",
+          },
+        ],
+      },
+      {
+        id: "a-entry",
+        target: { kind: "negative", id: "neg-40-partial-coverage" },
+        original: "У 40 неполное покрытие: нет полного raw-покрытия.",
+        correction: "Coverage limit remains explicit.",
+        basis: "judgment",
+        sourceRefs: [
+          {
+            repo: "VanDalkvist/arc-loop",
+            ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+            path: "docs/research/2026-12-28/first-plugin-audit/issues.md",
+            section: "P1",
+          },
+        ],
+      },
+    ],
+  };
+  const orderedA = buildComparisonMap({ ...base, overlays: [overlay, second] });
+  const orderedB = buildComparisonMap({ ...base, overlays: [second, overlay] });
+  assert.equal(canonicalJson(orderedA), canonicalJson(orderedB));
+  assert.deepEqual(orderedA.overlays.map((entry) => entry.id), ["aaa-overlay", "historical-overlay-2026-12-28-v1"]);
+  assert.deepEqual(orderedA.overlays[0].entries.map((entry) => entry.id), ["a-entry", "z-entry"]);
+});
+
+test("overlay validation rejects bad targets, bases, duplicates and privacy violations without echo", () => {
+  const base = baseInput();
+  const validEntry = {
+    id: "entry-1",
+    target: { kind: "negative", id: "neg-40-partial-coverage" },
+    original: "У 40 неполное покрытие: нет полного raw-покрытия.",
+    correction: "Neutral correction statement.",
+    basis: "judgment",
+    sourceRefs: [
+      {
+        repo: "VanDalkvist/arc-loop",
+        ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+        path: "docs/research/2026-12-28/first-plugin-audit/issues.md",
+        section: "P1",
+      },
+    ],
+  };
+  const overlay = (overrides = {}) => ({
+    schema: "arc-loop-audit.overlay",
+    schemaVersion: 1,
+    id: "overlay-1",
+    entries: [validEntry],
+    ...overrides,
+  });
+  const build = (overlays) => buildComparisonMap({ ...base, overlays });
+  assert.equal(build([overlay()]).overlays.length, 1);
+
+  expectCode(() => build([overlay({ entries: [] })]), "INVALID_INPUT");
+  expectCode(
+    () => build([overlay({ entries: [{ ...validEntry, target: { kind: "negative", id: "missing-target" } }] })]),
+    "INVALID_OVERLAY_TARGET",
+  );
+  expectCode(
+    () => build([overlay({ entries: [{ ...validEntry, original: "wrong original" }] })]),
+    "INVALID_OVERLAY_TARGET",
+  );
+  expectCode(
+    () => build([overlay({ entries: [{ ...validEntry, target: { kind: "column-coverage", column: "48", field: "wrong" } }] })]),
+    "INVALID_OVERLAY_TARGET",
+  );
+  expectCode(
+    () => build([overlay({ entries: [{ ...validEntry, target: { kind: "frozen-cell", column: "44", row: "missing.row" } }] })]),
+    "INVALID_OVERLAY_TARGET",
+  );
+  expectCode(
+    () =>
+      build([
+        overlay({
+          entries: [
+            validEntry,
+            { ...validEntry, id: "entry-2" },
+          ],
+        }),
+      ]),
+    "DUPLICATE_OVERLAY_TARGET",
+  );
+  expectCode(
+    () => build([overlay({ id: "dup" }), overlay({ id: "dup" })]),
+    "DUPLICATE_OVERLAY",
+  );
+  expectCode(
+    () =>
+      build([
+        overlay({
+          entries: [
+            validEntry,
+            { ...validEntry, id: "entry-1", target: { kind: "frozen-cell", column: "44", row: "agent.orients" }, original: "🟢" },
+          ],
+        }),
+      ]),
+    "DUPLICATE_OVERLAY_ENTRY",
+  );
+  expectCode(
+    () =>
+      build([
+        overlay({
+          base: {
+            frozenSha256: "0000000000000000000000000000000000000000000000000000000000000000",
+          },
+        }),
+      ]),
+    "INVALID_OVERLAY_BASE",
+  );
+  expectCode(
+    () =>
+      build([
+        overlay({
+          base: {
+            mapSha256: "0000000000000000000000000000000000000000000000000000000000000000",
+          },
+        }),
+      ]),
+    "INVALID_OVERLAY_BASE",
+  );
+  const canary = "OVERLAY_CANARY_9f2c";
+  for (const correction of [
+    `bad /Users/example/secret ${canary}`,
+    `sk-live-${canary}`,
+    `${canary}`,
+    "bad%00control",
+  ]) {
+    let error = null;
+    try {
+      build([overlay({ entries: [{ ...validEntry, correction }] })]);
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError);
+    assert.ok(["PRIVACY_VIOLATION", "LOCAL_PATH_NOT_ALLOWED"].includes(error.code));
+    assert.equal(error.message.includes(canary), false);
+    assert.equal(error.detail.includes(canary), false);
+  }
+  let sourceError = null;
+  try {
+    build([
+      overlay({
+        entries: [
+          {
+            ...validEntry,
+            sourceRefs: [
+              {
+                repo: "VanDalkvist/arc-loop",
+                ref: "9e0c954b5a1b9feedcbdd862b8be1ee860add869",
+                path: "/Users/example/secret",
+              },
+            ],
+          },
+        ],
+      }),
+    ]);
+  } catch (caught) {
+    sourceError = caught;
+  }
+  assert.ok(sourceError instanceof ReportInputError);
+  assert.equal(["LOCAL_PATH_NOT_ALLOWED", "PRIVACY_VIOLATION"].includes(sourceError.code), true);
+  assert.equal(sourceError.message.includes("/Users/example/secret"), false);
+});
+
 test("schema constants and basis values are exported for integration", () => {
   assert.deepEqual([...STATE], [
     "observed",
@@ -1427,7 +1970,14 @@ test("schema constants and basis values are exported for integration", () => {
   assert.equal(SCHEMA.reportInput, "arc-loop-audit.report-input");
   assert.equal(SCHEMA.reportInputVersion, 2);
   assert.equal(SCHEMA.map, "arc-loop-audit.map");
-  assert.equal(SCHEMA.mapVersion, 1);
+  assert.equal(SCHEMA.mapVersion, 2);
+  assert.equal(SCHEMA.overlay, "arc-loop-audit.overlay");
+  assert.equal(SCHEMA.overlayVersion, 1);
+  assert.equal(OVERLAY_SCHEMA.schema, "arc-loop-audit.overlay");
+  assert.equal(OVERLAY_SCHEMA.schemaVersion, 1);
   assert.equal(typeof canonicalJson, "function");
   assert.equal(typeof sha256Hex, "function");
+  assert.equal(typeof renderDetailsMarkdown, "function");
+  assert.equal(typeof defaultHistoricalOverlay, "function");
+  assert.equal(HISTORICAL_OVERLAY_SOURCE.overlayId, "historical-overlay-2026-12-28-v1");
 });
