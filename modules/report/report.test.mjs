@@ -829,8 +829,8 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
   };
 
   const secretPayloads = [
-    "sk-live-CANARY_METRIC_123456 /Users/vanya/CANARY",
-    "/Users/vanya/CANARY",
+    "sk-live-CANARY_METRIC_123456 /Users/example/CANARY",
+    "/Users/example/CANARY",
     "/tmp/CANARY",
     "../../CANARY",
     "C:/Users/CANARY",
@@ -913,7 +913,7 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
   }
 
   const pathEntry = mutatePositive(({ threadExt }) => {
-    threadExt.entries[0].id = "/Users/vanya/CANARY_ENTRY";
+    threadExt.entries[0].id = "/Users/example/CANARY_ENTRY";
   });
   expectPrivacyRejection(pathEntry, "CANARY_ENTRY", "entry id path");
 
