@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000010",
+  "checks": [
+    {
+      "criterion": "The same Wave 1 compatibility/control set is run separately against the exact corrected producer tar/interface and against exact producer 0.2.3 without mixing or overwriting results; old 0.2.3 documents still decode under the corrected decoder; old producer coverage 8957/13207 remains an explicit non-completeness limit.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Consumer integrates corrected producer additive optional nested/phases/paging interfaces only after exact interface/tar agreement; preserves single producer decoder, strict privacy (no raw args/results/private text/paths), unknown not zero, no SQL/second engine/Pi reader; shared contract/integration/controls/root/docs/version are synchronized per SemVer with ownership boundaries respected.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop plan/assignments are published before measurements/product edits; independent audit-guard-max rechecks exact consumer candidate/tar/clean install and corrected producer separately; all findings fixed/rechecked; main verifies frozen base before reached; no npm publish/deploy/real DB; old tags never moved and new immutable tag verified after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "cecd0911c66b645424b2e50089409575b02d245e9b8e9af4b37cffb106cfcdfb",
+  "revision": "6e2f040416875f231317390b3597d185801923fc4a0e16d13861acc549f796e3",
+  "runId": "run-000001",
+  "sample": "corrected-producer-integration",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}

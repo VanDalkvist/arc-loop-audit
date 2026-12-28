@@ -1,0 +1,27 @@
+{
+  "alternative": "If corrected decoder breaks 0.2.3 docs, requires raw/private metadata, weakens privacy, mixes results, or exact interface is not agreed, do not integrate silently; report gap and keep old verified version unchanged.",
+  "arcId": "arc-000010",
+  "checks": [
+    {
+      "criterion": "The same Wave 1 compatibility/control set is run separately against the exact corrected producer tar/interface and against exact producer 0.2.3 without mixing or overwriting results; old 0.2.3 documents still decode under the corrected decoder; old producer coverage 8957/13207 remains an explicit non-completeness limit.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Consumer integrates corrected producer additive optional nested/phases/paging interfaces only after exact interface/tar agreement; preserves single producer decoder, strict privacy (no raw args/results/private text/paths), unknown not zero, no SQL/second engine/Pi reader; shared contract/integration/controls/root/docs/version are synchronized per SemVer with ownership boundaries respected.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop plan/assignments are published before measurements/product edits; independent audit-guard-max rechecks exact consumer candidate/tar/clean install and corrected producer separately; all findings fixed/rechecked; main verifies frozen base before reached; no npm publish/deploy/real DB; old tags never moved and new immutable tag verified after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Mixed producer results, broken 0.2.3 decode, raw/private or unknown-to-zero regression, SQL/second engine/Pi reader, unagreed interface, unreviewed tar/clean install, failed main verification, moved tag, npm publish/deploy, or private data/DB access.",
+  "goal": "Integrate corrected producer interfaces (additive optional nested/phases/paging metadata) into the consumer and verify the same Wave 1 compatibility set separately against the corrected producer and exact 0.2.3 without mixing results or weakening privacy.",
+  "hypothesis": "Using exact corrected producer decoder/tar and additive optional safe metadata, consumer integration and same-set verification can pass separately from 0.2.3 while preserving old controls, strict privacy, and no SQL/second engine.",
+  "intervention": "Publish this plan and assignment through Arc Loop; wait for exact corrected producer interface/tar; run same compatibility set separately against exact 0.2.3 and corrected producer; update consumer contract/integration/tests/docs/version only after agreement; independent guard review exact tar/clean install; main frozen-base verification before reached; no publish/deploy/real DB.",
+  "loopId": "loop-000001",
+  "loopSha256": "fdcf68cab6a4570c4bd42ee621f229c377303fb9394df450881fca466479b285",
+  "observation": "Producer 0.2.3 + consumer 0.3.3 passed Wave 1/29-thread compatibility; external audit P1 issues and producer owner reported additive optional nested fields, phase author/lineage fields, and pending paging continuation/coverage/window metadata, with 0.2.3 docs expected to decode under the corrected decoder; new producer tar not yet published at plan time.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

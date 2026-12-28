@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000010",
+  "arcSha256": "c60f76741c63022b27041938f1d37f45b431803ca35ee72f58214306dc498fef",
+  "loopId": "loop-000001",
+  "question": "Can consumer integrate corrected producer interfaces and pass the same compatibility set separately without mixing 0.2.3 results or weakening privacy?",
+  "schemaVersion": 2
+}
