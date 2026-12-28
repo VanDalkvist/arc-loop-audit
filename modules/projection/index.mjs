@@ -18,6 +18,18 @@ export const BASIS = Object.freeze(["exact", "derived", "heuristic", "judgment"]
 export const LIMITS = Object.freeze({ maxThreads: 16, maxEntriesPerThread: 500, maxTasksPerThread: 64 });
 export const READER_IDS = Object.freeze(["arc-loop-audit/pi-reader@0.1.0", "synthetic", "unknown"]);
 export const INPUT_FORMAT_VERSIONS = Object.freeze(["pi-roam-1.12.0", "unknown"]);
+export const STOP_REASONS = Object.freeze([
+  "pending",
+  "stop",
+  "length",
+  "toolUse",
+  "error",
+  "aborted",
+  "deferred",
+  "unknown",
+]);
+export const COMPACTION_REASONS = Object.freeze(["manual", "threshold", "overflow", "unknown"]);
+export const THREAD_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const TASK_STATUSES = Object.freeze([
   "pending",
   "running",
@@ -75,6 +87,10 @@ function isNullableNumber(value) {
   return value === null || isFiniteNumber(value);
 }
 
+function isNullableNonNegativeNumber(value) {
+  return value === null || (isFiniteNumber(value) && value >= 0);
+}
+
 function isSafeString(value, maxLength = 128) {
   return typeof value === "string" && value.length > 0 && value.length <= maxLength;
 }
@@ -125,8 +141,8 @@ function validateUsage(value, path, issues, { nullable = true } = {}) {
   onlyKeys(value, allowed, path, issues);
   requireKeys(value, allowed, path, issues);
   for (const key of allowed.slice(0, 7)) {
-    if (Object.hasOwn(value, key) && !isNullableNumber(value[key])) {
-      issues.push(`${path}.${key}:EXPECTED_NUMBER_OR_NULL`);
+    if (Object.hasOwn(value, key) && !isNullableNonNegativeNumber(value[key])) {
+      issues.push(`${path}.${key}:EXPECTED_NON_NEGATIVE_NUMBER_OR_NULL`);
     }
   }
   if (
@@ -161,11 +177,19 @@ function validateEntry(entry, path, issues) {
   const kind = entry.kind;
   onlyKeys(entry, [...common, ...byKind[kind]], path, issues);
   requireKeys(entry, ["id", "kind", "timestamp", "durationMs"], path, issues);
-  if (!isNullableNumber(entry.timestamp)) issues.push(`${path}.timestamp:EXPECTED_NUMBER_OR_NULL`);
+  if (!isNullableNonNegativeNumber(entry.timestamp)) {
+    issues.push(`${path}.timestamp:EXPECTED_NON_NEGATIVE_NUMBER_OR_NULL`);
+  }
   if (entry.durationMs !== null && (!isFiniteNumber(entry.durationMs) || entry.durationMs < 0)) {
     issues.push(`${path}.durationMs:EXPECTED_NON_NEGATIVE_NUMBER_OR_NULL`);
   }
-  if (!isOptionalString(entry.stopReason, 64)) issues.push(`${path}.stopReason:EXPECTED_STRING_OR_NULL`);
+  if (
+    entry.stopReason !== undefined &&
+    entry.stopReason !== null &&
+    !STOP_REASONS.includes(entry.stopReason)
+  ) {
+    issues.push(`${path}.stopReason:INVALID_STOP_REASON`);
+  }
   if (kind === "pi.assistant") {
     requireKeys(entry, ["usage", "toolCalls", "error"], path, issues);
     if (Object.hasOwn(entry, "usage")) validateUsage(entry.usage, `${path}.usage`, issues);
@@ -224,9 +248,14 @@ function validateEntry(entry, path, issues) {
   }
   if (kind === "pi.compaction") {
     requireKeys(entry, ["reason", "head"], path, issues);
-    for (const key of ["reason", "head"]) {
-      if (!isOptionalString(entry[key], 128)) issues.push(`${path}.${key}:EXPECTED_STRING_OR_NULL`);
+    if (
+      entry.reason !== undefined &&
+      entry.reason !== null &&
+      !COMPACTION_REASONS.includes(entry.reason)
+    ) {
+      issues.push(`${path}.reason:INVALID_COMPACTION_REASON`);
     }
+    if (!isOptionalString(entry.head, 128)) issues.push(`${path}.head:EXPECTED_STRING_OR_NULL`);
   }
   if (kind === "pi.reset") {
     requireKeys(entry, ["hadHandoff"], path, issues);
@@ -244,8 +273,12 @@ function validateTask(task, path, issues) {
   requireKeys(task, allowed, path, issues);
   if (!isSafeString(task.id, 64)) issues.push(`${path}.id:INVALID_STRING`);
   if (!TASK_STATUSES.includes(task.status)) issues.push(`${path}.status:INVALID_STATUS`);
-  if (!isNullableNumber(task.startedAt)) issues.push(`${path}.startedAt:EXPECTED_NUMBER_OR_NULL`);
-  if (!isNullableNumber(task.endedAt)) issues.push(`${path}.endedAt:EXPECTED_NUMBER_OR_NULL`);
+  if (!isNullableNonNegativeNumber(task.startedAt)) {
+    issues.push(`${path}.startedAt:EXPECTED_NON_NEGATIVE_NUMBER_OR_NULL`);
+  }
+  if (!isNullableNonNegativeNumber(task.endedAt)) {
+    issues.push(`${path}.endedAt:EXPECTED_NON_NEGATIVE_NUMBER_OR_NULL`);
+  }
   for (const key of ["abortRequested", "background"]) {
     if (task[key] !== null && typeof task[key] !== "boolean") {
       issues.push(`${path}.${key}:EXPECTED_BOOLEAN_OR_NULL`);
@@ -367,7 +400,7 @@ export function validatePortableSnapshot(snapshot) {
       const allowed = ["id", "role", "parentId", "completeness", "entries", "tasks", "ledger"];
       onlyKeys(thread, allowed, path, issues);
       requireKeys(thread, allowed, path, issues);
-      if (!isSafeString(thread.id, 128) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(thread.id)) {
+      if (!isSafeString(thread.id, 64) || !THREAD_ID_PATTERN.test(thread.id)) {
         issues.push(`${path}.id:INVALID_STRING`);
       } else if (threadIds.has(thread.id)) {
         issues.push(`${path}.id:DUPLICATE_THREAD_ID`);
@@ -377,8 +410,11 @@ export function validatePortableSnapshot(snapshot) {
       if (!["main", "reviewer", "worker", "unknown"].includes(thread.role)) {
         issues.push(`${path}.role:INVALID_ROLE`);
       }
-      if (thread.parentId !== null && !isSafeString(thread.parentId, 128)) {
-        issues.push(`${path}.parentId:EXPECTED_STRING_OR_NULL`);
+      if (
+        thread.parentId !== null &&
+        (!isSafeString(thread.parentId, 64) || !THREAD_ID_PATTERN.test(thread.parentId))
+      ) {
+        issues.push(`${path}.parentId:EXPECTED_THREAD_ID_OR_NULL`);
       }
       if (!["complete", "partial", "unknown"].includes(thread.completeness)) {
         issues.push(`${path}.completeness:INVALID_COMPLETENESS`);

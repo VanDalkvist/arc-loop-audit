@@ -249,6 +249,27 @@ test("duplicate thread ids and unexpected keys are rejected without echoing key 
   const duplicateId = completeSnapshot();
   duplicateId.threads[0].id = ".hidden";
   assert.throws(() => projectSnapshot(duplicateId), PortableSnapshotError);
+
+  const markerId = completeSnapshot();
+  markerId.threads[0].id = "CANARY_SECRET_sk_live_123456";
+  assert.throws(() => projectSnapshot(markerId), PortableSnapshotError);
+  const markerParent = completeSnapshot();
+  markerParent.threads[0].parentId = "/Users/private/thread";
+  assert.throws(() => projectSnapshot(markerParent), PortableSnapshotError);
+
+  const badStopReason = completeSnapshot();
+  badStopReason.threads[0].entries[1].stopReason = "CANARY_STOP_REASON";
+  assert.throws(() => projectSnapshot(badStopReason), PortableSnapshotError);
+
+  const negativeValues = completeSnapshot();
+  negativeValues.threads[0].entries[0].timestamp = -1;
+  assert.throws(() => projectSnapshot(negativeValues), PortableSnapshotError);
+  const negativeUsage = completeSnapshot();
+  negativeUsage.threads[0].entries[1].usage.input = -5;
+  assert.throws(() => projectSnapshot(negativeUsage), PortableSnapshotError);
+  const negativeTask = completeSnapshot();
+  negativeTask.threads[0].tasks[0].startedAt = -10;
+  assert.throws(() => projectSnapshot(negativeTask), PortableSnapshotError);
 });
 
 test("usage with all-null fields is missing, not a catalog estimate or measured zero", () => {

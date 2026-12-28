@@ -1,4 +1,12 @@
-import { INPUT_FORMAT_VERSIONS, LIMITS, READER_IDS, TASK_STATUSES } from "../projection/index.mjs";
+import {
+  COMPACTION_REASONS,
+  INPUT_FORMAT_VERSIONS,
+  LIMITS,
+  READER_IDS,
+  STOP_REASONS,
+  TASK_STATUSES,
+  THREAD_ID_PATTERN,
+} from "../projection/index.mjs";
 
 const nullable = (node) => ({ anyOf: [node, { type: "null" }] });
 const string = (maxLength) => ({ type: "string", minLength: 1, maxLength });
@@ -53,7 +61,7 @@ const entry = {
     },
     timestamp: nullableNonNegative(),
     durationMs: nullableNonNegative(),
-    stopReason: nullableString(64),
+    stopReason: nullable({ type: "string", enum: STOP_REASONS }),
     usage: nullable(usage),
     toolCalls: {
       type: "array",
@@ -82,7 +90,7 @@ const entry = {
     sectionKeys: { type: "array", maxItems: 64, items: string(128) },
     toolsAdded: { type: "array", maxItems: 64, items: string(128) },
     toolsRemoved: { type: "array", maxItems: 64, items: string(128) },
-    reason: nullableString(128),
+    reason: nullable({ type: "string", enum: COMPACTION_REASONS }),
     head: nullableString(128),
     hadHandoff: boolean(),
   },
@@ -120,9 +128,9 @@ const thread = {
   additionalProperties: false,
   required: ["id", "role", "parentId", "completeness", "entries", "tasks", "ledger"],
   properties: {
-    id: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    id: { type: "string", minLength: 1, maxLength: 64, pattern: THREAD_ID_PATTERN.source },
     role: { type: "string", enum: ["main", "reviewer", "worker", "unknown"] },
-    parentId: nullableString(128),
+    parentId: nullable({ type: "string", minLength: 1, maxLength: 64, pattern: THREAD_ID_PATTERN.source }),
     completeness: { type: "string", enum: ["complete", "partial", "unknown"] },
     entries: { type: "array", maxItems: LIMITS.maxEntriesPerThread, items: { $ref: "#/$defs/entry" } },
     tasks: { type: "array", maxItems: LIMITS.maxTasksPerThread, items: { $ref: "#/$defs/task" } },

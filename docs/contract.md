@@ -35,11 +35,11 @@ Emitted by `modules/pi-reader` or produced as a portable anonymised export. Stri
 }
 ```
 
-Hard bounds: at most 16 threads, 500 entries per thread, 64 tasks per thread. Thread ids are safe tokens `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}` and must be unique (duplicate thread ids are rejected). `source.reader` is one of `arc-loop-audit/pi-reader@0.1.0 | synthetic | unknown`, `source.inputFormatVersion` is `pi-roam-1.12.0 | unknown`, and `source.storeSchemaVersion` is `4 | "unknown"`. The portable snapshot contains no paths, raw database rows, text, prompts, thinking, summaries, handoffs, tool arguments/results or secrets. Unknown keys are rejected; the projection validator does not echo their names or values.
+Hard bounds: at most 16 threads, 500 entries per thread, 64 tasks per thread. Thread ids and parent ids are opaque lowercase tokens `[a-z0-9][a-z0-9-]{0,63}` and thread ids must be unique (duplicate thread ids are rejected). Identifiers are addresses, not secrets: never put credentials or personal data in any snapshot identifier. `source.reader` is one of `arc-loop-audit/pi-reader@0.1.0 | synthetic | unknown`, `source.inputFormatVersion` is `pi-roam-1.12.0 | unknown`, and `source.storeSchemaVersion` is `4 | "unknown"`. The portable snapshot contains no paths, raw database rows, text, prompts, thinking, summaries, handoffs, tool arguments/results or secrets. Unknown keys are rejected; the projection validator does not echo their names or values.
 
 ### Entries
 
-Common fields: `id`, `kind`, `timestamp` (number|null), `durationMs` (number|null), optional `stopReason` (string|null, emitted only when present). `kind` is one of `pi.user`, `pi.assistant`, `pi.tool-result`, `pi.system`, `pi.compaction`, `pi.reset`, `unknown`.
+Common fields: `id`, `kind`, `timestamp` (non-negative number|null), `durationMs` (non-negative number|null), optional `stopReason` (allowlisted value `pending | stop | length | toolUse | error | aborted | deferred | unknown` or null, emitted only when present). All numeric usage fields, cost and task times are non-negative (or null); compaction `reason` is an allowlisted value (`manual | threshold | overflow | unknown`) or null. `kind` is one of `pi.user`, `pi.assistant`, `pi.tool-result`, `pi.system`, `pi.compaction`, `pi.reset`, `unknown`.
 
 Kind-specific allowlist (all other keys rejected):
 

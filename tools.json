@@ -207,8 +207,16 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
+                    "enum": [
+                      "pending",
+                      "stop",
+                      "length",
+                      "toolUse",
+                      "error",
+                      "aborted",
+                      "deferred",
+                      "unknown"
+                    ]
                   },
                   {
                     "type": "null"
@@ -453,8 +461,12 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
+                    "enum": [
+                      "manual",
+                      "threshold",
+                      "overflow",
+                      "unknown"
+                    ]
                   },
                   {
                     "type": "null"
@@ -816,8 +828,8 @@
               "id": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 128,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
               },
               "role": {
                 "type": "string",
@@ -833,7 +845,8 @@
                   {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 128
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
                   },
                   {
                     "type": "null"
