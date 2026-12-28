@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000006",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "4c5dae64297fdc39c099978f6fabb9adaa5f718d0989f299ce2bd11119cfdac8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "4c5dae64297fdc39c099978f6fabb9adaa5f718d0989f299ce2bd11119cfdac8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "4c5dae64297fdc39c099978f6fabb9adaa5f718d0989f299ce2bd11119cfdac8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Delivered clean immutable v0.3.2 patch at 0704b4f: neutralized remaining real-username test path (history not rewritten), U+2028/U+2029 parity in adapter/report, producer 0.2.3 sectionCount replacing arbitrary sectionKeys without weakening privacy filter, version/lock/README/docs/tests synchronized on 0.3.2 with explicit rejected v0.3.0 and premature v0.3.1 history, and independent audit-guard-max PASS on exact tar 97707aa3... and clean disposable install. Post-PASS push/verify: remote main and new tag v0.3.2 -> 0704b4f; v0.1.0/v0.2.0/v0.3.0/v0.3.1 unchanged; no npm publish/live install/deploy. Main-reported real A/B recheck on producer 0.2.3 + consumer cbb6924 direct sensor/report imports PASS with allowed aggregates; not an archive/MCP test on real data and no real DB opened by agents.",
+  "verdict": "reached"
+}

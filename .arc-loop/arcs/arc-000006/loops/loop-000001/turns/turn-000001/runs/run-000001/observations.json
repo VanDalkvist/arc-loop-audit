@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000006",
+  "assignmentSha256": "6fa3e3ef32fb25bc5ba5ca2e87a84fc8e0d23ac7477e0723f8cef155661379e4",
+  "checks": [
+    {
+      "evidence": "candidate 0704b4f; commits 962edcf/cbb6924/d4aad9b/0704b4f; guard recheck 0704b4f check-0001 PASS; adapter/report tests pass (39/39 suite).",
+      "id": "check-0001",
+      "observed": "Current-slice test paths are neutralized (home/example/key, /Users/example/; grep -RIn -i vanya excluding .git/node_modules empty; history not rewritten). U+2028/U+2029 parity is fail-closed in adapter and report on literal and all percent-decoded candidates with regression tests; strict path/credential/control/encoded/lone-surrogate/canary filters unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "producer exact tar 0.2.3 sha256 6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc (reviewed 0dc7ac7); fixture producer-narrow-system-section.atif.jsonl sha256 3a74a50ac493e1cd9682327a8f6df599af352346d97bdb13b6526040640f1b9f; manifest hashes; guard check-0002 PASS; 39/39 tests.",
+      "id": "check-0002",
+      "observed": "Producer 0.2.3 replaces arbitrary pi.system sectionKeys strings (real values were instruction-file paths; no private values copied) with numeric sectionCount 0..64; synthetic system fixture accepted with sectionCount 2/no sectionKeys/no path/canary; old sectionKeys injection rejected by decoder and toolsAdded path injection rejected no echo. Version 0.3.2 synchronized across package.json/lock/README/docs/contract/release and consumer tests/tar filename; docs explicitly mark historical v0.3.0 rejected 5fc65e6 and v0.3.1 premature/unaccepted d4aad9b, never used/moved; old tags unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "guard recheck 0704b4f (arc-000006/loop-000001/turn-000001/run-000001) PASS; git ls-remote origin refs/heads/main/v0.1.0/v0.2.0/v0.3.0/v0.3.1/v0.3.2; exact tar /tmp/arc-loop-audit-0.3.2-release/arc-loop-audit-0.3.2.tgz sha256 97707aa3...; local suite 39/39 with exact archives.",
+      "id": "check-0003",
+      "observed": "Arc Loop assignment published in 889345a before final product edits/measurements; independent audit-guard-max rechecked exact candidate 0704b4f/tar 97707aa3faf4627fbddc62af5574156a4b9271ab01c1ac03ae05a0359ba08929 and clean disposable install (host 0.40.1 + producer 0.2.3, add/discover/CLI/MCP/disable/history/tamper/no Pi/one effect in documented order/no-fs schema deletion) and PASSed. After PASS pushed main to 0704b4f; remote refs verified: v0.3.2 -> 0704b4f, remote main -> 0704b4f, v0.1.0 feeb9e8, v0.2.0 ab5b2af, v0.3.0 5fc65e6, v0.3.1 d4aad9b unchanged; exact tar SHA-256 97707aa3... deterministic. No npm publish/live install/deploy; no real DB opened. Main separately reported real A/B check with producer 0.2.3 + consumer cbb6924 direct sensor/report imports PASS (238 entries A/B, no sectionKeys/local paths in export, 2 sectionCount, 608 map rows, phase 2 606022/264164 ms, 6560781/2266059 tokens, 85/46 pairs); this is main-reported only and not an archive or MCP test on real data.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
