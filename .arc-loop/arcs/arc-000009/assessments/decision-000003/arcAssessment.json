@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000009",
+  "decisionId": "decision-000003",
+  "evidence": [
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000002",
+      "resultSha256": "cfe4eec26392aea6e4ed904e016d12cfbc3c36b6af2a20ddc080ad3a9a2a272f",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000002",
+      "resultSha256": "cfe4eec26392aea6e4ed904e016d12cfbc3c36b6af2a20ddc080ad3a9a2a272f",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "resultSha256": "cfe4eec26392aea6e4ed904e016d12cfbc3c36b6af2a20ddc080ad3a9a2a272f",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "arc-000009 v0.5.3 remediation PASS: candidate 42f87ac4df7d45c1a9b68f5cf15f1133a51e919e (remote tag v0.5.3, tar sha256 c763efac5bd32ec8b85fe74b6fae4cddbe7bc9b66828cfa699bb98df27ff1090) fixes schema-max issue bound (issues maxLength 50000 aligned with facts cap; overflow fail-closed no silent loss). Previous reached decision-000001 was superseded by main frozen-base failure on v0.5.2 via open decision-000002; baseline run-000001 FAILED preserved. Independent audit-guard-max PASS exact tar/clean install with producer 0.3.1 (77/0/0) and separately 0.2.3 (74/0/3 conditional skips); durable-reuse-max repeated independent synthetic/public frozen verification PASS (semantics 22/22 under both, schema-max 500-entry/288-result fixture 1441 facts/290 issues, 288 RESULT_UNKNOWN, validateSemanticFacts ok, no echo). Main frozen-base recheck on exact frozen archive (29 threads/roles from coverage.json@9e0c954, separate exact producer 0.2.3 and 0.3.1 docs without mixing) PASS: validateSemanticInput 29/29, buildSemanticFacts 29/29 (previous 5 failing threads 9290/19419/21913/37778/46203 all fixed), validateSemanticFacts 29/29, determinism 29/29; total facts 23,154, total issues 4,687 (0.3.1) / 4,686 (0.2.3), max issues 321, facts kinds preserved; RESULT_UNKNOWN per-result facts remain unknown/null with exact addresses; causality not-claimed; explicit safe Input B on real thread 44497 gives 1,197 facts/241 issues observed/performed. Historical tags v0.5.0/v0.5.1/v0.5.2 and v0.4.0/v0.3.x/v0.2.0/v0.1.0 untouched and unaccepted premature marked; v0.4.1/v0.4.2/v0.5.3 exact accepted; assignments pre-fix; no npm publish/deploy/real DB opened by repo.",
+  "verdict": "reached"
+}
