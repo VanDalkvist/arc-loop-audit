@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000007",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "8a8a523db23def846d8d87f2028a4a03c8f27b22e25dd581e5f838991282efb3",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "8a8a523db23def846d8d87f2028a4a03c8f27b22e25dd581e5f838991282efb3",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "8a8a523db23def846d8d87f2028a4a03c8f27b22e25dd581e5f838991282efb3",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Wave 1 compatibility P0 delivered at exact candidate 9754204 (tag v0.3.3, tar sha256 4efdaa6e6a3a2d8005583bf3b126cdc842cdcc301f3c55b6dd6803c86bf69b37): schema-valid usage.reasoning=null (and schema sibling usage.output null) accepted only as direct fields of producer-schema-validated usage objects/ledger usage facts; arbitrary reasoning/null/forbidden keys, reasoning text, private paths, canaries and forged decoded inputs rejected without echo; null/unknown preserved not zero. audit-guard-max PASS on exact candidate/tar/clean install; 43/43 tests; old tags immutable. Main independently verified on frozen archive with exact packed producer 0.2.3 + consumer 0.3.3 SHA match: 29 threads/roles strictly from coverage.json@9e0c954 with limits 16/500/512 per thread; decode 29/29, sensor 29/29, individual maps 29/29 (including 8/8 previously rejected), combined map without frozen 29 columns; synthetic fact:tokens.reasoning unknown/null. Old producer coverage 8957 of 13207 is explicit non-completeness limit, not full coverage. External source VanDalkvist/arc-loop@9e0c954 issues.md P0/coverage.json. New/corrected producer is verified separately when its exact tar/interface arrives; no npm publish/deploy/real DB.",
+  "verdict": "reached"
+}
