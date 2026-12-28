@@ -1,8 +1,8 @@
 # Arc Loop Audit
 
-**0.3.1 · patch release on main (not published to npm, not installed on a live project).**
+**0.3.2 · patch release on main (not published to npm, not installed on a live project).**
 
-Release history/tags are immutable: use **v0.3.1** for this patch. The historical tag `v0.3.0` points to rejected candidate `5fc65e6` and must never be used or moved; `v0.1.0` and `v0.2.0` are unchanged and never moved.
+Release history/tags are immutable: use **v0.3.2** for this patch. The historical tag `v0.3.0` points to rejected candidate `5fc65e6`, and historical tag `v0.3.1` points to premature/unaccepted candidate `d4aad9b` (automation tag created before independent acceptance; test path issue); neither must be used or moved. `v0.1.0` and `v0.2.0` are unchanged and never moved.
 
 Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
@@ -24,7 +24,7 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` 0.3.1 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
+Root package `@arc-loop/audit` 0.3.2 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
@@ -61,12 +61,12 @@ Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800
 
 ```sh
 OUT=$(mktemp -d)
-npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.3.1.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.3.2.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
 npm install --ignore-scripts /path/to/pi-durable-audit-0.2.3.tgz   # producer peer (schema/decoder, pure no-fs)
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.3.1.tgz"
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.3.2.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
@@ -99,5 +99,5 @@ PI_DURABLE_AUDIT_TGZ=/path/to/pi-durable-audit-0.2.3.tgz npm test
 - ATIF JSON Schema is record-level; official document invariants and audit extension are enforced by the producer decoder. ATIF permits content fields; metadata-only is a producer allowlist plus this adapter's strict rejection policy, not schema enforcement.
 - ATIF has no native phases/tasks/ledger/coverage/basis/address/method: those live only in the producer extension namespace. Pi catalog estimates are not payment; ledger is separate from entries; error placeholders are not measured zero.
 - Removed from this repository after extraction: SQL metadata fallback, Chord delta decoder, row-version `$v`/`record$v` SQL gate, Pi/Durable packages and Pi-specific fixtures/tests. Public Pi Durable 1.12 read paths do not expose that row-version gate; incompatible/old store schema handling is now the producer's explicit responsibility/limit.
-- The Arc Loop host is not a sandbox; trusted provider code is bounded by strict input schema, single decoder, code review and tests. Host revision does not hash dependency bytes; reproducibility of `pi-durable-audit` comes from the consumer lock/package manager. Producer 0.2.3 schema/decoder is pure ESM with embedded official schemas (no `node:fs`/`readFileSync`); the clean-consumer test deletes producer schema files before calling the sensor to verify no filesystem dependency.
+- The Arc Loop host is not a sandbox; trusted provider code is bounded by strict input schema, single decoder, code review and tests. Host revision does not hash dependency bytes; reproducibility of `pi-durable-audit` comes from the consumer lock/package manager. Producer 0.2.3 schema/decoder is pure ESM with embedded official schemas (no `node:fs`/`readFileSync`); the clean-consumer test deletes producer schema files before calling the sensor to verify no filesystem dependency. The clean-consumer single-`effect`-copy check follows the documented sequential install order (host, producer, audit); an arbitrary combined install order may hoist two compatible `effect` copies, so one-copy is verified for the documented order rather than every npm resolution.
 - Tests use synthetic/public data only. No npm publication, live-project installation, deployment or claim of research-wide proof/cost savings is made.

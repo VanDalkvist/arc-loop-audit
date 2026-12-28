@@ -224,7 +224,7 @@ test("guard path/credential probes are rejected; valid producer whitespace metad
   const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
   const badValues = [
     "Users/private/secret",
-    "home/vanya/key",
+    "home/example/key",
     "etc/passwd",
     "tmp/foo",
     "file:/Users/x",
