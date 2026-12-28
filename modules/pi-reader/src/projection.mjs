@@ -3,14 +3,22 @@ import {
   ERROR_CODES,
   RECOGNIZED_ENTRY_KINDS,
   STOP_REASONS,
-  TASK_STATUSES,
 } from "./constants.mjs";
 import { PiReaderError } from "./errors.mjs";
 
 const RECOGNIZED_KIND_SET = new Set(RECOGNIZED_ENTRY_KINDS);
 const STOP_REASON_SET = new Set(STOP_REASONS);
 const COMPACTION_REASON_SET = new Set(COMPACTION_REASONS);
-const TASK_STATUS_SET = new Set(TASK_STATUSES);
+
+const ENTRY_ID_MAX = 64;
+const TASK_ID_MAX = 64;
+const OPTIONAL_ID_MAX = 128;
+const OPTIONAL_STRING_MAX = 128;
+const STOP_REASON_MAX = 64;
+const TOOL_CALLS_MAX = 32;
+const SYSTEM_ARRAY_MAX = 64;
+const NESTED_COUNT_MAX = 10000;
+const LEDGER_ARRAY_MAX = 64;
 
 export function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -28,10 +36,41 @@ function corrupt() {
   throw new PiReaderError(ERROR_CODES.SNAPSHOT_CORRUPT);
 }
 
-function identifierString(value) {
-  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return String(value);
-  if (typeof value === "string" && /^[0-9]+$/.test(value)) return value;
-  return null;
+/**
+ * Required identifier (entry/task id). Valid values within the v1 length bound are kept;
+ * overlong values are deterministically truncated and reported as truncated, and any other
+ * shape falls back to a safe placeholder so an invalid id can never break snapshot validation.
+ */
+function requiredIdentifier(value, maxLength) {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
+    return { value: String(value), truncated: false };
+  }
+  if (typeof value === "string" && value.length > 0) {
+    if (value.length <= maxLength) return { value, truncated: false };
+    return { value: value.slice(0, maxLength), truncated: true };
+  }
+  return { value: "unknown", truncated: true };
+}
+
+/** Optional identifier/string field: overlong or malformed present values become null + truncated. */
+function optionalString(value, maxLength) {
+  if (value === null || value === undefined) return { value: null, truncated: false };
+  if (typeof value === "string" && value.length > 0 && value.length <= maxLength) {
+    return { value, truncated: false };
+  }
+  return { value: null, truncated: true };
+}
+
+function optionalIdentifier(value, maxLength) {
+  if (value === null || value === undefined) return { value: null, truncated: false };
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
+    return { value: String(value), truncated: false };
+  }
+  if (typeof value === "string" && value.length > 0) {
+    if (value.length <= maxLength) return { value, truncated: false };
+    return { value: null, truncated: true };
+  }
+  return { value: null, truncated: true };
 }
 
 /** Usage allowlist: exactly eight fields, preserving zero and unknown (null) without inventing values. */
@@ -66,27 +105,23 @@ export function canonicalStringify(value) {
   return JSON.stringify(canonicalValue(value));
 }
 
-function safeString(value, maxLength) {
-  return typeof value === "string" && value.length > 0 && value.length <= maxLength ? value : null;
-}
-
 function projectAssistantFields(entry, first) {
   const content = first && Array.isArray(first.content) ? first.content : [];
   const toolCalls = [];
   let truncated = false;
   for (const item of content) {
     if (!isPlainObject(item) || item.type !== "toolCall") continue;
-    const id = safeString(item.id, 128);
-    const name = safeString(item.name, 128);
-    if (id === null || name === null) {
+    const id = optionalString(item.id, OPTIONAL_STRING_MAX);
+    const name = optionalString(item.name, OPTIONAL_STRING_MAX);
+    if (id.value === null || name.value === null) {
       truncated = true;
       continue;
     }
-    if (toolCalls.length >= 32) {
+    if (toolCalls.length >= TOOL_CALLS_MAX) {
       truncated = true;
       continue;
     }
-    toolCalls.push({ id, name });
+    toolCalls.push({ id: id.value, name: name.value });
   }
   const error = Boolean(
     first &&
@@ -100,20 +135,43 @@ function projectAssistantFields(entry, first) {
 }
 
 function projectToolResultFields(entry, first) {
-  entry.toolCallId = first ? safeString(first.toolCallId, 128) : null;
-  entry.toolName = first ? safeString(first.toolName, 128) : null;
-  entry.isError = first ? booleanOrNull(first.isError) : null;
   let truncated = false;
-  if (first && isPlainObject(first.nestedCalls)) {
-    const nestedCalls = first.nestedCalls;
-    const rawCount = Array.isArray(nestedCalls.calls) ? nestedCalls.calls.length : 0;
-    const count = Math.min(rawCount, 10000);
-    if (rawCount > 10000) truncated = true;
-    entry.nested = {
-      present: true,
-      complete: booleanOrNull(nestedCalls.complete),
-      count,
-    };
+  const toolCallId = optionalString(first ? first.toolCallId : undefined, OPTIONAL_STRING_MAX);
+  const toolName = optionalString(first ? first.toolName : undefined, OPTIONAL_STRING_MAX);
+  if (toolCallId.truncated || toolName.truncated) truncated = true;
+  entry.toolCallId = toolCallId.value;
+  entry.toolName = toolName.value;
+  if (first && first.isError !== undefined && first.isError !== null && typeof first.isError !== "boolean") {
+    truncated = true;
+  }
+  entry.isError = first ? booleanOrNull(first.isError) : null;
+  if (first && first.nestedCalls !== undefined && first.nestedCalls !== null) {
+    if (!isPlainObject(first.nestedCalls)) {
+      truncated = true;
+      entry.nested = null;
+    } else {
+      const nestedCalls = first.nestedCalls;
+      if (
+        nestedCalls.complete !== undefined &&
+        nestedCalls.complete !== null &&
+        typeof nestedCalls.complete !== "boolean"
+      ) {
+        truncated = true;
+      }
+      let rawCount = 0;
+      if (Array.isArray(nestedCalls.calls)) {
+        rawCount = nestedCalls.calls.length;
+      } else if (nestedCalls.calls !== undefined && nestedCalls.calls !== null) {
+        truncated = true;
+      }
+      const count = Math.min(rawCount, NESTED_COUNT_MAX);
+      if (rawCount > NESTED_COUNT_MAX) truncated = true;
+      entry.nested = {
+        present: true,
+        complete: booleanOrNull(nestedCalls.complete),
+        count,
+      };
+    }
   } else {
     entry.nested = null;
   }
@@ -122,46 +180,63 @@ function projectToolResultFields(entry, first) {
 
 function projectSystemFields(entry, first) {
   let truncated = false;
+  if (first && first.sections !== undefined && first.sections !== null && !isPlainObject(first.sections)) {
+    truncated = true;
+  }
   const rawKeys =
     first && isPlainObject(first.sections) ? Object.keys(first.sections).filter((key) => typeof key === "string") : [];
   const sectionKeys = [];
   for (const key of rawKeys.sort()) {
-    if (sectionKeys.length >= 64 || safeString(key, 128) === null) {
+    if (sectionKeys.length >= SYSTEM_ARRAY_MAX || optionalString(key, OPTIONAL_STRING_MAX).truncated) {
       truncated = true;
       continue;
     }
     sectionKeys.push(key);
   }
   const added = [];
+  if (first && first.toolsAdded !== undefined && first.toolsAdded !== null && !Array.isArray(first.toolsAdded)) {
+    truncated = true;
+  }
   if (first && Array.isArray(first.toolsAdded)) {
     for (const tool of first.toolsAdded) {
-      if (!isPlainObject(tool)) continue;
-      const name = safeString(tool.name, 128);
-      if (name === null) {
+      if (!isPlainObject(tool)) {
         truncated = true;
         continue;
       }
-      if (added.length >= 64) {
+      const name = optionalString(tool.name, OPTIONAL_STRING_MAX);
+      if (name.value === null) {
         truncated = true;
         continue;
       }
-      added.push(name);
+      if (added.length >= SYSTEM_ARRAY_MAX) {
+        truncated = true;
+        continue;
+      }
+      added.push(name.value);
     }
   }
   const removed = [];
+  if (
+    first &&
+    first.toolsRemoved !== undefined &&
+    first.toolsRemoved !== null &&
+    !Array.isArray(first.toolsRemoved)
+  ) {
+    truncated = true;
+  }
   if (first && Array.isArray(first.toolsRemoved)) {
     for (const tool of first.toolsRemoved) {
       const raw = typeof tool === "string" ? tool : isPlainObject(tool) ? tool.name : undefined;
-      const name = safeString(raw, 128);
-      if (name === null) {
+      const name = optionalString(raw, OPTIONAL_STRING_MAX);
+      if (name.value === null) {
         truncated = true;
         continue;
       }
-      if (removed.length >= 64) {
+      if (removed.length >= SYSTEM_ARRAY_MAX) {
         truncated = true;
         continue;
       }
-      removed.push(name);
+      removed.push(name.value);
     }
   }
   entry.sectionKeys = sectionKeys;
@@ -171,11 +246,21 @@ function projectSystemFields(entry, first) {
 }
 
 function projectCompactionFields(entry, record) {
+  let truncated = false;
   const data = isPlainObject(record.data) ? record.data : undefined;
-  const reason =
-    data && typeof data.reason === "string" && COMPACTION_REASON_SET.has(data.reason) ? data.reason : null;
+  let reason = null;
+  if (data && data.reason !== undefined && data.reason !== null) {
+    if (typeof data.reason === "string" && COMPACTION_REASON_SET.has(data.reason)) {
+      reason = data.reason;
+    } else {
+      truncated = true;
+    }
+  }
+  const head = optionalIdentifier(record.head, OPTIONAL_ID_MAX);
+  if (head.truncated) truncated = true;
   entry.reason = reason;
-  entry.head = identifierString(record.head);
+  entry.head = head.value;
+  return truncated;
 }
 
 function projectResetFields(entry, record) {
@@ -186,11 +271,12 @@ function projectResetFields(entry, record) {
 /**
  * Projects one Durable EntryRecord to the strict portable allowlist. Never reads message text,
  * thinking, arguments, tool result content, summaries, handoffs or any arbitrary string field.
+ * Any length/cap loss sets truncated so the thread becomes partial with ENTRY_FIELDS_TRUNCATED.
  */
 export function projectEntry(record) {
   if (!isPlainObject(record)) corrupt();
-  const id = identifierString(record.id);
-  if (id === null) corrupt();
+  const id = requiredIdentifier(record.id, ENTRY_ID_MAX);
+  let truncated = id.truncated;
   const rawKind = typeof record.kind === "string" ? record.kind : "";
   const messages = Array.isArray(record.model) ? record.model : [];
   const first = isPlainObject(messages[0]) ? messages[0] : undefined;
@@ -198,33 +284,37 @@ export function projectEntry(record) {
   const unknownKind = kind === "unknown";
 
   const entry = {
-    id,
+    id: id.value,
     kind,
     timestamp: first ? finiteNumberOrNull(first.timestamp) : null,
     durationMs: first ? finiteNumberOrNull(first.durationMs) : null,
   };
-  if (
-    first &&
-    typeof first.stopReason === "string" &&
-    first.stopReason.length > 0 &&
-    STOP_REASON_SET.has(first.stopReason)
-  ) {
-    entry.stopReason = first.stopReason;
+  if (first && first.stopReason !== undefined && first.stopReason !== null) {
+    if (typeof first.stopReason === "string" && first.stopReason.length === 0) {
+      // empty string carries no value and is omitted without data loss
+    } else if (
+      typeof first.stopReason === "string" &&
+      first.stopReason.length <= STOP_REASON_MAX &&
+      STOP_REASON_SET.has(first.stopReason)
+    ) {
+      entry.stopReason = first.stopReason;
+    } else {
+      truncated = true;
+    }
   }
 
-  let truncated = false;
   switch (kind) {
     case "pi.assistant":
-      truncated = projectAssistantFields(entry, first);
+      if (projectAssistantFields(entry, first)) truncated = true;
       break;
     case "pi.tool-result":
-      truncated = projectToolResultFields(entry, first);
+      if (projectToolResultFields(entry, first)) truncated = true;
       break;
     case "pi.system":
-      truncated = projectSystemFields(entry, first);
+      if (projectSystemFields(entry, first)) truncated = true;
       break;
     case "pi.compaction":
-      projectCompactionFields(entry, record);
+      if (projectCompactionFields(entry, record)) truncated = true;
       break;
     case "pi.reset":
       projectResetFields(entry, record);
@@ -238,16 +328,25 @@ export function projectEntry(record) {
 
 export function projectTask(record) {
   if (!isPlainObject(record)) corrupt();
-  const id = identifierString(record.id);
-  if (id === null) corrupt();
-  const status = isPlainObject(record.state) ? record.state.status : undefined;
+  const id = requiredIdentifier(record.id, TASK_ID_MAX);
+  let truncated = id.truncated;
+  const rawStatus = isPlainObject(record.state) ? record.state.status : undefined;
+  let status = "unknown";
+  if (typeof rawStatus === "string" && rawStatus.length > 0 && rawStatus.length <= 64) {
+    status = rawStatus;
+  } else if (rawStatus !== undefined && rawStatus !== null) {
+    truncated = true;
+  }
   return {
-    id,
-    status: typeof status === "string" && TASK_STATUS_SET.has(status) ? status : "unknown",
-    startedAt: finiteNumberOrNull(record.startedAt),
-    endedAt: finiteNumberOrNull(record.endedAt),
-    abortRequested: booleanOrNull(record.abortRequested),
-    background: booleanOrNull(record.background),
+    task: {
+      id: id.value,
+      status,
+      startedAt: finiteNumberOrNull(record.startedAt),
+      endedAt: finiteNumberOrNull(record.endedAt),
+      abortRequested: booleanOrNull(record.abortRequested),
+      background: booleanOrNull(record.background),
+    },
+    truncated,
   };
 }
 
@@ -270,9 +369,9 @@ export function projectLedger(state) {
       const right = canonicalStringify(b);
       return left < right ? -1 : left > right ? 1 : 0;
     });
-    if (projected.length > 64) {
+    if (projected.length > LEDGER_ARRAY_MAX) {
       truncated = true;
-      return projected.slice(0, 64);
+      return projected.slice(0, LEDGER_ARRAY_MAX);
     }
     return projected;
   };
@@ -295,10 +394,8 @@ export function projectLedger(state) {
 }
 
 export function projectParentId(conversationRecord) {
-  if (!isPlainObject(conversationRecord)) return null;
-  if (!isPlainObject(conversationRecord.parent)) return null;
-  const parentId = conversationRecord.parent.conversationId;
-  if (typeof parentId === "number" && Number.isSafeInteger(parentId) && parentId >= 0) return String(parentId);
-  if (typeof parentId === "string" && /^[0-9]+$/.test(parentId)) return parentId;
-  return null;
+  if (!isPlainObject(conversationRecord)) return { parentId: null, truncated: false };
+  if (!isPlainObject(conversationRecord.parent)) return { parentId: null, truncated: false };
+  const parentId = optionalIdentifier(conversationRecord.parent.conversationId, OPTIONAL_ID_MAX);
+  return { parentId: parentId.value, truncated: parentId.truncated };
 }

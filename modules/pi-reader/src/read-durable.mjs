@@ -167,6 +167,10 @@ export async function readDurableSnapshot(workingPath, normalized, gate) {
         item.conversation,
         normalized.limits.maxEntriesPerThread,
       );
+      const parent = projectParentId(item.conversation);
+      const projectedTasks = item.tasks.map(projectTask);
+      const tasks = projectedTasks.map((projected) => projected.task);
+      const tasksFieldsTruncated = projectedTasks.some((projected) => projected.truncated);
       let ledger = null;
       let ledgerInvalid = false;
       let ledgerTruncated = false;
@@ -183,12 +187,13 @@ export async function readDurableSnapshot(workingPath, normalized, gate) {
       threads.push({
         id: item.idText,
         found: true,
-        parentId: projectParentId(item.conversation),
+        parentId: parent.parentId,
         entries: entryResult.entries,
         unknownKind: entryResult.unknownKind,
-        fieldsTruncated: entryResult.fieldsTruncated,
+        fieldsTruncated:
+          entryResult.fieldsTruncated || parent.truncated || tasksFieldsTruncated,
         entriesTruncated: entryResult.entriesTruncated,
-        tasks: item.tasks.map(projectTask),
+        tasks,
         tasksTruncated: item.tasksTruncated,
         ledger,
         ledgerInvalid,

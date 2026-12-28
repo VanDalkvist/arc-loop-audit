@@ -144,11 +144,15 @@ export function readMetadataSql(workingPath, normalized, gate) {
         taskRows = taskRows.slice(0, normalized.limits.maxTasksPerThread);
       }
       const tasks = [];
+      let tasksFieldsTruncated = false;
       for (const row of taskRows) {
         const record = parseJsonRecord(row.record);
         if (record.id === undefined && row.id !== undefined) record.id = row.id;
-        tasks.push(projectTask(record));
+        const projected = projectTask(record);
+        if (projected.truncated) tasksFieldsTruncated = true;
+        tasks.push(projected.task);
       }
+      const parent = projectParentId(conversation);
 
       let ledger = null;
       let ledgerInvalid = false;
@@ -166,10 +170,10 @@ export function readMetadataSql(workingPath, normalized, gate) {
       threads.push({
         id: idText,
         found: true,
-        parentId: projectParentId(conversation),
+        parentId: parent.parentId,
         entries,
         unknownKind,
-        fieldsTruncated,
+        fieldsTruncated: fieldsTruncated || parent.truncated || tasksFieldsTruncated,
         entriesTruncated,
         tasks,
         tasksTruncated,
