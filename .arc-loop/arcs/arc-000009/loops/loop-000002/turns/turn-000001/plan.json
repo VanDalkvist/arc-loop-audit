@@ -1,0 +1,27 @@
+{
+  "alternative": "If aligning output bounds requires dropping/aggregating issues or weakens explicit unknown/address semantics or privacy, reject; report blocker instead of silent truncation.",
+  "arcId": "arc-000009",
+  "checks": [
+    {
+      "criterion": "Semantic projection builds valid facts for schema-max 500-entry threads with many tool results and Input B absent on both exact producer 0.2.3 and 0.3.1 docs; explicit per-result unknown facts/issues are preserved without silent loss or crash, with output issues/facts bounds accommodating allowed semantic input scope.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Existing strict privacy/continuation/placeholder/duplicate/printable-ID/Input-A-provenance guards and deterministic synthetic controls remain intact; regression covers a 500-entry/288-result thread with Input B absent and validateSemanticFacts accepts the output.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "New immutable candidate v0.5.3 is verified by independent audit-guard-max and main frozen-base recheck; historical tags v0.5.0/v0.5.1/v0.5.2 and older stay untouched/unaccepted; no publish/deploy/real DB; assignments published before fix.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Large valid thread still crashes or silently drops unknown/issues; valid 500-entry/288-result Input-B-absent doc fails under either producer; privacy/continuation/placeholder/duplicate/printable/provenance guards regress; old tags moved; unreviewed candidate/tag; publish/deploy/DB; missing assignment/evidence.",
+  "goal": "Fix semantic projection output issue-bound failure on schema-max valid threads with Input B absent while preserving explicit unknown semantics and all privacy/control guarantees.",
+  "hypothesis": "Aligning the output issues bound with the allowed input/fact scope (bounded >= max possible explicit per-result issues) and adding a schema-max regression preserves explicit per-result unknown facts/issues without silent loss or crash on both producer baselines, with no privacy/behavior regression.",
+  "intervention": "Publish remediation plan and two assignments before edits (baseline failure and fixed pass); durable-reuse-max fixes modules/semantics issues bound/regression; lead bumps version/docs 0.5.3, marks historical v0.5.2 premature/unaccepted, guards/rechecks with both producers and main frozen-base, records negative history and new reached assessment without rewriting prior records; no publish/deploy/real DB.",
+  "loopId": "loop-000002",
+  "loopSha256": "15c4b61164499c58bcecf9f9a272667c3aa56a9661d9f8760c1abedd325a2233",
+  "observation": "Main frozen-base verification of v0.5.2 found validateSemanticInput 29/29 ok but buildSemanticFacts succeeds only 24/29 (both producers 0.2.3 and 0.3.1): threads with >~253 tool results legitimately emit RESULT_UNKNOWN per matched result, exceeding SemanticFactsDocumentSchema.issues maxLength 256 and throwing INVALID_SEMANTIC_OUTPUT. Example 288 results -> 290 issues/facts 1441; raising temp cap to 512 succeeds. arc8/arc10 main frozen-base PASS; arc9 blocked.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

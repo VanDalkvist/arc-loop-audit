@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000009",
+  "arcSha256": "6fe19ee6fdea5bb6ad419b37b1656ba802262bdb70b8f24bd66abae00a3cda9f",
+  "loopId": "loop-000002",
+  "question": "Can semantic projection support schema-max threads with absent Input B without issue-limit failure while preserving explicit unknown semantics?",
+  "schemaVersion": 2
+}

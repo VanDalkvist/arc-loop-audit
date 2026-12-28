@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000009",
+  "checks": [
+    {
+      "criterion": "Semantic projection builds valid facts for schema-max 500-entry threads with many tool results and Input B absent on both exact producer 0.2.3 and 0.3.1 docs; explicit per-result unknown facts/issues are preserved without silent loss or crash, with output issues/facts bounds accommodating allowed semantic input scope.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Existing strict privacy/continuation/placeholder/duplicate/printable-ID/Input-A-provenance guards and deterministic synthetic controls remain intact; regression covers a 500-entry/288-result thread with Input B absent and validateSemanticFacts accepts the output.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "New immutable candidate v0.5.3 is verified by independent audit-guard-max and main frozen-base recheck; historical tags v0.5.0/v0.5.1/v0.5.2 and older stay untouched/unaccepted; no publish/deploy/real DB; assignments published before fix.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "7db27b24ea09a4201a37001c6298051f0e191f6fdfe82e75c5877e569f558342",
+  "revision": "82fade0b35876ae036541a35f7f5c9aaca43301ac4860dd7092a5622c29f269a",
+  "runId": "run-000002",
+  "sample": "semantic-max-thread-fix",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}
