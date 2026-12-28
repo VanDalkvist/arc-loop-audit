@@ -720,6 +720,13 @@ export const SemanticFactsDocumentSchema = Schema.Struct({
     recognizerVersion: safeToken(64),
     pairsRecognizerVersion: Schema.optionalKey(safeToken(64)),
   }),
+  // Both output arrays share the same 50000-element safety bound. A schema-max
+  // audit view is at most 16 threads x 500 entries = 8000 result entries, so
+  // Input B absence can require up to 8000 explicit RESULT_UNKNOWN issues plus
+  // per-pair/nested/signal/scope issues (each backed by facts); 256 truncated
+  // legitimate schema-max threads. Keeping issues aligned with facts preserves
+  // every explicit per-result issue whenever output facts fit, and overflow
+  // still fails closed (INVALID_SEMANTIC_OUTPUT) rather than dropping issues.
   facts: Schema.Array(FactSchema).check(Schema.isMaxLength(50000)),
-  issues: Schema.Array(IssueSchema).check(Schema.isMaxLength(256)),
+  issues: Schema.Array(IssueSchema).check(Schema.isMaxLength(50000)),
 }).annotate({ identifier: "SemanticFactsDocument" });
