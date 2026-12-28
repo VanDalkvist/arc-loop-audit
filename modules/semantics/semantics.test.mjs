@@ -426,6 +426,92 @@ test("duplicate pair identity keys are rejected independent of input order", () 
   }
 });
 
+test("paging continuation: only exact audit.paging.continuation with canonical safe JSON is accepted", () => {
+  const encodeRaw = (text) => Buffer.from(text, "utf8").toString("base64url");
+  const encodeCanonical = (value) => encodeRaw(canonicalJson(value));
+  const validPayload = {
+    v: 1,
+    sourceId: "a".repeat(64),
+    threads: [{
+      id: "thread-1",
+      entries: { after: "537", upTo: null, observed: 500, startedAtBeginning: true, complete: false },
+      tasks: { after: null, upTo: null, observed: 512, startedAtBeginning: true, complete: false },
+    }],
+  };
+  const validToken = encodeCanonical(validPayload);
+  assert.ok(validToken.length > 256);
+  const withPaging = (continuation, mutate) => {
+    const input = semanticInput({ items: [pairItem()] });
+    input.audit.paging = {
+      version: 1,
+      sourceId: "a".repeat(64),
+      continuation,
+      complete: continuation === null,
+      ledgerPolicy: "once-first-page",
+    };
+    if (mutate) mutate(input);
+    return input;
+  };
+  const accepted = withPaging(validToken);
+  const acceptedResult = validateSemanticInput(accepted);
+  assert.equal(acceptedResult.ok, true, JSON.stringify(acceptedResult.findings));
+  const acceptedDoc = buildSemanticFacts(accepted);
+  assert.equal(validateSemanticFacts(acceptedDoc).ok, true);
+  assert.equal(JSON.stringify(acceptedDoc).includes(validToken), false);
+  assert.equal(validateSemanticInput(withPaging(null)).ok, true);
+
+  const rejected = [
+    ["hidden-path-canary", encodeCanonical({ ...validPayload, x: "/Users/example/CANARY_HIDDEN" }), "CANARY_HIDDEN"],
+    ["canary-token", encodeCanonical({ ...validPayload, x: "CANARY_VALUE" }), "CANARY_VALUE"],
+    ["credential-token", encodeCanonical({ ...validPayload, x: "sk-live-ABCDEFGHIJKLMNOP123456" }), "sk-live"],
+    ["password-token", encodeCanonical({ ...validPayload, x: "password=supersecret" }), "supersecret"],
+    ["duplicate-keys", encodeRaw('{"v":1,"x":"safe","x":"/Users/example/secret"}'), "/Users"],
+    ["whitespace-json", encodeRaw(JSON.stringify(validPayload, null, 2)), "sourceId"],
+    ["unsorted-keys", encodeRaw('{"x":1,"v":1}'), "sourceId"],
+    ["bom-json", encodeRaw("\uFEFF" + canonicalJson(validPayload)), "sourceId"],
+    ["invalid-json", encodeRaw("{not json"), "not json"],
+    ["padding", validToken + "=", validToken.slice(0, 20)],
+    ["forbidden-nested-key", encodeCanonical({ ...validPayload, nested: { continuation: null } }), "continuation"],
+  ];
+  for (const [label, token, forbidden] of rejected) {
+    const input = withPaging(token);
+    const result = validateSemanticInput(input);
+    assert.equal(result.ok, false, label);
+    assert.equal(JSON.stringify(result.findings).includes(forbidden), false, label);
+    assert.equal(JSON.stringify(result.findings).includes(token), false, label);
+    assert.throws(() => buildSemanticFacts(input), (error) => {
+      assert.ok(error instanceof SemanticInputError, label);
+      assert.equal(error.message.includes(forbidden), false, label);
+      assert.equal(JSON.stringify(error.findings).includes(token), false, label);
+      return true;
+    }, label);
+  }
+  // Noncanonical base64url encoding of the same bytes (unused low bits set).
+  const canonicalEmpty = encodeRaw("{}");
+  const nonCanonical = canonicalEmpty.slice(0, -1) + (canonicalEmpty.endsWith("0") ? "1" : "0");
+  assert.notEqual(Buffer.from(nonCanonical, "base64url").toString("base64url"), nonCanonical);
+  assert.equal(validateSemanticInput(withPaging(nonCanonical)).ok, false);
+  // Continuation key under metric.value (Schema.Json) or other non-exact paths is forbidden.
+  const metricValueContinuation = withPaging(validToken, (input) => {
+    input.audit.threads[0].metrics = [{
+      id: "thread:thread-1:probe",
+      scope: { type: "thread", threadId: "thread-1" },
+      metric: "probe",
+      state: "observed",
+      basis: "exact",
+      value: { nested: { continuation: validToken } },
+      coverage: { observed: 1, total: 1 },
+      address: { sourceKind: "audit-document", sourceId: "thread-1", threadId: "thread-1", phaseId: null, entryId: null, field: "probe" },
+      method: "probe-v1",
+    }];
+  });
+  const metricResult = validateSemanticInput(metricValueContinuation);
+  assert.equal(metricResult.ok, false);
+  assert.equal(JSON.stringify(metricResult.findings).includes(validToken), false);
+  // Valid continuation also works alongside an otherwise valid 0.3.1-shaped minimal audit.
+  assert.equal(validateSemanticInput(withPaging(validToken)).ok, true);
+});
+
 test("scoped input boundaries: out-of-scope threads, bounds and missing audit threads", () => {
   const outOfScope = semanticInput({
     items: [pairItem({ threadId: "other" })],

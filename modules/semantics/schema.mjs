@@ -468,7 +468,7 @@ export const AuditViewSchema = Schema.Struct({
   paging: NullableOptional(Schema.Struct({
     version: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
     sourceId: Schema.NullOr(AuditString(128)),
-    continuation: Schema.NullOr(AuditString(60000)),
+    continuation: Schema.NullOr(Schema.String.check(Schema.isMaxLength(60000))),
     complete: Schema.Boolean,
     ledgerPolicy: AuditString(64),
   })),

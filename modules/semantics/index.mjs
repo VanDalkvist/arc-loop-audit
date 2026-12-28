@@ -160,6 +160,7 @@ const FORBIDDEN_RAW_KEYS = new Set([
   "passwd",
   "credential",
   "credentials",
+  "continuation",
 ]);
 
 const SAFE_SLASH_TOKEN_RE = /^[A-Za-z0-9._:@+\-\[\]]+(?:\/[A-Za-z0-9._:@+\-\[\]]+)*$/u;
@@ -218,14 +219,13 @@ function hasUnpairedSurrogate(text) {
   return false;
 }
 
-function safeSemanticString(value, { allowContinuation = false } = {}) {
+function safeSemanticString(value, { tokenOnly = false } = {}) {
   if (typeof value !== "string" || value.length === 0) return false;
-  const maxLength = allowContinuation ? 60000 : 256;
-  if (value.length > maxLength) return false;
+  if (value.length > 256) return false;
   const candidates = decodePercentCandidates(value);
   if (candidates === null) return false;
   for (const text of candidates) {
-    if (text.length === 0 || text.length > maxLength) return false;
+    if (text.length === 0 || text.length > 256) return false;
     if (UNSAFE_CHARS.test(text) || hasUnpairedSurrogate(text)) return false;
     if (text.includes("\\")) return false;
     if (
@@ -260,6 +260,7 @@ function safeSemanticString(value, { allowContinuation = false } = {}) {
     ) {
       return false;
     }
+    if (tokenOnly && /\s/u.test(text)) return false;
     for (const pattern of CREDENTIAL_PATTERNS) {
       if (pattern.test(text)) return false;
     }
@@ -267,7 +268,93 @@ function safeSemanticString(value, { allowContinuation = false } = {}) {
   return true;
 }
 
-function scanUnsafeValue(value, { auditMode = false, inUsage = false, keyName = "" } = {}) {
+const BASE64URL_TOKEN_RE = /^[A-Za-z0-9_-]{1,60000}$/u;
+const CONTINUATION_MAX_NODES = 4096;
+const CONTINUATION_MAX_DEPTH = 16;
+const CONTINUATION_MAX_ARRAY = 512;
+const CONTINUATION_MAX_KEYS = 64;
+
+function scanContinuationPayload(value, depth, state) {
+  state.nodes += 1;
+  if (state.nodes > CONTINUATION_MAX_NODES || depth > CONTINUATION_MAX_DEPTH) {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (typeof value === "string") {
+    return safeSemanticString(value, { tokenOnly: true })
+      ? { ok: true }
+      : { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value)
+      ? { ok: true }
+      : { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (value === null || typeof value === "boolean") return { ok: true };
+  if (Array.isArray(value)) {
+    if (value.length > CONTINUATION_MAX_ARRAY) {
+      return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+    }
+    for (const item of value) {
+      const result = scanContinuationPayload(item, depth + 1, state);
+      if (!result.ok) return result;
+    }
+    return { ok: true };
+  }
+  if (!isPlain(value)) return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  const keys = Object.keys(value);
+  if (keys.length > CONTINUATION_MAX_KEYS) {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  for (const key of keys) {
+    if (!safeSemanticString(key, { tokenOnly: true })) {
+      return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+    }
+    if (FORBIDDEN_RAW_KEYS.has(key.toLowerCase())) {
+      return { ok: false, code: "PRIVACY_FORBIDDEN_FIELD" };
+    }
+    const result = scanContinuationPayload(value[key], depth + 1, state);
+    if (!result.ok) return result;
+  }
+  return { ok: true };
+}
+
+function validatePagingContinuation(value) {
+  if (value === null) return { ok: true };
+  if (typeof value !== "string" || !BASE64URL_TOKEN_RE.test(value)) {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  let bytes;
+  try {
+    bytes = Buffer.from(value, "base64url");
+  } catch {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (bytes.toString("base64url") !== value) {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  let decoded;
+  try {
+    decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(decoded);
+  } catch {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  let canonicalDecoded;
+  try {
+    canonicalDecoded = canonicalJson(parsed);
+  } catch {
+    return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (decoded !== canonicalDecoded) return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  return scanContinuationPayload(parsed, 0, { nodes: 0 });
+}
+
+function scanUnsafeValue(value, { auditMode = false, inUsage = false, path = [] } = {}) {
   if (value === null || typeof value === "boolean") return { ok: true };
   if (typeof value === "number") {
     return Number.isFinite(value)
@@ -275,13 +362,17 @@ function scanUnsafeValue(value, { auditMode = false, inUsage = false, keyName = 
       : { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
   }
   if (typeof value === "string") {
-    return safeSemanticString(value, { allowContinuation: keyName === "continuation" })
+    return safeSemanticString(value)
       ? { ok: true }
       : { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
   }
   if (Array.isArray(value)) {
-    for (const item of value) {
-      const result = scanUnsafeValue(item, { auditMode, inUsage });
+    for (let index = 0; index < value.length; index += 1) {
+      const result = scanUnsafeValue(value[index], {
+        auditMode,
+        inUsage,
+        path: [...path, index],
+      });
       if (!result.ok) return result;
     }
     return { ok: true };
@@ -290,6 +381,16 @@ function scanUnsafeValue(value, { auditMode = false, inUsage = false, keyName = 
   for (const [key, entry] of Object.entries(value)) {
     if (!safeSemanticString(key)) return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
     const lower = key.toLowerCase();
+    if (lower === "continuation") {
+      const exactPath =
+        auditMode && key === "continuation" && path.length === 1 && path[0] === "paging";
+      if (exactPath) {
+        const result = validatePagingContinuation(entry);
+        if (!result.ok) return result;
+        continue;
+      }
+      return { ok: false, code: "PRIVACY_FORBIDDEN_FIELD" };
+    }
     const isUsageKey = lower === "usage" || lower === "modelusages" || lower === "toolusages";
     if (auditMode) {
       const allowedUsageField = inUsage && (lower === "output" || lower === "reasoning");
@@ -303,7 +404,7 @@ function scanUnsafeValue(value, { auditMode = false, inUsage = false, keyName = 
     const result = scanUnsafeValue(entry, {
       auditMode,
       inUsage: isUsageKey ? true : inUsage,
-      keyName: key,
+      path: [...path, key],
     });
     if (!result.ok) return result;
   }
