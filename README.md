@@ -1,8 +1,8 @@
 # Arc Loop Audit
 
-**0.4.0 · minor release on main (not published to npm, not installed on a live project).**
+**0.4.1 · current release on main (compact-map release superseding premature v0.4.0 tag; not published to npm, not installed on a live project).**
 
-Release history/tags are immutable: use **v0.4.0** for this release. Historical tags `v0.3.0` (rejected candidate `5fc65e6`) and `v0.3.1` (premature/unaccepted candidate `d4aad9b`) are never used or moved; `v0.3.2` and `v0.3.3` remain immutable. `v0.1.0` and `v0.2.0` are unchanged and never moved.
+Release history/tags are immutable: use **v0.4.1** for this release. Historical tag `v0.4.0` points to premature/unaccepted candidate `a9ec523` (automation tag before independent PASS and docs sync) and must never be used or moved. Historical `v0.3.0` (rejected `5fc65e6`) and `v0.3.1` (premature/unaccepted `d4aad9b`) are never used or moved; `v0.3.2` and `v0.3.3` remain immutable; `v0.1.0` and `v0.2.0` are unchanged and never moved.
 
 Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
@@ -24,7 +24,7 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` 0.4.0 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
+Root package `@arc-loop/audit` 0.4.1 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
@@ -62,12 +62,12 @@ Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800
 
 ```sh
 OUT=$(mktemp -d)
-npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.4.0.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.4.1.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
 npm install --ignore-scripts /path/to/pi-durable-audit-0.2.3.tgz   # producer peer (schema/decoder, pure no-fs)
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.4.0.tgz"
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.4.1.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
