@@ -840,6 +840,14 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
     "%43%3A%2Fsecret",
     "%66ile%3A%2Fsecret",
     "http%3A%2Fsecret",
+    "file:secret",
+    "http:secret",
+    "temp:file",
+    "data:text/plain,secret",
+    "javascript:alert(1)",
+    "%66ile%3Asecret",
+    "http%3Asecret",
+    "temp%3Afile",
   ];
   for (const payload of secretPayloads) {
     const records = mutatePositive(({ metaExt }) => {
@@ -904,7 +912,18 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
   assert.equal(sessionError.message.includes("CANARY_SESSION"), false);
 
   // Valid metadata ids/tokens and printable whitespace are allowed.
-  for (const validValue of ["1/phase-1", "phase:1:phase-2:step", "total:entries.total", "my tool"]) {
+  for (const validValue of [
+    "1/phase-1",
+    "phase:1:phase-2:step",
+    "total:entries.total",
+    "thread:abc",
+    "foo:bar",
+    "my tool",
+    "100%",
+    ".hidden",
+    "server",
+    "tool",
+  ]) {
     const records = mutatePositive(({ metaExt }) => {
       metaExt.metrics[0].value = validValue;
     });

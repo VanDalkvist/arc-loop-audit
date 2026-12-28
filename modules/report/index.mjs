@@ -237,6 +237,8 @@ const SAFE_SLASH_TOKEN_RE =
   /^[A-Za-z0-9._:@+\-\[\]]+(?:\/[A-Za-z0-9._:@+\-\[\]]+)*$/u;
 const WINDOWS_DRIVE_PREFIX_RE = /^[A-Za-z]:/u;
 const URI_SCHEME_SLASH_RE = /^[A-Za-z][A-Za-z0-9+.-]*:\//u;
+const DANGEROUS_SCHEME_PREFIX_RE =
+  /^(?:file|https?|ftps?|sftp|ssh|scp|data|javascript|vbscript|mailto|tel|urn|ldap|smb|nfs|ws|wss|s3|gs|gcs|blob|about|chrome|chrome-extension|moz-extension|view-source|git|svn|docker|vscode|temp):/iu;
 const PRIVACY_PATH_SEGMENTS = new Set([
   "users",
   "home",
@@ -300,7 +302,13 @@ function privacyStringViolation(value) {
   const decoded = decodePercent(value);
   if (decoded !== value) candidates.push(decoded);
   for (const text of candidates) {
-    if (WINDOWS_DRIVE_PREFIX_RE.test(text) || URI_SCHEME_SLASH_RE.test(text)) return true;
+    if (
+      WINDOWS_DRIVE_PREFIX_RE.test(text) ||
+      URI_SCHEME_SLASH_RE.test(text) ||
+      DANGEROUS_SCHEME_PREFIX_RE.test(text)
+    ) {
+      return true;
+    }
     if (text.includes("\\")) return true;
     if (text.includes("/")) {
       const safeToken = SAFE_SLASH_TOKEN_RE.test(text);
