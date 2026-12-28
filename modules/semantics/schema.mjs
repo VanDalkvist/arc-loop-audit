@@ -316,7 +316,7 @@ const NestedView = Schema.Struct({
 }).annotate({ identifier: "SemanticNestedView" });
 
 const AuditEntryView = Schema.Struct({
-  id: AuditString(128),
+  id: safeId(),
   kind: AuditString(64),
   timestamp: NullableOptional(finiteNonNegative()),
   durationMs: NullableOptional(finiteNonNegative()),
@@ -324,10 +324,10 @@ const AuditEntryView = Schema.Struct({
   error: NullableOptional(Schema.Boolean),
   toolCalls: NullableOptional(
     Schema.Array(
-      Schema.Struct({ id: AuditString(128), name: AuditString(256) }),
+      Schema.Struct({ id: safeId(), name: AuditString(256) }),
     ).check(Schema.isMaxLength(64)),
   ),
-  toolCallId: NullableOptional(AuditString(128)),
+  toolCallId: NullableOptional(safeId()),
   toolName: NullableOptional(AuditString(256)),
   isError: NullableOptional(Schema.Boolean),
   nested: NullableOptional(NestedView),
@@ -335,17 +335,17 @@ const AuditEntryView = Schema.Struct({
   authorKind: NullableOptional(AuditString(64)),
   authorMain: NullableOptional(Schema.Boolean),
   authorOutcome: NullableOptional(AuditString(64)),
-  authorConversationId: NullableOptional(AuditString(128)),
+  authorConversationId: NullableOptional(safeId()),
   sectionCount: NullableOptional(intNonNegative(10000)),
   toolsAdded: NullableOptional(Schema.Array(AuditString(256)).check(Schema.isMaxLength(64))),
   toolsRemoved: NullableOptional(Schema.Array(AuditString(256)).check(Schema.isMaxLength(64))),
   reason: NullableOptional(AuditString(64)),
-  head: NullableOptional(AuditString(128)),
+  head: NullableOptional(safeId()),
   hadHandoff: NullableOptional(Schema.Boolean),
 }).annotate({ identifier: "SemanticAuditEntryView" });
 
 const TaskView = Schema.Struct({
-  id: AuditString(128),
+  id: safeId(),
   status: AuditString(64),
   startedAt: NullableOptional(finiteNonNegative()),
   endedAt: NullableOptional(finiteNonNegative()),
@@ -354,11 +354,11 @@ const TaskView = Schema.Struct({
 }).annotate({ identifier: "SemanticTaskView" });
 
 const PhaseView = Schema.Struct({
-  id: AuditString(64),
+  id: safeId(),
   sequence: intNonNegative(10000),
-  inputEntryId: AuditString(128),
-  startEntryId: AuditString(128),
-  endEntryId: Schema.NullOr(AuditString(128)),
+  inputEntryId: safeId(),
+  startEntryId: safeId(),
+  endEntryId: Schema.NullOr(safeId()),
   endStatus: AuditString(64),
   startTimestamp: Schema.NullOr(finiteNonNegative()),
   endTimestamp: Schema.NullOr(finiteNonNegative()),
@@ -372,8 +372,8 @@ const MetricView = Schema.Struct({
   id: AuditString(256),
   scope: Schema.Struct({
     type: AuditString(32),
-    threadId: NullableOptional(AuditString(128)),
-    phaseId: NullableOptional(AuditString(128)),
+    threadId: NullableOptional(safeId()),
+    phaseId: NullableOptional(safeId()),
   }),
   metric: AuditString(128),
   state: AuditString(64),
@@ -386,9 +386,9 @@ const MetricView = Schema.Struct({
   address: Schema.Struct({
     sourceKind: AuditString(64),
     sourceId: AuditString(128),
-    threadId: NullableOptional(AuditString(128)),
-    phaseId: NullableOptional(AuditString(128)),
-    entryId: NullableOptional(AuditString(128)),
+    threadId: NullableOptional(safeId()),
+    phaseId: NullableOptional(safeId()),
+    entryId: NullableOptional(safeId()),
     field: NullableOptional(AuditString(256)),
   }),
   method: AuditString(128),
@@ -420,10 +420,10 @@ const LedgerView = Schema.Struct({
 }).annotate({ identifier: "SemanticLedgerView" });
 
 const AuditThreadView = Schema.Struct({
-  id: AuditString(128),
+  id: safeId(),
   role: NullableOptional(AuditString(64)),
-  parentId: NullableOptional(Schema.NullOr(AuditString(128))),
-  ownerConversationId: NullableOptional(Schema.NullOr(AuditString(128))),
+  parentId: NullableOptional(Schema.NullOr(safeId())),
+  ownerConversationId: NullableOptional(Schema.NullOr(safeId())),
   present: NullableOptional(Schema.Boolean),
   completeness: NullableOptional(AuditString(64)),
   truncation: NullableOptional(Schema.Struct({

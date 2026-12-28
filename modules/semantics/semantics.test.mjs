@@ -472,6 +472,21 @@ test("paging continuation: only exact audit.paging.continuation with canonical s
     ["invalid-json", encodeRaw("{not json"), "not json"],
     ["padding", validToken + "=", validToken.slice(0, 20)],
     ["forbidden-nested-key", encodeCanonical({ ...validPayload, nested: { continuation: null } }), "continuation"],
+    ["shared-output", encodeCanonical({ v: 1, output: "safe" }), "output"],
+    ["shared-reasoning", encodeCanonical({ v: 1, reasoning: "safe" }), "reasoning"],
+    ["shared-url", encodeCanonical({ v: 1, url: "safe" }), "url"],
+    ["shared-uri", encodeCanonical({ v: 1, uri: "safe" }), "uri"],
+    ["shared-metadata", encodeCanonical({ v: 1, metadata: "safe" }), "metadata"],
+    ["shared-session", encodeCanonical({ v: 1, session: "safe" }), "session"],
+    ["shared-sessions", encodeCanonical({ v: 1, sessions: [] }), "sessions"],
+    ["shared-workdir", encodeCanonical({ v: 1, workdir: "safe" }), "workdir"],
+    ["shared-stdin", encodeCanonical({ v: 1, stdin: "safe" }), "stdin"],
+    ["shared-link", encodeCanonical({ v: 1, link: "safe" }), "link"],
+    ["shared-links", encodeCanonical({ v: 1, links: [] }), "links"],
+    ["shared-toolresult", encodeCanonical({ v: 1, toolResult: "safe" }), "toolResult"],
+    ["shared-toolresults", encodeCanonical({ v: 1, toolResults: [] }), "toolResults"],
+    ["shared-usage-output", encodeCanonical({ v: 1, usage: { output: 1 } }), "output"],
+    ["shared-nested-output", encodeCanonical({ v: 1, nested: { output: "safe" } }), "output"],
   ];
   for (const [label, token, forbidden] of rejected) {
     const input = withPaging(token);
@@ -558,6 +573,63 @@ test("determinism: repeated and reordered inputs yield identical canonical outpu
     assert.match(fact.id, /^[a-z0-9][a-z0-9.:_-]{2,159}$/u);
     assert.equal(fact.causality, "not-claimed");
   }
+});
+
+test("ID fields reject whitespace consistently in validate and build without echo", () => {
+  const assertInvalidConsistent = (input, forbidden) => {
+    const result = validateSemanticInput(input);
+    assert.equal(result.ok, false);
+    const code = result.findings[0].code;
+    assert.ok(typeof code === "string" && code.length > 0);
+    assert.equal(JSON.stringify(result.findings).includes(forbidden), false);
+    assert.throws(() => buildSemanticFacts(input), (error) => {
+      assert.ok(error instanceof SemanticInputError);
+      assert.equal(error.code, code);
+      assert.equal(error.message.includes(forbidden), false);
+      assert.equal(JSON.stringify(error.findings).includes(forbidden), false);
+      return true;
+    });
+  };
+  const badEntry = semanticInput({
+    pairsPresent: false,
+    auditThreads: [{
+      id: "thread-1",
+      role: "worker",
+      entries: [
+        { id: "private call note", kind: "pi.assistant", toolCalls: [{ id: "c1", name: "bash" }] },
+        { id: "private result id", kind: "pi.tool-result", toolCallId: "c1", toolName: "bash", isError: false },
+      ],
+    }],
+  });
+  assertInvalidConsistent(badEntry, "private call note");
+  assertInvalidConsistent(badEntry, "private result id");
+  const badThread = semanticInput({
+    pairsPresent: false,
+    auditThreads: [{ id: "private thread", role: "worker", entries: [] }],
+  });
+  assertInvalidConsistent(badThread, "private thread");
+  const badPair = semanticInput({
+    items: [pairItem({ callEntryId: "private call", resultEntryId: "private result", toolCallId: "private tool" })],
+  });
+  assertInvalidConsistent(badPair, "private call");
+  assertInvalidConsistent(badPair, "private result");
+  assertInvalidConsistent(badPair, "private tool");
+  // Tool names with spaces remain valid producer metadata and are normalized, not echoed.
+  const validToolName = semanticInput({
+    pairsPresent: false,
+    auditThreads: [{
+      id: "thread-1",
+      role: "worker",
+      entries: [
+        { id: "1", kind: "pi.assistant", toolCalls: [{ id: "c1", name: "private widget name" }] },
+        { id: "2", kind: "pi.tool-result", toolCallId: "c1", toolName: "private widget name", isError: false },
+      ],
+    }],
+  });
+  assert.equal(validateSemanticInput(validToolName).ok, true);
+  const validDoc = buildSemanticFacts(validToolName);
+  assert.equal(JSON.stringify(validDoc).includes("private widget name"), false);
+  assert.equal(factsOf(validDoc, (f) => f.kind === "invocation")[0].subject.toolClass, "other");
 });
 
 test("decodeSemanticInput is safe and non-throwing on malformed values", () => {
