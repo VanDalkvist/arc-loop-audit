@@ -683,7 +683,7 @@ function renderCompactMarkdown(map) {
   lines.push(
     `Primary facts and negatives are separated from this compact summary (${map.details?.facts?.length ?? 0} primary facts). ` +
       "Use `renderDetailsMarkdown(map, filters)` or read `map.details`; detail IDs have the form " +
-      "`d:<column>:<sourceRowId>`.",
+      "`d:<columnLength>:<column>:<rowLength>:<sourceRowId>`.",
   );
   lines.push("");
   lines.push(...overlaySectionLines(Array.isArray(map.overlays) ? map.overlays : []));

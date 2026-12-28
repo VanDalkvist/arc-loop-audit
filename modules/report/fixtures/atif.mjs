@@ -1,7 +1,10 @@
 // Synthetic ATIF v2.0 + pi-durable-audit extension fixtures.
 // Public metadata-only synthetic data only; no real sessions, databases or paths.
 
-import { ATIF_AUDIT_EXTENSION_NAMESPACE as NS } from "pi-durable-audit/schema";
+import {
+  ATIF_AUDIT_EXTENSION_NAMESPACE as NS,
+  canonicalJson,
+} from "pi-durable-audit/schema";
 
 const usage = (overrides = {}) => ({
   input: 0,
@@ -292,6 +295,58 @@ export function positiveAtifRecordsWithNullReasoning() {
     ),
   );
   return records;
+}
+
+export function positivePagingContinuation() {
+  const payload = {
+    v: 1,
+    sourceId: null,
+    threads: [
+      {
+        id: "thread-1",
+        entries: {
+          after: null,
+          upTo: null,
+          observed: 2,
+          startedAtBeginning: true,
+          complete: false,
+        },
+        tasks: {
+          after: null,
+          upTo: null,
+          observed: 0,
+          startedAtBeginning: true,
+          complete: true,
+        },
+      },
+    ],
+  };
+  return Buffer.from(canonicalJson(payload), "utf8").toString("base64url");
+}
+
+export function positiveAtifRecordsWithPaging(
+  continuation = positivePagingContinuation(),
+) {
+  const records = positiveAtifRecords();
+  const metaExt = records[0].meta.extensions[NS];
+  metaExt.paging = {
+    version: 1,
+    sourceId: null,
+    continuation,
+    complete: continuation === null,
+    ledgerPolicy: "once-first-page",
+  };
+  return records;
+}
+
+export function positiveAtifNdjsonWithPaging(
+  continuation = positivePagingContinuation(),
+) {
+  return (
+    positiveAtifRecordsWithPaging(continuation)
+      .map((record) => JSON.stringify(record))
+      .join("\n") + "\n"
+  );
 }
 
 export function positiveAtifNdjsonWithNullReasoning() {

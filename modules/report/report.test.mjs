@@ -32,12 +32,14 @@ import {
   positiveAtifRecordsWithNullReasoning,
   positiveAtifRecordsWithRepeatedAxes,
   positiveAtifRecordsWithManyTasks,
+  positiveAtifRecordsWithPaging,
+  positivePagingContinuation,
 } from "./fixtures/atif.mjs";
 
 const FROZEN_SHA256 =
   "d76d3122e2f83a40ec768a0787e4734b36ffd4665fe4a934275004b91dd1142c";
 const BASE_CONTENT_SHA256 =
-  "bd32505241200d8fd318fddb215293fe05cba87a06195c36d8ffef42184b6550";
+  "e0bef05a3391889c5cb4ad788b69f57148f64ed9d59fb170e6873a9076bebb11";
 const EMPTY_FROZEN_SHA256 =
   "f17180ae132c1830dc69690527a38c4a975fc0c033ad44f6de017db0f0cc61e3";
 const EMPTY_CONTENT_SHA256 =
@@ -69,56 +71,9 @@ function versionAtLeast(version, minimum) {
 }
 
 const PAGING_DECODER_AVAILABLE = versionAtLeast(installedProducerVersion(), [0, 3, 0]);
-const PAGING_FIXTURE_URL = new URL(
-  "../../docs/research/2026-12-28/control-examples/atif/producer-narrow-paged.atif.jsonl",
-  import.meta.url,
-);
-const NARROW_030_FIXTURE_URL = new URL(
-  "../../docs/research/2026-12-28/control-examples/atif/producer-narrow-030.atif.jsonl",
-  import.meta.url,
-);
 
-function pagedFixtureWith(continuation) {
-  const records = readFileSync(PAGING_FIXTURE_URL, "utf8")
-    .trimEnd()
-    .split("\n")
-    .map((line) => JSON.parse(line));
-  const meta = records[0];
-  const extension = meta.meta.extensions[NS];
-  const nextMeta = {
-    ...meta,
-    meta: {
-      ...meta.meta,
-      extensions: {
-        ...meta.meta.extensions,
-        [NS]: {
-          ...extension,
-          paging: { ...extension.paging, continuation },
-        },
-      },
-    },
-  };
-  return [nextMeta, ...records.slice(1)].map((record) => JSON.stringify(record)).join("\n") + "\n";
-}
-
-function pagedFixtureWithOutsideContinuation(token) {
-  const records = readFileSync(PAGING_FIXTURE_URL, "utf8")
-    .trimEnd()
-    .split("\n")
-    .map((line) => JSON.parse(line));
-  const trajectory = records[1];
-  const extension = trajectory.trajectory.extensions[NS];
-  records[1] = {
-    ...trajectory,
-    trajectory: {
-      ...trajectory.trajectory,
-      extensions: {
-        ...trajectory.trajectory.extensions,
-        [NS]: { ...extension, continuation: token },
-      },
-    },
-  };
-  return records.map((record) => JSON.stringify(record)).join("\n") + "\n";
+function detailIdFor(column, row) {
+  return `d:${column.length}:${column}:${row.length}:${row}`;
 }
 
 function baseInput() {
@@ -146,7 +101,7 @@ function expectCode(fn, code) {
 }
 
 function cellOf(map, column, row) {
-  const detailId = `d:${column}:${row}`;
+  const detailId = detailIdFor(column, row);
   return map.cells.find(
     (cell) =>
       cell.column === column &&
@@ -309,7 +264,11 @@ test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger witho
   assert.equal(map.summary.cells.synthesized, 0);
   assert.ok(map.rows.every((row) => row.axis && row.coverage));
   assert.ok(map.details.facts.every((fact) => fact.detailId && fact.axisId && fact.address));
-  assert.ok(map.details.facts.every((fact) => fact.detailId.startsWith(`d:${fact.column}:`)));
+  assert.ok(
+    map.details.facts.every((fact) =>
+      fact.detailId.startsWith(`d:${fact.column.length}:${fact.column}:`),
+    ),
+  );
 
   const tokens = cellOf(map, "session:52", "fact:tokens.totalTokens");
   assert.equal(tokens.kind, "fact");
@@ -323,7 +282,7 @@ test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger witho
   assert.equal(tokens.address.sourceKind, "audit-document");
   assert.equal(tokens.address.rowId, "fact:tokens.totalTokens");
   assert.equal(tokens.sourceRowId, "fact:tokens.totalTokens");
-  assert.equal(tokens.detailId, "d:session:52:fact:tokens.totalTokens");
+  assert.equal(tokens.detailId, detailIdFor("session:52", "fact:tokens.totalTokens"));
   assert.equal(tokens.method, "sum-stored-usage-v1");
   assert.match(tokens.boundary, /input\+output\+cacheRead\+cacheWrite/);
   assert.equal(detailOf(map, "session:52", "fact:tokens.totalTokens").value, 735);
@@ -1602,6 +1561,14 @@ test("custom frozen input is preserved exactly; inputs are not mutated; renderRe
   const fromMap = renderReport(map);
   assert.equal(fromMap.markdown, md);
   assert.equal(fromMap.data, map);
+
+  const fullRendered = renderReport(input, { view: "full" });
+  assert.equal(fullRendered.data.view, "full");
+  assert.match(fullRendered.markdown, /^# Arc Loop Audit Comparison Map/m);
+  assert.ok(fullRendered.markdown.includes("## Comparison map"));
+  expectCode(() => renderReport(input, { view: "bogus" }), "INVALID_INPUT");
+  expectCode(() => renderReport(input, { bogus: true }), "INVALID_INPUT");
+  expectCode(() => renderReport(map, { view: "full" }), "INVALID_INPUT");
 });
 
 test("compact axes group repeated task types and phases with counts only, keeping task null distinct", () => {
@@ -1619,8 +1586,8 @@ test("compact axes group repeated task types and phases with counts only, keepin
   assert.equal(Object.hasOwn(phaseCell, "value"), false);
   assert.equal(Object.hasOwn(phaseCell, "state"), false);
   assert.deepEqual(phaseCell.detailIds, [
-    "d:session:repeat:phase:thread-1:phase-1",
-    "d:session:repeat:phase:thread-1:phase-2",
+    detailIdFor("session:repeat", "phase:thread-1:phase-1"),
+    detailIdFor("session:repeat", "phase:thread-1:phase-2"),
   ]);
 
   const taskRows = map.rows.filter((row) => row.axis.kind === "task");
@@ -1643,8 +1610,8 @@ test("compact axes group repeated task types and phases with counts only, keepin
   assert.equal(completedCell.kind, "group");
   assert.equal(completedCell.factCount, 2);
   assert.deepEqual(completedCell.detailIds, [
-    "d:session:repeat:task:thread-1:task-1",
-    "d:session:repeat:task:thread-1:task-2",
+    detailIdFor("session:repeat", "task:thread-1:task-1"),
+    detailIdFor("session:repeat", "task:thread-1:task-2"),
   ]);
   const unknownTaskCell = cellOf(map, columnId, "task:thread-1:task-3");
   assert.equal(unknownTaskCell.kind, "fact");
@@ -1694,7 +1661,7 @@ test("synthetic scale keeps compact rows independent of task count and full view
   const detailsMd = renderDetailsMarkdown(compact, { kind: "task", column: "session:many-a" });
   assert.equal(detailsMd.includes("matched facts: 60 of "), true);
   for (const id of ["task:thread-1:task-1", "task:thread-1:task-60"]) {
-    assert.ok(detailsMd.includes(`d:session:many-a:${id}`));
+    assert.ok(detailsMd.includes(detailIdFor("session:many-a", id)));
   }
 
   const full = buildComparisonMap(makeInput(), { view: "full" });
@@ -1759,18 +1726,20 @@ test("details sidecar keeps every primary fact and negative reachable with exact
   assert.match(fullDetails, /^# Arc Loop Audit Details Drill-Down/m);
   assert.ok(fullDetails.includes("## Primary facts"));
   for (const positiveRow of ["fact:tokens.totalTokens", "phase:thread-1:phase-2", "task:thread-1:task-3"]) {
-    assert.ok(fullDetails.includes(`d:session:52:${positiveRow}`));
+    assert.ok(fullDetails.includes(detailIdFor("session:52", positiveRow)));
   }
   for (const negative of map.negatives) assert.ok(fullDetails.includes(`**${negative.id}**`));
   assert.ok(fullDetails.includes("neg-48-ab-one-pair-not-roi"));
-  const filtered = renderDetailsMarkdown(map, { detailId: "d:session:52:fact:tokens.totalTokens" });
+  const tokensDetailId = detailIdFor("session:52", "fact:tokens.totalTokens");
+  const entriesDetailId = detailIdFor("session:52", "fact:entries.total");
+  const filtered = renderDetailsMarkdown(map, { detailId: tokensDetailId });
   assert.ok(filtered.includes("matched facts: 1 of "));
-  assert.ok(filtered.includes("d:session:52:fact:tokens.totalTokens"));
-  assert.equal(filtered.includes("d:session:52:fact:entries.total"), false);
+  assert.ok(filtered.includes(tokensDetailId));
+  assert.equal(filtered.includes(entriesDetailId), false);
   const unknownFiltered = renderDetailsMarkdown(map, { state: "unknown" });
   assert.match(unknownFiltered, /matched facts: [0-9]+ of [0-9]+/);
-  assert.ok(unknownFiltered.includes("d:session:52:fact:cost.payment"));
-  assert.ok(unknownFiltered.includes("d:39:agent.receives-experience"));
+  assert.ok(unknownFiltered.includes(detailIdFor("session:52", "fact:cost.payment")));
+  assert.ok(unknownFiltered.includes(detailIdFor("39", "agent.receives-experience")));
   assert.throws(() => renderDetailsMarkdown(map, { bogus: "x" }), TypeError);
   assert.throws(() => renderDetailsMarkdown(map, { state: 1 }), TypeError);
 });
@@ -2032,34 +2001,200 @@ test("overlay validation rejects bad targets, bases, duplicates and privacy viol
   assert.equal(sourceError.message.includes("/Users/example/secret"), false);
 });
 
+test("metric units classify count suffix before token prefix and time fallbacks as ms", () => {
+  const records = positiveAtifRecords();
+  const metaExt = records[0].meta.extensions[NS];
+  const template = structuredClone(
+    metaExt.metrics.find((entry) => entry.metric === "tokens.totalTokens"),
+  );
+  metaExt.metrics.push({
+    ...template,
+    id: "total:tokens.totalFormulaMismatchCount",
+    metric: "tokens.totalFormulaMismatchCount",
+    value: 0,
+    address: {
+      ...template.address,
+      field: "tokens.totalFormulaMismatchCount",
+    },
+  });
+  const map = buildComparisonMap(
+    portableInput({ rowId: "units", label: "units", role: "worker", atif: records }),
+  );
+  const metricRows = map.rows.filter((row) => row.axis?.kind === "metric");
+  const mismatch = metricRows.find(
+    (row) => row.axis.metric === "tokens.totalFormulaMismatchCount",
+  );
+  assert.ok(mismatch);
+  assert.equal(mismatch.axis.unit, "count");
+  assert.ok(mismatch.title.includes("unit=count"));
+  const wall = metricRows.find((row) => row.axis.metric === "time.wall");
+  assert.ok(wall);
+  assert.equal(wall.axis.unit, "ms");
+  const wait = metricRows.find((row) => row.axis.metric === "time.wait");
+  assert.ok(wait);
+  assert.equal(wait.axis.unit, "ms");
+});
+
+test("detail IDs length-prefix column and row so colon-containing frozen IDs cannot collide", () => {
+  const frozen = {
+    columns: [{ id: "session", label: "Frozen session", order: 0, frozen: true }],
+    rows: [{ id: "s1:fact:entries.total", title: "Colon trap row", order: 1 }],
+    cells: [
+      {
+        column: "session",
+        row: "s1:fact:entries.total",
+        state: "observed",
+        basis: "judgment",
+        value: "frozen-value",
+        address: {
+          sourceKind: "published-map",
+          sourceId: "synthetic-frozen",
+          field: "colon-trap",
+        },
+      },
+    ],
+  };
+  const map = buildComparisonMap({
+    schema: SCHEMA.reportInput,
+    schemaVersion: SCHEMA.reportInputVersion,
+    frozen,
+    sessions: [
+      {
+        rowId: "s1",
+        label: "s1",
+        role: "reviewer",
+        atif: positiveAtifRecords(),
+      },
+    ],
+  });
+  const detailIds = map.details.facts.map((fact) => fact.detailId);
+  assert.equal(new Set(detailIds).size, detailIds.length);
+  const frozenId = detailIdFor("session", "s1:fact:entries.total");
+  const dynamicId = detailIdFor("session:s1", "fact:entries.total");
+  assert.notEqual(frozenId, dynamicId);
+  assert.equal(map.details.facts.filter((fact) => fact.detailId === frozenId).length, 1);
+  assert.equal(map.details.facts.filter((fact) => fact.detailId === dynamicId).length, 1);
+  assert.equal(
+    map.details.facts.find((fact) => fact.detailId === frozenId).value,
+    "frozen-value",
+  );
+  const dynamicCell = cellOf(map, "session:s1", "fact:entries.total");
+  assert.equal(dynamicCell.detailId, dynamicId);
+  const filtered = renderDetailsMarkdown(map, { detailId: frozenId });
+  assert.ok(filtered.includes("matched facts: 1 of "));
+  assert.ok(filtered.includes("frozen-value"));
+});
+
+test("overlay target identity distinguishes colon-containing frozen column/row pairs", () => {
+  const frozen = {
+    columns: [
+      { id: "col:on", label: "Colon on", order: 0, frozen: true },
+      { id: "col", label: "Col", order: 1, frozen: true },
+    ],
+    rows: [
+      { id: "r", title: "R", order: 1 },
+      { id: "on:r", title: "On r", order: 2 },
+    ],
+    cells: [
+      {
+        column: "col:on",
+        row: "r",
+        state: "observed",
+        basis: "judgment",
+        value: "left",
+        address: {
+          sourceKind: "published-map",
+          sourceId: "synthetic-frozen",
+          field: "left",
+        },
+      },
+      {
+        column: "col",
+        row: "on:r",
+        state: "observed",
+        basis: "judgment",
+        value: "right",
+        address: {
+          sourceKind: "published-map",
+          sourceId: "synthetic-frozen",
+          field: "right",
+        },
+      },
+    ],
+  };
+  const overlay = {
+    schema: "arc-loop-audit.overlay",
+    schemaVersion: 1,
+    id: "colon-targets",
+    entries: [
+      {
+        id: "entry-left",
+        target: { kind: "frozen-cell", column: "col:on", row: "r" },
+        original: "left",
+        correction: "corrected left",
+        basis: "judgment",
+        sourceRefs: [{ repo: "synthetic", ref: "fixture", path: "synthetic/left.md" }],
+      },
+      {
+        id: "entry-right",
+        target: { kind: "frozen-cell", column: "col", row: "on:r" },
+        original: "right",
+        correction: "corrected right",
+        basis: "judgment",
+        sourceRefs: [{ repo: "synthetic", ref: "fixture", path: "synthetic/right.md" }],
+      },
+    ],
+  };
+  const map = buildComparisonMap({
+    schema: SCHEMA.reportInput,
+    schemaVersion: SCHEMA.reportInputVersion,
+    frozen,
+    overlays: [overlay],
+  });
+  assert.equal(map.overlays.length, 1);
+  assert.deepEqual(
+    map.overlays[0].entries.map((entry) => entry.id),
+    ["entry-left", "entry-right"],
+  );
+});
+
 test(
-  "producer 0.3.0 paging continuation is accepted only after bounded safe-metadata decode",
+  "producer paging continuation is accepted only after bounded canonical safe-metadata decode",
   {
     skip: PAGING_DECODER_AVAILABLE
       ? false
       : "installed pi-durable-audit decoder predates 0.3.0",
   },
   () => {
-    for (const url of [NARROW_030_FIXTURE_URL, PAGING_FIXTURE_URL]) {
-      const atif = readFileSync(url, "utf8");
-      const decoded = decodeAtifAuditDocument(atif);
-      assert.equal(decoded.ok, true);
-      const map = buildComparisonMap({
-        schema: SCHEMA.reportInput,
-        schemaVersion: SCHEMA.reportInputVersion,
-        sessions: [{ rowId: "paged", label: "paged", role: "reviewer", atif }],
-      });
-      assert.equal(map.schema, SCHEMA.map);
-      assert.equal(map.view, "compact");
-      assert.equal(map.sessions.length, 1);
-      assert.equal(map.sessions[0].status, "ok");
-      assert.ok(map.details.facts.length > 0);
-      assert.ok(renderMarkdown(map).includes("# Arc Loop Audit Compact Comparison Map"));
-      assert.ok(renderDetailsMarkdown(map).includes("# Arc Loop Audit Details Drill-Down"));
-    }
-    const pagedDecoded = decodeAtifAuditDocument(readFileSync(PAGING_FIXTURE_URL, "utf8"));
-    assert.equal(pagedDecoded.ok, true);
-    assert.equal(pagedDecoded.document.audit.paging.continuation !== null, true);
+    const encodeCanonical = (value) =>
+      Buffer.from(canonicalJson(value), "utf8").toString("base64url");
+    const encodeRaw = (text) => Buffer.from(text, "utf8").toString("base64url");
+    const producerContinuation = positivePagingContinuation();
+    const decodedContinuationText = Buffer.from(
+      producerContinuation,
+      "base64url",
+    ).toString("utf8");
+    assert.equal(
+      decodedContinuationText,
+      canonicalJson(JSON.parse(decodedContinuationText)),
+    );
+
+    const pagedRecords = positiveAtifRecordsWithPaging();
+    const decoded = decodeAtifAuditDocument(pagedRecords);
+    assert.equal(decoded.ok, true);
+    assert.equal(decoded.document.audit.paging.continuation, producerContinuation);
+    const map = buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: SCHEMA.reportInputVersion,
+      sessions: [{ rowId: "paged", label: "paged", role: "reviewer", atif: pagedRecords }],
+    });
+    assert.equal(map.schema, SCHEMA.map);
+    assert.equal(map.view, "compact");
+    assert.equal(map.sessions.length, 1);
+    assert.equal(map.sessions[0].status, "ok");
+    assert.ok(map.details.facts.length > 0);
+    assert.ok(renderMarkdown(map).includes("# Arc Loop Audit Compact Comparison Map"));
+    assert.ok(renderDetailsMarkdown(map).includes("# Arc Loop Audit Details Drill-Down"));
 
     const nullContinuation = buildComparisonMap({
       schema: SCHEMA.reportInput,
@@ -2069,30 +2204,51 @@ test(
           rowId: "paged-null",
           label: "paged-null",
           role: "reviewer",
-          atif: pagedFixtureWith(null),
+          atif: positiveAtifRecordsWithPaging(null),
         },
       ],
     });
     assert.equal(nullContinuation.sessions[0].status, "ok");
 
-    const secretToken = Buffer.from(
-      JSON.stringify({ v: 1, secret: "/Users/example/CANARY_PAGING_PATH" }),
-      "utf8",
-    ).toString("base64url");
-    const contentToken = Buffer.from(
-      JSON.stringify({ v: 1, content: "free text with spaces" }),
-      "utf8",
-    ).toString("base64url");
-    const credentialToken = Buffer.from(
-      JSON.stringify({ v: 1, token: "sk-live-CANARYPAGINGCREDENTIAL123456" }),
-      "utf8",
-    ).toString("base64url");
-    for (const [token, marker] of [
-      [secretToken, "CANARY_PAGING_PATH"],
-      [contentToken, "free text with spaces"],
-      [credentialToken, "CANARYPAGINGCREDENTIAL"],
-      ["AAAA", "AAAA"],
-    ]) {
+    const canonicalBase = Buffer.from('{"v":1}', "utf8").toString("base64url");
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const lastIndex = alphabet.indexOf(canonicalBase.at(-1));
+    const nonCanonicalRoundtrip =
+      canonicalBase.slice(0, -1) + alphabet[lastIndex ^ 1];
+    assert.notEqual(nonCanonicalRoundtrip, canonicalBase);
+    assert.equal(
+      Buffer.from(nonCanonicalRoundtrip, "base64url").toString("utf8"),
+      '{"v":1}',
+    );
+
+    const negativeCases = [
+      [
+        encodeCanonical({ v: 1, secret: "/Users/example/CANARY_PAGING_PATH" }),
+        ["CANARY_PAGING_PATH"],
+      ],
+      [
+        encodeCanonical({ v: 1, content: "free text with spaces" }),
+        ["free text with spaces"],
+      ],
+      [
+        encodeCanonical({ v: 1, token: "sk-live-CANARYPAGINGCREDENTIAL123456" }),
+        ["CANARYPAGINGCREDENTIAL"],
+      ],
+      [
+        encodeRaw('{"v":1,"x":"/Users/example/CANARY_DUP_PATH","x":"safe"}'),
+        ["CANARY_DUP_PATH"],
+      ],
+      [
+        encodeRaw('{"v":1,"x":"sk-live-CANARYDUPCREDENTIAL123456","x":"safe"}'),
+        ["CANARYDUPCREDENTIAL"],
+      ],
+      [encodeRaw('{"v": 1, "x": "safe"}'), []],
+      [encodeRaw('{"x":"safe","v":1}'), []],
+      [encodeRaw('\uFEFF{"v":1}'), []],
+      ["AAAA", []],
+      [nonCanonicalRoundtrip, []],
+    ];
+    for (const [token, markers] of negativeCases) {
       let caught;
       try {
         buildComparisonMap({
@@ -2103,7 +2259,7 @@ test(
               rowId: "paged",
               label: "paged",
               role: "reviewer",
-              atif: pagedFixtureWith(token),
+              atif: positiveAtifRecordsWithPaging(token),
             },
           ],
         });
@@ -2112,18 +2268,23 @@ test(
       }
       assert.ok(caught instanceof ReportInputError);
       assert.equal(caught.code, "PRIVACY_VIOLATION");
-      assert.equal(JSON.stringify(caught).includes(marker), false);
-      assert.equal(JSON.stringify(caught).includes(token), false);
+      const serialized = JSON.stringify(caught);
+      assert.equal(serialized.includes(token), false);
+      for (const marker of markers) {
+        assert.equal(serialized.includes(marker), false);
+      }
     }
 
-    const outsideToken = Buffer.from(
-      JSON.stringify({ v: 1, id: "CANARY_OUTSIDE_PAGING" }),
-      "utf8",
-    ).toString("base64url");
+    const outsideToken = encodeCanonical({ v: 1, id: "CANARY_OUTSIDE_PAGING" });
+    const outsideRecords = positiveAtifRecordsWithPaging();
+    outsideRecords[1].trajectory.extensions[NS] = {
+      ...outsideRecords[1].trajectory.extensions[NS],
+      continuation: outsideToken,
+    };
     for (const atif of [
-      pagedFixtureWith(7),
-      pagedFixtureWith("bad!"),
-      pagedFixtureWithOutsideContinuation(outsideToken),
+      positiveAtifRecordsWithPaging(7),
+      positiveAtifRecordsWithPaging("bad!"),
+      outsideRecords,
     ]) {
       let caught;
       try {
@@ -2140,8 +2301,10 @@ test(
         ["INVALID_ATIF_DOCUMENT", "PRIVACY_VIOLATION"].includes(caught.code),
         true,
       );
-      assert.equal(JSON.stringify(caught).includes("CANARY_OUTSIDE_PAGING"), false);
-      assert.equal(JSON.stringify(caught).includes(outsideToken), false);
+      const serialized = JSON.stringify(caught);
+      assert.equal(serialized.includes("CANARY_OUTSIDE_PAGING"), false);
+      assert.equal(serialized.includes(outsideToken), false);
+      assert.equal(serialized.includes("bad!"), false);
     }
   },
 );

@@ -436,6 +436,15 @@ function validatePagingContinuation(value, path) {
   } catch {
     privacyViolation("continuation-json", path);
   }
+  let canonicalDecoded;
+  try {
+    canonicalDecoded = canonicalJson(parsed);
+  } catch {
+    privacyViolation("continuation-json", path);
+  }
+  if (decoded !== canonicalDecoded) {
+    privacyViolation("continuation-json", path);
+  }
   validateContinuationPayload(parsed, path, { nodes: 0 }, 0);
 }
 
@@ -1098,7 +1107,7 @@ function validateOverlays(overlays, frozen, frozenSha256) {
           if (!columnIds.has(target.column)) {
             fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: unknown frozen column`);
           }
-          targetKey = `column-coverage:${target.column}:coverage`;
+          targetKey = `column-coverage\u0000${target.column}`;
           allowedOriginals = [
             ...new Set(
               frozen.cells
@@ -1119,7 +1128,7 @@ function validateOverlays(overlays, frozen, frozenSha256) {
           if (negative === undefined) {
             fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: unknown frozen negative`);
           }
-          targetKey = `negative:${target.id}`;
+          targetKey = `negative\u0000${target.id}`;
           allowedOriginals = [negative.text];
         } else {
           if (
@@ -1134,7 +1143,7 @@ function validateOverlays(overlays, frozen, frozenSha256) {
           if (cell === undefined) {
             fail("INVALID_OVERLAY_TARGET", `${entryPath}.target: unknown frozen cell`);
           }
-          targetKey = `frozen-cell:${target.column}:${target.row}`;
+          targetKey = `frozen-cell\u0000${target.column}\u0000${target.row}`;
           allowedOriginals = [originalForCell(cell)];
         }
         if (seenTargets.has(targetKey)) {
@@ -1349,14 +1358,14 @@ function metricUnit(metric) {
   if (typeof metric !== "string") return "unknown";
   if (metric === "cost.total") return "usd-estimate";
   if (metric === "cost.provenance" || metric === "cost.payment") return "label";
+  if (metric === "tasks.byStatus") return "count-by-status";
+  if (metric === "ledger.present") return "boolean";
+  if (metric.endsWith("Count")) return "count";
   if (metric.startsWith("tokens.") || /^ledger\.(?:models|tools)\.totalTokens$/u.test(metric)) {
     return "tokens";
   }
-  if (metric.startsWith("time.") && metric.endsWith("Ms")) return "ms";
-  if (metric === "tasks.byStatus") return "count-by-status";
-  if (metric === "ledger.present") return "boolean";
+  if (metric.startsWith("time.")) return "ms";
   if (
-    metric.endsWith("Count") ||
     metric.startsWith("entries.") ||
     metric.startsWith("toolCalls.") ||
     metric.startsWith("toolResults.") ||
@@ -1441,9 +1450,13 @@ function countValues(values) {
   return counts;
 }
 
+function detailIdFor(column, row) {
+  return `d:${column.length}:${column}:${row.length}:${row}`;
+}
+
 function detailsFromFrozenCell(cell) {
   const fact = {
-    detailId: `d:${cell.column}:${cell.row}`,
+    detailId: detailIdFor(cell.column, cell.row),
     column: cell.column,
     axisId: cell.row,
     sourceRowId: cell.row,
@@ -1463,7 +1476,7 @@ function detailsFromFrozenCell(cell) {
 
 function detailsFromRecord(record, columnId, axisId) {
   const fact = {
-    detailId: `d:${columnId}:${record.row}`,
+    detailId: detailIdFor(columnId, record.row),
     column: columnId,
     axisId,
     sourceRowId: record.row,
@@ -1869,7 +1882,7 @@ export function buildComparisonMap(input, options = {}) {
         if (records === undefined) continue;
         if (records.length === 1) {
           const record = records[0];
-          const detailId = `d:${column.id}:${record.row}`;
+          const detailId = detailIdFor(column.id, record.row);
           const cell = {
             column: column.id,
             row: bucket.axisId,
@@ -1900,7 +1913,7 @@ export function buildComparisonMap(input, options = {}) {
             ([a], [b]) => compareIds(a, b),
           );
           const detailIds = records
-            .map((record) => `d:${column.id}:${record.row}`)
+            .map((record) => detailIdFor(column.id, record.row))
             .sort(compareIds);
           dynamicCells.push({
             column: column.id,
@@ -1917,7 +1930,7 @@ export function buildComparisonMap(input, options = {}) {
     for (const session of preparedSessions) {
       for (const record of primaryByColumn.get(session.columnId)) {
         if (record.source !== "artifact") continue;
-        const detailId = `d:${record.column ?? session.columnId}:${record.row}`;
+        const detailId = detailIdFor(record.column ?? session.columnId, record.row);
         const columnId = record.column ?? session.columnId;
         dynamicCells.push({
           column: columnId,
@@ -2200,9 +2213,24 @@ export function defaultHistoricalOverlay() {
   return cloneValue(HISTORICAL_OVERLAY_DATA);
 }
 
-export function renderReport(input) {
-  const map = isObject(input) && input.schema === SCHEMA.map
-    ? input
-    : buildComparisonMap(input);
+export function renderReport(input, options = {}) {
+  if (!isObject(options)) fail("INVALID_INPUT", "options: expected object");
+  for (const key of Object.keys(options)) {
+    if (key !== "view") fail("INVALID_INPUT", "options: unexpected field");
+  }
+  if (
+    options.view !== undefined &&
+    options.view !== "compact" &&
+    options.view !== "full"
+  ) {
+    fail("INVALID_INPUT", "options.view: expected compact or full");
+  }
+  if (isObject(input) && input.schema === SCHEMA.map) {
+    if (options.view !== undefined && options.view !== input.view) {
+      fail("INVALID_INPUT", "options.view: does not match map view");
+    }
+    return { markdown: renderMarkdown(input), data: input };
+  }
+  const map = buildComparisonMap(input, options);
   return { markdown: renderMarkdown(map), data: map };
 }
