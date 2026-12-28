@@ -1,0 +1,16 @@
+{
+  "arcId": "arc-000008",
+  "assignmentSha256": "7057ff4548dcf6f6f36f79de9eec89c2cf93caf835f6122b08185e43ea2fd92b",
+  "checks": [
+    {
+      "evidence": "arc-000008/loop-000002 assignment; source files at 9e0c954 hashes: issues.md eab5bb69..., arc-loop-sessions.md c8ddc5e8..., coverage.json 5d236d48..., first-candidate-check.md e453634f..., final-candidate-check.md 026c0040..., arc-48-session-comparative-audit.md 521cf6f6..., arc48-review-0.40.1.md 7a094ab8..., arc-48-harness-usage.json 479baddc...; baseline source map 3aad3a5... file sha 554fa866...; frozen.mjs sha 9baf9f16...; durable-reuse-max findings total 3 parts.",
+      "id": "check-0001",
+      "observed": "Independent public-source verification (no raw/private DB) pinned to VanDalkvist/arc-loop@9e0c954... confirms two historical frozen corrections while keeping original map/assessment/frozen v1 immutable: (A) A/B 48 same task/prompt with equal base inputs/connections/harness; only tool availability differed (A created own 490-line package, B reused pre-existing 599-line); one pair, numbers 606.112->264.260 s and 85->46 pairs remain; no ROI/manual control/creation cost isolation claim. (B) Independent reader answered 6/6 fixed questions on frozen B (A 4/6; one sequential reader, not causal speed) vs native first frozen candidate 947c0ef scored 2/6 ISC (PASS ISC-5/6, FAIL ISC-1-4), missed two 48 command sites e398/e399 (30023->30025, 31220->31222), 11 false literal regex candidates excluded; final candidate 3f4addd 6/6 in separate run; 24/24 address pairs matched. Proposed explicit opt-in source-addressed overlay/new version; original frozen bytes and original assessment decision-000001 untouched.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
