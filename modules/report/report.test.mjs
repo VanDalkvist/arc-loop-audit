@@ -967,6 +967,13 @@ test("local path and traversal forms are rejected across values, labels, ids, co
     "%2FUsers/alice/canary",
     "%2e%2e%2fcanary",
     "%5CUsers%5Ccanary",
+    "%2525252FUsers/alice/canary",
+    "%252525252FUsers/alice/canary",
+    "%25252525252FUsers/alice/canary",
+    "%2525252e%2525252e%2525252fcanary",
+    "%252525252e%252525252e%252525252fcanary",
+    "%2525252525252FUsers/alice/canary",
+    "%2525252525252e%2525252525252e%2525252525252fcanary",
   ];
   const expectPath = (fn, label) => {
     assert.throws(fn, (error) => {

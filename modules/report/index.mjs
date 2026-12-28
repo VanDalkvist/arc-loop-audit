@@ -68,9 +68,11 @@ const LOCAL_PATH_BACKSLASH_ROOT = /\\+(?:Users|home|private|tmp|var)\\+/iu;
 const LOCAL_PATH_FILE = /file:\/\//iu;
 const LOCAL_PATH_HOME = /(?:^|[\s"'([=:,])~[\\/]/u;
 
+const MAX_PERCENT_DECODE_PASSES = 16;
+
 function decodePercent(value) {
   let current = value;
-  for (let pass = 0; pass < 3; pass += 1) {
+  for (let pass = 0; pass < MAX_PERCENT_DECODE_PASSES; pass += 1) {
     const next = current.replace(/%([0-9A-Fa-f]{2})/gu, (_, hex) =>
       String.fromCharCode(parseInt(hex, 16)),
     );
