@@ -1,0 +1,18 @@
+{
+  "arcId": "arc-000009",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000009",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000002",
+      "resultSha256": "76fec19b47760e65968590db4080a1160e3a9e36ae62e12d8b46c6396bea3d83",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc-000009 reached decision-000001 is superseded by main frozen-base failure on valid schema-max threads: v0.5.2 issues cap 256 caused INVALID_SEMANTIC_OUTPUT for 5/29 threads with >~253 tool results when Input B absent. Remediation plan/assignments published in 57e19e0; fix commit db9dfdf aligns issues cap with allowed scope (50000) and requires new candidate v0.5.3 + guard/main recheck. Verdict open pending new verification.",
+  "verdict": "open"
+}

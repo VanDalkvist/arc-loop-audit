@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000009",
+  "assignmentSha256": "a0e4216af86474f44ee20b680ff6b5ce9fad32b6342336bbef3f61747f1ab840",
+  "checks": [
+    {
+      "evidence": "main via audit-map-impl-max frozen-base verification report; remediation plan/assignments published 57e19e0; fix db9dfdf pending new immutable candidate/version and recheck; no real DB opened by this repo.",
+      "id": "check-0001",
+      "observed": "Main frozen-base verification of v0.5.2 candidate d1693d9 (producer 0.3.1 and 0.2.3 separately, 29 threads) found buildSemanticFacts succeeds 24/29 and throws SemanticInputError INVALID_SEMANTIC_OUTPUT on 5 threads with >~253 matched tool results when Input B is absent: valid schema-max threads emit one RESULT_UNKNOWN issue per result, exceeding SemanticFactsDocumentSchema.issues maxLength 256 (example 288 results -> 290 issues/1441 facts). Explicit per-result unknown semantics cannot be silently dropped; v0.5.2 cannot be accepted/reached as-is. Prior reached decision-000001 is superseded by this negative verification.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "audit-guard-max recheck d1693d9 PASS; semantics tests 21/21; main frozen-base verification controls pass except issue-cap threads.",
+      "id": "check-0002",
+      "observed": "Existing strict privacy/continuation/placeholder/duplicate/printable-ID/Input-A provenance guards and deterministic controls on v0.5.2 remained green (guard PASS d1693d9, semantics tests 21/21 under 0.2.3/0.3.1); failure is specifically output issue bound on schema-max threads, not privacy/controls regression.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "remediation plan 57e19e0 baseline run; fix db9dfdf; pending release 0.5.3 and rechecks.",
+      "id": "check-0003",
+      "observed": "v0.5.2 tag d1693d9 cannot be accepted; new v0.5.3 candidate/version/guard recheck/main frozen-base verification not yet completed at baseline observation; historical v0.5.2 must remain immutable and be marked premature/unaccepted.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
