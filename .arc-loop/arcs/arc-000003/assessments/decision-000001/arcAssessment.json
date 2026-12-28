@@ -1,0 +1,81 @@
+{
+  "arcId": "arc-000003",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "1c41cafc3987704d86d7e1a0813efc880596d449c1de5d136fdd6bba36cf7cd2",
+      "runId": "run-000001",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "1c41cafc3987704d86d7e1a0813efc880596d449c1de5d136fdd6bba36cf7cd2",
+      "runId": "run-000001",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "1c41cafc3987704d86d7e1a0813efc880596d449c1de5d136fdd6bba36cf7cd2",
+      "runId": "run-000001",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "1c41cafc3987704d86d7e1a0813efc880596d449c1de5d136fdd6bba36cf7cd2",
+      "runId": "run-000001",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "ba6909b1645ecb001c4125e3359365298f38ac05ce7d10980e5d14a6d4444e1e",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "ba6909b1645ecb001c4125e3359365298f38ac05ce7d10980e5d14a6d4444e1e",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "ba6909b1645ecb001c4125e3359365298f38ac05ce7d10980e5d14a6d4444e1e",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "ba6909b1645ecb001c4125e3359365298f38ac05ce7d10980e5d14a6d4444e1e",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Delivered arc-loop-audit 0.3.0 ATIF v2.0 consumer at exact candidate 77fc2b8 (tag review-candidate-11): official ATIF v2.0 schema + single pi-durable-audit 0.2.2 decoder (pure no-fs embedded schemas), strict adapter sensor and report map with no Pi reader/analytics or dual paths, updated synthetic controls/manifest with provenance, and clean-consumer integration. audit-guard-max independently rechecked exact candidate 77fc2b8 and marked both assignment addresses PASS (report-map-atif run-000001 and adapter-atif run-000002), ISC-1..4 PASS; all findings fixed and rechecked; local exact-archive suite 37/37 pass. No npm publish, no live-project install, no deploy, no edits to neighboring pi-durable-audit; v0.1.0/v0.2.0 unchanged. Release-boundary caveat: stale remote/local tag v0.3.0 still points to earlier rejected candidate 5fc65e6 and awaits explicit main decision; non-blocking minor report parity U+2028/U+2029 noted. Real private DB never opened; only main-approved aggregate observation retained.",
+  "verdict": "reached"
+}

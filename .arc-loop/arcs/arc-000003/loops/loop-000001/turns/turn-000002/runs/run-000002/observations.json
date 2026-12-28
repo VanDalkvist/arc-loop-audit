@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000003",
+  "assignmentSha256": "ac5fae301ca4558484c8ade7d3aa01a8da5d7eb9530f455f2f3b12c303404826",
+  "checks": [
+    {
+      "evidence": "plan 11ad9c6/assignments e726377; commits 5fc65e6/fdedc32/77fc2b8; producer 0.2.2 tar sha256 0e8e4837...; audit-guard-max adapter run-000002 PASS; adapter tests 12/12.",
+      "id": "check-0001",
+      "observed": "Official ATIF v2.0 continuation adopted with agreed producer/consumer boundary; adapter uses Effect-derived strict input schema and single pi-durable-audit/schema decoder (pure no-fs producer 0.2.2) without duplicate validator or old API; audit-guard-max ISC-1 PASS on exact candidate 77fc2b8.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "control-examples manifest SHA-256; commits fdedc32/77fc2b8; adapter privacy/guard tests 12/12; audit-guard-max ISC-2 PASS; official atif CLI strict positive exit 0 negative expected findings.",
+      "id": "check-0002",
+      "observed": "Exact ATIF controls preserved and verified with official atif CLI strict; strict adapter rejects raw content/fields, known path roots, drive/URI schemes, nested percent encodings, generic credential/canary/control/lone-surrogate values with safe codes and no echo; valid producer printable metadata incl action_id whitespace accepted; only main-approved aggregate real observation retained; no real DB opened.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commits 5fc65e6/fdedc32; release tests 3/3; clean consumer no Pi packages/one effect/no-fs; audit-guard-max ISC-3 PASS.",
+      "id": "check-0003",
+      "observed": "All Pi reader/analytics and Pi dependencies remain deleted with no dual paths; adapter keeps only Effect + producer decoder, no parallel validator/analytics recomputation; producer no-fs embedded schemas verified by deleting schema files in clean consumer; root deps effect only, peer pi-durable-audit >=0.2.2 <1; package/lock/docs/tests synchronized 0.3.0; audit-guard-max ISC-3 PASS.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "audit-guard-max review of 77fc2b8 (run-000002 PASS, ISC-1..4 PASS with tag caveat); npm test 37/37; clean consumer 1/1 incl deletion of producer schema files; host tar sha256 ee61dc21..., producer 0.2.2 tar sha256 0e8e4837....",
+      "id": "check-0004",
+      "observed": "Independent audit-guard-max rechecked exact published candidate 77fc2b8 (review-candidate-11) and marked adapter-atif PASS and candidate PASS; all findings fixed/rechecked; clean disposable consumer add/discover/CLI/MCP/disable/uninstall/history/tamper/privacy/allowlist passes; no npm publish/live install/deploy and neighbor repo untouched. Release-boundary caveat: stale v0.3.0 tag awaits explicit main decision; v0.1.0/v0.2.0 untouched.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

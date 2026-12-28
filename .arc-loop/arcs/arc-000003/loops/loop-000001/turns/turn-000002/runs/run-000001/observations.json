@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000003",
+  "assignmentSha256": "9c84b790064c32a5863c572e183f66e55fb04886dcf0713d443ba406036a5c14",
+  "checks": [
+    {
+      "evidence": "plan 11ad9c6/assignments e726377; commits 224ea6a..77fc2b8; audit-guard-max review of review-candidate-11=77fc2b8 (run-000001 report-map-atif PASS); report tests 16/16; portable 5/5.",
+      "id": "check-0001",
+      "observed": "ATIF v2.0 pinned (harbor-framework/atif commit 8fae085); producer/consumer ownership and Effect Schema + official JSON Schema reuse agreed; report consumes only pi-durable-audit/schema, has no redeclared field validator/parallel analytics and no old snapshot/projection API; audit-guard-max ISC-1 PASS on exact candidate 77fc2b8.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-28/control-examples manifest SHA-256 verified; commits 224ea6a/5ff6fb3/0ce3df1/77fc2b8; audit-guard-max ISC-2 PASS; report privacy tests 16/16.",
+      "id": "check-0002",
+      "observed": "Exact controls preserved/updated with provenance for producer 0.2.2: official atif CLI strict positive OK and negative finds non-inclusive-tokens/non-contiguous-step-id/schema-violation; producer narrow 44 total + 125 thread/phase MetricFacts; report rejects forged decoded objects, path/credential/dangerous-scheme/nested percent/control/lone-surrogate values without echo; only aggregate real observation used, no real DB opened.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 5fc65e6 and report commits 224ea6a..77fc2b8; modules/report 16/16; no pi-reader/projection exports; audit-guard-max ISC-3 PASS.",
+      "id": "check-0003",
+      "observed": "All Pi reader/analytics, Pi dependencies and old snapshot/projection paths remain removed from arc-loop-audit; report single-decoder path consumes producer Effect/JSON-Schema validation without recomputing entries/tokens/cost/phases/tasks/ledger; package/docs/tests synchronized at 0.3.0; audit-guard-max ISC-3 PASS.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "audit-guard-max review of 77fc2b8 (run-000001 PASS, ISC-1..4 PASS with tag caveat); npm test 37/37 with exact host arc-loop-0.40.1 tar sha256 ee61dc21... and producer 0.2.2 tar sha256 0e8e4837...; tag review-candidate-11.",
+      "id": "check-0004",
+      "observed": "Independent audit-guard-max rechecked exact published candidate 77fc2b8 (review-candidate-11) and marked report-map-atif PASS and candidate PASS (code); all findings fixed/rechecked; clean disposable consumer, package allowlist, no Pi/no-fs/no-Pi packages, 37/37 suite pass; no npm publish/live install/deploy and neighbor repo untouched. Release-boundary caveat: stale v0.3.0 tag awaits explicit main decision; v0.1.0/v0.2.0 untouched.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}
