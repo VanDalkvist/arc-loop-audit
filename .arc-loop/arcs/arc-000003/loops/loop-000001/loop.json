@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000003",
+  "arcSha256": "b8c049f6acc665fe6b6a173efbe58acf14a9757a531c6e03e60cfdace1bbf06c",
+  "loopId": "loop-000001",
+  "question": "Can arc-loop-audit consume an agreed portable contract from pi-durable-audit and keep only Arc Loop/harness comparison with Effect-standard validation, no second engine and no dual paths?",
+  "schemaVersion": 2
+}

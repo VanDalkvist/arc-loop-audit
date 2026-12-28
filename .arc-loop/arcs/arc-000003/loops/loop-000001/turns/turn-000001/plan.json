@@ -1,0 +1,31 @@
+{
+  "alternative": "Keep the existing Pi reader and analytics in arc-loop-audit as a second engine. Rejected because main explicitly assigned all session analytics to pi-durable-audit and only consumption/comparison to arc-loop-audit; if no agreed portable contract/reuse choice is available, do not invent a new standard and do not remove implementations prematurely; report the blocked boundary instead.",
+  "arcId": "arc-000003",
+  "checks": [
+    {
+      "criterion": "Before product edits, the producer/consumer contract and reuse choice are agreed with durable-owner-max and the reuse researcher: exact portable consumer/producer contract and ownership, no old arc-loop-audit API published as new, reuse choice among existing standards/plugins (Effect Schema + standard JSON Schema and pure Pi Durable/Chord where possible, or researcher-proven alternative), and boundaries recorded without inventing a new standard.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact control examples are preserved before transfer and published with provenance: synthetic positive/negative fixtures, realistic Pi Durable schema/row-version and input/task controls, report frozen-map opt-in/default controls, strict sensor input/privacy canaries, and only the main-approved aggregate real observation; no private data, paths, real DB contents or raw transcripts; before/after guarantee comparison on examples is recorded; old synthetic Run is not used as real-data proof.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "After transfer, ALL Pi-specific reader/session analytics and Pi dependencies/examples are removed from arc-loop-audit with no dual paths or reverse dependency (modules/pi-reader, moved analysis engine, Pi package/locks/docs/tests); arc-loop-audit retains only Arc Loop/harness consumption and comparison (portable input, report/map, strict project-tool adapter, release/integration) with no mandatory Pi dependency; manual validation and other hand-rolled mechanisms are rebuilt with Effect plus existing standards and compared on control examples; package/tests/docs versions are synchronized.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "The refactored consumer works in a clean disposable consumer with the agreed portable contract and Arc Loop project tool (add, discover, CLI, MCP, disable, history intact, privacy canaries, package allowlist), independent reviewer audit-guard-max rechecks the exact published candidate and all findings are fixed and rechecked via Arc Loop plan/observe/assess CLI, with no npm publish, no live-project install, no deploy and no changes to the neighboring pi-durable-audit repository.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Any old API published as the new pi-durable-audit API; any new standard invented without agreement; any Pi reader/analytics engine, Pi dependency or displaced example left behind as a dual path in arc-loop-audit; any guarantee from the preserved control examples lost after Effect refactor; any private data/path/real DB content/raw transcript published or real DB opened; claiming old synthetic Run or unverified producer output proves real data; touching pi-durable-audit repo; npm publish/live install/deploy; independent review finding unaddressed; or claiming acceptance before consumer check on the agreed contract.",
+  "goal": "Extract all Pi-specific reading and session analytics to pi-durable-audit, retain a thin Arc Loop/harness consumer/comparison in arc-loop-audit, rebuild validation via Effect+standards, preserve control examples, and verify via independent review without touching the neighbor repo.",
+  "hypothesis": "Agreeing a versioned portable producer contract with durable-owner-max/reuse researcher first, preserving exact control examples, then moving all Pi reader/analytics out and rebuilding the remaining Arc Loop consumer/validation with Effect and existing standards will eliminate the duplicate engine and manual validation while preserving the tested guarantees on the control examples.",
+  "intervention": "Record this plan before product edits. Obtain the exact portable contract and reuse choice from durable-owner-max/durable-reuse-max (no new standard written unilaterally). Preserve exact control examples and provenance in arc-loop-audit (synthetic fixtures, negative controls, aggregate-only real observation). After agreement, adapt arc-loop-audit consumers (report/map, project-tool adapter, integration/release) to the agreed portable contract with Effect+standard validation, compare guarantees on the examples, remove displaced Pi reader/analytics/Pi manifests/fixtures/docs and dual paths without touching pi-durable-audit, update package/lock/tests/docs, verify in clean disposable consumer and via Arc Loop CLI. Publish exact candidate address for audit-guard-max review, record findings/fixes/recheck through Arc Loop, no npm publish/deploy. Report contract boundary and results to main/durable-owner-max.",
+  "loopId": "loop-000001",
+  "loopSha256": "f50cadbc978445456a1b42f43364dfcb0384242532511151383fcf16aed4420c",
+  "observation": "Baseline arc-loop-audit main is adf29b3 (code ab5b2af accepted v0.2.0; tag v0.2.0=ab5b2af, v0.1.0 unchanged). Main clarified that session analytics moves entirely to the new separate public repo pi-durable-audit, while arc-loop-audit owns consumption and comparison, not a second engine. Current arc-loop-audit still contains modules/pi-reader/**, the session analysis engine modules/projection, custom validators, Pi dependencies in modules/pi-reader/package.json/lock, Pi fixtures/examples, and report/sensor consumers over its old internal snapshot/projection API. durable-owner-max agreed to the boundary: pi-durable-audit owns Pi reading/normalization and all session analytics + pure schema/validator/CLI, new versioned portable document (not old API); arc-loop-audit owns report/comparison + project-tool consumer + release/integration and will delete modules/pi-reader and the projection analytics engine after transfer. Exact reusable standard choice (Effect Schema + JSON Schema Draft 2020-12/pi-schema) is pending durable-reuse-max.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
