@@ -2,6 +2,7 @@ export const REQUIRED_EXPORTS = Object.freeze({
   "./arc-loop-tools": "./tools.json",
   "./sensor": "./modules/project-tool/index.mjs",
   "./report": "./modules/report/index.mjs",
+  "./semantics": "./modules/semantics/index.mjs",
 });
 
 const ALLOWED_DEPENDENCIES = new Set(["effect"]);

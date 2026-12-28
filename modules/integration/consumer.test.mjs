@@ -93,6 +93,8 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
       "modules/report/index.mjs",
       "modules/report/metrics.mjs",
       "modules/report/render.mjs",
+      "modules/semantics/index.mjs",
+      "modules/semantics/schema.mjs",
       "tools.json",
     ],
   );
@@ -115,8 +117,12 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   ).stdout.trim().split("\n").filter(Boolean);
   assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
   const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
-  assert.equal(installedPkg.version, "0.4.2");
+  assert.equal(installedPkg.version, "0.5.0");
   assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.3 <1");
+  assert.equal(installedPkg.exports["./semantics"], "./modules/semantics/index.mjs");
+  const semanticsImport = run("node", ["--input-type=module", "-e", 'import {SEMANTIC_INPUT_SCHEMA,SEMANTIC_FACTS_SCHEMA,buildSemanticFacts} from "@arc-loop/audit/semantics"; console.log(SEMANTIC_INPUT_SCHEMA,SEMANTIC_FACTS_SCHEMA,typeof buildSemanticFacts);']);
+  assert.equal(semanticsImport.status, 0, semanticsImport.stderr);
+  assert.match(semanticsImport.stdout, /arc-loop-audit\.semantic-input arc-loop-audit\.semantic-facts function/);
   const producerContract = join(consumer, "node_modules/pi-durable-audit/modules/contract");
   for (const file of ["index.mjs", "extension-schema.mjs", "encode.mjs", "atif-schema-embedded.mjs"]) {
     const source = readFileSync(join(producerContract, file), "utf8");
@@ -169,7 +175,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const addedRow = added[0];
   assert.equal(addedRow.id, "audit-atif");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.4.2");
+  assert.equal(addedRow.version, "0.5.0");
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);

@@ -15,24 +15,25 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
-test("release 0.4.2 is synchronized across root, ATIF adapter, report, docs and schema", () => {
+test("release 0.5.0 is synchronized across root, ATIF adapter, report, semantics, docs and schema", () => {
   const pkg = JSON.parse(read("package.json"));
   const rootLock = JSON.parse(read("package-lock.json"));
   const report = read("modules/report/index.mjs");
   const adapter = read("modules/project-tool/index.mjs");
   const tools = JSON.parse(read("tools.json"));
-  assert.equal(pkg.version, "0.4.2");
-  assert.equal(rootLock.version, "0.4.2");
-  assert.equal(rootLock.packages[""].version, "0.4.2");
+  assert.equal(pkg.version, "0.5.0");
+  assert.equal(rootLock.version, "0.5.0");
+  assert.equal(rootLock.packages[""].version, "0.5.0");
   assert.equal(tools.tools[0].id, "audit-atif");
   assert.equal(tools.tools[0].entry, "./sensor");
   assert.equal(tools.tools[0].export, "auditAtif");
   assert.match(adapter, /pi-durable-audit\/schema/);
   assert.match(report, /pi-durable-audit\/schema/);
-  assert.match(read("README.md"), /0\.4\.2/);
-  assert.match(read("docs/contract.md"), /0\.4\.2/);
+  assert.match(read("README.md"), /0\.5\.0/);
+  assert.match(read("docs/contract.md"), /0\.5\.0/);
   assert.equal(pkg.exports["./sensor"], "./modules/project-tool/index.mjs");
   assert.equal(pkg.exports["./report"], "./modules/report/index.mjs");
+  assert.equal(pkg.exports["./semantics"], "./modules/semantics/index.mjs");
   assert.equal(pkg.exports["./pi-reader"], undefined);
   assert.equal(pkg.exports["./projection"], undefined);
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["effect"]);
@@ -68,7 +69,7 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   const result = Array.isArray(parsed) ? parsed : [parsed[pkg.name]];
   assert.equal(result.length, 1);
   assert.ok(result[0]);
-  assert.equal(result[0].filename, "arc-loop-audit-0.4.2.tgz");
+  assert.equal(result[0].filename, "arc-loop-audit-0.5.0.tgz");
   assert.equal(result[0].version, pkg.version);
   assert.deepEqual(validatePackedFileList(result[0].files, pkg), []);
 
@@ -90,7 +91,7 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   }
   const packedPkg = JSON.parse(entries.find((file) => file.path === "package.json").bytes.toString("utf8"));
   assert.equal(packedPkg.name, "@arc-loop/audit");
-  assert.equal(packedPkg.version, "0.4.2");
+  assert.equal(packedPkg.version, "0.5.0");
   assert.deepEqual(Object.keys(packedPkg.dependencies).sort(), ["effect"]);
   assert.deepEqual(Object.keys(packedPkg.peerDependencies).sort(), ["pi-durable-audit"]);
   assert.equal(packedPkg.exports["./arc-loop-tools"], "./tools.json");
@@ -99,7 +100,8 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
     (file) =>
       file.path === "tools.json" ||
       file.path.startsWith("modules/project-tool/") ||
-      file.path.startsWith("modules/report/"),
+      file.path.startsWith("modules/report/") ||
+      file.path.startsWith("modules/semantics/"),
   );
   for (const file of coreFiles) {
     const text = file.bytes.toString("utf8");

@@ -1,8 +1,8 @@
 # Arc Loop Audit
 
-**0.4.2 · current release on main (compact-map + corrected-producer additive integration; not published to npm, not installed on a live project).**
+**0.5.0 · current minor release on main (compact-map + corrected-producer integration + limited semantic projection leaf; not published to npm, not installed on a live project).**
 
-Release history/tags are immutable: use **v0.4.2** for this release. Historical tag `v0.4.0` points to premature/unaccepted candidate `a9ec523` and must never be used or moved; `v0.4.1` is the prior compact-map release and remains immutable. Historical `v0.3.0` (rejected `5fc65e6`) and `v0.3.1` (premature/unaccepted `d4aad9b`) are never used or moved; `v0.3.2` and `v0.3.3` remain immutable; `v0.1.0` and `v0.2.0` are unchanged and never moved.
+Release history/tags are immutable: use **v0.5.0** for this release. `v0.4.2` (corrected-producer integration), `v0.4.1` (compact-map release) and `v0.2.0`/`v0.3.2`/`v0.3.3` remain immutable. Historical tag `v0.4.0` points to premature/unaccepted candidate `a9ec523` and must never be used or moved; `v0.3.0` (rejected `5fc65e6`) and `v0.3.1` (premature/unaccepted `d4aad9b`) are never used or moved; `v0.1.0` is unchanged and never moved.
 
 Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
@@ -21,16 +21,18 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 |---|---|---|
 | `modules/project-tool/index.mjs` | Strict read-only Arc Loop adapter sensor over inline metadata-only ATIF | `auditAtif`, `TOOL_INPUT_SCHEMA`, `TOOL_ID = "audit-atif"`, `AtifSensorError` |
 | `modules/report/` | Compact comparison axes + separate exact details/drill-down + source-addressed overlays over producer ATIF facts/phases/tasks/ledger; no Pi/DB/analytics | `buildComparisonMap`, `renderMarkdown`, `renderDetailsMarkdown`, `renderReport`, `defaultFrozenInput`, `emptyFrozenInput`, `FROZEN_SOURCE`, `defaultHistoricalOverlay`, `HISTORICAL_OVERLAY_SOURCE`, `SCHEMA`, `OVERLAY_SCHEMA`, `ReportInputError`, `STATE`, `BASIS`, `canonicalJson`, `sha256Hex` |
+| `modules/semantics/` | Limited local deterministic semantic projection over explicitly supplied safe metadata (Input A decoded producer audit + optional Input B normalized pairs); no SQL/fs/network/DB/raw fields/new log | `buildSemanticFacts`, `decodeSemanticInput`, `validateSemanticInput`, `validateSemanticFacts`, `semanticInputJsonSchema`, `semanticFactsJsonSchema`, `SemanticInputError`, schema/version/enums `SEMANTIC_*` |
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` 0.4.2 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
+Root package `@arc-loop/audit` 0.5.0 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
 - `@arc-loop/audit/report` → `modules/report/index.mjs`
+- `@arc-loop/audit/semantics` → `modules/semantics/index.mjs`
 
-Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`. Tests, fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
+Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`, `modules/semantics/{index,schema}.mjs`. Tests, fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
 
 ## Strict adapter sensor (`audit-atif`)
 
@@ -56,18 +58,27 @@ Package files are an explicit runtime allowlist: `tools.json`, `modules/project-
 
 Full consumer contract and removal ledger: [`docs/contract.md`](docs/contract.md).
 
+## Limited semantic projection (`semantics`)
+
+`@arc-loop/audit/semantics` is a separate pure deterministic leaf module over an explicit scoped input object only — no SQL, Pi, filesystem, network, database, path discovery, raw arguments/results/text or persistent log/collector — and it does not change the sensor `tools.json`/ATIF or compact report defaults.
+
+- **Input:** strict Effect Schema `arc-loop-audit.semantic-input` v1 with `source` (datasetId/sha256/sourceKind/scoped threads/bounds), decoded producer audit metadata (Input A: entry pairing/toolCalls/toolResults/nested/author/owner/phase metadata via `pi-durable-audit/schema`), optional explicit allowlisted native Arc record fields, and optional `pairs` envelope `arc-loop-audit.semantic-pairs` v1 with normalized safe matched-pair metadata/signal/result enums/recognizerVersion, capability observations and manual proxies supplied by the caller/owner frozen-base check (Input B). Unknown/extra/raw/path/canary inputs fail closed without echo.
+- **Output:** strict `arc-loop-audit.semantic-facts` v1 with deterministic fact IDs, allowed states/basis/coverage/exact source addresses/method/recognizerVersion/limits and `causality:"not-claimed"`. Distinctions preserved separately: availability (shipped/default/config/active/executable/unavailable/unknown; active declaration != executable), discovery, actual invocation (matched pair required), received signal (matched result context only), subsequent action (observed but causal-not-claimed), proven result (native receipt; historical verified receipts are not new measurements), non-use/unknown/unavailable, and manual work (explicit proxy or unknown). Non-data states carry `value:null`, never zero/success.
+- **Recognizers/controls:** exact call→result join; explicit shell/codemode callsite heuristic with completeness/ambiguity flags; prose/source/handoff text is never invocation; details.calls metadata is observable structure, not business meaning; keyword/error heuristics only in matched context; manifest/snapshot vs runtime pair; explicit native receipts. Synthetic-only fixtures/tests cover 44 89/89, 49 63/63, 48 399 explicit callsites with 11 exclusions, e398/e399, restore 30023→30025/30027→30029/30031→30033, details.calls variants, error placeholders, privacy/forgery/paths and determinism.
+- **Limits:** parser is not full AST/runtime trace; arguments may be truncated upstream; Input B absent => command/signal/result facts stay unknown/unavailable with explicit limits (never inferred from prose); manual/human work is external; optional report/details appendix consumption is deferred and not part of 0.5.0 report input.
+
 ## Arc Loop clean-consumer integration
 
 Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800de` (`arc-loop-0.40.1.tgz` SHA-256 `ee61dc21bbf90aee6a06db2a139a3a6f1480714811bad351e14ac0608d4a99f5`); no Arc Loop core files or built-in history are modified.
 
 ```sh
 OUT=$(mktemp -d)
-npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.4.2.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.5.0.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
 npm install --ignore-scripts /path/to/pi-durable-audit-0.3.1.tgz   # producer peer (schema/decoder, pure no-fs; 0.2.3 verified separately)
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.4.2.tgz"
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.5.0.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
@@ -103,4 +114,5 @@ PI_DURABLE_AUDIT_TGZ=/path/to/pi-durable-audit-0.3.1.tgz npm test
 - ATIF has no native phases/tasks/ledger/coverage/basis/address/method: those live only in the producer extension namespace. Pi catalog estimates are not payment; ledger is separate from entries; error placeholders are not measured zero.
 - Removed from this repository after extraction: SQL metadata fallback, Chord delta decoder, row-version `$v`/`record$v` SQL gate, Pi/Durable packages and Pi-specific fixtures/tests. Public Pi Durable 1.12 read paths do not expose that row-version gate; incompatible/old store schema handling is now the producer's explicit responsibility/limit.
 - The Arc Loop host is not a sandbox; trusted provider code is bounded by strict input schema, single decoder, code review and tests. Host revision does not hash dependency bytes; reproducibility of `pi-durable-audit` comes from the consumer lock/package manager. Producer 0.2.3/0.3.1 schema/decoder is pure ESM with embedded official schemas (no `node:fs`/`readFileSync`); the clean-consumer test deletes producer schema files before calling the sensor to verify no filesystem dependency. The clean-consumer single-`effect`-copy check follows the documented sequential install order (host, producer, audit); an arbitrary combined install order may hoist two compatible `effect` copies, so one-copy is verified for the documented order rather than every npm resolution.
+- Limited semantic projection (`semantics`) is a separate pure leaf over explicitly supplied safe metadata: no raw args/results/private text/paths, no DB/SQL/fs/network, no new log/collector, no command-text-as-invocation/causality, and no composite/ROI claim. Its tests are synthetic/public-only; Input B safe envelopes are supplied explicitly by the owner/main frozen-base check.
 - Tests use synthetic/public data only. No npm publication, live-project installation, deployment or claim of research-wide proof/cost savings is made.
