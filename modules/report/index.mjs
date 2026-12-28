@@ -60,7 +60,48 @@ const SAFE_LABEL_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
 const SAFE_ROW_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/;
 const SAFE_ROLE_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
 const SAFE_METRIC = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
-const LOCAL_PATH = /(?:^|[\s"'([=:,])(?:\/(?:Users|home|private|tmp|var|opt|root|etc|mnt|media|Volumes)\/|\.\.[\\/]|[A-Za-z]:[\\/]|\\\\[A-Za-z0-9._-]+\\|\\Users\\|\\home\\)|~[\\/]|file:\/\/|(?:^|[\\/])\.\.[\\/]/u;
+const LOCAL_PATH_SEGMENTS = /\/+(?:Users|home|private|tmp|var|opt|root|etc|mnt|media|Volumes|usr|bin|srv|Library|System|Applications)\//iu;
+const LOCAL_PATH_TRAVERSAL = /(?:^|[\\/])\.\.(?:[\\/]|$)/u;
+const LOCAL_PATH_DRIVE = /(?:^|[\\/\s"'([=:,])[A-Za-z]:[\\/]/u;
+const LOCAL_PATH_UNC = /\\\\[^\\\s]+\\/u;
+const LOCAL_PATH_BACKSLASH_ROOT = /\\+(?:Users|home|private|tmp|var)\\+/iu;
+const LOCAL_PATH_FILE = /file:\/\//iu;
+const LOCAL_PATH_HOME = /(?:^|[\s"'([=:,])~[\\/]/u;
+
+function decodePercent(value) {
+  let current = value;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = current.replace(/%([0-9A-Fa-f]{2})/gu, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
+    if (next === current) break;
+    current = next;
+  }
+  return current;
+}
+
+function hasLocalPath(value) {
+  if (typeof value !== "string") return false;
+  const candidates = [value];
+  const decoded = decodePercent(value);
+  if (decoded !== value) candidates.push(decoded);
+  for (const text of candidates) {
+    if (
+      text.startsWith("//") ||
+      text.startsWith("\\\\") ||
+      LOCAL_PATH_SEGMENTS.test(text) ||
+      LOCAL_PATH_TRAVERSAL.test(text) ||
+      LOCAL_PATH_DRIVE.test(text) ||
+      LOCAL_PATH_UNC.test(text) ||
+      LOCAL_PATH_BACKSLASH_ROOT.test(text) ||
+      LOCAL_PATH_FILE.test(text) ||
+      LOCAL_PATH_HOME.test(text)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/u;
 
 const FROZEN_STATES = Object.freeze([...new Set([...STATE, ...LEGACY_STATES])]);
@@ -121,12 +162,12 @@ function checkText(value, path, { min = 1, max = 240 } = {}) {
   if (value.length < min || value.length > max) {
     fail("INVALID_INPUT", `${path}: length must be ${min}..${max}`);
   }
-  if (LOCAL_PATH.test(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
+  if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
   return value;
 }
 
 function checkToken(value, path, pattern = SAFE_TOKEN) {
-  if (typeof value === "string" && LOCAL_PATH.test(value)) {
+  if (typeof value === "string" && hasLocalPath(value)) {
     fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
   }
   if (typeof value !== "string" || !pattern.test(value)) {
@@ -150,7 +191,7 @@ function cloneJson(value, path = "value", depth = 0) {
   if (value === null || typeof value === "boolean") return value;
   if (typeof value === "string") {
     if (CONTROL_CHARS.test(value)) fail("INVALID_INPUT", `${path}: control characters are not allowed`);
-    if (LOCAL_PATH.test(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
+    if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
     if (value.length > 4000) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
     return value;
   }
@@ -168,7 +209,7 @@ function cloneJson(value, path = "value", depth = 0) {
     const out = {};
     for (let index = 0; index < keys.length; index += 1) {
       const key = keys[index];
-      if (LOCAL_PATH.test(key)) {
+      if (hasLocalPath(key)) {
         fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
       }
       if (CONTROL_CHARS.test(key)) {
@@ -355,6 +396,123 @@ function validateFrozenInput(frozen) {
 // ---------------------------------------------------------------------------
 // Projection / session input
 
+const PROJECTION_SOURCE_KEYS = Object.freeze([
+  "snapshotSchemaVersion",
+  "kind",
+  "reader",
+  "inputFormatVersion",
+  "storeSchemaVersion",
+  "redaction",
+  "completeness",
+  "bounds",
+  "threadCount",
+]);
+const PROJECTION_SOURCE_KINDS = Object.freeze([
+  "pi-roam-worker-snapshot",
+  "portable-export",
+  "synthetic-fixture",
+  "unknown",
+]);
+const PROJECTION_SOURCE_READERS = Object.freeze([
+  "arc-loop-audit/pi-reader@0.1.0",
+  "synthetic",
+  "unknown",
+]);
+const PROJECTION_SOURCE_INPUT_FORMATS = Object.freeze(["pi-roam-1.12.0", "unknown"]);
+const PROJECTION_SOURCE_COMPLETENESS = Object.freeze(["complete", "partial", "unknown"]);
+const PROJECTION_SOURCE_BOUNDS_LIMITS = Object.freeze({
+  maxThreads: 16,
+  maxEntriesPerThread: 500,
+  maxTasksPerThread: 64,
+});
+
+function validateProjectionSource(source, path) {
+  if (!isObject(source)) fail("INVALID_PROJECTION_SOURCE", `${path}: expected object`);
+  const keys = Object.keys(source);
+  for (let index = 0; index < keys.length; index += 1) {
+    if (!PROJECTION_SOURCE_KEYS.includes(keys[index])) {
+      fail("INVALID_PROJECTION_SOURCE", `${path}: unexpected field at key index ${index}`);
+    }
+  }
+  for (const required of [
+    "kind",
+    "reader",
+    "inputFormatVersion",
+    "storeSchemaVersion",
+    "redaction",
+    "completeness",
+    "bounds",
+  ]) {
+    if (!Object.hasOwn(source, required)) {
+      fail("INVALID_PROJECTION_SOURCE", `${path}.${required}: required`);
+    }
+  }
+  if (!PROJECTION_SOURCE_KINDS.includes(source.kind)) {
+    fail("INVALID_PROJECTION_SOURCE", `${path}.kind: not allowed`);
+  }
+  if (!PROJECTION_SOURCE_READERS.includes(source.reader)) {
+    fail("INVALID_PROJECTION_SOURCE", `${path}.reader: not allowed`);
+  }
+  if (!PROJECTION_SOURCE_INPUT_FORMATS.includes(source.inputFormatVersion)) {
+    fail("INVALID_PROJECTION_SOURCE", `${path}.inputFormatVersion: not allowed`);
+  }
+  if (!(source.storeSchemaVersion === 4 || source.storeSchemaVersion === "unknown")) {
+    fail("INVALID_PROJECTION_SOURCE", `${path}.storeSchemaVersion: not allowed`);
+  }
+  if (source.redaction !== "metadata-only-allowlist") {
+    fail("INVALID_PROJECTION_SOURCE", `${path}.redaction: not allowed`);
+  }
+  if (!PROJECTION_SOURCE_COMPLETENESS.includes(source.completeness)) {
+    fail("INVALID_PROJECTION_SOURCE", `${path}.completeness: not allowed`);
+  }
+  if (source.bounds !== null) {
+    if (!isObject(source.bounds)) {
+      fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: expected object or null`);
+    }
+    const boundsKeys = Object.keys(source.bounds);
+    const expected = ["maxThreads", "maxEntriesPerThread", "maxTasksPerThread"];
+    if (boundsKeys.length !== expected.length) {
+      fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: invalid fields`);
+    }
+    for (const key of expected) {
+      if (!Object.hasOwn(source.bounds, key)) {
+        fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: missing field`);
+      }
+      const value = source.bounds[key];
+      if (
+        !Number.isInteger(value) ||
+        value < 1 ||
+        value > PROJECTION_SOURCE_BOUNDS_LIMITS[key]
+      ) {
+        fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: invalid value`);
+      }
+    }
+    for (const key of boundsKeys) {
+      if (!expected.includes(key)) {
+        fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: invalid fields`);
+      }
+    }
+  }
+  if (source.snapshotSchemaVersion !== undefined) {
+    if (
+      source.snapshotSchemaVersion !== "unknown" &&
+      !(Number.isInteger(source.snapshotSchemaVersion) && source.snapshotSchemaVersion >= 0)
+    ) {
+      fail("INVALID_PROJECTION_SOURCE", `${path}.snapshotSchemaVersion: not allowed`);
+    }
+  }
+  if (source.threadCount !== undefined) {
+    if (
+      !Number.isInteger(source.threadCount) ||
+      source.threadCount < 0 ||
+      source.threadCount > 1024
+    ) {
+      fail("INVALID_PROJECTION_SOURCE", `${path}.threadCount: not allowed`);
+    }
+  }
+  return cloneJson(source, path);
+}
+
 function validateProjection(projection, path) {
   checkObject(projection, path);
   checkKeys(projection, ["schema", "schemaVersion", "status", "source", "cells", "issues"], path);
@@ -363,8 +521,7 @@ function validateProjection(projection, path) {
   if (!["observed", "partial", "unknown", "unsupported"].includes(projection.status)) {
     fail("INVALID_PROJECTION", `${path}.status`);
   }
-  checkObject(projection.source, `${path}.source`);
-  cloneJson(projection.source, `${path}.source`);
+  const source = validateProjectionSource(projection.source, `${path}.source`);
   if (!Array.isArray(projection.cells) || projection.cells.length > 4096) {
     fail("INPUT_TOO_LARGE", `${path}.cells: expected bounded array`);
   }
@@ -435,7 +592,7 @@ function validateProjection(projection, path) {
     schema: projection.schema,
     schemaVersion: projection.schemaVersion,
     status: projection.status,
-    source: cloneJson(projection.source, `${path}.source`),
+    source,
     cells,
     issues: cloneJson(issues, `${path}.issues`),
   };

@@ -31,6 +31,18 @@ const EMPTY_FROZEN_SHA256 =
 const EMPTY_CONTENT_SHA256 =
   "57dfb6734ddf91f52a1fd2be5615c91748ccdd8279db4d947bb32f548d4b46f0";
 
+const VALID_PROJECTION_SOURCE = {
+  snapshotSchemaVersion: 1,
+  kind: "synthetic-fixture",
+  reader: "synthetic",
+  inputFormatVersion: "pi-roam-1.12.0",
+  storeSchemaVersion: 4,
+  redaction: "metadata-only-allowlist",
+  completeness: "partial",
+  bounds: { maxThreads: 16, maxEntriesPerThread: 500, maxTasksPerThread: 64 },
+  threadCount: 0,
+};
+
 function baseInput() {
   return { schema: SCHEMA.reportInput, schemaVersion: 1, frozen: defaultFrozenInput() };
 }
@@ -670,7 +682,7 @@ test("input validation rejects raw fields, paths, invalid schemas and unknown-as
               schema: "arc-loop-audit.projection",
               schemaVersion: 1,
               status: "observed",
-              source: { kind: "synthetic" },
+              source: { ...VALID_PROJECTION_SOURCE },
               cells: [
                 {
                   id: "total:x",
@@ -949,6 +961,12 @@ test("local path and traversal forms are rejected across values, labels, ids, co
     "C:\\Users\\canary",
     "..\\..\\canary",
     "~/.canary",
+    "//Users/alice/canary",
+    "x/Users/alice/canary",
+    "pre/Users/alice/canary",
+    "%2FUsers/alice/canary",
+    "%2e%2e%2fcanary",
+    "%5CUsers%5Ccanary",
   ];
   const expectPath = (fn, label) => {
     assert.throws(fn, (error) => {
@@ -1075,7 +1093,7 @@ test("projection validation requires address.field, unique cell ids, empty cells
     schema: "arc-loop-audit.projection",
     schemaVersion: 1,
     status: "partial",
-    source: { kind: "synthetic" },
+    source: { ...VALID_PROJECTION_SOURCE },
     cells: [],
     issues: [],
     ...overrides,
@@ -1184,6 +1202,95 @@ test("projection validation requires address.field, unique cell ids, empty cells
   assert.equal(buildWith(projection({ status: "observed", cells: [cell()] })).sessions.length, 1);
   assert.equal(buildWith(projection({ status: "unknown", cells: [] })).columns[0].status, "unknown");
   assert.equal(buildWith(projection({ status: "unsupported", cells: [] })).columns[0].status, "unsupported");
+});
+
+test("projection source is strictly allowlisted; credential-like values are rejected without echo", () => {
+  const canary = "CANARY_CREDENTIAL_9c1d";
+  const projection = (source, overrides = {}) => ({
+    schema: "arc-loop-audit.projection",
+    schemaVersion: 1,
+    status: "partial",
+    source,
+    cells: [],
+    issues: [],
+    ...overrides,
+  });
+  const buildWith = (proj) =>
+    buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: 1,
+      sessions: [{ rowId: "s1", projection: proj }],
+    });
+  const expectSourceError = (source, label) => {
+    assert.throws(
+      () => buildWith(projection(source)),
+      (error) => {
+        assert.ok(error instanceof ReportInputError, `${label}: expected ReportInputError`);
+        assert.ok(
+          error.code === "INVALID_PROJECTION_SOURCE" || error.code === "INVALID_PROJECTION",
+          `${label}: unexpected code ${error.code}`,
+        );
+        assert.equal(error.message.includes(canary), false, `${label}: message echoed canary`);
+        assert.equal(error.detail.includes(canary), false, `${label}: detail echoed canary`);
+        return true;
+      },
+    );
+  };
+
+  // Valid allowlisted source passes; bounds:null and unknown enums pass.
+  const valid = buildWith(projection({ ...VALID_PROJECTION_SOURCE }));
+  assert.equal(valid.sessions.length, 1);
+  const validUnknown = buildWith(
+    projection({
+      kind: "unknown",
+      reader: "unknown",
+      inputFormatVersion: "unknown",
+      storeSchemaVersion: "unknown",
+      redaction: "metadata-only-allowlist",
+      completeness: "unknown",
+      bounds: null,
+    }),
+  );
+  assert.equal(validUnknown.columns[0].status, "partial");
+
+  expectSourceError(undefined, "missing source");
+  expectSourceError(null, "null source");
+  expectSourceError(`Bearer ${canary}`, "string source");
+  expectSourceError([], "array source");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, reader: `Bearer ${canary}` }, "credential reader");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, kind: canary }, "kind canary");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, inputFormatVersion: canary }, "format canary");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, storeSchemaVersion: 5 }, "store schema 5");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, storeSchemaVersion: canary }, "store schema canary");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, redaction: `none ${canary}` }, "redaction");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, completeness: canary }, "completeness canary");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, bounds: `bounds ${canary}` }, "bounds string");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, bounds: { ...VALID_PROJECTION_SOURCE.bounds, extra: 1 } }, "bounds extra");
+  expectSourceError(
+    {
+      ...VALID_PROJECTION_SOURCE,
+      bounds: { maxThreads: 16, maxEntriesPerThread: 500 },
+    },
+    "bounds missing",
+  );
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, bounds: { ...VALID_PROJECTION_SOURCE.bounds, maxThreads: 0 } }, "bounds zero");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, bounds: { ...VALID_PROJECTION_SOURCE.bounds, maxThreads: 17 } }, "bounds too large");
+  expectSourceError(
+    { ...VALID_PROJECTION_SOURCE, bounds: { ...VALID_PROJECTION_SOURCE.bounds, maxTasksPerThread: 1.5 } },
+    "bounds non-integer",
+  );
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, snapshotSchemaVersion: canary }, "snapshot version canary");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, snapshotSchemaVersion: -1 }, "snapshot version negative");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, threadCount: -1 }, "thread count negative");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, threadCount: canary }, "thread count canary");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, threadCount: 1025 }, "thread count too large");
+  expectSourceError({ ...VALID_PROJECTION_SOURCE, [`key-${canary}`]: "x" }, "unknown source key");
+  const missingReader = { ...VALID_PROJECTION_SOURCE };
+  delete missingReader.reader;
+  expectSourceError(missingReader, "missing reader");
+  const missingRedaction = { ...VALID_PROJECTION_SOURCE };
+  delete missingRedaction.redaction;
+  expectSourceError(missingRedaction, "missing redaction");
 });
 
 test("schema constants and basis values are exported for integration", () => {

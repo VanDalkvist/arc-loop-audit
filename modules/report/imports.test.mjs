@@ -29,7 +29,6 @@ test("report product modules have no Pi, SQLite, shell, fs, network or Arc Loop 
       /node:net/u,
       /node:http/u,
       /@earendil/u,
-      /pi-roam/u,
       /better-sqlite/u,
       /\.sqlite/u,
       /\.arc-loop/u,
