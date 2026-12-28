@@ -1,8 +1,8 @@
 # Arc Loop Audit
 
-**0.5.2 · current minor release on main (compact-map + corrected-producer integration + limited semantic projection leaf; supersedes premature v0.5.0/v0.5.1 tags; not published to npm, not installed on a live project).**
+**0.5.3 · current minor release on main (compact-map + corrected-producer integration + limited semantic projection leaf; supersedes premature v0.5.0/v0.5.1/v0.5.2 tags; not published to npm, not installed on a live project).**
 
-Release history/tags are immutable: use **v0.5.2** for this release. Historical tags `v0.5.0` (premature/unaccepted `852d615`) and `v0.5.1` (premature/unaccepted `971bcc9`, rejected before printable toolCallId/head fix) must never be used or moved. `v0.4.2` (corrected-producer integration), `v0.4.1` (compact-map release) and `v0.2.0`/`v0.3.2`/`v0.3.3` remain immutable. Historical tag `v0.4.0` points to premature/unaccepted candidate `a9ec523` and must never be used or moved; `v0.3.0` (rejected `5fc65e6`) and `v0.3.1` (premature/unaccepted `d4aad9b`) are never used or moved; `v0.1.0` is unchanged and never moved.
+Release history/tags are immutable: use **v0.5.3** for this release. Historical tags `v0.5.0` (premature/unaccepted `852d615`), `v0.5.1` (premature/unaccepted `971bcc9`, rejected before printable toolCallId/head fix) and `v0.5.2` (premature/unaccepted `d1693d9`, rejected on main frozen-base schema-max thread >253 tool results due issues cap 256) must never be used or moved. `v0.4.2` (corrected-producer integration), `v0.4.1` (compact-map release) and `v0.2.0`/`v0.3.2`/`v0.3.3` remain immutable. Historical tag `v0.4.0` points to premature/unaccepted candidate `a9ec523` and must never be used or moved; `v0.3.0` (rejected `5fc65e6`) and `v0.3.1` (premature/unaccepted `d4aad9b`) are never used or moved; `v0.1.0` is unchanged and never moved.
 
 Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
@@ -25,7 +25,7 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` 0.5.2 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
+Root package `@arc-loop/audit` 0.5.3 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
@@ -64,6 +64,7 @@ Full consumer contract and removal ledger: [`docs/contract.md`](docs/contract.md
 
 - **Input:** strict Effect Schema `arc-loop-audit.semantic-input` v1 with `source` (datasetId/sha256/sourceKind/scoped threads/bounds), decoded producer audit metadata (Input A: entry pairing/toolCalls/toolResults/nested/author/owner/phase metadata produced normally by `pi-durable-audit/schema` `decodeAtifAuditDocument`), optional explicit allowlisted native Arc record fields, and optional `pairs` envelope `arc-loop-audit.semantic-pairs` v1 with normalized safe matched-pair metadata/signal/result enums/recognizerVersion, capability observations and manual proxies supplied by the caller/owner frozen-base check (Input B). Raw/extra/unknown/case-variant/forged/path/credential/canary/control/surrogate/percent-encoded inputs are rejected fail-closed by a strict recursive string/key scanner with bounded percent decoding and strict producer-decoded audit field allowlist, without echo; error placeholders never become success and duplicate pair identities are rejected deterministically. Provenance limit: Input A is caller-supplied producer-decoded metadata, not raw ATIF; the leaf validates its strict allowlisted shape/bounds/privacy but does not authenticate producer origin or re-run ATIF decoding — callers must validate raw ATIF with the public producer decoder separately.
 - **Output:** strict `arc-loop-audit.semantic-facts` v1 with deterministic fact IDs, allowed states/basis/coverage/exact source addresses/method/recognizerVersion/limits and `causality:"not-claimed"`. Distinctions preserved separately: availability (shipped/default/config/active/executable/unavailable/unknown; active declaration != executable), discovery, actual invocation (matched pair required), received signal (matched result context only), subsequent action (observed but causal-not-claimed), proven result (native receipt; historical verified receipts are not new measurements), non-use/unknown/unavailable, and manual work (explicit proxy or unknown). Non-data states carry `value:null`, never zero/success.
+- **Output bounds / explicit unknowns:** semantic facts/issues cap is bounded at 50000 aligned with facts; schema-max 500-entry threads with 288 matched tool results and Input B absent produce explicit per-result RESULT_UNKNOWN issues/facts (e.g. 1441 facts/290 issues) without crash or silent loss; overflow still fail-closed.
 - **Schema-bound paging continuation:** only exact `audit.paging.continuation` may be null or canonical base64url whose decoded UTF-8 JSON exactly matches producer `canonicalJson` and passes the bounded recursive safe-metadata/forbidden-key scan; continuation keys anywhere else (including metric values/nested objects) are forbidden and invalid/noncanonical/duplicate/unsafe tokens reject fail-closed without echo.
 - **Recognizers/controls:** exact call→result join; explicit shell/codemode callsite heuristic with completeness/ambiguity flags; prose/source/handoff text is never invocation; details.calls metadata is observable structure, not business meaning; keyword/error heuristics only in matched context; manifest/snapshot vs runtime pair; explicit native receipts. Synthetic-only fixtures/tests cover 44 89/89, 49 63/63, 48 399 explicit callsites with 11 exclusions, e398/e399, restore 30023→30025/30027→30029/30031→30033, details.calls variants, error placeholders, privacy/forgery/paths and determinism.
 - **Limits:** parser is not full AST/runtime trace; arguments may be truncated upstream; Input B absent => command/signal/result facts stay unknown/unavailable with explicit limits (never inferred from prose); manual/human work is external; optional report/details appendix consumption is deferred and not part of 0.5.0 report input.
@@ -74,12 +75,12 @@ Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800
 
 ```sh
 OUT=$(mktemp -d)
-npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.5.2.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.5.3.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
 npm install --ignore-scripts /path/to/pi-durable-audit-0.3.1.tgz   # producer peer (schema/decoder, pure no-fs; 0.2.3 verified separately)
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.5.2.tgz"
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.5.3.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
