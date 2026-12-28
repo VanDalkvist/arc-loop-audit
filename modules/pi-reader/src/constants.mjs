@@ -30,9 +30,10 @@ export const STOP_REASONS = Object.freeze([
   "error",
   "aborted",
   "deferred",
+  "unknown",
 ]);
 
-export const COMPACTION_REASONS = Object.freeze(["manual", "threshold", "overflow"]);
+export const COMPACTION_REASONS = Object.freeze(["manual", "threshold", "overflow", "unknown"]);
 
 export const TASK_STATUSES = Object.freeze([
   "pending",
@@ -41,7 +42,13 @@ export const TASK_STATUSES = Object.freeze([
   "sleeping",
   "completing",
   "terminal",
+  "completed",
+  "failed",
+  "aborted",
+  "cancelled",
+  "unknown",
 ]);
+export const THREAD_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export const SUPPORTED_STORE_SCHEMA_VERSION = 4;
 export const SUPPORTED_INPUT_FORMAT_VERSION = "pi-roam-1.12.0";

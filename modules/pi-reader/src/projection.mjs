@@ -3,12 +3,15 @@ import {
   ERROR_CODES,
   RECOGNIZED_ENTRY_KINDS,
   STOP_REASONS,
+  TASK_STATUSES,
+  THREAD_ID_PATTERN,
 } from "./constants.mjs";
 import { PiReaderError } from "./errors.mjs";
 
 const RECOGNIZED_KIND_SET = new Set(RECOGNIZED_ENTRY_KINDS);
 const STOP_REASON_SET = new Set(STOP_REASONS);
 const COMPACTION_REASON_SET = new Set(COMPACTION_REASONS);
+const TASK_STATUS_SET = new Set(TASK_STATUSES);
 
 const ENTRY_ID_MAX = 64;
 const TASK_ID_MAX = 64;
@@ -24,8 +27,12 @@ export function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function finiteNumberOrNull(value) {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+function nonNegativeNumberResult(value) {
+  if (value === null || value === undefined) return { value: null, truncated: false };
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+    return { value, truncated: false };
+  }
+  return { value: null, truncated: true };
 }
 
 function booleanOrNull(value) {
@@ -73,20 +80,43 @@ function optionalIdentifier(value, maxLength) {
   return { value: null, truncated: true };
 }
 
-/** Usage allowlist: exactly eight fields, preserving zero and unknown (null) without inventing values. */
-export function projectUsage(raw) {
-  if (!isPlainObject(raw)) return null;
+function projectUsageResult(raw) {
+  if (raw === null || raw === undefined) return { usage: null, truncated: false };
+  if (!isPlainObject(raw)) return { usage: null, truncated: true };
+  let truncated = false;
+  if (raw.cost !== null && raw.cost !== undefined && !isPlainObject(raw.cost)) truncated = true;
   const cost = isPlainObject(raw.cost) ? raw.cost : {};
-  return {
-    input: finiteNumberOrNull(raw.input),
-    output: finiteNumberOrNull(raw.output),
-    cacheRead: finiteNumberOrNull(raw.cacheRead),
-    cacheWrite: finiteNumberOrNull(raw.cacheWrite),
-    reasoning: finiteNumberOrNull(raw.reasoning),
-    totalTokens: finiteNumberOrNull(raw.totalTokens),
-    costTotal: finiteNumberOrNull(cost.total),
-    totalFromProvider: booleanOrNull(cost.totalFromProvider),
+  const field = (value) => {
+    const result = nonNegativeNumberResult(value);
+    if (result.truncated) truncated = true;
+    return result.value;
   };
+  let totalFromProvider = null;
+  if (cost.totalFromProvider !== null && cost.totalFromProvider !== undefined) {
+    if (typeof cost.totalFromProvider === "boolean") {
+      totalFromProvider = cost.totalFromProvider;
+    } else {
+      truncated = true;
+    }
+  }
+  return {
+    usage: {
+      input: field(raw.input),
+      output: field(raw.output),
+      cacheRead: field(raw.cacheRead),
+      cacheWrite: field(raw.cacheWrite),
+      reasoning: field(raw.reasoning),
+      totalTokens: field(raw.totalTokens),
+      costTotal: field(cost.total),
+      totalFromProvider,
+    },
+    truncated,
+  };
+}
+
+/** Usage allowlist: exactly eight non-negative fields, preserving zero and unknown (null) without inventing values. */
+export function projectUsage(raw) {
+  return projectUsageResult(raw).usage;
 }
 
 function canonicalValue(value) {
@@ -128,7 +158,9 @@ function projectAssistantFields(entry, first) {
       ((first.errorMessage !== undefined && first.errorMessage !== null) ||
         (first.error !== undefined && first.error !== null && first.error !== false)),
   );
-  entry.usage = projectUsage(first ? first.usage : undefined);
+  const usageResult = projectUsageResult(first ? first.usage : undefined);
+  if (usageResult.truncated) truncated = true;
+  entry.usage = usageResult.usage;
   entry.toolCalls = toolCalls;
   entry.error = error;
   return truncated;
@@ -283,11 +315,14 @@ export function projectEntry(record) {
   const kind = RECOGNIZED_KIND_SET.has(rawKind) ? rawKind : "unknown";
   const unknownKind = kind === "unknown";
 
+  const timestamp = nonNegativeNumberResult(first ? first.timestamp : undefined);
+  const duration = nonNegativeNumberResult(first ? first.durationMs : undefined);
+  if (timestamp.truncated || duration.truncated) truncated = true;
   const entry = {
     id: id.value,
     kind,
-    timestamp: first ? finiteNumberOrNull(first.timestamp) : null,
-    durationMs: first ? finiteNumberOrNull(first.durationMs) : null,
+    timestamp: timestamp.value,
+    durationMs: duration.value,
   };
   if (first && first.stopReason !== undefined && first.stopReason !== null) {
     if (typeof first.stopReason === "string" && first.stopReason.length === 0) {
@@ -332,17 +367,23 @@ export function projectTask(record) {
   let truncated = id.truncated;
   const rawStatus = isPlainObject(record.state) ? record.state.status : undefined;
   let status = "unknown";
-  if (typeof rawStatus === "string" && rawStatus.length > 0 && rawStatus.length <= 64) {
-    status = rawStatus;
-  } else if (rawStatus !== undefined && rawStatus !== null) {
-    truncated = true;
+  if (rawStatus !== undefined && rawStatus !== null) {
+    if (typeof rawStatus === "string" && TASK_STATUS_SET.has(rawStatus)) {
+      status = rawStatus;
+    } else {
+      status = "unknown";
+      truncated = true;
+    }
   }
+  const startedAt = nonNegativeNumberResult(record.startedAt);
+  const endedAt = nonNegativeNumberResult(record.endedAt);
+  if (startedAt.truncated || endedAt.truncated) truncated = true;
   return {
     task: {
       id: id.value,
       status,
-      startedAt: finiteNumberOrNull(record.startedAt),
-      endedAt: finiteNumberOrNull(record.endedAt),
+      startedAt: startedAt.value,
+      endedAt: endedAt.value,
       abortRequested: booleanOrNull(record.abortRequested),
       background: booleanOrNull(record.background),
     },
@@ -360,9 +401,10 @@ export function projectLedger(state) {
   const collect = (bucket) => {
     const projected = [];
     for (const raw of Object.values(bucket)) {
-      const usage = projectUsage(raw);
-      if (usage === null) return null;
-      projected.push(usage);
+      const result = projectUsageResult(raw);
+      if (result.usage === null) return null;
+      if (result.truncated) truncated = true;
+      projected.push(result.usage);
     }
     projected.sort((a, b) => {
       const left = canonicalStringify(a);
@@ -393,9 +435,25 @@ export function projectLedger(state) {
   };
 }
 
+function threadIdentifier(value) {
+  if (value === null || value === undefined) return { value: null, truncated: false };
+  let text;
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
+    text = String(value);
+  } else if (typeof value === "string") {
+    text = value;
+  } else {
+    return { value: null, truncated: true };
+  }
+  if (text.length > 0 && text.length <= 64 && THREAD_ID_PATTERN.test(text)) {
+    return { value: text, truncated: false };
+  }
+  return { value: null, truncated: true };
+}
+
 export function projectParentId(conversationRecord) {
   if (!isPlainObject(conversationRecord)) return { parentId: null, truncated: false };
   if (!isPlainObject(conversationRecord.parent)) return { parentId: null, truncated: false };
-  const parentId = optionalIdentifier(conversationRecord.parent.conversationId, OPTIONAL_ID_MAX);
+  const parentId = threadIdentifier(conversationRecord.parent.conversationId);
   return { parentId: parentId.value, truncated: parentId.truncated };
 }
