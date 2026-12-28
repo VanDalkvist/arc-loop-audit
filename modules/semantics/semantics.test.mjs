@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { canonicalJson } from "pi-durable-audit/schema";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { canonicalJson, decodeAtifAuditDocument } from "pi-durable-audit/schema";
 import {
   buildSemanticFacts,
   decodeSemanticInput,
@@ -609,11 +612,15 @@ test("ID fields reject whitespace consistently in validate and build without ech
   });
   assertInvalidConsistent(badThread, "private thread");
   const badPair = semanticInput({
-    items: [pairItem({ callEntryId: "private call", resultEntryId: "private result", toolCallId: "private tool" })],
+    items: [pairItem({ callEntryId: "private call", resultEntryId: "private result", toolCallId: "call 1" })],
   });
   assertInvalidConsistent(badPair, "private call");
   assertInvalidConsistent(badPair, "private result");
-  assertInvalidConsistent(badPair, "private tool");
+  // Pair toolCallId is printable producer metadata (spaces allowed) and is not echoed raw.
+  const spacedPairToolCall = semanticInput({ items: [pairItem({ toolCallId: "call 1" })] });
+  assert.equal(validateSemanticInput(spacedPairToolCall).ok, true);
+  const spacedDoc = buildSemanticFacts(spacedPairToolCall);
+  assert.equal(JSON.stringify(spacedDoc).includes("call 1"), false);
   // Tool names with spaces remain valid producer metadata and are normalized, not echoed.
   const validToolName = semanticInput({
     pairsPresent: false,
@@ -630,6 +637,40 @@ test("ID fields reject whitespace consistently in validate and build without ech
   const validDoc = buildSemanticFacts(validToolName);
   assert.equal(JSON.stringify(validDoc).includes("private widget name"), false);
   assert.equal(factsOf(validDoc, (f) => f.kind === "invocation")[0].subject.toolClass, "other");
+});
+
+test("producer 0.3.1 printable tool-call IDs and compaction head are accepted safely", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const text = readFileSync(join(here, "fixtures", "producer-031-printable.atif.txt"), "utf8");
+  const decoded = decodeAtifAuditDocument(text);
+  assert.equal(decoded.ok, true);
+  const audit = decoded.document.audit;
+  const thread = audit.threads[0];
+  const assistant = thread.entries.find((entry) => entry.kind === "pi.assistant");
+  const resultEntry = thread.entries.find((entry) => entry.kind === "pi.tool-result");
+  const compaction = thread.entries.find((entry) => entry.kind === "pi.compaction");
+  assert.equal(assistant.toolCalls[0].id, "call 1");
+  assert.equal(resultEntry.toolCallId, "call 1");
+  assert.equal(compaction.head, "head 1");
+  const input = {
+    schema: SEMANTIC_INPUT_SCHEMA,
+    schemaVersion: 1,
+    source: {
+      datasetId: "synthetic-producer-031-printable",
+      sha256: "c".repeat(64),
+      sourceKind: "published-aggregate-control",
+      scope: { threads: [{ id: thread.id, role: thread.role }] },
+    },
+    audit,
+  };
+  const validation = validateSemanticInput(input);
+  assert.equal(validation.ok, true, JSON.stringify(validation.findings));
+  const doc = buildSemanticFacts(input);
+  assert.equal(validateSemanticFacts(doc).ok, true);
+  const outText = JSON.stringify(doc);
+  assert.equal(outText.includes("call 1"), false);
+  assert.equal(outText.includes("head 1"), false);
+  assert.equal(factsOf(doc, (f) => f.kind === "invocation" && f.value === "performed").length, 1);
 });
 
 test("decodeSemanticInput is safe and non-throwing on malformed values", () => {

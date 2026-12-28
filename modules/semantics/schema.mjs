@@ -324,10 +324,10 @@ const AuditEntryView = Schema.Struct({
   error: NullableOptional(Schema.Boolean),
   toolCalls: NullableOptional(
     Schema.Array(
-      Schema.Struct({ id: safeId(), name: AuditString(256) }),
+      Schema.Struct({ id: AuditString(128), name: AuditString(256) }),
     ).check(Schema.isMaxLength(64)),
   ),
-  toolCallId: NullableOptional(safeId()),
+  toolCallId: NullableOptional(AuditString(128)),
   toolName: NullableOptional(AuditString(256)),
   isError: NullableOptional(Schema.Boolean),
   nested: NullableOptional(NestedView),
@@ -340,7 +340,7 @@ const AuditEntryView = Schema.Struct({
   toolsAdded: NullableOptional(Schema.Array(AuditString(256)).check(Schema.isMaxLength(64))),
   toolsRemoved: NullableOptional(Schema.Array(AuditString(256)).check(Schema.isMaxLength(64))),
   reason: NullableOptional(AuditString(64)),
-  head: NullableOptional(safeId()),
+  head: NullableOptional(AuditString(128)),
   hadHandoff: NullableOptional(Schema.Boolean),
 }).annotate({ identifier: "SemanticAuditEntryView" });
 
@@ -501,7 +501,7 @@ export const PairSchema = Schema.Struct({
   role: RoleSchema,
   callEntryId: safeId(),
   resultEntryId: safeId(),
-  toolCallId: NullableOptional(safeId()),
+  toolCallId: NullableOptional(AuditString(128)),
   toolName: ToolClassSchema,
   transport: TransportSchema,
   scope: ScopeSchema,
