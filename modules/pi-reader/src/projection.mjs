@@ -66,14 +66,27 @@ export function canonicalStringify(value) {
   return JSON.stringify(canonicalValue(value));
 }
 
+function safeString(value, maxLength) {
+  return typeof value === "string" && value.length > 0 && value.length <= maxLength ? value : null;
+}
+
 function projectAssistantFields(entry, first) {
   const content = first && Array.isArray(first.content) ? first.content : [];
   const toolCalls = [];
+  let truncated = false;
   for (const item of content) {
     if (!isPlainObject(item) || item.type !== "toolCall") continue;
-    if (typeof item.id !== "string" || item.id.length === 0) continue;
-    if (typeof item.name !== "string" || item.name.length === 0) continue;
-    toolCalls.push({ id: item.id, name: item.name });
+    const id = safeString(item.id, 128);
+    const name = safeString(item.name, 128);
+    if (id === null || name === null) {
+      truncated = true;
+      continue;
+    }
+    if (toolCalls.length >= 32) {
+      truncated = true;
+      continue;
+    }
+    toolCalls.push({ id, name });
   }
   const error = Boolean(
     first &&
@@ -83,54 +96,78 @@ function projectAssistantFields(entry, first) {
   entry.usage = projectUsage(first ? first.usage : undefined);
   entry.toolCalls = toolCalls;
   entry.error = error;
+  return truncated;
 }
 
 function projectToolResultFields(entry, first) {
-  entry.toolCallId =
-    first && typeof first.toolCallId === "string" && first.toolCallId.length > 0 ? first.toolCallId : null;
-  entry.toolName =
-    first && typeof first.toolName === "string" && first.toolName.length > 0 ? first.toolName : null;
+  entry.toolCallId = first ? safeString(first.toolCallId, 128) : null;
+  entry.toolName = first ? safeString(first.toolName, 128) : null;
   entry.isError = first ? booleanOrNull(first.isError) : null;
+  let truncated = false;
   if (first && isPlainObject(first.nestedCalls)) {
     const nestedCalls = first.nestedCalls;
+    const rawCount = Array.isArray(nestedCalls.calls) ? nestedCalls.calls.length : 0;
+    const count = Math.min(rawCount, 10000);
+    if (rawCount > 10000) truncated = true;
     entry.nested = {
       present: true,
       complete: booleanOrNull(nestedCalls.complete),
-      count: Array.isArray(nestedCalls.calls) ? nestedCalls.calls.length : 0,
+      count,
     };
   } else {
     entry.nested = null;
   }
+  return truncated;
 }
 
 function projectSystemFields(entry, first) {
-  const sectionKeys =
-    first && isPlainObject(first.sections)
-      ? Object.keys(first.sections)
-          .filter((key) => typeof key === "string")
-          .sort()
-      : [];
+  let truncated = false;
+  const rawKeys =
+    first && isPlainObject(first.sections) ? Object.keys(first.sections).filter((key) => typeof key === "string") : [];
+  const sectionKeys = [];
+  for (const key of rawKeys.sort()) {
+    if (sectionKeys.length >= 64 || safeString(key, 128) === null) {
+      truncated = true;
+      continue;
+    }
+    sectionKeys.push(key);
+  }
   const added = [];
   if (first && Array.isArray(first.toolsAdded)) {
     for (const tool of first.toolsAdded) {
-      if (isPlainObject(tool) && typeof tool.name === "string" && tool.name.length > 0) {
-        added.push(tool.name);
+      if (!isPlainObject(tool)) continue;
+      const name = safeString(tool.name, 128);
+      if (name === null) {
+        truncated = true;
+        continue;
       }
+      if (added.length >= 64) {
+        truncated = true;
+        continue;
+      }
+      added.push(name);
     }
   }
   const removed = [];
   if (first && Array.isArray(first.toolsRemoved)) {
     for (const tool of first.toolsRemoved) {
-      if (typeof tool === "string" && tool.length > 0) {
-        removed.push(tool);
-      } else if (isPlainObject(tool) && typeof tool.name === "string" && tool.name.length > 0) {
-        removed.push(tool.name);
+      const raw = typeof tool === "string" ? tool : isPlainObject(tool) ? tool.name : undefined;
+      const name = safeString(raw, 128);
+      if (name === null) {
+        truncated = true;
+        continue;
       }
+      if (removed.length >= 64) {
+        truncated = true;
+        continue;
+      }
+      removed.push(name);
     }
   }
   entry.sectionKeys = sectionKeys;
   entry.toolsAdded = added;
   entry.toolsRemoved = removed;
+  return truncated;
 }
 
 function projectCompactionFields(entry, record) {
@@ -175,15 +212,16 @@ export function projectEntry(record) {
     entry.stopReason = first.stopReason;
   }
 
+  let truncated = false;
   switch (kind) {
     case "pi.assistant":
-      projectAssistantFields(entry, first);
+      truncated = projectAssistantFields(entry, first);
       break;
     case "pi.tool-result":
-      projectToolResultFields(entry, first);
+      truncated = projectToolResultFields(entry, first);
       break;
     case "pi.system":
-      projectSystemFields(entry, first);
+      truncated = projectSystemFields(entry, first);
       break;
     case "pi.compaction":
       projectCompactionFields(entry, record);
@@ -195,7 +233,7 @@ export function projectEntry(record) {
     default:
       break;
   }
-  return { entry, unknownKind };
+  return { entry, unknownKind, truncated };
 }
 
 export function projectTask(record) {
@@ -215,10 +253,11 @@ export function projectTask(record) {
 
 /** Ledger projection: anonymous Usage arrays (no provider/model or tool names), deterministically sorted. */
 export function projectLedger(state) {
-  if (state === null || state === undefined) return { ledger: null, invalid: false };
+  if (state === null || state === undefined) return { ledger: null, invalid: false, truncated: false };
   if (!isPlainObject(state) || !isPlainObject(state.models) || !isPlainObject(state.tools)) {
-    return { ledger: null, invalid: true };
+    return { ledger: null, invalid: true, truncated: false };
   }
+  let truncated = false;
   const collect = (bucket) => {
     const projected = [];
     for (const raw of Object.values(bucket)) {
@@ -231,11 +270,17 @@ export function projectLedger(state) {
       const right = canonicalStringify(b);
       return left < right ? -1 : left > right ? 1 : 0;
     });
+    if (projected.length > 64) {
+      truncated = true;
+      return projected.slice(0, 64);
+    }
     return projected;
   };
   const modelUsages = collect(state.models);
   const toolUsages = collect(state.tools);
-  if (modelUsages === null || toolUsages === null) return { ledger: null, invalid: true };
+  if (modelUsages === null || toolUsages === null) {
+    return { ledger: null, invalid: true, truncated: false };
+  }
   return {
     ledger: {
       present: true,
@@ -245,6 +290,7 @@ export function projectLedger(state) {
       toolUsages,
     },
     invalid: false,
+    truncated,
   };
 }
 

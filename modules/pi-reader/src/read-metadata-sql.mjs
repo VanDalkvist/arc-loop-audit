@@ -28,7 +28,7 @@ function loadLedger(db, conversationId) {
       "SELECT id FROM chord_documents WHERE owner = ? AND namespace = ? AND kind = ? AND key = '' AND retired_at IS NULL ORDER BY id DESC LIMIT 1",
     )
     .get(DURABLE_OWNER, `conversation:${conversationId}`, "pi.usage");
-  if (document === undefined) return { ledger: null, invalid: false };
+  if (document === undefined) return { ledger: null, invalid: false, truncated: false };
 
   const revisions = db
     .prepare("SELECT seq, kind, version, content FROM chord_revisions WHERE document_id = ? ORDER BY seq ASC")
@@ -101,11 +101,13 @@ export function readMetadataSql(workingPath, normalized, gate) {
           parentId: null,
           entries: [],
           unknownKind: false,
+          fieldsTruncated: false,
           entriesTruncated: false,
           tasks: [],
           tasksTruncated: false,
           ledger: null,
           ledgerInvalid: false,
+          ledgerTruncated: false,
         });
         continue;
       }
@@ -127,10 +129,12 @@ export function readMetadataSql(workingPath, normalized, gate) {
       }
       const entries = [];
       let unknownKind = false;
+      let fieldsTruncated = false;
       for (const row of entryRows) {
         const record = parseJsonRecord(row.record);
         const projected = projectEntry(record);
         if (projected.unknownKind) unknownKind = true;
+        if (projected.truncated) fieldsTruncated = true;
         entries.push(projected.entry);
       }
 
@@ -148,10 +152,12 @@ export function readMetadataSql(workingPath, normalized, gate) {
 
       let ledger = null;
       let ledgerInvalid = false;
+      let ledgerTruncated = false;
       try {
         const loaded = loadLedger(db, id);
         ledger = loaded.ledger;
         ledgerInvalid = loaded.invalid;
+        ledgerTruncated = loaded.truncated === true;
       } catch {
         ledger = null;
         ledgerInvalid = true;
@@ -163,11 +169,13 @@ export function readMetadataSql(workingPath, normalized, gate) {
         parentId: projectParentId(conversation),
         entries,
         unknownKind,
+        fieldsTruncated,
         entriesTruncated,
         tasks,
         tasksTruncated,
         ledger,
         ledgerInvalid,
+        ledgerTruncated,
       });
     }
     return { threads };

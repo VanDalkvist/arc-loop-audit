@@ -77,7 +77,7 @@ async function readConversationMeta(harness, context, normalized) {
 async function readThreadEntries(harness, context, idText, id, conversation, maxEntries) {
   const handle = await harness.conversation(id, context);
   if (handle === undefined) {
-    return { entries: [], unknownKind: false, entriesTruncated: false };
+    return { entries: [], unknownKind: false, fieldsTruncated: false, entriesTruncated: false };
   }
   const query = { order: "ascending" };
   if (isPlainObject(conversation) && isPlainObject(conversation.parent)) {
@@ -105,12 +105,14 @@ async function readThreadEntries(harness, context, idText, id, conversation, max
 
   const entries = [];
   let unknownKind = false;
+  let fieldsTruncated = false;
   for (const rawEntry of rawEntries) {
     const projected = projectEntry(rawEntry);
     if (projected.unknownKind) unknownKind = true;
+    if (projected.truncated) fieldsTruncated = true;
     entries.push(projected.entry);
   }
-  return { entries, unknownKind, entriesTruncated: truncated };
+  return { entries, unknownKind, fieldsTruncated, entriesTruncated: truncated };
 }
 
 /**
@@ -147,11 +149,13 @@ export async function readDurableSnapshot(workingPath, normalized, gate) {
           parentId: null,
           entries: [],
           unknownKind: false,
+          fieldsTruncated: false,
           entriesTruncated: false,
           tasks: [],
           tasksTruncated: false,
           ledger: null,
           ledgerInvalid: false,
+          ledgerTruncated: false,
         });
         continue;
       }
@@ -165,11 +169,13 @@ export async function readDurableSnapshot(workingPath, normalized, gate) {
       );
       let ledger = null;
       let ledgerInvalid = false;
+      let ledgerTruncated = false;
       try {
         const state = await harness.snapshot(sdk.UsageDoc, item.id, context);
         const projectedLedger = projectLedger(state);
         ledger = projectedLedger.ledger;
         ledgerInvalid = projectedLedger.invalid;
+        ledgerTruncated = projectedLedger.truncated;
       } catch {
         ledger = null;
         ledgerInvalid = true;
@@ -180,11 +186,13 @@ export async function readDurableSnapshot(workingPath, normalized, gate) {
         parentId: projectParentId(item.conversation),
         entries: entryResult.entries,
         unknownKind: entryResult.unknownKind,
+        fieldsTruncated: entryResult.fieldsTruncated,
         entriesTruncated: entryResult.entriesTruncated,
         tasks: item.tasks.map(projectTask),
         tasksTruncated: item.tasksTruncated,
         ledger,
         ledgerInvalid,
+        ledgerTruncated,
       });
     }
     return { threads };

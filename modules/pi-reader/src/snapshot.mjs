@@ -57,9 +57,17 @@ export function buildSupportedSnapshot(normalized, gate, data) {
         completeness = "partial";
         issues.push(ISSUE_CODES.UNKNOWN_ENTRY_KIND);
       }
+      if (thread.fieldsTruncated) {
+        completeness = "partial";
+        issues.push(ISSUE_CODES.ENTRY_FIELDS_TRUNCATED);
+      }
       if (thread.ledgerInvalid) {
         completeness = "partial";
         issues.push(ISSUE_CODES.LEDGER_INVALID);
+      }
+      if (thread.ledgerTruncated) {
+        completeness = "partial";
+        issues.push(ISSUE_CODES.LEDGER_TRUNCATED);
       }
     }
     const role = normalized.allow.roles[thread.id] ?? "unknown";
