@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000007",
+  "arcSha256": "7265ca36151b916b052120c70b682fe3dfcc71a7954a84f6f3621a2b490fbde9",
+  "loopId": "loop-000001",
+  "question": "Can Wave 1 make usage.reasoning:null compatible across sensor and map while keeping strict field/schema privacy boundaries and producer separation?",
+  "schemaVersion": 2
+}

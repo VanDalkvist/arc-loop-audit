@@ -1,0 +1,27 @@
+{
+  "alternative": "If parity requires broad reasoning/null exceptions, fabricated decoded inputs, or weakens path/text privacy, do not ship; fix narrowly with schema-bound validation and report a blocker to main.",
+  "arcId": "arc-000007",
+  "checks": [
+    {
+      "criterion": "Valid metadata-only producer 0.2.3 documents with schema-valid usage.reasoning:null at the exact producer-decoded usage.reasoning field pass both project-tool sensor and report map; the compatibility set has sensor/map parity including unknown preserved as unknown rather than zero; schema/decoder remains the single source.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Strict privacy boundary is maintained: only exact schema-valid usage.reasoning (number|null) is compatible; arbitrary reasoning/null anywhere else, reasoning text, private paths, forged decoded inputs and stale/extra fields are rejected without echo; audit-map-impl-max changes only modules/report/**, lead changes only project-tool/shared contract/integration/root/docs/version (SemVer 0.3.3), with synthetic-only controls and no SQL, second engine or Pi reader.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop assignment is published before measurements; the same set is verified separately against exact producer 0.2.3 and any new producer without mixing results; independent audit-guard-max rechecks exact candidate/tar/clean install, all findings are fixed/rechecked, main receives exact candidates/interfaces before reached, no npm publish/deploy/real DB/private values occur, old tags are never moved, and new v0.3.3 tag is verified remote after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any arbitrary reasoning or null accepted outside exact usage.reasoning, any reasoning text/private path/forged input accepted, map still rejects valid usage.reasoning:null, sensor/map parity failure, unknown mapped to zero, extra SQL/second engine/Pi reader, real DB/private value touched, missing pre-measurement assignment/evidence, unaddressed reviewer finding, moved old tag, npm publish/deploy.",
+  "goal": "Make valid metadata-only usage.reasoning:null compatible across sensor and map while strictly limiting the exception to the schema-defined usage.reasoning field and preserving all privacy and provenance boundaries.",
+  "hypothesis": "Allowing only the exact schema-valid usage.reasoning field (number or null) through the report privacy exception, while rejecting arbitrary reasoning/null/text/private paths elsewhere and keeping producer decoder as single validator, restores 29/29 map compatibility without weakening protection or analytics.",
+  "intervention": "Create and publish Arc Loop plan/assignment before edits; hand report address/scope to audit-map-impl-max; implement narrow report fix plus lead-owned shared contract, integration, synthetic controls, root/docs/version 0.3.3; verify separately against producer 0.2.3 and new producer; run clean install/tar checks; request audit-guard-max independent recheck by address; record observe/assess/verify; push main and new immutable v0.3.3 tag only after PASS; no npm publish/deploy/real DB.",
+  "loopId": "loop-000001",
+  "loopSha256": "087c4c729d745478df222be1755a85003a6f562fbb028bfff8a74242620ee232",
+  "observation": "Main independently reproduced exact 0.3.2 + producer 0.2.3: 29/29 validator and sensor pass, 21/29 map; isolated in-memory counterfactual changing only usage.reasoning null to 0 made 8/8 pass (not used as a fix). Producer 0.2.3 extension schema defines EntryUsage.reasoning as number|null; report privacy scanner currently rejects key reasoning unless numeric anywhere.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

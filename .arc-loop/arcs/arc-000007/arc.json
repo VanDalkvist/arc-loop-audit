@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000007",
+  "criteria": [
+    {
+      "criterion": "Valid metadata-only producer 0.2.3 documents with schema-valid usage.reasoning:null at the exact producer-decoded usage.reasoning field pass both project-tool sensor and report map; the compatibility set has sensor/map parity including unknown preserved as unknown rather than zero; schema/decoder remains the single source.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Strict privacy boundary is maintained: only exact schema-valid usage.reasoning (number|null) is compatible; arbitrary reasoning/null anywhere else, reasoning text, private paths, forged decoded inputs and stale/extra fields are rejected without echo; audit-map-impl-max changes only modules/report/**, lead changes only project-tool/shared contract/integration/root/docs/version (SemVer 0.3.3), with synthetic-only controls and no SQL, second engine or Pi reader.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Arc Loop assignment is published before measurements; the same set is verified separately against exact producer 0.2.3 and any new producer without mixing results; independent audit-guard-max rechecks exact candidate/tar/clean install, all findings are fixed/rechecked, main receives exact candidates/interfaces before reached, no npm publish/deploy/real DB/private values occur, old tags are never moved, and new v0.3.3 tag is verified remote after PASS.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "Wave 1 compatibility: valid metadata-only usage.reasoning:null is accepted at the exact schema-defined usage.reasoning field by sensor and map, with strict privacy preserved and producer 0.2.3/new producer verified separately, under SemVer 0.3.3.",
+  "schemaVersion": 4
+}

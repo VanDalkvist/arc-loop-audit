@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000007",
+  "checks": [
+    {
+      "criterion": "Valid metadata-only producer 0.2.3 documents with schema-valid usage.reasoning:null at the exact producer-decoded usage.reasoning field pass both project-tool sensor and report map; the compatibility set has sensor/map parity including unknown preserved as unknown rather than zero; schema/decoder remains the single source.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Strict privacy boundary is maintained: only exact schema-valid usage.reasoning (number|null) is compatible; arbitrary reasoning/null anywhere else, reasoning text, private paths, forged decoded inputs and stale/extra fields are rejected without echo; audit-map-impl-max changes only modules/report/**, lead changes only project-tool/shared contract/integration/root/docs/version (SemVer 0.3.3), with synthetic-only controls and no SQL, second engine or Pi reader.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop assignment is published before measurements; the same set is verified separately against exact producer 0.2.3 and any new producer without mixing results; independent audit-guard-max rechecks exact candidate/tar/clean install, all findings are fixed/rechecked, main receives exact candidates/interfaces before reached, no npm publish/deploy/real DB/private values occur, old tags are never moved, and new v0.3.3 tag is verified remote after PASS.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "b39ca17a6c243b561095be6dd5ebbfb2473fe722cdd9d00b39bd248fbc9bf5ce",
+  "revision": "c51daa89b9fdce65328f02fe423e0370c4f778887ea32f991f7a469c122af858",
+  "runId": "run-000001",
+  "sample": "wave1-reasoning-null",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}
