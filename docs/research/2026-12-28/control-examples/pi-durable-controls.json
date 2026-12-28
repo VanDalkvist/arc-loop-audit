@@ -1,0 +1,311 @@
+{
+  "note": "Synthetic Pi Roam 1.12.0/Durable control scenarios (ab5b2af baseline). Real DB was never opened or copied; only synthetic fixture through official Chord/Durable APIs and the main-approved aggregate-only real observation are recorded.",
+  "baseline": {
+    "commit": "ab5b2afb1b3d0a65c03d4b6b98d0819b16148f43",
+    "tag": "v0.2.0"
+  },
+  "syntheticPortableSnapshot": {
+    "schema": "arc-loop-audit.snapshot",
+    "schemaVersion": 1,
+    "status": "ok",
+    "issues": [],
+    "source": {
+      "kind": "pi-roam-worker-snapshot",
+      "reader": "arc-loop-audit/pi-reader@0.2.0",
+      "inputFormatVersion": "pi-roam-1.12.0",
+      "storeSchemaVersion": 4,
+      "redaction": "metadata-only-allowlist",
+      "completeness": "complete",
+      "bounds": {
+        "maxThreads": 4,
+        "maxEntriesPerThread": 100,
+        "maxTasksPerThread": 10
+      }
+    },
+    "threads": [
+      {
+        "id": "1",
+        "role": "main",
+        "parentId": null,
+        "completeness": "complete",
+        "entries": [
+          {
+            "id": "14",
+            "kind": "pi.system",
+            "timestamp": 1766900000000,
+            "durationMs": null,
+            "sectionKeys": [
+              "alpha",
+              "beta"
+            ],
+            "toolsAdded": [
+              "bash",
+              "codemode"
+            ],
+            "toolsRemoved": [
+              "oldTool"
+            ]
+          },
+          {
+            "id": "15",
+            "kind": "pi.user",
+            "timestamp": 1766900000010,
+            "durationMs": null
+          },
+          {
+            "id": "16",
+            "kind": "pi.harness.input",
+            "timestamp": 1766900000020,
+            "durationMs": null
+          },
+          {
+            "id": "17",
+            "kind": "pi.harness.input",
+            "timestamp": 1766900000030,
+            "durationMs": null
+          },
+          {
+            "id": "18",
+            "kind": "pi.assistant",
+            "timestamp": 1766900001000,
+            "durationMs": 800,
+            "stopReason": "toolUse",
+            "usage": {
+              "input": 100,
+              "output": 50,
+              "cacheRead": 10,
+              "cacheWrite": 5,
+              "reasoning": 7,
+              "totalTokens": 165,
+              "costTotal": 0.0033,
+              "totalFromProvider": false
+            },
+            "toolCalls": [
+              {
+                "id": "call-1",
+                "name": "codemode"
+              },
+              {
+                "id": "call-2",
+                "name": "bash"
+              }
+            ],
+            "error": false
+          },
+          {
+            "id": "25",
+            "kind": "pi.tool-result",
+            "timestamp": 1766900002000,
+            "durationMs": 950,
+            "toolCallId": "call-1",
+            "toolName": "codemode",
+            "isError": false,
+            "nested": {
+              "present": true,
+              "complete": false,
+              "count": 2
+            }
+          },
+          {
+            "id": "26",
+            "kind": "pi.tool-result",
+            "timestamp": 1766900002100,
+            "durationMs": 50,
+            "toolCallId": "call-2",
+            "toolName": "bash",
+            "isError": true,
+            "nested": null
+          },
+          {
+            "id": "27",
+            "kind": "pi.assistant",
+            "timestamp": 1766900003000,
+            "durationMs": 120,
+            "stopReason": "error",
+            "usage": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": null,
+              "totalTokens": 0,
+              "costTotal": 0,
+              "totalFromProvider": null
+            },
+            "toolCalls": [],
+            "error": true
+          },
+          {
+            "id": "28",
+            "kind": "pi.compaction",
+            "timestamp": 1766900004000,
+            "durationMs": null,
+            "reason": "threshold",
+            "head": "14"
+          },
+          {
+            "id": "29",
+            "kind": "pi.reset",
+            "timestamp": 1766900005000,
+            "durationMs": null,
+            "hadHandoff": true
+          },
+          {
+            "id": "30",
+            "kind": "pi.reset",
+            "timestamp": null,
+            "durationMs": null,
+            "hadHandoff": false
+          }
+        ],
+        "tasks": [
+          {
+            "id": "9001",
+            "status": "terminal",
+            "startedAt": 1766900000100,
+            "endedAt": 1766900000200,
+            "abortRequested": false,
+            "background": true
+          },
+          {
+            "id": "9002",
+            "status": "running",
+            "startedAt": 1766900000300,
+            "endedAt": null,
+            "abortRequested": true,
+            "background": false
+          }
+        ],
+        "ledger": {
+          "present": true,
+          "timeKnown": false,
+          "comparableToEntries": false,
+          "modelUsages": [
+            {
+              "input": 105,
+              "output": 56,
+              "cacheRead": 10,
+              "cacheWrite": 5,
+              "reasoning": 7,
+              "totalTokens": 176,
+              "costTotal": 0.0037,
+              "totalFromProvider": false
+            }
+          ],
+          "toolUsages": [
+            {
+              "input": 1,
+              "output": 2,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": null,
+              "totalTokens": 3,
+              "costTotal": 0.0003,
+              "totalFromProvider": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "19",
+        "role": "unknown",
+        "parentId": "1",
+        "completeness": "complete",
+        "entries": [
+          {
+            "id": "31",
+            "kind": "pi.user",
+            "timestamp": 1766900006000,
+            "durationMs": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "9003",
+            "status": "terminal",
+            "startedAt": 1766900000400,
+            "endedAt": 1766900000500,
+            "abortRequested": false,
+            "background": false
+          }
+        ],
+        "ledger": {
+          "present": true,
+          "timeKnown": false,
+          "comparableToEntries": false,
+          "modelUsages": [],
+          "toolUsages": []
+        }
+      }
+    ]
+  },
+  "syntheticSnapshotSha256": "26f3003203d45036232890b70ceb914b4e1e93667a11b75595710866c95d041a",
+  "positiveControls": [
+    {
+      "name": "official Chord 1.12.0 row versions",
+      "expectation": "tasks/submissions v2 rows $v=2; conversations/entries/entry_heads/record_ids v1 rows $v=1; record$v=1; empty tables allowed"
+    },
+    {
+      "name": "both read branches byte-identical",
+      "expectation": "durable-readonly, metadata-sql, auto produce identical canonical JSON; status ok on synthetic realistic fixture"
+    },
+    {
+      "name": "standard pi.harness.input",
+      "expectation": "recognized metadata-only kind, no UNKNOWN_ENTRY_KIND/partial for standard input"
+    },
+    {
+      "name": "unknown fields",
+      "expectation": "ignored safely; no canary leak; other threads/entries unaffected"
+    },
+    {
+      "name": "unknown entry kind",
+      "expectation": "only that thread partial/UNKNOWN_ENTRY_KIND; other thread complete; entries preserved"
+    },
+    {
+      "name": "task manual abort and flags",
+      "expectation": "true/false preserved; missing/unfilled -> null without truncation; present non-boolean -> null + ENTRY_FIELDS_TRUNCATED/partial"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "tasks row $v=3 or $v=1 or mixed 1+2",
+      "expectation": "unsupported UNSUPPORTED_RECORD_VERSION in both branches"
+    },
+    {
+      "name": "submissions row $v=1 or $v=3",
+      "expectation": "unsupported UNSUPPORTED_RECORD_VERSION"
+    },
+    {
+      "name": "entries/conversations/entry_heads/record_ids row $v=2",
+      "expectation": "unsupported UNSUPPORTED_RECORD_VERSION"
+    },
+    {
+      "name": "tasks/submissions/entries record$v != 1",
+      "expectation": "unsupported UNSUPPORTED_RECORD_VERSION"
+    },
+    {
+      "name": "table definition version/state/columns/record column version mismatch",
+      "expectation": "unsupported table/record code"
+    },
+    {
+      "name": "server/store.sqlite or directory/symlink escape/non-SQLite/corrupt",
+      "expectation": "safe refusal/error without path or raw row leak"
+    },
+    {
+      "name": "limits/truncation/missing allowlisted thread",
+      "expectation": "partial/unknown explicit issues, never zero success"
+    }
+  ],
+  "aggregateOnlyRealObservation": {
+    "reportedBy": "main",
+    "snapshotDescription": "owner real Pi Roam 1.12.0 worker snapshot (not opened by agent/reviewer; no contents/paths/ids published)",
+    "bothExplicitModesIdenticalCanonicalJson": true,
+    "entriesByThread": [
+      154,
+      84
+    ],
+    "status": "partial",
+    "toolPairs": 132,
+    "limitsOfClaim": "not full coverage; not transferable to tasks without phase boundaries; no other private data published"
+  }
+}

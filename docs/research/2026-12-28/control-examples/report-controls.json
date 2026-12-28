@@ -1,0 +1,32 @@
+{
+  "defaultFrozenColumns": [
+    "session:control"
+  ],
+  "defaultFrozenRows": 77,
+  "defaultFrozenCells": 77,
+  "defaultFrozenSha256": "f17180ae132c1830dc69690527a38c4a975fc0c033ad44f6de017db0f0cc61e3",
+  "defaultContentSha256": "aee29119a5c5c541131c6282a03ab65a2f963cf043162e0e1b07cf8f08bc7d82",
+  "optInFrozenSha256": "d76d3122e2f83a40ec768a0787e4734b36ffd4665fe4a934275004b91dd1142c",
+  "optInFrozenColumns": [
+    "39",
+    "40",
+    "41",
+    "43",
+    "47",
+    "44",
+    "49",
+    "48",
+    "audit",
+    "session:control"
+  ],
+  "optInRows": 123,
+  "optInCells": 537,
+  "optInFrozenCellCount": 414,
+  "mechanismRowsUnknownWithoutEvidence": 46,
+  "fixedFactMetrics": {
+    "fact:thread:thread-1:tokens.totalTokens": 735,
+    "fact:thread:thread-1:toolPairs.matched": 3,
+    "fact:thread:thread-1:cost.payment": "unknown"
+  },
+  "emptyFrozenSha256": "f17180ae132c1830dc69690527a38c4a975fc0c033ad44f6de017db0f0cc61e3"
+}
