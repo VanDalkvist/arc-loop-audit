@@ -834,6 +834,12 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
     "password=hunter2CANARY",
     "secret: CANARY_VALUE",
     "apiKey=CANARY123",
+    "C:/secret",
+    "file:/secret",
+    "http:/secret",
+    "%43%3A%2Fsecret",
+    "%66ile%3A%2Fsecret",
+    "http%3A%2Fsecret",
   ];
   for (const payload of secretPayloads) {
     const records = mutatePositive(({ metaExt }) => {
@@ -896,6 +902,15 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
   assert.ok(sessionError instanceof ReportInputError);
   assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(sessionError.code));
   assert.equal(sessionError.message.includes("CANARY_SESSION"), false);
+
+  // Valid metadata ids/tokens and printable whitespace are allowed.
+  for (const validValue of ["1/phase-1", "phase:1:phase-2:step", "total:entries.total", "my tool"]) {
+    const records = mutatePositive(({ metaExt }) => {
+      metaExt.metrics[0].value = validValue;
+    });
+    const map = buildComparisonMap(portableInput({ rowId: "valid-meta", atif: records }));
+    assert.equal(cellOf(map, "session:valid-meta", "fact:entries.total").value, validValue);
+  }
 
   // Legitimate public strings are not rejected by the privacy scanner.
   const normal = buildComparisonMap(
