@@ -5,7 +5,7 @@
   "description": "Optional read-only portable metadata projection and Arc Loop project sensor for offline session evidence. No live collection, database access or automatic local discovery.",
   "type": "module",
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.19.0"
   },
   "exports": {
     "./arc-loop-tools": "./tools.json",
@@ -19,10 +19,23 @@
     "modules/report/index.mjs",
     "modules/report/frozen.mjs",
     "modules/report/render.mjs",
+    "modules/report/metrics.mjs",
     "modules/pi-reader/index.mjs",
-    "modules/pi-reader/offline.mjs"
+    "modules/pi-reader/offline.mjs",
+    "modules/pi-reader/src/chord-delta.mjs",
+    "modules/pi-reader/src/constants.mjs",
+    "modules/pi-reader/src/errors.mjs",
+    "modules/pi-reader/src/options.mjs",
+    "modules/pi-reader/src/projection.mjs",
+    "modules/pi-reader/src/read-durable.mjs",
+    "modules/pi-reader/src/read-metadata-sql.mjs",
+    "modules/pi-reader/src/snapshot.mjs",
+    "modules/pi-reader/src/source.mjs",
+    "modules/pi-reader/src/sqlite-gate.mjs"
   ],
   "scripts": {
-    "test": "node --test modules/*/*.test.mjs"
+    "test": "node --test modules/projection/*.test.mjs modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs",
+    "test:pi-reader": "npm --prefix modules/pi-reader test",
+    "test:all": "npm test && npm run test:pi-reader"
   }
 }
