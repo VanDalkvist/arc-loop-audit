@@ -85,6 +85,7 @@ test("path, file and server-store refusals throw safe codes without leaking path
     const serverBefore = await fileSha256(serverStore);
     await expectError(baseOptions({ snapshotPath: serverStore }), ["SERVER_STORE_REFUSED"], [dir, serverStore]);
     assert.equal(await fileSha256(serverStore), serverBefore);
+    await expectError(baseOptions({ snapshotPath: serverStore + "-wal" }), ["SERVER_STORE_REFUSED"], [dir]);
     await expectError(baseOptions({ snapshotPath: serverDir }), ["SERVER_STORE_REFUSED"], [dir]);
 
     const linkPath = join(dir, "linked.sqlite");

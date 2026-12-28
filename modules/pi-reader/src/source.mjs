@@ -11,7 +11,7 @@ const TEMP_PREFIX = "arc-loop-pi-reader-";
 function isServerStorePath(candidate) {
   const base = basename(candidate);
   const parent = basename(dirname(candidate));
-  return base === "store.sqlite" && parent === "server";
+  return parent === "server" && (base === "store.sqlite" || base.startsWith("store.sqlite-"));
 }
 
 function isServerDirectoryName(candidate) {
@@ -107,10 +107,10 @@ export async function prepareWorkingSnapshot(snapshotPath) {
     throw new PiReaderError(ERROR_CODES.INVALID_SNAPSHOT_FILE);
   }
 
-  const header = parseHeader(await readHeader(resolved));
+  const header = parseHeader(await readHeader(real));
   let hasWalSidecar = false;
   if (header.walMode) {
-    const walPath = `${resolved}-wal`;
+    const walPath = `${real}-wal`;
     if (isServerStorePath(walPath)) {
       throw new PiReaderError(ERROR_CODES.SERVER_STORE_REFUSED);
     }
@@ -137,10 +137,10 @@ export async function prepareWorkingSnapshot(snapshotPath) {
   };
 
   try {
-    await copyFile(resolved, workingPath, fsConstants.COPYFILE_EXCL);
+    await copyFile(real, workingPath, fsConstants.COPYFILE_EXCL);
     await chmod(workingPath, 0o600);
     if (header.walMode && hasWalSidecar) {
-      const sourceWal = `${resolved}-wal`;
+      const sourceWal = `${real}-wal`;
       const workingWal = `${workingPath}-wal`;
       await copyFile(sourceWal, workingWal, fsConstants.COPYFILE_EXCL);
       await chmod(workingWal, 0o600);

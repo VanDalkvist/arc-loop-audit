@@ -152,8 +152,7 @@ export function readMetadataSql(workingPath, normalized, gate) {
         const loaded = loadLedger(db, id);
         ledger = loaded.ledger;
         ledgerInvalid = loaded.invalid;
-      } catch (error) {
-        if (error instanceof PiReaderError && error.code === ERROR_CODES.SNAPSHOT_CORRUPT) throw error;
+      } catch {
         ledger = null;
         ledgerInvalid = true;
       }
