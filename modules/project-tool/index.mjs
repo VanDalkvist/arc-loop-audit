@@ -264,7 +264,7 @@ const PRIVACY_FORBIDDEN_KEYS = new Set([
   "transcript", "transcripts", "sqlite", "database", "path", "paths", "secret",
   "secrets", "apikey", "api_key", "password", "passwd", "credential", "credentials",
   "working_directory", "workdir", "stdout", "stderr", "stdin", "url", "uri", "link",
-  "links", "metadata",
+  "links", "metadata", "continuation",
 ]);
 
 function safePagingContinuation(value) {

@@ -286,6 +286,9 @@ test("producer 0.3.1 additive/paged fixture is accepted when decoder supports it
     Buffer.from('{"v":1,"x":"/Users/example/CANARY","x":"safe"}', "utf8").toString("base64url"),
     Buffer.from('{ "v" : 1 , "a" : "safe" }', "utf8").toString("base64url"),
     Buffer.from(JSON.stringify({ v: 1, x: "sk-live-CANARYHIDDEN123456" }), "utf8").toString("base64url"),
+    Buffer.from('{"continuation":{"v":1},"v":1}', "utf8").toString("base64url"),
+    Buffer.from('{"continuation":"safe","v":1}', "utf8").toString("base64url"),
+    Buffer.from('[{"continuation":"safe"}]', "utf8").toString("base64url"),
   ];
   for (const token of probes) {
     const records = producerPaged031.trimEnd().split("\n").map((line) => JSON.parse(line));

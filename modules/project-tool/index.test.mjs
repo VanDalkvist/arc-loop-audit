@@ -468,6 +468,9 @@ test("producer 0.3.1 additive paging/fields accepted when decoder supports it; u
     Buffer.from('{"v":1,"x":"/Users/example/CANARY","x":"safe"}', "utf8").toString("base64url"),
     Buffer.from('{ "v" : 1 , "a" : "safe" }', "utf8").toString("base64url"),
     Buffer.from(JSON.stringify({ v: 1, x: "sk-live-CANARYHIDDEN123456" }), "utf8").toString("base64url"),
+    Buffer.from('{"continuation":{"v":1},"v":1}', "utf8").toString("base64url"),
+    Buffer.from('{"continuation":"safe","v":1}', "utf8").toString("base64url"),
+    Buffer.from('[{"continuation":"safe"}]', "utf8").toString("base64url"),
   ];
   for (const token of probes) {
     const lines = records(producerPaged031);
