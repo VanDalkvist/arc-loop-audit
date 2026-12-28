@@ -865,6 +865,21 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
     "sk_ABCDEFGHIJKLMNOP",
     "pk_ABCDEFGHIJKLMNOP",
     "rk_ABCDEFGHIJKLMNOP",
+    "sk-proj-ABC",
+    "sk-ant-XYZ",
+    "pk-proj-ABC",
+    "rk-ant-XYZ",
+    "sk_proj_A",
+    "sk_ant_A",
+    "%00",
+    "%0A",
+    "%0D",
+    "%7F",
+    "%80",
+    "%9F",
+    "%2500",
+    "sk%00-ABCDEFGHIJKLMNOP",
+    "sk%0A-ABCDEFGHIJKLMNOP",
     "CANARY",
     "my CANARY token",
   ];
@@ -947,6 +962,60 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
   assert.ok(sessionError instanceof ReportInputError);
   assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(sessionError.code));
   assert.equal(sessionError.message.includes("CANARY_SESSION"), false);
+
+  // Decoded control characters are rejected in report envelope strings too.
+  for (const [label, fn] of [
+    [
+      "session label %00",
+      () =>
+        buildComparisonMap(
+          portableInput({ rowId: "ctrl-1", label: "%00label", atif: positiveAtifNdjson() }),
+        ),
+    ],
+    [
+      "artifact value %0A",
+      () =>
+        buildComparisonMap({
+          ...baseInput(),
+          artifacts: [
+            {
+              id: "a1",
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: "bad%0Avalue",
+              address: { sourceKind: "artifact", sourceId: "a1" },
+            },
+          ],
+        }),
+    ],
+    [
+      "artifact id %2500",
+      () =>
+        buildComparisonMap({
+          ...baseInput(),
+          artifacts: [
+            {
+              id: "id%2500x",
+              kind: "note",
+              state: "observed",
+              basis: "judgment",
+              value: "x",
+              address: { sourceKind: "artifact", sourceId: "a1" },
+            },
+          ],
+        }),
+    ],
+  ]) {
+    let envelopeError = null;
+    try {
+      fn();
+    } catch (caught) {
+      envelopeError = caught;
+    }
+    assert.ok(envelopeError instanceof ReportInputError, `${label}: expected ReportInputError`);
+    assert.equal(envelopeError.code, "PRIVACY_VIOLATION", `${label}: wrong code`);
+  }
 
   // Valid metadata ids/tokens and printable whitespace are allowed.
   for (const validValue of [

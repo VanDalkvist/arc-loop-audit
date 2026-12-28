@@ -110,6 +110,11 @@ function decodePercentCandidates(value) {
   return { candidates, unresolved: PERCENT_ESCAPE_RE.test(current) };
 }
 
+function hasUnsafeCharsInCandidates(value) {
+  const { candidates } = decodePercentCandidates(value);
+  return candidates.some((candidate) => hasUnsafeChars(candidate));
+}
+
 function hasLocalPath(value) {
   if (typeof value !== "string") return false;
   const { candidates, unresolved } = decodePercentCandidates(value);
@@ -263,7 +268,7 @@ const PRIVACY_PATH_SEGMENTS = new Set([
 
 const PEM_PREFIX = ["-", "-", "-", "-", "-"].join("");
 const PRIVACY_CREDENTIAL_PATTERNS = Object.freeze([
-  /\b(?:sk|pk|rk)[-_](?:live|test|prod)(?:[-_]\S*)?/iu,
+  /\b(?:sk|pk|rk)[-_](?:live|test|prod|proj|ant)(?:[-_]\S*)?/iu,
   /\b(?:sk|pk|rk)[-_][A-Za-z0-9_-]{12,}/iu,
   /\bgh[pousr]_[A-Za-z0-9]{8,}/iu,
   /\bgithub_pat_[A-Za-z0-9_]{8,}/iu,
@@ -300,10 +305,10 @@ function hasUnsafeChars(value) {
 function privacyStringViolation(value) {
   if (typeof value !== "string") return false;
   if (value === ATIF_AUDIT_EXTENSION_NAMESPACE) return false;
-  if (hasUnsafeChars(value)) return true;
   const { candidates, unresolved } = decodePercentCandidates(value);
   if (unresolved) return true;
   for (const text of candidates) {
+    if (hasUnsafeChars(text)) return true;
     if (
       WINDOWS_DRIVE_PREFIX_RE.test(text) ||
       URI_SCHEME_SLASH_RE.test(text) ||
@@ -440,7 +445,7 @@ function privacyScanAtif(atif, document, path) {
 // Safe pre-checks and Effect Schema envelope
 
 function precheckString(value, path) {
-  if (hasUnsafeChars(value)) fail("PRIVACY_VIOLATION", `${path}: unsupported characters are not allowed`);
+  if (hasUnsafeCharsInCandidates(value)) fail("PRIVACY_VIOLATION", `${path}: unsupported characters are not allowed`);
   if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
   if (value.length > 4000) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
 }
@@ -451,7 +456,7 @@ function precheckKeys(value, path, skipKeys) {
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index];
     if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-    if (hasUnsafeChars(key)) fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
+    if (hasUnsafeCharsInCandidates(key)) fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
     if (RAW_FIELD_NAMES.has(key)) {
       fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
     }
@@ -643,7 +648,7 @@ function cloneJson(value, path = "value", depth = 0) {
   if (depth > 24) fail("INPUT_TOO_LARGE", `${path}: nested value is too deep`);
   if (value === null || typeof value === "boolean") return value;
   if (typeof value === "string") {
-    if (hasUnsafeChars(value)) fail("PRIVACY_VIOLATION", `${path}: unsupported characters are not allowed`);
+    if (hasUnsafeCharsInCandidates(value)) fail("PRIVACY_VIOLATION", `${path}: unsupported characters are not allowed`);
     if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
     if (value.length > 4000) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
     return value;
@@ -663,7 +668,7 @@ function cloneJson(value, path = "value", depth = 0) {
     for (let index = 0; index < keys.length; index += 1) {
       const key = keys[index];
       if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-      if (hasUnsafeChars(key)) fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
+      if (hasUnsafeCharsInCandidates(key)) fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
       out[key] = cloneJson(value[key], `${path}[field ${index}]`, depth + 1);
     }
     return out;
