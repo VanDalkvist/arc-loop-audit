@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000009",
+  "assignmentSha256": "87dd7b68538e081f8acb44bca0c5a793d24820d4a49233cbc2740a00bfdffc19",
+  "checks": [
+    {
+      "evidence": "semantics fix db9dfdf; release 42f87ac; guard PASS 42f87ac exact archive/tar c763efac...; full suite with 0.3.1 77 pass/0 fail/0 skip; separately 0.2.3 74 pass/0 fail/3 conditional skips (0.3.1-only ATIF/paging tests); regression fixture hash and tests.",
+      "id": "check-0001",
+      "observed": "v0.5.3 candidate 42f87ac fixes schema-max output issues bound: SemanticFactsDocumentSchema.issues maxLength 256->50000 aligned with facts cap; actual producer 0.3.1 CLI synthetic fixture producer-031-schema-max.atif.gz (500 entries: 9x32=288 matched tool results +288 tool-results +203 user; stripped 0.3.1-only fields; sha 23398bca...) decodes under exact 0.2.3 and 0.3.1; validateSemanticInput ok; buildSemanticFacts succeeds with 1441 facts/290 issues (old cap 256 failed), exactly 288 RESULT_UNKNOWN with all 288 result-entry addresses, 288 result facts unknown/null with no-input-pairs, one INPUT_PAIRS_ABSENT and MANUAL_EXTERNAL_UNKNOWN, zero orphan/unmatched; validateSemanticFacts ok; deterministic repeat; no echo of call-1/private; overflow still fail-closed INVALID_SEMANTIC_OUTPUT without truncation/aggregation.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "semantics tests 22/22 under both 0.3.1 and 0.2.3; guard PASS 42f87ac check-0002; private probes no echo; package/import tests.",
+      "id": "check-0002",
+      "observed": "All prior strict guards preserved under both producer baselines: privacy recursive scanner/raw/extra/canary/path/credential/control/surrogate/percent no echo; exact schema-bound canonical audit.paging.continuation validation and continuation forbidden elsewhere/shared 13 keys; printable producer toolCalls id/toolCallId/head without raw echo with whitespace entry/thread/pair IDs rejected consistently; error placeholders remain unknown/null under contradictory Input B; duplicate pair identities rejected order-independently; Input A caller-attested provenance limit documented; semantics imports only node:crypto/effect/pi-durable-audit/schema/./schema.mjs; no SQL/fs/Pi/report/sensor/new log; controls 44/49/48/restore/details/prose/error/manual/determinism intact.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "arc-000009/loop-000002 plan/assignments 57e19e0; baseline run-000001 FAILED; guard PASS 42f87ac; remote refs main/v0.5.3=42f87ac; tar sha c763efac5bd32ec8b85fe74b6fae4cddbe7bc9b66828cfa699bb98df27ff1090.",
+      "id": "check-0003",
+      "observed": "Remediation plan and baseline/fix assignments published in 57e19e0 before fixes; baseline failure run-000001 recorded and decision-000002 open superseding prior reached decision-000001 without rewriting it; guard PASS exact candidate 42f87ac / tar c763efac...; after PASS remote main/tag v0.5.3 verified at 42f87ac; historical v0.5.0/v0.5.1/v0.5.2 untouched and marked premature/unaccepted; v0.4.2/v0.4.1/v0.3.x/v0.2.0/v0.1.0 unchanged; package/docs/version 0.5.3 sync, clean install both producers, no npm publish/deploy/real DB. Main frozen-base recheck requested before final reached assessment.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
