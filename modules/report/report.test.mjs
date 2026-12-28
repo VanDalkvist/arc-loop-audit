@@ -904,6 +904,36 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
   assert.equal(cellOf(normal, "session:normal", "fact:cost.provenance").value, "catalog-estimate");
 });
 
+test("lone surrogates and control characters in ATIF strings/keys fail closed as ReportInputError", () => {
+  const loneSurrogate = "bad\ud800char";
+  const cases = [
+    ["metric value lone surrogate", (records) => { records[0].meta.extensions[NS].metrics[0].value = loneSurrogate; }],
+    ["metric value control char", (records) => { records[0].meta.extensions[NS].metrics[0].value = "bad\u0001char"; }],
+    ["metric value object key lone surrogate", (records) => { records[0].meta.extensions[NS].metrics[0].value = { ["bad\ud800key"]: 1 }; }],
+    ["entry id lone surrogate", (records) => { records[1].trajectory.extensions[NS].entries[0].id = loneSurrogate; }],
+  ];
+  for (const [label, mutate] of cases) {
+    const records = positiveAtifRecords();
+    mutate(records);
+    let error = null;
+    try {
+      buildComparisonMap(portableInput({ rowId: "surrogate-1", atif: records }));
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError, `${label}: expected ReportInputError`);
+    assert.ok(
+      error.code === "PRIVACY_VIOLATION" || error.code === "INVALID_ATIF_DOCUMENT",
+      `${label}: unexpected code ${error.code}`,
+    );
+    assert.equal(error.name, "ReportInputError");
+    assert.equal(error.message.includes("lone surrogate"), false);
+    assert.equal(error.detail.includes("lone surrogate"), false);
+    assert.equal(error.message.includes("\ud800"), false);
+    assert.equal(error.detail.includes("\ud800"), false);
+  }
+});
+
 test("local path detection rejects traversal and encoded forms across values, labels, ids and addresses", () => {
   const paths = [
     "/Users/alice/canary",

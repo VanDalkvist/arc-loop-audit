@@ -63,6 +63,16 @@ function sha256Hex(text) {
   return createHash("sha256").update(text).digest("hex");
 }
 
+function safeCanonicalJson(value, section = "report") {
+  try {
+    return canonicalJson(value);
+  } catch (error) {
+    fail("REPORT_SERIALIZATION_ERROR", `${section}: canonical serialization failed`, {
+      cause: error,
+    });
+  }
+}
+
 export { sha256Hex };
 
 const isObject = (value) =>
@@ -265,9 +275,25 @@ function privacyViolation(text, path) {
   fail("PRIVACY_VIOLATION", `${path}: privacy policy violation`);
 }
 
+function hasUnsafeChars(value) {
+  if (CONTROL_CHARS.test(value) || /[\u007f-\u009f]/u.test(value)) return true;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function privacyStringViolation(value) {
   if (typeof value !== "string") return false;
   if (value === ATIF_AUDIT_EXTENSION_NAMESPACE) return false;
+  if (hasUnsafeChars(value)) return true;
   const candidates = [value];
   const decoded = decodePercent(value);
   if (decoded !== value) candidates.push(decoded);
@@ -335,8 +361,8 @@ function privacyWalk(value, path, depth, skipKeyDeny = false) {
       }
       continue;
     }
+    if (privacyStringViolation(key)) privacyViolation("key", `${path}[field ${index}]`);
     if (!skipKeyDeny) {
-      if (privacyStringViolation(key)) privacyViolation("key", `${path}[field ${index}]`);
       const lower = key.toLowerCase();
       if (PRIVACY_FORBIDDEN_KEYS.has(lower)) {
         const numericUsage = (lower === "output" || lower === "reasoning") && typeof child === "number";
@@ -401,7 +427,7 @@ function privacyScanAtif(atif, document, path) {
 // Safe pre-checks and Effect Schema envelope
 
 function precheckString(value, path) {
-  if (CONTROL_CHARS.test(value)) fail("INVALID_INPUT", `${path}: control characters are not allowed`);
+  if (hasUnsafeChars(value)) fail("PRIVACY_VIOLATION", `${path}: unsupported characters are not allowed`);
   if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
   if (value.length > 4000) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
 }
@@ -412,7 +438,7 @@ function precheckKeys(value, path, skipKeys) {
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index];
     if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-    if (CONTROL_CHARS.test(key)) fail("INVALID_INPUT", `${path}: invalid field name at key index ${index}`);
+    if (hasUnsafeChars(key)) fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
     if (RAW_FIELD_NAMES.has(key)) {
       fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
     }
@@ -604,7 +630,7 @@ function cloneJson(value, path = "value", depth = 0) {
   if (depth > 24) fail("INPUT_TOO_LARGE", `${path}: nested value is too deep`);
   if (value === null || typeof value === "boolean") return value;
   if (typeof value === "string") {
-    if (CONTROL_CHARS.test(value)) fail("INVALID_INPUT", `${path}: control characters are not allowed`);
+    if (hasUnsafeChars(value)) fail("PRIVACY_VIOLATION", `${path}: unsupported characters are not allowed`);
     if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
     if (value.length > 4000) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
     return value;
@@ -624,7 +650,7 @@ function cloneJson(value, path = "value", depth = 0) {
     for (let index = 0; index < keys.length; index += 1) {
       const key = keys[index];
       if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-      if (CONTROL_CHARS.test(key)) fail("INVALID_INPUT", `${path}: invalid field name at key index ${index}`);
+      if (hasUnsafeChars(key)) fail("PRIVACY_VIOLATION", `${path}: unsupported key characters at key index ${index}`);
       out[key] = cloneJson(value[key], `${path}[field ${index}]`, depth + 1);
     }
     return out;
@@ -989,7 +1015,7 @@ export function buildComparisonMap(input) {
     const session = preparedSessions[index];
     const { document } = session;
     const audit = document.audit;
-    const auditSha256 = sha256Hex(canonicalJson(audit));
+    const auditSha256 = sha256Hex(safeCanonicalJson(audit, "session audit"));
     const columnId = session.columnId;
     dynamicColumns.push({
       id: columnId,
@@ -1121,15 +1147,18 @@ export function buildComparisonMap(input) {
     }
   }
 
-  const frozenSha256 = sha256Hex(canonicalJson(frozen));
+  const frozenSha256 = sha256Hex(safeCanonicalJson(frozen, "frozen"));
   const dynamicSha256 = sha256Hex(
-    canonicalJson({
-      columns: dynamicColumns,
-      rows: rowState.dynamicRows,
-      cells: dynamicCells,
-      artifacts,
-      sessions,
-    }),
+    safeCanonicalJson(
+      {
+        columns: dynamicColumns,
+        rows: rowState.dynamicRows,
+        cells: dynamicCells,
+        artifacts,
+        sessions,
+      },
+      "dynamic report",
+    ),
   );
   const base = {
     schema: SCHEMA.map,
@@ -1143,7 +1172,7 @@ export function buildComparisonMap(input) {
     frozenSha256,
     dynamicSha256,
   };
-  const contentSha256 = sha256Hex(canonicalJson(base));
+  const contentSha256 = sha256Hex(safeCanonicalJson(base, "report map"));
   return { ...base, contentSha256 };
 }
 

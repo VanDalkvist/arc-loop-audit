@@ -9,6 +9,14 @@ import { canonicalJson } from "pi-durable-audit/schema";
 import { DYNAMIC_SYMBOL_BY_STATE, LEGACY_SYMBOL_BY_STATE } from "./frozen.mjs";
 import { metricBoundary } from "./metrics.mjs";
 
+function safeCanonicalJson(value) {
+  try {
+    return canonicalJson(value);
+  } catch {
+    return "[invalid-json-value]";
+  }
+}
+
 const STATE_ORDER = [
   "observed",
   "partial",
@@ -51,7 +59,7 @@ function formatValue(value) {
   if (value === null || value === undefined) return "null";
   if (typeof value === "string") return escapeMarkdown(truncate(value));
   if (typeof value === "number" || typeof value === "boolean") return escapeMarkdown(String(value));
-  return escapeMarkdown(truncate(canonicalJson(value)));
+  return escapeMarkdown(truncate(safeCanonicalJson(value)));
 }
 
 function formatCoverage(coverage) {
@@ -63,7 +71,7 @@ function formatCoverage(coverage) {
       const total = coverage.total ?? "?";
       return `${escapeMarkdown(observed)}/${escapeMarkdown(total)}`;
     }
-    return escapeMarkdown(truncate(canonicalJson(coverage)));
+    return escapeMarkdown(truncate(safeCanonicalJson(coverage)));
   }
   return escapeMarkdown(String(coverage));
 }
@@ -87,7 +95,7 @@ function formatAddress(address) {
 function formatSource(source) {
   if (source === null || source === undefined) return "n/a";
   if (typeof source === "string") return escapeMarkdown(truncate(source));
-  return escapeMarkdown(truncate(canonicalJson(source)));
+  return escapeMarkdown(truncate(safeCanonicalJson(source)));
 }
 
 function stateSymbol(column, cell) {
