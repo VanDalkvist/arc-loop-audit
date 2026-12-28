@@ -113,27 +113,55 @@ const ATIF_NESTED_KEYS = Object.freeze({
   ],
 });
 
-const SAFE_TOKEN = /^[A-Za-z0-9._:@+\-\[\]]+$/u;
+const SAFE_PHASE_REF = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}\/phase-[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/u;
+const UNSAFE_CHARS = /[\u0000-\u001F\u007F-\u009F\u2028\u2029]/u;
+const PATH_ROOT_SEGMENTS = new Set([
+  "users", "home", "tmp", "etc", "private", "var", "opt", "root", "mnt", "media",
+  "volumes", "usr", "bin", "sbin", "library", "system", "applications", "dev",
+  "proc", "sys", "run", "srv", "boot", "lib", "lib64", "desktop", "documents", "downloads",
+]);
 const CREDENTIAL_PATTERNS = [
-  /(?:^|[._-])(?:sk|pk|rk)[-_](?:live|test|proj)/iu,
-  /^(?:ghp|gho|ghu|ghs|ghr)_/u,
-  /^github_pat_/iu,
-  /^xox[baprs]-/iu,
-  /AKIA[0-9A-Z]{16}/u,
-  new RegExp("-".repeat(5) + "BEGIN "),
-  /PRIVATE KEY/u,
-  /Bearer\s/iu,
-  /(?:password|passwd|api[_-]?key)\s*[:=]/iu,
+  /(?:^|[._\s-])(?:sk|pk|rk)[-_](?:live|test|prod|proj|ant)[-_A-Za-z0-9]*/iu,
+  /(?:^|[._\s-])(?:sk|pk|rk)-[A-Za-z0-9_-]{8,}/iu,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}/u,
+  /\bgithub_pat_[A-Za-z0-9_]{8,}/u,
+  /\bxox[baprs]-[A-Za-z0-9-]{8,}/u,
+  /\b(?:AKIA|ASIA)[0-9A-Z]{12,}/u,
+  new RegExp("-".repeat(5) + "BEGIN [A-Z ]*PRIVATE KEY"),
+  /\bBEGIN [A-Z ]*PRIVATE KEY\b/u,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{6,}/iu,
+  /\b(?:password|passwd|secret|client[_-]?secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key)\b\s*[:=]\s*\S{2,}/iu,
+  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\./u,
   /CANARY/iu,
 ];
 
-function safeMetadataString(value) {
-  if (typeof value !== "string" || value.length === 0 || value.length > 256) return false;
-  if (/[\s\\~]/u.test(value) || value.includes("..") || /^[A-Za-z]:/u.test(value)) return false;
-  if (value.startsWith("/") || value.endsWith("/") || value.includes("//")) return false;
-  for (const part of value.split("/")) {
-    if (!SAFE_TOKEN.test(part)) return false;
+function hasUnpairedSurrogate(text) {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
   }
+  return false;
+}
+
+function safeMetadataString(value, { tokenOnly = false } = {}) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 256) return false;
+  if (UNSAFE_CHARS.test(value) || hasUnpairedSurrogate(value)) return false;
+  if (value.includes("\\") || value.includes("~") || value.includes("..") || value.includes("%")) return false;
+  if (value.startsWith(".") || value.startsWith("/") || value.endsWith("/") || value.includes("//")) return false;
+  if (/^[A-Za-z]:/u.test(value) || /^[A-Za-z][A-Za-z0-9+.-]*:\//u.test(value)) return false;
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/u.test(value) && !/^(?:total|phase|thread):/u.test(value)) return false;
+  if (value.includes("/")) {
+    if (!SAFE_PHASE_REF.test(value)) return false;
+    const left = value.slice(0, value.indexOf("/"));
+    if (PATH_ROOT_SEGMENTS.has(left.toLowerCase())) return false;
+  }
+  if (tokenOnly && /\s/u.test(value)) return false;
   for (const pattern of CREDENTIAL_PATTERNS) {
     if (pattern.test(value)) return false;
   }
@@ -155,6 +183,14 @@ function checkStringValues(value, add) {
       add("PRIVACY_UNSAFE_METADATA_VALUE");
     }
     checkStringValues(nested, add);
+  }
+}
+
+function requireRawTokens(add, ...values) {
+  for (const value of values) {
+    if (typeof value === "string" && !safeMetadataString(value, { tokenOnly: true })) {
+      add("PRIVACY_UNSAFE_METADATA_VALUE");
+    }
   }
 }
 
@@ -228,6 +264,7 @@ function checkMetrics(value, add) {
   if (value === undefined) return;
   if (!checkKeys(value, ATIF_NESTED_KEYS.metrics, add)) return;
   checkStringValues(value, add);
+  requireRawTokens(add, value.cost_source);
 }
 
 function parseRawRecords(text) {
@@ -254,9 +291,18 @@ function checkPrivacy(records) {
     );
     if (record.type === "meta") {
       if (!checkKeys(record.meta, ATIF_NESTED_KEYS.meta, add)) continue;
+      requireRawTokens(add, record.meta.schema_version, record.meta.document_type, record.meta.create_time);
       if (record.meta.extensions !== undefined) checkExtensions(record.meta.extensions, add);
     } else if (record.type === "trajectory") {
       if (!checkKeys(record.trajectory, ATIF_NESTED_KEYS.trajectory, add)) continue;
+      requireRawTokens(
+        add,
+        record.trajectory.parent_trajectory_id,
+        record.trajectory.parent_reason,
+        record.trajectory.status,
+        record.trajectory.start_time,
+        record.trajectory.end_time,
+      );
       if (record.trajectory.agent !== undefined) {
         if (checkKeys(record.trajectory.agent, ATIF_NESTED_KEYS.agent, add)) {
           checkStringValues(record.trajectory.agent, add);
@@ -265,6 +311,7 @@ function checkPrivacy(records) {
       if (record.trajectory.final_metrics !== undefined) {
         if (checkKeys(record.trajectory.final_metrics, ATIF_NESTED_KEYS.final_metrics, add)) {
           checkStringValues(record.trajectory.final_metrics, add);
+          requireRawTokens(add, record.trajectory.final_metrics.cost_source);
         }
       }
       if (record.trajectory.modified_fields !== undefined) {
@@ -273,9 +320,17 @@ function checkPrivacy(records) {
       if (record.trajectory.extensions !== undefined) checkExtensions(record.trajectory.extensions, add);
     } else if (record.type === "step") {
       if (!checkKeys(record.step, ATIF_NESTED_KEYS.step, add)) continue;
+      requireRawTokens(
+        add,
+        record.step.source,
+        record.step.start_time,
+        record.step.end_time,
+        record.step.stop_reason,
+      );
       if (record.step.compaction !== undefined) {
         if (checkKeys(record.step.compaction, ATIF_NESTED_KEYS.compaction, add)) {
           checkStringValues(record.step.compaction, add);
+          requireRawTokens(add, record.step.compaction.trigger);
         }
       }
       if (record.step.actions !== undefined) {
@@ -287,6 +342,7 @@ function checkPrivacy(records) {
               Object.fromEntries(Object.entries(action).filter(([key]) => key !== "extensions")),
               add,
             );
+            requireRawTokens(add, action.action_id, action.type, action.start_time, action.end_time);
             checkMetrics(action.metrics, add);
             if (action.modified_fields !== undefined) checkModifiedFields(action.modified_fields, add);
             if (action.extensions !== undefined) checkExtensions(action.extensions, add);

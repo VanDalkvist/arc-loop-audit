@@ -219,6 +219,43 @@ test("strict extension/raw payload privacy rejects credentials and paths without
   assert.equal(JSON.stringify(error).includes("CANARY"), false);
 });
 
+test("guard path/credential probes are rejected; valid producer whitespace metadata is accepted", () => {
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const badValues = [
+    "Users/private/secret",
+    "home/vanya/key",
+    "etc/passwd",
+    "tmp/foo",
+    "file:/Users/x",
+    "./secret",
+    "sk-ant-api03-ABCDEFGHIJKLMNOP",
+    "sk-ABCDEFGHIJKLMNOP",
+    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature",
+  ];
+  for (const value of badValues) {
+    const lines = records(producerPositive);
+    lines[0].meta.extensions[ns].metrics.find((metric) => metric.id === "total:cost.provenance").value =
+      value;
+    const metricError = expectError({ atif: serialize(lines) }, "METADATA_ONLY_POLICY_VIOLATION");
+    assert.ok(metricError.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+    assert.equal(JSON.stringify(metricError).includes(value), false);
+
+    const toolLines = records(producerPositive);
+    toolLines[1].trajectory.extensions[ns].entries[1].toolCalls = [
+      { id: "call-1", name: value },
+    ];
+    const toolError = expectError({ atif: serialize(toolLines) }, "METADATA_ONLY_POLICY_VIOLATION");
+    assert.ok(toolError.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+    assert.equal(JSON.stringify(toolError).includes(value), false);
+  }
+
+  const whitespace = records(producerPositive);
+  whitespace[1].trajectory.extensions[ns].entries[1].toolCalls = [{ id: "call-1", name: "my tool" }];
+  const out = auditAtif({ atif: serialize(whitespace) });
+  assert.equal(out.status, "ok");
+  assert.equal(out.audit.threads[0].entries[1].toolCalls[0].name, "my tool");
+});
+
 test("extra raw metadata fields and malformed strings fail closed as safe errors", () => {
   const withParent = records(positive);
   withParent[1].trajectory.parent_reason = "CANARY_RAW_PARENT /Users/vanya/CANARY";
