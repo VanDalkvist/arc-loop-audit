@@ -1,165 +1,100 @@
 # Arc Loop Audit
 
-**Development · 0.2.0 · pre-release, not published to npm, not installed on a live project.**
+**Development · 0.3.0 · pre-release, not published to npm, not installed on a live project.**
 
-Optional offline session evidence for [Arc Loop](https://github.com/VanDalkvist/arc-loop). It provides a pure, deterministic projection of portable anonymised metadata, a data-driven comparison-map report, an explicit offline Pi Roam reader edge, and a read-only Arc Loop project sensor that accepts only inline portable data. It does **not** replace Arc Loop's built-in artifact history, does not read live sessions, does not discover local files or databases, and does not access a database from a project-tool call.
+Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
-Only synthetic fixtures and public sources belong in this repository. Raw session databases, transcripts, prompts, tool arguments/results, local paths and secrets are never committed, packaged or emitted by the project sensor.
+Only synthetic inputs and public sources belong in this repository. Raw session databases, transcripts, prompts, tool arguments/results, personal paths and secrets are never exported or packaged.
+
+## Transfer contract: ATIF v2.0
+
+- Standard: [ATIF v2.0 Specification](https://atif.harborframework.com/spec/v2.0) (`ATIF-v2.0`, official JSON Schema 2020-12 pinned by the producer from `harbor-framework/atif` commit `8fae085020bd737a3fc712cfbcae032cb8433c49`).
+- Producer package: `pi-durable-audit` 0.2.0 (separate public repo/package). The transfer document is a consolidated metadata-only ATIF v2.0 `trajectories` NDJSON document; Pi-specific tasks/phases/ledger/coverage/basis/address/provenance live in the producer-owned audit extension namespace.
+- **Single public schema/decoder source:** `pi-durable-audit/schema` (pure Node ESM, Effect Schema + Ajv, no `@earendil-works` runtime imports) exports `ATIF_SCHEMA_VERSION`, `ATIF_AUDIT_EXTENSION_NAMESPACE`, `ATIF_AUDIT_EXTENSION_SCHEMA`, `validateAtifAuditDocument`, `decodeAtifAuditDocument`, `canonicalJson`. The generated extension JSON Schema is `pi-durable-audit/atif.schema.json`. This repository does not redeclare those fields or implement a second validator; its code imports the producer decoder directly. Pi peer packages are optional peers of the producer and are not installed when importing `pi-durable-audit/schema`.
+- Producer interface details, field semantics and known ATIF gaps/losses are owned by `pi-durable-audit` (`docs/contract.md`). This repository documents only consumer behavior, strict policy and guarantees.
 
 ## Layout and public surface
 
 | Module / file | Responsibility | Public contract |
 |---|---|---|
-| `modules/projection/index.mjs` | Pure deterministic projection of portable snapshot v1 **and** the self-contained sensor entry | `projectSnapshot`, `projectAudit`, `validatePortableSnapshot`, `canonicalJson`, `sha256Hex`, constants/enums |
-| `modules/report/` | Pure comparison map and deterministic Markdown; no Pi, SQLite, shell, fs or Arc Loop core imports | `buildComparisonMap`, `renderMarkdown`, `renderReport`, `defaultFrozenInput`, `emptyFrozenInput`, `STATE`, `BASIS` |
-| `modules/pi-reader/` | Explicit offline Pi Roam 1.12.0 worker-snapshot reader with its own `package.json`/`package-lock.json` and Pi-only dependencies | `readOfflinePiSnapshot`, `modules/pi-reader/offline.mjs` CLI |
-| `modules/project-tool/` | Manifest schema and tests for the Arc Loop project tool | `tools.json`, `audit-projection` sensor |
-| `modules/release/` | Package allowlist, pack and privacy-canary checks | tests only; not in the package |
-| `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in the package |
+| `modules/project-tool/index.mjs` | Strict read-only Arc Loop adapter sensor over inline metadata-only ATIF | `auditAtif`, `TOOL_INPUT_SCHEMA`, `TOOL_ID = "audit-atif"`, `AtifSensorError` |
+| `modules/report/` | Pure comparison map and deterministic Markdown over producer ATIF facts/phases/tasks/ledger; no Pi/DB/analytics | `buildComparisonMap`, `renderMarkdown`, `renderReport`, `defaultFrozenInput`, `emptyFrozenInput`, `FROZEN_SOURCE`, `SCHEMA`, `ReportInputError`, `STATE`, `BASIS`, `canonicalJson`, `sha256Hex` |
+| `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
+| `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` is ESM (`"type": "module"`) with **no runtime dependencies** in `package.json`. Package exports:
+Root package `@arc-loop/audit` 0.3.0 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.0 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
-- `@arc-loop/audit/projection` → `modules/projection/index.mjs`
+- `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
 - `@arc-loop/audit/report` → `modules/report/index.mjs`
-- `@arc-loop/audit/pi-reader` → `modules/pi-reader/index.mjs`
 
-Pi/Durable packages (`@earendil-works/chord`, `@earendil-works/pi-durable`, `@earendil-works/pi-ai`, `1.*` locked to 1.12.0) are declared **only** in `modules/pi-reader/package.json` (its manifest is included in the packed allowlist for disclosure; its lockfile and node_modules are development-only and excluded). The portable route works without Pi packages, without a database and without Pi. Root package files are an explicit allowlist reviewed by `modules/release/` and `npm pack --dry-run`/pack tests: runtime files only, no tests, fixtures, lockfiles, node_modules, databases or transcripts.
+Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`. Tests, fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
 
-Full field-level contract: [`docs/contract.md`](docs/contract.md). SDK and host limits verified on Arc Loop v0.40.1: [`docs/research/2026-12-28/plugin-contract.md`](docs/research/2026-12-28/plugin-contract.md).
+## Strict adapter sensor (`audit-atif`)
 
-## Portable snapshot and deterministic projection
+`tools.json` declares one computational read-only sensor: id `audit-atif`, entry `./sensor`, handler `auditAtif`.
 
-A portable snapshot is strict metadata-only JSON (`schema: "arc-loop-audit.snapshot"`, `schemaVersion: 1`, `status: "ok" | "partial" | "unsupported"`, `issues`, `source`, `threads`). A thread contains allowlisted metadata entries (`pi.user`, `pi.assistant`, `pi.tool-result`, `pi.system`, `pi.compaction`, `pi.reset`, `pi.harness.input`, `unknown`), tasks and an optional anonymous usage ledger. Entries may include timestamps, durations, stop reason, model/provider-independent usage numbers and cost provenance, tool call/result ids and names, nested call counts, section/tool names and event flags — never prompts, thinking, summaries, handoffs, tool arguments/results, error text, paths, SQL rows or secrets.
+- **Input:** `{ "atif": "<ATIF v2.0 trajectories NDJSON>" }` — strict Effect Schema-derived JSON Schema with `additionalProperties: false`, input length 1..4,000,000 characters and at most 12,000 records. No path, file, target, URL, command, SQL or context fields exist; no measurement contract/`arc check` or database surface.
+- **Single decoder:** the handler calls `decodeAtifAuditDocument(input.atif)` from `pi-durable-audit/schema`. Official ATIF schema and document rules plus the producer Effect Schema extension are validated there; this package never re-implements them.
+- **Strict metadata-only policy on top of ATIF:** because ATIF itself permits raw content, the adapter rejects (with safe codes and no value echo) content/reasoning/arguments/output/citations/system instructions/tool descriptions/catalogs/environments/notes/titles/tags/principal/error-message/text/data fields, any extension namespace other than the producer audit namespace, unsafe `modified_fields` (only omitted policy redactions with code `METADATA_ONLY_ALLOWLIST` are allowed), and record types other than `meta`/`trajectory`/`step`. Raw values, paths, keys and canaries are never echoed in errors or results.
+- **Output:** deterministic envelope `{ schema: "arc-loop-audit.atif-sensor-result", schemaVersion: 1, tool: "audit-atif", atifSchemaVersion: "ATIF-v2.0", extensionNamespace, documentSha256, status, audit }`, where `audit` is the producer-decoded ready facts/metrics/phases/tasks/ledger. The adapter does not recompute session analytics. Invalid ATIF throws `AtifSensorError("INVALID_ATIF_DOCUMENT")` with safe finding codes; privacy policy violations throw `METADATA_ONLY_POLICY_VIOLATION`; invalid input envelope throws `INVALID_ATIF_INPUT`. A valid producer document with `audit.status = "unsupported"` stays explicitly `unsupported`, never zero or success.
+- **Trusted provider:** the Arc Loop host is not a sandbox. Guarantees come from the strict schema, single producer decoder, self-contained entry with no local runtime imports, code review and negative tests. The host revision covers package.json, tools.json and entry bytes; the external `pi-durable-audit` dependency is pinned by the consumer's package manager/lock (and will use the producer semver range when tagged), not by the host revision. Raw snapshots/databases stay outside the project root.
 
-`projectSnapshot(snapshot)` returns canonical data (`arc-loop-audit.projection` v1) with:
+## Comparison map (`report`)
 
-- identical canonical JSON/SHA-256 on repeated runs;
-- every cell carrying `state`, `basis` (`exact | derived | heuristic | judgment`), `value`, `coverage`, `address` and `method`;
-- explicit `observed | partial | unknown | not-applicable | unsupported` states; missing/unsupported values stay `null`, never zero or success;
-- explicit token/cost accounting: `reasoning` is not added to `output`, `cacheRead` is not added to `output`, error placeholders are not measured zero, cost is a stored catalog estimate unless provider-reported and is never called payment, and the `pi.usage` ledger is reported separately from entry sums;
-- unknown schema versions return an explicit `unsupported` projection with an issue code; structurally malformed or extra data throws a safe `PortableSnapshotError` without echoing values.
+`buildComparisonMap(input)` accepts `schema: "arc-loop-audit.report-input"`, `schemaVersion: 2`, optional `frozen`, optional `artifacts`, and `sessions: [{ rowId, label?, role?, atif }]` where ATIF input is validated/decoded only through `pi-durable-audit/schema`. The retired snapshot/projection input is removed completely.
 
-## Report and the published Arc Loop map are explicit opt-in
+By default the frozen base is empty — a third-party project is not attributed Arc Loop's published 46-row map. Passing `frozen: defaultFrozenInput()` explicitly opts into the published example snapshot (columns `39,40,41,43,47,44,49,48,audit`, 46 rows, 414 cells, 11 legacy negatives; pinned `frozenSha256` unchanged). In a dynamic session column:
 
-`buildComparisonMap(input)` is pure and deterministic. By default it creates an **empty frozen base** and only the dynamic columns/fact rows derived from supplied sessions or artifacts. A third-party project is **not** attributed Arc Loop's published 46-row comparison map unless it explicitly passes `frozen: defaultFrozenInput()`.
+- producer `audit.metrics` become fact rows (`fact:*`, `fact:thread:<id>:*`, `fact:thread:<id>:<phaseId>:*`); producer phases, tasks and ledger become phase/task/ledger rows — each with state, basis, value, coverage, address, method and boundary;
+- frozen mechanism rows without supplied evidence remain `unknown` with `value: null` (or `unsupported` when the producer audit status is unsupported), never zero or success;
+- artifacts remain a separate section and an explicit `column`+`row` binding fills only that dynamic cell, never overwriting frozen cells;
+- `unknown / not-applicable / unsupported / unavailable / not-observed` remain distinct, including in `renderMarkdown(map)`. No semantic inference, causal/ROI claim or payment inference is added; cost stays the producer's stored provenance.
 
-When explicitly opted in, `defaultFrozenInput()` is the published Arc Loop example snapshot (columns `39,40,41,43,47,44,49,48,audit`, 46 rows, 414 cells, 11 legacy negatives). Its `frozenSha256` is byte/value-stable when sessions or artifacts are added. In the new session column:
+Full consumer contract and removal ledger: [`docs/contract.md`](docs/contract.md).
 
-- projection cells become fact rows (`fact:<metric>` / `fact:thread:<threadId>:<metric>`) filled with the actual projection metrics (entries, exact tool pairs, token sums, cost and provenance, tasks, ledger facts) with address, basis, coverage and boundary;
-- frozen mechanism rows without supplied evidence stay `unknown` with `value: null`, never zero, success or inferred meaning;
-- artifacts are a separate section; a binding with `column` + frozen `row` can fill only that dynamic cell, never overwrite frozen cells or synthesize numeric session facts from text;
-- `unknown | not-applicable | unsupported | unavailable | not-observed` remain distinct, including in `renderMarkdown(map)`.
+## Arc Loop clean-consumer integration
 
-The report does not parse Arc Loop history or claim automatic recovery of meaning, causality, human wait, ROI or payment.
-
-## Offline Pi reader edge
-
-The reader is a separate explicit entrypoint, not part of the sensor/core route:
-
-```js
-import { readOfflinePiSnapshot } from "@arc-loop/audit/pi-reader";
-
-const snapshot = await readOfflinePiSnapshot({
-  snapshotPath: "/explicit/path/to/frozen-worker-store-copy.sqlite",
-  allow: { threadIds: ["1", "2"], roles: { "1": "main" } },
-  limits: { maxThreads: 4, maxEntriesPerThread: 100, maxTasksPerThread: 10 },
-  mode: "auto", // "durable-readonly" | "metadata-sql"
-});
-```
-
-```sh
-node modules/pi-reader/offline.mjs \
-  --snapshot /explicit/path/to/frozen-worker-store-copy.sqlite \
-  --thread 1 --thread 2 --role 1=main \
-  --max-threads 4 --max-entries-per-thread 100 --max-tasks-per-thread 10 \
-  [--mode auto|durable-readonly|metadata-sql]
-```
-
-Input is one explicit regular file plus explicit allowlisted conversation ids and required limits (hard caps 16 / 500 / 64). The reader refuses directories, auto-discovery, live servers and `server/store.sqlite` / server paths; it never modifies the source snapshot or its `-wal`/`-shm` sidecars (it copies the main file and, for WAL headers, the existing `-wal` to a private temporary working directory). A version gate checks Chord store schema 4, Durable table definition versions/state/columns, and official Chord 1.12.0 row versions: each row's `$v` equals its table definition version (`tasks`/`submissions` v2 -> `$v`=2; `conversations`/`entries`/`entry_heads`/`record_ids` v1 -> `$v`=1; empty tables allowed), while `record$v` equals the record json column version 1; mixed/old/wrong values are rejected as `unsupported`. Both `durable-readonly` and `metadata-sql` accept the same realistic schema and return byte-identical snapshots. Standard `pi.harness.input` entries are recognized as metadata; unknown fields are ignored safely; truly unknown kinds mark only their thread partial without discarding other threads. Missing allowlisted threads are reported as `unknown` with an issue, truncation marks `partial`, and fork prefixes are never counted. See [`modules/pi-reader/README.md`](modules/pi-reader/README.md).
-
-## Arc Loop project sensor — trusted, self-contained, inline-only
-
-`tools.json` declares one computational read-only sensor, `audit-projection`, whose entry is `./projection` and handler `projectAudit`.
-
-- **Input:** only the inline portable snapshot object (strict JSON Schema, `additionalProperties: false`, bounded max 16 threads / 500 entries per thread / 64 tasks per thread, allowlisted source/status/format/reason/status tokens, non-negative numbers). No path, file, target, URL, command or SQL fields exist. Invalid, extra, oversized or malformed payloads are rejected without success, zero or an echoed canary. Thread ids are opaque lowercase addresses (echoed in cell addresses by design); never put credentials or personal data in any identifier.
-- **Self-contained entry:** `modules/projection/index.mjs` imports only `node:crypto` and performs no filesystem, database, network, environment or clock I/O. Because the Arc Loop host revision covers the entry bytes and not imported helper files, keeping the entire sensor logic in the single entry means changing any other package file cannot change sensor results under the old pin; changing the entry invalidates the host pin (`PROVIDER_REVISION_CHANGED`) rather than silently executing changed logic. Helper-substitution and entry-tamper negative tests are in `modules/integration/consumer.test.mjs`.
-- **No `arc check`/DB surface:** the manifest intentionally declares no measurement contract. Project tool calls take inline portable data only; there is no file-target or database surface through CLI/MCP tools call. Keep raw snapshots and databases outside the project root and never commit or package them.
-- **Trusted provider, not a sandbox:** Arc Loop executes trusted provider code in-process with normal Node permissions. This package's guarantees come from its reviewed allowlist, self-contained entry, static boundary checks, strict input schema and negative tests — not from host isolation. See the verified host limits in `docs/research/2026-12-28/plugin-contract.md`. The host's strict schema rejection may name an unrecognized input property (never its value); do not put sensitive strings in property names, and the package's own validator emits only paths/codes without key names or values.
-
-Result envelope returned by the sensor:
-
-```json
-{
-  "schema": "arc-loop-audit.sensor-result",
-  "schemaVersion": 1,
-  "tool": "audit-projection",
-  "snapshotSha256": "<sha256 of canonical input snapshot>",
-  "projectionSha256": "<sha256 of canonical projection>",
-  "projection": { "schema": "arc-loop-audit.projection", "schemaVersion": 1, "status": "observed", "source": {}, "cells": [], "issues": [] }
-}
-```
-
-### Clean-consumer integration (Arc Loop v0.40.1)
-
-Reviewed host archive in this acceptance was built from tag `f6800de` (v0.40.1), `arc-loop-0.40.1.tgz` SHA-256 `ee61dc21bbf90aee6a06db2a139a3a6f1480714811bad351e14ac0608d4a99f5`; no Arc Loop core files or built-in history were modified.
+Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800de` (`arc-loop-0.40.1.tgz` SHA-256 `ee61dc21bbf90aee6a06db2a139a3a6f1480714811bad351e14ac0608d4a99f5`); no Arc Loop core files or built-in history are modified.
 
 ```sh
 OUT=$(mktemp -d)
-# Build/obtain the reviewed host archive, then in a clean disposable consumer:
-npm pack --pack-destination "$OUT" --ignore-scripts     # produces arc-loop-audit-0.2.0.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.3.0.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.2.0.tgz"
-npx arc-loop tools add @arc-loop/audit --tool audit-projection
+npm install --ignore-scripts /path/to/pi-durable-audit-0.2.0.tgz   # producer peer (schema/decoder)
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.3.0.tgz"
+npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
-npx arc-loop tools call audit-projection --payload "$(cat synthetic-snapshot.json)" --json
-npx arc-loop tools disable @arc-loop/audit --tool audit-projection
+npx arc-loop tools call audit-atif --payload "$(jq -Rs '{atif: .}' path/to/session.atif.jsonl)" --json
+npx arc-loop tools disable @arc-loop/audit --tool audit-atif
 ```
 
-MCP uses `arc-loop --mcp`: after discovery the call is `tools/call` with `name: "tools_call_audit-projection"` and `arguments: { payload: <portable snapshot object> }`. Owner management (add/list/disable/archive) stays CLI-only. Disabling removes the sensor from fresh discovery and live calls while recorded facts and `arc-loop history` remain readable; uninstalling the package keeps history readable as well. The clean-consumer test verifies add, discovery, CLI and MCP calls, negative payloads, helper-substitution/entry-tamper behaviour, disable, uninstall, built-in `history runs`/`history case` before/after, package allowlist, version/pack and privacy canaries.
+MCP uses `arc-loop --mcp`: `tools/call` name `tools_call_audit-atif`, arguments `{ payload: { atif: <ATIF v2.0 NDJSON string> } }`. Owner management stays CLI-only. Disabling/uninstalling removes the sensor from discovery/calls while recorded facts and `arc-loop history` remain readable. The clean-consumer test verifies producer install without Pi packages, one `effect` copy, add/discover/CLI/MCP/negative/privacy/tamper/disable/uninstall/history, fake local SQLite untouched, package allowlist and privacy canaries.
 
-## Reproduce tests
+## Controls and tests
 
-The portable suite and package checks need no Pi packages:
+Baseline synthetic controls are frozen in [`docs/research/2026-12-28/control-examples/`](docs/research/2026-12-28/control-examples/): legacy portable baseline, report controls, realistic synthetic Pi Durable controls and the official ATIF v2.0 positive/negative examples plus producer narrow fixtures (`pi-durable-audit@a004203` provenance). Official `atif` CLI 2.0.0 `validate --strict` gives 0 findings on the positive control and rejects the negative control (non-inclusive tokens, non-contiguous step ids, missing action name). The strict adapter adds metadata-only policy tests: raw content/arguments/output canaries, unexpected extension namespaces, unsafe redactions, unallowed record types, path/SQL/extra payload fields and oversized input all fail without echo.
+
+Only the main-approved aggregate real observation is recorded with controls: both producer read modes gave identical canonical JSON, 154+84 entries, `status: partial`, 132 tool pairs; this is not full coverage, not transferable to tasks without phase boundaries, and no real database was opened by this repository.
 
 ```sh
+npm ci --ignore-scripts
+# install producer package for tests (tar or local link); no Pi peers are installed
+npm install --no-save /path/to/pi-durable-audit-0.2.0.tgz
 npm test
+# full clean-consumer acceptance with reviewed host and producer archives:
+ARC_TGZ=/path/to/arc-loop-0.40.1.tgz \
+PI_DURABLE_AUDIT_TGZ=/path/to/pi-durable-audit-0.2.0.tgz npm test
 ```
-
-Optional host SDK manifest preflight (uses the reviewed host's public SDK):
-
-```sh
-ARC_LOOP_TOOL_SDK=/path/to/arc-loop/dist/modules/tool-sdk/index.js npm test
-```
-
-Optional clean-consumer acceptance with a reviewed Arc Loop 0.40.1 archive:
-
-```sh
-ARC_TGZ=/path/to/arc-loop-0.40.1.tgz npm test
-```
-
-Offline Pi reader tests use its own lockfile and Pi 1.12.0 packages only inside the module:
-
-```sh
-npm ci --prefix modules/pi-reader --ignore-scripts
-npm run test:pi-reader
-```
-
-`npm run test:all` runs both the portable suite and the Pi-reader suite. Integration consumer tests skip unless `ARC_TGZ` is set.
-
-## Release 0.2.0 — Pi Roam 1.12.0 v2 row compatibility
-
-- Fixed the offline reader schema gate described above: `tasks` and `submissions` table definitions are version 2 and their rows legitimately carry `$v`=2 (official Chord 1.12.0 semantics: `put` and migration steps stamp the table definition version), while `record$v` is the record JSON column version 1. The previous gate wrongly required `$v`=1 for every table and returned `unsupported` for realistic 1.12.0 worker snapshots. The gate remains strict: mixed/old/wrong row or record versions and wrong table definitions/state/columns are rejected as `unsupported`; empty tables are allowed.
-- `pi.harness.input` is recognized as a standard metadata-only entry kind; unknown fields in records are ignored safely; truly unknown kinds mark only their thread partial without zeroing other threads.
-- Task flags: manual abort (`abortRequested` true/false) is preserved; missing/unfilled `abortRequested`/`background` stay explicit `null`; present non-boolean values are nulled and flagged truncated.
-- Both `durable-readonly` and `metadata-sql` are tested byte-identical on a realistic synthetic 1.12.0 fixture with official table definitions, `$v`=2 task/submission rows and `$v`=1 v1 tables. Version 0.2.0 is synchronized across root package/lock, `modules/pi-reader` package/lock/constants/README, docs, tests and package allowlist. The historical `v0.1.0` tag is untouched. No real database or transcript was opened by this repository; real-snapshot verification is reported separately by the owner/main.
 
 ## Limits and non-claims
 
-- No live collection, automatic path discovery, network, LLM or semantic judgement; no automatic reconstruction of meaning, tool application, recipient understanding, causality, human wait or ROI.
-- `unknown` is not zero or success; catalog cost is not payment; ledger totals are not added to entry sums; raw prompts/thinking/summaries/arguments/results/paths/DB rows/secrets are not exported.
-- The product sensor is trusted code, not a sandbox; absence of I/O is enforced by reviewed code, self-contained entry, static checks and tests, not by host permissions.
-- Tests use synthetic fixtures and public published data (no real Pi sessions or databases were opened). No claim of research-wide proof, cost savings without equal-question comparison, npm publication, live-project installation or deployment is made. Reader temporary-copy cleanup on abrupt process crash and cross-platform behaviour beyond the tested Node/POSIX environment were not separately verified.
+- No live collection, automatic discovery, network, LLM, semantic/causal/ROI/payment inference; no automatic recovery of meaning or transfer of a result to another task without phase boundaries.
+- ATIF JSON Schema is record-level; official document invariants and audit extension are enforced by the producer decoder. ATIF permits content fields; metadata-only is a producer allowlist plus this adapter's strict rejection policy, not schema enforcement.
+- ATIF has no native phases/tasks/ledger/coverage/basis/address/method: those live only in the producer extension namespace. Pi catalog estimates are not payment; ledger is separate from entries; error placeholders are not measured zero.
+- Removed from this repository after extraction: SQL metadata fallback, Chord delta decoder, row-version `$v`/`record$v` SQL gate, Pi/Durable packages and Pi-specific fixtures/tests. Public Pi Durable 1.12 read paths do not expose that row-version gate; incompatible/old store schema handling is now the producer's explicit responsibility/limit.
+- The Arc Loop host is not a sandbox; trusted provider code is bounded by strict input schema, single decoder, code review and tests. Host revision does not hash dependency bytes; reproducibility of `pi-durable-audit` comes from the consumer lock/package manager.
+- Tests use synthetic/public data only. No npm publication, live-project installation, deployment or claim of research-wide proof/cost savings is made.

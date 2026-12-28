@@ -1,59 +1,76 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   buildComparisonMap,
   defaultFrozenInput,
   renderMarkdown,
   canonicalJson,
   sha256Hex,
+  SCHEMA,
+  ReportInputError,
 } from "../report/index.mjs";
-import { completeSnapshot } from "../projection/test-fixtures.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const positive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl"), "utf8");
+const negative = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-negative.atif.jsonl"), "utf8");
 
 const input = (extra = {}) => ({
-  schema: "arc-loop-audit.report-input",
-  schemaVersion: 1,
-  sessions: [{ rowId: "s1", label: "new", role: "reviewer", snapshot: completeSnapshot() }],
+  schema: SCHEMA.reportInput,
+  schemaVersion: 2,
+  sessions: [{ rowId: "s1", label: "new", role: "reviewer", atif: positive }],
   ...extra,
 });
 
-test("portable route without frozen does not attribute the 46-row Arc Loop map to another project", () => {
+test("ATIF report path without frozen does not attribute the 46-row Arc Loop map to another project", () => {
   const map = buildComparisonMap(input());
   assert.equal(map.schema, "arc-loop-audit.map");
   assert.deepEqual(map.columns.map((column) => column.id), ["session:new"]);
   assert.ok(!map.columns.some((column) => ["39", "40", "41", "43", "47", "44", "49", "48", "audit"].includes(column.id)));
-  assert.equal(map.rows.length, 77);
-  assert.ok(map.rows.every((row) => row.id.startsWith("fact:")));
-  assert.ok(!map.rows.some((row) => row.id === "agent.orients" || /Аудит/.test(row.title ?? "")));
+  assert.equal(map.rows.length, 168);
+  assert.ok(map.rows.every((row) => !row.id.startsWith("agent.")));
+  assert.ok(!map.rows.some((row) => /Аудит/.test(row.title ?? "")));
   assert.equal(map.frozenSha256, sha256Hex(canonicalJson({ columns: [], rows: [], cells: [], negatives: [] })));
   const markdown = renderMarkdown(map);
-  assert.ok(!markdown.includes("agent.orients"), "no Arc Loop capability rows without opt-in frozen");
-  assert.ok(!markdown.includes("| 39 |"), "no Arc Loop arc columns without opt-in frozen");
+  assert.ok(!markdown.includes("agent.orients"));
+  assert.ok(!markdown.includes("| 39 |"));
   assert.ok(markdown.includes("session:new"));
 });
 
-test("session column is filled with factual projection metrics and keeps unknown/partial states", () => {
+test("session column consumes producer metrics and phase facts without recomputation", () => {
   const map = buildComparisonMap(input());
   const cells = new Map(map.cells.map((cell) => [cell.row, cell]));
-  const tokens = cells.get("fact:thread:thread-1:tokens.totalTokens");
-  assert.equal(tokens.column, "session:new");
-  assert.equal(tokens.value, 735);
-  assert.equal(tokens.state, "partial");
-  assert.equal(tokens.basis, "derived");
-  assert.deepEqual(tokens.coverage, { observed: 2, total: 3 });
-  assert.equal(tokens.address.sourceKind, "portable-snapshot");
-  assert.equal(tokens.address.threadId, "thread-1");
-  assert.equal(tokens.address.field, "entries[].usage.totalTokens");
-  assert.match(tokens.boundary, /input\+output\+cacheRead\+cacheWrite/i);
+  const entry = cells.get("fact:entries.total");
+  assert.equal(entry.column, "session:new");
+  assert.equal(entry.value, 4);
+  assert.equal(entry.state, "observed");
+  assert.equal(entry.basis, "exact");
+  assert.deepEqual(entry.coverage, { observed: 4, total: 4 });
+  assert.equal(entry.address.sourceKind, "audit-document");
+  assert.ok(entry.address.field);
+  assert.match(entry.boundary, /entry counts/i);
 
-  assert.equal(cells.get("fact:thread:thread-1:toolPairs.matched").value, 3);
-  assert.equal(cells.get("fact:thread:thread-1:toolPairs.matched").basis, "exact");
-  assert.equal(cells.get("fact:thread:thread-1:entries.total").value, 10);
-  assert.equal(cells.get("fact:thread:thread-1:cost.total").value, 0.75);
-  assert.equal(cells.get("fact:thread:thread-1:cost.payment").state, "unknown");
-  assert.equal(cells.get("fact:thread:thread-1:cost.payment").value, null);
-  assert.equal(cells.get("fact:thread:thread-1:cost.provenance").value, "mixed");
-  assert.equal(cells.get("fact:thread:thread-1:usage.placeholderCount").value, 1);
-  assert.equal(cells.get("fact:thread:thread-1:tasks.total").value, 2);
+  assert.equal(cells.get("fact:tokens.totalTokens").value, 24);
+  assert.equal(cells.get("fact:tokens.totalTokens").state, "observed");
+  assert.equal(cells.get("fact:toolPairs.matched").value, 0);
+  assert.equal(cells.get("fact:cost.total").value, 0.012);
+  assert.equal(cells.get("fact:cost.payment").state, "unknown");
+  assert.equal(cells.get("fact:cost.payment").value, null);
+
+  const phase1 = cells.get("phase:1:phase-1");
+  assert.equal(phase1.state, "observed");
+  assert.equal(phase1.value.id, "phase-1");
+  assert.equal(phase1.value.endStatus, "final-stop");
+  assert.equal(phase1.value.durationMs, 200);
+  assert.equal(phase1.value.method, "input-to-first-final-stop-v1");
+  assert.equal(phase1.basis, "derived");
+  assert.equal(cells.get("phase:1:phase-2").value.durationMs, 150);
+
+  const ledger = cells.get("ledger:1");
+  assert.equal(ledger.state, "not-observed");
+  assert.equal(ledger.value, null);
 });
 
 test("published Arc Loop map is explicit opt-in; unevidenced capability rows stay unknown while metric facts are filled", () => {
@@ -72,12 +89,11 @@ test("published Arc Loop map is explicit opt-in; unevidenced capability rows sta
   assert.equal(mechanics.state, "unknown");
   assert.equal(mechanics.value, null);
   assert.equal(mechanics.synthesized, true);
-  const unknownFrozenRows = [...byColumnRow.values()].filter((cell) => !cell.row.startsWith("fact:") && cell.state === "unknown");
-  assert.equal(unknownFrozenRows.length, 46, "all 46 mechanism rows remain unknown without evidence");
-  assert.equal(byColumnRow.get("fact:thread:thread-1:tokens.totalTokens").value, 735);
-  assert.equal(byColumnRow.get("fact:thread:thread-1:toolPairs.matched").value, 3);
+  const unknownFrozenRows = [...byColumnRow.values()].filter((cell) => !cell.row.startsWith("fact:") && !cell.row.startsWith("phase:") && !cell.row.startsWith("task:") && !cell.row.startsWith("ledger:") && cell.state === "unknown");
+  assert.equal(unknownFrozenRows.length, 46);
+  assert.equal(byColumnRow.get("fact:tokens.totalTokens").value, 24);
+  assert.equal(byColumnRow.get("phase:1:phase-1").value.durationMs, 200);
 
-  // Explicit artifact evidence fills only its named dynamic frozen-row cell; frozen cells stay byte-stable.
   const artifact = {
     id: "artifact-1",
     column: "session:new",
@@ -96,22 +112,36 @@ test("published Arc Loop map is explicit opt-in; unevidenced capability rows sta
   assert.deepEqual(
     withArtifact.cells.filter((cell) => cell.column !== "session:new"),
     frozenCells,
-    "frozen published cells are unchanged",
   );
   const filled = withArtifact.cells.find((cell) => cell.column === "session:new" && cell.row === "agent.orients");
   assert.equal(filled.state, "observed");
-  assert.equal(filled.basis, "judgment");
   assert.equal(filled.value, "Explicit synthetic artifact evidence.");
   assert.equal(filled.source, "artifact");
-  assert.equal(withArtifact.artifacts.length, 1);
 });
 
-test("rendering is deterministic in both modes and never prints unknown as zero", () => {
+test("negative ATIF input is rejected with sanitized findings and no echo", () => {
+  let caught;
+  try {
+    buildComparisonMap({ ...input(), sessions: [{ rowId: "bad", atif: negative }] });
+  } catch (error) {
+    caught = error;
+  }
+  assert.ok(caught instanceof ReportInputError);
+  assert.equal(caught.code, "INVALID_ATIF_DOCUMENT");
+  assert.equal(JSON.stringify(caught).includes("CANARY"), false);
+  assert.ok(Array.isArray(caught.findings));
+  assert.ok(caught.findings.every((finding) => typeof finding.code === "string"));
+  const codes = caught.findings.map((finding) => finding.code);
+  assert.ok(codes.includes("non-inclusive-tokens"));
+  assert.ok(codes.includes("non-contiguous-step-id"));
+  assert.ok(codes.includes("schema-violation"));
+});
+
+test("rendering is deterministic and never prints unknown as zero", () => {
   const portable = buildComparisonMap(input());
   const first = renderMarkdown(portable);
   const second = renderMarkdown(buildComparisonMap(input()));
   assert.equal(first, second);
-  assert.match(first, /Arc Loop Audit Comparison Map/);
   assert.match(first, /Unknown|unknown/);
   const withFrozen = buildComparisonMap(input({ frozen: defaultFrozenInput() }));
   const markdown = renderMarkdown(withFrozen);

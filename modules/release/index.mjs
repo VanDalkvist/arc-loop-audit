@@ -1,9 +1,11 @@
 export const REQUIRED_EXPORTS = Object.freeze({
   "./arc-loop-tools": "./tools.json",
-  "./projection": "./modules/projection/index.mjs",
+  "./sensor": "./modules/project-tool/index.mjs",
   "./report": "./modules/report/index.mjs",
-  "./pi-reader": "./modules/pi-reader/index.mjs",
 });
+
+const ALLOWED_DEPENDENCIES = new Set(["effect"]);
+const ALLOWED_PEER_DEPENDENCIES = new Set(["pi-durable-audit"]);
 
 const FORBIDDEN_FILE_PATTERNS = [
   /(^|\/)node_modules(\/|$)/,
@@ -33,11 +35,32 @@ export function validatePackageManifest(packageJson) {
   if (packageJson.type !== "module") issues.push("package.type:EXPECTED_MODULE");
   if (packageJson.private !== true) issues.push("package.private:EXPECTED_TRUE");
   if (!packageJson.engines || typeof packageJson.engines.node !== "string") issues.push("package.engines.node:MISSING");
+  if (packageJson.dependencies !== undefined) {
+    if (typeof packageJson.dependencies !== "object" || Array.isArray(packageJson.dependencies)) {
+      issues.push("package.dependencies:EXPECTED_OBJECT");
+    } else {
+      for (const name of Object.keys(packageJson.dependencies)) {
+        if (!ALLOWED_DEPENDENCIES.has(name)) issues.push(`package.dependencies:${name}:NOT_ALLOWED`);
+      }
+    }
+  }
+  if (packageJson.peerDependencies !== undefined) {
+    if (typeof packageJson.peerDependencies !== "object" || Array.isArray(packageJson.peerDependencies)) {
+      issues.push("package.peerDependencies:EXPECTED_OBJECT");
+    } else {
+      for (const name of Object.keys(packageJson.peerDependencies)) {
+        if (!ALLOWED_PEER_DEPENDENCIES.has(name)) {
+          issues.push(`package.peerDependencies:${name}:NOT_ALLOWED`);
+        }
+      }
+      if (!Object.hasOwn(packageJson.peerDependencies, "pi-durable-audit")) {
+        issues.push("package.peerDependencies:pi-durable-audit:REQUIRED");
+      }
+    }
+  }
   for (const key of [
-    "dependencies",
     "devDependencies",
     "optionalDependencies",
-    "peerDependencies",
     "bundleDependencies",
     "workspaces",
   ]) {

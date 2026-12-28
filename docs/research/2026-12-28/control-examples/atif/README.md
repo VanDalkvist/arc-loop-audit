@@ -9,4 +9,8 @@ Validated with the official `atif` CLI (`atif[pydantic]` 2.0.0, ephemeral `uv ru
 - positive: exit 0, `OK`; also accepted by the producer `validateAtifAuditDocument`/`decodeAtifAuditDocument` (`pi-durable-audit/schema`).
 - negative: exit 1 with `non-inclusive-tokens` (input/cache and output/reasoning), `non-contiguous-step-id`, and `schema-violation` (missing required `step.actions[0].name`).
 
-These controls are for consumer/producer conformance and guarantee comparison. They are not a new standard and must not be represented as an ATIF extension schema without producer/owner agreement.
+Producer narrow fixtures copied with provenance from `pi-durable-audit@a004203` (`modules/contract/fixtures/narrow.atif.jsonl` SHA-256 `c810f32f87d66a2e7ceeeb387919809663526ed4b36253cbd12aaa44025474c2`; `narrow-negative.atif.jsonl` SHA-256 `d7161687af9393a0d31f4fe4e81a33a6f6ec248cf39ea64d96dd1e2449762f0a`):
+- `producer-narrow.atif.jsonl`: valid metadata-only trajectories document with the full producer audit extension (43 total MetricFacts, 122 thread/phase MetricFacts, phases phase-1/phase-2); accepted by the producer decoder and the strict adapter sensor.
+- `producer-narrow-negative.atif.jsonl`: invalid producer control rejected with `schema-violation`, `non-inclusive-tokens`, `non-contiguous-step-id`; synthetic canary values are not echoed.
+
+These controls are for consumer/producer conformance and guarantee comparison. They are not a new standard and must not be represented as an ATIF extension schema without producer/owner agreement. The producer owns the extension schema; consumer field/decoder source is `pi-durable-audit/schema`.

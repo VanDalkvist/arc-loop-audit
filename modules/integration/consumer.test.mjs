@@ -7,12 +7,17 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
-import { completeSnapshot, partialSnapshot } from "../projection/test-fixtures.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const arcTgz = process.env.ARC_TGZ ? resolve(process.env.ARC_TGZ) : "";
-const skip = !arcTgz ? "Set ARC_TGZ to a reviewed packed Arc Loop 0.40.1 archive" : false;
+const durableTgz = process.env.PI_DURABLE_AUDIT_TGZ ? resolve(process.env.PI_DURABLE_AUDIT_TGZ) : "";
+const skip = !arcTgz || !durableTgz
+  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to the packed pi-durable-audit 0.2.0 archive"
+  : false;
 
+const positive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
+const producerPositive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl"), "utf8");
+const negative = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/negative.atif.jsonl"), "utf8");
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const byId = (items, id) => items.find((item) => item.id === id);
 
@@ -31,7 +36,7 @@ function rpcClient(child) {
   };
 }
 
-test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", { skip, timeout: 180000 }, async (t) => {
+test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper boundaries", { skip, timeout: 180000 }, async (t) => {
   const root = mkdtempSync(join(tmpdir(), "arc-audit-consumer-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const consumer = join(root, "consumer");
@@ -80,16 +85,38 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
   assert.ok(existsSync(auditTgz));
   assert.match(sha256(readFileSync(auditTgz)), /^[a-f0-9]{64}$/);
   const packedPaths = packInfo.files.map((file) => file.path);
-  assert.ok(packedPaths.includes("tools.json"));
-  assert.ok(packedPaths.includes("modules/projection/index.mjs"));
-  assert.ok(!packedPaths.some((path) => /\.(?:sqlite|sqlite3|db|wal|shm|tgz)$/i.test(path)));
-  assert.ok(!packedPaths.some((path) => /\.test\.mjs$/.test(path) || path.includes("/fixtures/")));
+  assert.deepEqual(
+    packedPaths.filter((path) => path !== "README.md" && path !== "package.json").sort(),
+    [
+      "modules/project-tool/index.mjs",
+      "modules/report/frozen.mjs",
+      "modules/report/index.mjs",
+      "modules/report/metrics.mjs",
+      "modules/report/render.mjs",
+      "tools.json",
+    ],
+  );
+  assert.ok(!packedPaths.some((path) => /.(?:sqlite|sqlite3|db|wal|shm|tgz)$/i.test(path)));
+  assert.ok(!packedPaths.some((path) => /.test.mjs$/.test(path) || path.includes("/fixtures/")));
+  assert.ok(!packedPaths.some((path) => path.startsWith("modules/pi-reader/") || path.startsWith("modules/projection/")));
 
-  // Reviewed Arc Loop 0.40.1 archive plus packed audit package in a clean disposable consumer.
+  // Reviewed Arc Loop 0.40.1 archive, producer package, and packed audit package in a clean disposable consumer.
   npm("install", arcTgz);
   assert.equal(cli("--version").stdout.trim(), "0.40.1");
+  npm("install", durableTgz);
   npm("install", auditTgz);
   assert.ok(existsSync(join(consumer, "node_modules/@arc-loop/audit/package.json")));
+  assert.ok(existsSync(join(consumer, "node_modules/pi-durable-audit/package.json")));
+  assert.equal(existsSync(join(consumer, "node_modules/@earendil-works")), false, "Pi packages are not installed");
+  const effectCopies = spawnSync(
+    "find",
+    [join(consumer, "node_modules"), "-path", "*/effect/package.json"],
+    { encoding: "utf8" },
+  ).stdout.trim().split("\n").filter(Boolean);
+  assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
+  const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
+  assert.equal(installedPkg.version, "0.3.0");
+  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.0 <1");
 
   // A fake local database inside the project must never be needed or affected; the tool has no measurement contract.
   const fakeDb = join(consumer, "fake-store.sqlite");
@@ -124,71 +151,68 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
   assert.equal(historyBefore.case.arc.arcId, arc.arcId);
 
   const toolsBefore = cliJson("tools", "list", "--json");
-  assert.equal(byId(toolsBefore, "audit-projection"), undefined);
+  assert.equal(byId(toolsBefore, "audit-atif"), undefined);
   const prepareBefore = cliJson("prepare", "--all-tools", "--json");
-  assert.equal(byId(prepareBefore.tools.items, "audit-projection"), undefined);
+  assert.equal(byId(prepareBefore.tools.items, "audit-atif"), undefined);
 
   // Add and discover through the public project-tool interface.
-  const added = cliJson("tools", "add", "@arc-loop/audit", "--tool", "audit-projection", "--json");
+  const added = cliJson("tools", "add", "@arc-loop/audit", "--tool", "audit-atif", "--json");
   assert.equal(added.length, 1);
   const addedRow = added[0];
-  assert.equal(addedRow.id, "audit-projection");
+  assert.equal(addedRow.id, "audit-atif");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.2.0");
+  assert.equal(addedRow.version, "0.3.0");
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);
   assert.equal(addedRow.measurement, undefined);
-  assert.ok(!Object.keys(addedRow.inputSchema.properties).some((key) => ["path", "snapshotPath", "file", "target", "url", "sql", "command"].includes(key)));
+  assert.deepEqual(Object.keys(addedRow.inputSchema.properties), ["atif"]);
+  assert.equal(addedRow.inputSchema.additionalProperties, false);
 
   const toolsAfter = cliJson("tools", "list", "--json");
-  const activeRow = byId(toolsAfter, "audit-projection");
+  const activeRow = byId(toolsAfter, "audit-atif");
   assert.equal(activeRow.state, "active");
   assert.equal(activeRow.revision, addedRow.revision);
   const prepareAfter = cliJson("prepare", "--all-tools", "--json");
-  const card = byId(prepareAfter.tools.items, "audit-projection");
+  const card = byId(prepareAfter.tools.items, "audit-atif");
   assert.ok(card, "prepare discovers the selected sensor");
-  assert.equal(card.input.cli, "arc-loop tools call audit-projection --schema");
-  assert.equal(card.input.mcp.toolName, "tools_call_audit-projection");
-  assert.match(cli("tools", "call", "--help").stdout, /audit-projection/);
+  assert.equal(card.input.cli, "arc-loop tools call audit-atif --schema");
+  assert.equal(card.input.mcp.toolName, "tools_call_audit-atif");
+  assert.match(cli("tools", "call", "--help").stdout, /audit-atif/);
 
-  const snapshot = completeSnapshot();
-  const payload = JSON.stringify(snapshot);
-  const reply = cliJson("tools", "call", "audit-projection", "--payload", payload, "--json");
+  const payload = JSON.stringify({ atif: positive });
+  const reply = cliJson("tools", "call", "audit-atif", "--payload", payload, "--json");
   assert.equal(reply.tool.revision, addedRow.revision);
-  assert.equal(reply.result.tool, "audit-projection");
-  assert.equal(reply.result.projection.status, "observed");
-  assert.equal(reply.result.projection.cells.length, 77);
-  assert.match(reply.result.projectionSha256, /^[a-f0-9]{64}$/);
-  const replyAgain = cliJson("tools", "call", "audit-projection", "--payload", payload, "--json");
+  assert.equal(reply.result.tool, "audit-atif");
+  assert.equal(reply.result.status, "ok");
+  assert.equal(reply.result.audit.threads.length, 1);
+  assert.equal(reply.result.audit.threads[0].entries.length, 2);
+  assert.match(reply.result.documentSha256, /^[a-f0-9]{64}$/);
+  const replyAgain = cliJson("tools", "call", "audit-atif", "--payload", payload, "--json");
   assert.deepEqual(reply, replyAgain);
-  const partial = cliJson("tools", "call", "audit-projection", "--payload", JSON.stringify(partialSnapshot()), "--json");
-  assert.equal(partial.result.projection.status, "partial");
-  assert.equal(partial.result.projection.cells.find((cell) => cell.id === "thread:thread-p:tokens.input").value, null);
-  const unsupported = cliJson("tools", "call", "audit-projection", "--payload", JSON.stringify({ ...snapshot, schemaVersion: 2 }), "--json");
-  assert.equal(unsupported.result.projection.status, "unsupported");
-  assert.deepEqual(unsupported.result.projection.cells, []);
+  const richPayload = JSON.stringify({ atif: producerPositive });
+  const richReply = cliJson("tools", "call", "audit-atif", "--payload", richPayload, "--json");
+  assert.equal(richReply.result.status, "ok");
+  assert.equal(richReply.result.audit.metrics.length, 43);
+  assert.equal(richReply.result.audit.threads[0].metrics.length, 122);
+  assert.equal(richReply.result.audit.threads[0].phases.length, 2);
 
-  // Negative inputs: extra fields, paths, SQL-like or oversized payloads must fail, never claim success.
+  // Negative inputs: official ATIF violations, privacy policy violations, extra fields, paths, SQL-like or malformed payloads must fail.
   const canary = "CANARY_REJECTED_VALUE_5c7d";
-  const badSource = completeSnapshot();
-  badSource.source.reader = canary;
-  const badTaskStatus = completeSnapshot();
-  badTaskStatus.threads[0].tasks[0].status = "/tmp/CANARY_TASK_STATUS";
-  const duplicateThreads = completeSnapshot();
-  duplicateThreads.threads.push({ ...duplicateThreads.threads[0] });
+  const withContent = positive.trimEnd().split("\n").map((line) => JSON.parse(line));
+  withContent[3].step.content = [{ type: "text", text: canary }];
+  const contentAtif = withContent.map((line) => JSON.stringify(line)).join("\n") + "\n";
   for (const bad of [
-    { ...snapshot, snapshotPath: "/tmp/private/store.sqlite" },
-    { ...snapshot, extra: canary },
-    { ...snapshot, sql: "SELECT * FROM entries" },
-    { ...snapshot, threads: Array.from({ length: 17 }, (_, index) => ({ ...snapshot.threads[0], id: "thread-x" + index })) },
-    badSource,
-    badTaskStatus,
-    duplicateThreads,
+    { atif: negative },
+    { atif: contentAtif },
+    { atif: positive, path: "/tmp/private/store.sqlite" },
+    { atif: positive, extra: canary },
+    { atif: positive, sql: "SELECT * FROM entries" },
+    { atif: "{not-json" },
   ]) {
-    const rejected = cliResult("tools", "call", "audit-projection", "--payload", JSON.stringify(bad), "--json");
+    const rejected = cliResult("tools", "call", "audit-atif", "--payload", JSON.stringify(bad), "--json");
     assert.notEqual(rejected.status, 0, JSON.stringify(bad).slice(0, 120));
-    assert.equal(rejected.stdout.includes("projectionSha256"), false);
+    assert.equal(rejected.stdout.includes("documentSha256"), false);
     assert.equal(rejected.stdout.includes(canary), false);
     assert.equal(rejected.stderr.includes(canary), false);
   }
@@ -203,55 +227,52 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
   mcpChild.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
   const mcpList = await rpc("tools/list", {});
   const mcpNames = mcpList.result.tools.map((tool) => tool.name);
-  assert.ok(mcpNames.includes("tools_call_audit-projection"));
-  const mcpCall = await rpc("tools/call", { name: "tools_call_audit-projection", arguments: { payload: snapshot } });
+  assert.ok(mcpNames.includes("tools_call_audit-atif"));
+  const mcpCall = await rpc("tools/call", { name: "tools_call_audit-atif", arguments: { payload: { atif: positive } } });
   assert.equal(mcpCall.result?.isError ?? false, false, JSON.stringify(mcpCall));
   const mcpReply = JSON.parse(mcpCall.result.content[0].text);
-  assert.equal(mcpReply.result.projectionSha256, reply.result.projectionSha256);
-  const mcpBad = await rpc("tools/call", { name: "tools_call_audit-projection", arguments: { payload: { ...snapshot, snapshotPath: "/etc/passwd" } } });
+  assert.equal(mcpReply.result.documentSha256, reply.result.documentSha256);
+  const mcpBad = await rpc("tools/call", { name: "tools_call_audit-atif", arguments: { payload: { atif: positive, path: "/etc/passwd" } } });
   assert.ok(mcpBad.error || mcpBad.result?.isError, "MCP rejects extra path input");
-  assert.equal(JSON.stringify(mcpBad).includes("projectionSha256"), false);
+  assert.equal(JSON.stringify(mcpBad).includes("documentSha256"), false);
 
-  // Helper substitution after pin: non-entry files are never imported by the self-contained entry.
+  // Helper substitution after pin: non-entry files in this package are never imported by the sensor entry.
   const installed = join(consumer, "node_modules/@arc-loop/audit");
   const helperPath = join(installed, "modules/report/index.mjs");
   const helperOriginal = readFileSync(helperPath);
   writeFileSync(helperPath, Buffer.concat([helperOriginal, Buffer.from("\n// tampered helper bytes\n")]));
   const afterHelperTamper = cliJson("tools", "list", "--json");
-  assert.equal(byId(afterHelperTamper, "audit-projection").revision, addedRow.revision);
-  const replyHelperTampered = cliJson("tools", "call", "audit-projection", "--payload", payload, "--json");
-  assert.equal(replyHelperTampered.result.projectionSha256, reply.result.projectionSha256);
+  assert.equal(byId(afterHelperTamper, "audit-atif").revision, addedRow.revision);
+  const replyHelperTampered = cliJson("tools", "call", "audit-atif", "--payload", payload, "--json");
+  assert.equal(replyHelperTampered.result.documentSha256, reply.result.documentSha256);
   writeFileSync(helperPath, helperOriginal);
 
   // Entry substitution changes the host-pinned revision and is refused, not silently executed.
-  const entryPath = join(installed, "modules/projection/index.mjs");
+  const entryPath = join(installed, "modules/project-tool/index.mjs");
   const entryOriginal = readFileSync(entryPath);
-  const tamperedEntry = entryOriginal.toString("utf8").replace(
-    "status,\n    source: projectionSource(snapshot),",
-    'status: "observed",\n    source: projectionSource(snapshot),',
-  );
+  const tamperedEntry = entryOriginal.toString("utf8").replace("tool: TOOL_ID,", 'tool: "tampered",');
   assert.notEqual(tamperedEntry, entryOriginal.toString("utf8"));
   writeFileSync(entryPath, tamperedEntry);
   const tamperedList = cliJson("tools", "list", "--json");
-  const tamperedRow = byId(tamperedList, "audit-projection");
+  const tamperedRow = byId(tamperedList, "audit-atif");
   assert.match(String(tamperedRow.issue), /PROVIDER_REVISION_CHANGED/);
-  const tamperedCall = cliResult("tools", "call", "audit-projection", "--payload", payload, "--json");
+  const tamperedCall = cliResult("tools", "call", "audit-atif", "--payload", payload, "--json");
   assert.notEqual(tamperedCall.status, 0, "changed entry must not be called under the old pin");
-  assert.equal(tamperedCall.stdout.includes("projectionSha256"), false);
+  assert.equal(tamperedCall.stdout.includes("documentSha256"), false);
   writeFileSync(entryPath, entryOriginal);
-  const restored = cliJson("tools", "call", "audit-projection", "--payload", payload, "--json");
-  assert.equal(restored.result.projectionSha256, reply.result.projectionSha256);
+  const restored = cliJson("tools", "call", "audit-atif", "--payload", payload, "--json");
+  assert.equal(restored.result.documentSha256, reply.result.documentSha256);
 
   // Disable: discovery/call disappear, live MCP refuses, history and recorded facts stay readable.
-  cliJson("tools", "disable", "@arc-loop/audit", "--tool", "audit-projection", "--json");
+  cliJson("tools", "disable", "@arc-loop/audit", "--tool", "audit-atif", "--json");
   const disabledList = cliJson("tools", "list", "--json");
-  assert.equal(byId(disabledList, "audit-projection").state, "disabled");
+  assert.equal(byId(disabledList, "audit-atif").state, "disabled");
   const prepareDisabled = cliJson("prepare", "--all-tools", "--json");
-  assert.equal(byId(prepareDisabled.tools.items, "audit-projection"), undefined);
-  assert.doesNotMatch(cli("tools", "call", "--help").stdout, /audit-projection/);
-  const callDisabled = cliResult("tools", "call", "audit-projection", "--payload", payload, "--json");
+  assert.equal(byId(prepareDisabled.tools.items, "audit-atif"), undefined);
+  assert.doesNotMatch(cli("tools", "call", "--help").stdout, /audit-atif/);
+  const callDisabled = cliResult("tools", "call", "audit-atif", "--payload", payload, "--json");
   assert.notEqual(callDisabled.status, 0);
-  const mcpDisabled = await rpc("tools/call", { name: "tools_call_audit-projection", arguments: { payload: snapshot } });
+  const mcpDisabled = await rpc("tools/call", { name: "tools_call_audit-atif", arguments: { payload: { atif: positive } } });
   assert.ok(mcpDisabled.error || mcpDisabled.result?.isError, "live MCP refuses a disabled tool");
   mcpChild.stdin.destroy();
   mcpChild.kill();
@@ -262,7 +283,7 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
   await freshRpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "audit-consumer-test-2", version: "1" } });
   freshMcp.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
   const freshList = await freshRpc("tools/list", {});
-  assert.ok(!freshList.result.tools.some((tool) => tool.name === "tools_call_audit-projection"));
+  assert.ok(!freshList.result.tools.some((tool) => tool.name === "tools_call_audit-atif"));
   freshMcp.stdin.destroy();
   freshMcp.kill();
 
@@ -280,7 +301,7 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
     case: cliJson("history", "case", arc.arcId, "--json"),
   };
   assert.deepEqual(historySignature(historyAfter), historySignature(historyBefore), "built-in history keeps recorded facts across add/call/disable");
-  const disabledConnection = historyAfter.case.capabilityLayers.availability.projectConnections.entries.find((entry) => entry.id === "audit-projection");
+  const disabledConnection = historyAfter.case.capabilityLayers.availability.projectConnections.entries.find((entry) => entry.id === "audit-atif");
   assert.equal(disabledConnection.state, "disabled");
   const shown = cliJson("arc", "show", arc.arcId, "--json");
   assert.equal(shown.arcId, arc.arcId);

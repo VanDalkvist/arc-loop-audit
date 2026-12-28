@@ -15,39 +15,41 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
-test("release 0.2.0 is synchronized across root, pi-reader, locks, constants, docs and schema", () => {
+test("release 0.3.0 is synchronized across root, ATIF adapter, report, docs and schema", () => {
   const pkg = JSON.parse(read("package.json"));
-  const readerPkg = JSON.parse(read("modules/pi-reader/package.json"));
   const rootLock = JSON.parse(read("package-lock.json"));
-  const readerLock = JSON.parse(read("modules/pi-reader/package-lock.json"));
-  const readerConstants = read("modules/pi-reader/src/constants.mjs");
-  const projection = read("modules/projection/index.mjs");
   const report = read("modules/report/index.mjs");
+  const adapter = read("modules/project-tool/index.mjs");
   const tools = JSON.parse(read("tools.json"));
-  assert.equal(pkg.version, "0.2.0");
-  assert.equal(readerPkg.version, "0.2.0");
-  assert.equal(rootLock.version, "0.2.0");
-  assert.equal(rootLock.packages[""].version, "0.2.0");
-  assert.equal(readerLock.version, "0.2.0");
-  assert.equal(readerLock.packages[""].version, "0.2.0");
-  assert.match(readerConstants, /READER_VERSION = "0.2.0"/);
-  assert.match(projection, /arc-loop-audit\/pi-reader@0\.2\.0/);
-  assert.match(report, /arc-loop-audit\/pi-reader@0\.2\.0/);
-  assert.ok(tools.tools[0].inputSchema.properties.source.properties.reader.enum.includes("arc-loop-audit/pi-reader@0.2.0"));
-  assert.match(read("README.md"), /0\.2\.0/);
-  assert.match(read("docs/contract.md"), /0\.2\.0/);
-  assert.match(read("modules/pi-reader/README.md"), /\$v/);
+  assert.equal(pkg.version, "0.3.0");
+  assert.equal(rootLock.version, "0.3.0");
+  assert.equal(rootLock.packages[""].version, "0.3.0");
+  assert.equal(tools.tools[0].id, "audit-atif");
+  assert.equal(tools.tools[0].entry, "./sensor");
+  assert.equal(tools.tools[0].export, "auditAtif");
+  assert.match(adapter, /pi-durable-audit\/schema/);
+  assert.match(report, /pi-durable-audit\/schema/);
+  assert.match(read("README.md"), /0\.3\.0/);
+  assert.match(read("docs/contract.md"), /0\.3\.0/);
+  assert.equal(pkg.exports["./sensor"], "./modules/project-tool/index.mjs");
+  assert.equal(pkg.exports["./report"], "./modules/report/index.mjs");
+  assert.equal(pkg.exports["./pi-reader"], undefined);
+  assert.equal(pkg.exports["./projection"], undefined);
+  assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["effect"]);
+  assert.equal(pkg.peerDependencies["pi-durable-audit"], ">=0.2.0 <1");
+  assert.equal(Object.keys(pkg.dependencies).some((name) => name.startsWith("@earendil-works/")), false);
 });
 
-test("package manifest declares only allowed runtime files and no core dependencies", () => {
+test("package manifest declares only ATIF consumer runtime files and allowed dependencies", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.deepEqual(validatePackageManifest(pkg), []);
-  for (const key of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
-    assert.equal(pkg[key], undefined, key + " must stay absent from root package");
-  }
+  assert.deepEqual(Object.keys(pkg.dependencies ?? {}).sort(), ["effect"]);
+  assert.deepEqual(Object.keys(pkg.peerDependencies ?? {}).sort(), ["pi-durable-audit"]);
+  assert.equal(pkg.devDependencies, undefined);
+  assert.equal(pkg.optionalDependencies, undefined);
   const tools = JSON.parse(read("tools.json"));
-  assert.equal(tools.tools[0].entry, "./projection");
-  assert.equal(pkg.exports["./projection"], "./modules/projection/index.mjs");
+  assert.equal(tools.tools[0].entry, "./sensor");
+  assert.equal(pkg.exports["./sensor"], "./modules/project-tool/index.mjs");
 });
 
 test("npm pack contains only the reviewed allowlist and passes privacy canary scan", (t) => {
@@ -66,7 +68,7 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   const result = Array.isArray(parsed) ? parsed : [parsed[pkg.name]];
   assert.equal(result.length, 1);
   assert.ok(result[0]);
-  assert.equal(result[0].filename, "arc-loop-audit-0.2.0.tgz");
+  assert.equal(result[0].filename, "arc-loop-audit-0.3.0.tgz");
   assert.equal(result[0].version, pkg.version);
   assert.deepEqual(validatePackedFileList(result[0].files, pkg), []);
 
@@ -88,14 +90,15 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   }
   const packedPkg = JSON.parse(entries.find((file) => file.path === "package.json").bytes.toString("utf8"));
   assert.equal(packedPkg.name, "@arc-loop/audit");
-  assert.equal(packedPkg.version, "0.2.0");
-  assert.equal(packedPkg.dependencies, undefined);
+  assert.equal(packedPkg.version, "0.3.0");
+  assert.deepEqual(Object.keys(packedPkg.dependencies).sort(), ["effect"]);
+  assert.deepEqual(Object.keys(packedPkg.peerDependencies).sort(), ["pi-durable-audit"]);
   assert.equal(packedPkg.exports["./arc-loop-tools"], "./tools.json");
 
   const coreFiles = entries.filter(
     (file) =>
       file.path === "tools.json" ||
-      file.path.startsWith("modules/projection/") ||
+      file.path.startsWith("modules/project-tool/") ||
       file.path.startsWith("modules/report/"),
   );
   for (const file of coreFiles) {
@@ -114,11 +117,12 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
       assert.equal(text.includes(forbidden), false, `${file.path} must not contain ${forbidden}`);
     }
   }
-  const entry = entries.find((file) => file.path === "modules/projection/index.mjs").bytes.toString("utf8");
+  const entry = entries.find((file) => file.path === "modules/project-tool/index.mjs").bytes.toString("utf8");
   const imports = [...entry.matchAll(/^import\s+[^;]+from\s+["']([^"']+)["'];/gm)].map((match) => match[1]);
-  assert.deepEqual(imports, ["node:crypto"]);
+  assert.deepEqual(imports, ["node:crypto", "effect", "pi-durable-audit/schema"]);
   assert.ok(!/\bimport\s*\(/.test(entry));
   assert.ok(!/\brequire\s*\(/.test(entry));
   assert.ok(!/\bprocess\b/.test(entry));
   assert.ok(!/\beval\s*\(|new Function/.test(entry));
+  assert.equal(entry.includes("@earendil-works"), false);
 });
