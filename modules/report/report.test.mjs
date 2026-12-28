@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   ATIF_AUDIT_EXTENSION_NAMESPACE,
@@ -44,6 +45,81 @@ const EMPTY_CONTENT_SHA256 =
 const EMPTY_OVERLAY_SHA256 =
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945";
 const NS = ATIF_AUDIT_EXTENSION_NAMESPACE;
+
+function installedProducerVersion() {
+  try {
+    const resolved = import.meta.resolve("pi-durable-audit/schema");
+    const packageJson = JSON.parse(
+      readFileSync(new URL("../../package.json", resolved), "utf8"),
+    );
+    return String(packageJson.version ?? "0.0.0");
+  } catch {
+    return "0.0.0";
+  }
+}
+
+function versionAtLeast(version, minimum) {
+  const actual = version.split(".").map((part) => Number.parseInt(part, 10));
+  for (let index = 0; index < minimum.length; index += 1) {
+    const left = Number.isFinite(actual[index]) ? actual[index] : 0;
+    if (left > minimum[index]) return true;
+    if (left < minimum[index]) return false;
+  }
+  return true;
+}
+
+const PAGING_DECODER_AVAILABLE = versionAtLeast(installedProducerVersion(), [0, 3, 0]);
+const PAGING_FIXTURE_URL = new URL(
+  "../../docs/research/2026-12-28/control-examples/atif/producer-narrow-paged.atif.jsonl",
+  import.meta.url,
+);
+const NARROW_030_FIXTURE_URL = new URL(
+  "../../docs/research/2026-12-28/control-examples/atif/producer-narrow-030.atif.jsonl",
+  import.meta.url,
+);
+
+function pagedFixtureWith(continuation) {
+  const records = readFileSync(PAGING_FIXTURE_URL, "utf8")
+    .trimEnd()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  const meta = records[0];
+  const extension = meta.meta.extensions[NS];
+  const nextMeta = {
+    ...meta,
+    meta: {
+      ...meta.meta,
+      extensions: {
+        ...meta.meta.extensions,
+        [NS]: {
+          ...extension,
+          paging: { ...extension.paging, continuation },
+        },
+      },
+    },
+  };
+  return [nextMeta, ...records.slice(1)].map((record) => JSON.stringify(record)).join("\n") + "\n";
+}
+
+function pagedFixtureWithOutsideContinuation(token) {
+  const records = readFileSync(PAGING_FIXTURE_URL, "utf8")
+    .trimEnd()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  const trajectory = records[1];
+  const extension = trajectory.trajectory.extensions[NS];
+  records[1] = {
+    ...trajectory,
+    trajectory: {
+      ...trajectory.trajectory,
+      extensions: {
+        ...trajectory.trajectory.extensions,
+        [NS]: { ...extension, continuation: token },
+      },
+    },
+  };
+  return records.map((record) => JSON.stringify(record)).join("\n") + "\n";
+}
 
 function baseInput() {
   return {
@@ -1955,6 +2031,120 @@ test("overlay validation rejects bad targets, bases, duplicates and privacy viol
   assert.equal(["LOCAL_PATH_NOT_ALLOWED", "PRIVACY_VIOLATION"].includes(sourceError.code), true);
   assert.equal(sourceError.message.includes("/Users/example/secret"), false);
 });
+
+test(
+  "producer 0.3.0 paging continuation is accepted only after bounded safe-metadata decode",
+  {
+    skip: PAGING_DECODER_AVAILABLE
+      ? false
+      : "installed pi-durable-audit decoder predates 0.3.0",
+  },
+  () => {
+    for (const url of [NARROW_030_FIXTURE_URL, PAGING_FIXTURE_URL]) {
+      const atif = readFileSync(url, "utf8");
+      const decoded = decodeAtifAuditDocument(atif);
+      assert.equal(decoded.ok, true);
+      const map = buildComparisonMap({
+        schema: SCHEMA.reportInput,
+        schemaVersion: SCHEMA.reportInputVersion,
+        sessions: [{ rowId: "paged", label: "paged", role: "reviewer", atif }],
+      });
+      assert.equal(map.schema, SCHEMA.map);
+      assert.equal(map.view, "compact");
+      assert.equal(map.sessions.length, 1);
+      assert.equal(map.sessions[0].status, "ok");
+      assert.ok(map.details.facts.length > 0);
+      assert.ok(renderMarkdown(map).includes("# Arc Loop Audit Compact Comparison Map"));
+      assert.ok(renderDetailsMarkdown(map).includes("# Arc Loop Audit Details Drill-Down"));
+    }
+    const pagedDecoded = decodeAtifAuditDocument(readFileSync(PAGING_FIXTURE_URL, "utf8"));
+    assert.equal(pagedDecoded.ok, true);
+    assert.equal(pagedDecoded.document.audit.paging.continuation !== null, true);
+
+    const nullContinuation = buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: SCHEMA.reportInputVersion,
+      sessions: [
+        {
+          rowId: "paged-null",
+          label: "paged-null",
+          role: "reviewer",
+          atif: pagedFixtureWith(null),
+        },
+      ],
+    });
+    assert.equal(nullContinuation.sessions[0].status, "ok");
+
+    const secretToken = Buffer.from(
+      JSON.stringify({ v: 1, secret: "/Users/example/CANARY_PAGING_PATH" }),
+      "utf8",
+    ).toString("base64url");
+    const contentToken = Buffer.from(
+      JSON.stringify({ v: 1, content: "free text with spaces" }),
+      "utf8",
+    ).toString("base64url");
+    const credentialToken = Buffer.from(
+      JSON.stringify({ v: 1, token: "sk-live-CANARYPAGINGCREDENTIAL123456" }),
+      "utf8",
+    ).toString("base64url");
+    for (const [token, marker] of [
+      [secretToken, "CANARY_PAGING_PATH"],
+      [contentToken, "free text with spaces"],
+      [credentialToken, "CANARYPAGINGCREDENTIAL"],
+      ["AAAA", "AAAA"],
+    ]) {
+      let caught;
+      try {
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: SCHEMA.reportInputVersion,
+          sessions: [
+            {
+              rowId: "paged",
+              label: "paged",
+              role: "reviewer",
+              atif: pagedFixtureWith(token),
+            },
+          ],
+        });
+      } catch (error) {
+        caught = error;
+      }
+      assert.ok(caught instanceof ReportInputError);
+      assert.equal(caught.code, "PRIVACY_VIOLATION");
+      assert.equal(JSON.stringify(caught).includes(marker), false);
+      assert.equal(JSON.stringify(caught).includes(token), false);
+    }
+
+    const outsideToken = Buffer.from(
+      JSON.stringify({ v: 1, id: "CANARY_OUTSIDE_PAGING" }),
+      "utf8",
+    ).toString("base64url");
+    for (const atif of [
+      pagedFixtureWith(7),
+      pagedFixtureWith("bad!"),
+      pagedFixtureWithOutsideContinuation(outsideToken),
+    ]) {
+      let caught;
+      try {
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: SCHEMA.reportInputVersion,
+          sessions: [{ rowId: "paged", label: "paged", role: "reviewer", atif }],
+        });
+      } catch (error) {
+        caught = error;
+      }
+      assert.ok(caught instanceof ReportInputError);
+      assert.equal(
+        ["INVALID_ATIF_DOCUMENT", "PRIVACY_VIOLATION"].includes(caught.code),
+        true,
+      );
+      assert.equal(JSON.stringify(caught).includes("CANARY_OUTSIDE_PAGING"), false);
+      assert.equal(JSON.stringify(caught).includes(outsideToken), false);
+    }
+  },
+);
 
 test("schema constants and basis values are exported for integration", () => {
   assert.deepEqual([...STATE], [

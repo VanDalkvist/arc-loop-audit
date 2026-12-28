@@ -194,6 +194,7 @@ const PRIVACY_FORBIDDEN_KEYS = new Set([
   "summary",
   "command",
   "commands",
+  "continuation",
   "cwd",
   "parameters",
   "parameter",
@@ -358,7 +359,95 @@ function privacyStringViolation(value) {
   return false;
 }
 
-function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = false) {
+const BASE64URL_TOKEN_RE = /^[A-Za-z0-9_-]{1,60000}$/u;
+const CONTINUATION_MAX_NODES = 4096;
+const CONTINUATION_MAX_DEPTH = 16;
+const CONTINUATION_MAX_ARRAY = 512;
+const CONTINUATION_MAX_KEYS = 64;
+
+function privacyTokenViolation(value) {
+  if (typeof value !== "string") return true;
+  if (value.length === 0 || value.length > 256) return true;
+  const { candidates, unresolved } = decodePercentCandidates(value);
+  if (unresolved) return true;
+  for (const text of candidates) {
+    if (/\s/u.test(text)) return true;
+    if (privacyStringViolation(text)) return true;
+  }
+  return false;
+}
+
+function validateContinuationPayload(value, path, state, depth) {
+  state.nodes += 1;
+  if (state.nodes > CONTINUATION_MAX_NODES) privacyViolation("continuation-nodes", path);
+  if (depth > CONTINUATION_MAX_DEPTH) privacyViolation("continuation-depth", path);
+  if (typeof value === "string") {
+    if (privacyTokenViolation(value)) privacyViolation("continuation-string", path);
+    return;
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) privacyViolation("continuation-number", path);
+    return;
+  }
+  if (value === null || typeof value === "boolean") return;
+  if (Array.isArray(value)) {
+    if (value.length > CONTINUATION_MAX_ARRAY) privacyViolation("continuation-array", path);
+    for (let index = 0; index < value.length; index += 1) {
+      validateContinuationPayload(value[index], `${path}[${index}]`, state, depth + 1);
+    }
+    return;
+  }
+  if (!isObject(value)) privacyViolation("continuation-value", path);
+  const keys = Object.keys(value);
+  if (keys.length > CONTINUATION_MAX_KEYS) privacyViolation("continuation-keys", path);
+  for (let index = 0; index < keys.length; index += 1) {
+    const key = keys[index];
+    if (privacyTokenViolation(key)) privacyViolation("continuation-key", `${path}[field ${index}]`);
+    if (PRIVACY_FORBIDDEN_KEYS.has(key.toLowerCase())) {
+      privacyViolation("continuation-key", `${path}[field ${index}]`);
+    }
+    validateContinuationPayload(value[key], `${path}[field ${index}]`, state, depth + 1);
+  }
+}
+
+function validatePagingContinuation(value, path) {
+  if (value === null) return;
+  if (typeof value !== "string" || !BASE64URL_TOKEN_RE.test(value)) {
+    privacyViolation("continuation-token", path);
+  }
+  let buffer;
+  let decoded;
+  try {
+    buffer = Buffer.from(value, "base64url");
+    decoded = buffer.toString("utf8");
+  } catch {
+    privacyViolation("continuation-token", path);
+  }
+  try {
+    if (Buffer.from(decoded, "utf8").toString("base64url") !== value) {
+      privacyViolation("continuation-token", path);
+    }
+  } catch {
+    privacyViolation("continuation-token", path);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(decoded);
+  } catch {
+    privacyViolation("continuation-json", path);
+  }
+  validateContinuationPayload(parsed, path, { nodes: 0 }, 0);
+}
+
+function privacyWalk(
+  value,
+  path,
+  depth,
+  skipKeyDeny = false,
+  usageObject = false,
+  pagingObject = false,
+  allowPagingKey = false,
+) {
   if (depth > 32) privacyViolation("depth", path);
   if (typeof value === "string") {
     if (privacyStringViolation(value)) privacyViolation("string", path);
@@ -368,7 +457,7 @@ function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = fals
   if (Array.isArray(value)) {
     if (value.length > 8192) privacyViolation("array", path);
     for (let index = 0; index < value.length; index += 1) {
-      privacyWalk(value[index], `${path}[${index}]`, depth + 1, false, false);
+      privacyWalk(value[index], `${path}[${index}]`, depth + 1, false, false, false, false);
     }
     return;
   }
@@ -383,11 +472,27 @@ function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = fals
         if (namespace !== ATIF_AUDIT_EXTENSION_NAMESPACE) {
           privacyViolation("extension-namespace", `${path}[extensions][${nsIndex}]`);
         }
-        privacyWalk(child[namespace], `${path}[extensions][${nsIndex}]`, depth + 1, false, false);
+        privacyWalk(
+          child[namespace],
+          `${path}[extensions][${nsIndex}]`,
+          depth + 1,
+          false,
+          false,
+          false,
+          true,
+        );
       }
       continue;
     }
     if (privacyStringViolation(key)) privacyViolation("key", `${path}[field ${index}]`);
+    if (pagingObject && key === "continuation") {
+      validatePagingContinuation(child, `${path}[field ${index}]`);
+      continue;
+    }
+    if (allowPagingKey && key === "paging" && isObject(child)) {
+      privacyWalk(child, `${path}[field ${index}]`, depth + 1, false, false, true, false);
+      continue;
+    }
     const lower = key.toLowerCase();
     if (!skipKeyDeny && PRIVACY_FORBIDDEN_KEYS.has(lower)) {
       const usageField = usageObject && (lower === "reasoning" || lower === "output");
@@ -407,6 +512,8 @@ function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = fals
           depth + 1,
           false,
           false,
+          false,
+          false,
         );
       }
       continue;
@@ -415,7 +522,7 @@ function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = fals
       privacyViolation("extensions", `${path}[field ${index}]`);
     }
     if (key === "usage" && isObject(child)) {
-      privacyWalk(child, `${path}[field ${index}]`, depth + 1, false, true);
+      privacyWalk(child, `${path}[field ${index}]`, depth + 1, false, true, false, false);
       continue;
     }
     if ((key === "modelUsages" || key === "toolUsages") && Array.isArray(child)) {
@@ -427,11 +534,21 @@ function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = fals
           depth + 1,
           false,
           isObject(item),
+          false,
+          false,
         );
       }
       continue;
     }
-    privacyWalk(child, `${path}[field ${index}]`, depth + 1, false, false);
+    privacyWalk(
+      child,
+      `${path}[field ${index}]`,
+      depth + 1,
+      false,
+      false,
+      false,
+      depth === 0 && key === "audit",
+    );
   }
 }
 
