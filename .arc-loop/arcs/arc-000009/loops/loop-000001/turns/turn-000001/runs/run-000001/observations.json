@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000009",
+  "assignmentSha256": "7483fa4c7c127798f15ce551e81cf6b4044d36b733428d314c358718c37c4b25",
+  "checks": [
+    {
+      "evidence": "guard PASS d1693d9 check-0001; semantics tests 21/21 under producer 0.3.1 and 0.2.3; exact archive 76 pass/0 skip (0.3.1) and 73 pass/3 conditional skips (0.2.3); package export ./semantics; no raw/private data.",
+      "id": "check-0001",
+      "observed": "Limited local semantic projection leaf implemented under modules/semantics/** (commits 69a440a/852d615/cfcc510/e9a883a/d1693d9 + lead e436848/7171b12): explicit scoped input only, strict Effect Schema semantic-input/semantic-pairs/semantic-facts v1, no SQL/Pi/fs/network/DB/path discovery/raw args/results/text/new log/collector; strict recursive privacy scanner raw+percent candidates paths/credentials/canary/controls/surrogates no echo; strict decoded-audit allowlist rejects extra/case-variant/forbidden raw fields; exact schema-bound audit.paging.continuation canonical base64url canonicalJson + bounded safe metadata scan (shared forbidden key set, continuation forbidden elsewhere); printable producer toolCall IDs/head accepted without echo; error placeholders stay unknown/null even with contradictory Input B; duplicate pair identities rejected order-independently; distinctions availability/discovery/invocation/signal/action/result/non-use/manual preserved, active!=executable, prose/source/handoff text never invocation, details.calls metadata only; Input A caller-attested decoded metadata provenance limit documented.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "semantics tests 21/21; durable-reuse-max source baseline arc-000009/loop-000001/turn-000001/run-000001; guard check-0002 PASS with limitation.",
+      "id": "check-0002",
+      "observed": "Source comparators/controls verified synthetically: 44 89/89 and 49 63/63 source pairs independent of ATIF cap; 48 399 explicit callsites with role counts/e398/e399/11 exclusions; restore 30023->30025/30027->30029/30031->30033 (4/4 historical VERIFIED not new measurement); details.calls variants 21921=253/27951=20/empty/incomplete/ambiguous/malformed/absent; keyword/error-placeholder context; manual proxy/unknown; prose/source/handoff non-executable; deterministic canonical output; real external scope/independent reader not re-run (real DB prohibited; external source main-reported).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "guard review d1693d9 PASS; remote v0.5.2=d1693d9; tar sha 17510cd9...; suites 76/0/0 (0.3.1), 73/0/3 (0.2.3); tag readback.",
+      "id": "check-0003",
+      "observed": "Assignment arc-000009/loop-000001/turn-000001/run-000001 published 69886cf before work; exact consumer v0.5.2 candidate d1693d9 tar sha 17510cd9fd691d786b182b08a79c9197437fa22df5eb5bb4ef0d57505ae41e9b; guard PASS exact archive/clean install with producer 0.3.1/0.2.3; version/docs 0.5.2 sync; historical premature v0.5.0 (852d615) and v0.5.1 (971bcc9) marked unaccepted/untouched; v0.5.2 tagged remote exact commit; prior tags immutable; package allowlist 10 files/4 exports/no fs/no SQL/no Pi; no npm publish/live/deploy/real DB. Main frozen-base verification requested before reached.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

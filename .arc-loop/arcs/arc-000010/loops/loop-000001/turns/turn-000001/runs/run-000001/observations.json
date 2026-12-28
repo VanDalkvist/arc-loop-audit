@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000010",
+  "assignmentSha256": "380751f62ae57cc1ae0f8f269fc5b297fbe968038ceb03468c876e5bcd7781ea",
+  "checks": [
+    {
+      "evidence": "arc-000010/loop-000001/turn-000001/run-000001; producer 0.3.1 tar sha b0d2652b...; consumer 0.4.2 tar sha 3e429049...; guard PASS 17558bc check-0001; owner consumer compatibility result; separate run evidence.",
+      "id": "check-0001",
+      "observed": "Separate producer runs without mixing: exact corrected producer 0.3.1 tar b0d2652b... verified for arc-000010 (commit 922557a/tag v0.3.1; rejected 0.3.0 cc55a6d excluded) with old 0.2.3 compatibility set and new additive controls; exact consumer 0.4.2 archive suite with 0.3.1 55 pass/0 skip, separately with 0.2.3 52 pass/3 conditional skips (only 0.3.1-only ATIF tests); old 0.2.3 docs decode under 0.3.1; old coverage 8957/13207 remains explicit non-completeness limit.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "guard PASS 17558bc check-0002; adapter/report paging tests; official atif strict 0 on 031 fixtures; CLI/metrics checks; producer 0.3.1 owner verification.",
+      "id": "check-0002",
+      "observed": "Additive 0.3.1 optional nested/phases/window/paging/author/owner/tasksFields fields accepted; packaged metrics modules resolve/import; installed CLI --version=0.3.1 and --paged/--continuation/--range parse reach synthetic SNAPSHOT_NOT_FOUND (no real DB). Adapter/report share strict schema-bound paging.continuation rule: exact document paging.continuation null or canonical base64url (canonical roundtrip + decodedText===canonicalJson(parsed) + bounded safe metadata/forbidden-key scan); duplicate/noncanonical/unsafe rejected no echo, continuation forbidden elsewhere; parity adapter/report identical forbidden key set; additive fixtures 031/paged accepted under 0.3.1 only; unknown/absence != zero; no raw fields, SQL/second engine or Pi reader.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "guard review 17558bc PASS; remote v0.4.2=17558bc; tar sha 3e429049...; suite 55/0/0 (0.3.1) and 52/0/3 (0.2.3).",
+      "id": "check-0003",
+      "observed": "Assignment arc-000010/loop-000001/turn-000001/run-000001 published 91e438f before work; exact consumer v0.4.2 candidate 17558bc tar sha 3e4290494f74d7832d5456e1f27889689fd8948c080d94771cdb2689d17cf1d7; guard PASS exact archive/clean install with producer 0.3.1 and separately 0.2.3; v0.4.2 tagged remote exact commit; v0.4.1/v0.4.0/v0.3.x/v0.2.0 unchanged; docs/version/peer range >=0.2.3 <1 explicitly support both baselines; no npm publish/live/deploy/real DB. Main frozen-base verification requested before reached.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

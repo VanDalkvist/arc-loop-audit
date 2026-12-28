@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000008",
+  "assignmentSha256": "8e08940dc189c3c1c12e9eccab03a2b64579d80b3454a93de80b58d8033de7d5",
+  "checks": [
+    {
+      "evidence": "report commits 63ed399/a9ec523; lead 9b18af1/b97cc39/7f441e4; audit-guard-max PASS 7f441e4 check-0001; exact archive under producer 0.2.3 52 pass/0 fail/1 conditional skip (0.3.1-only paging test); synthetic scale group/detail tests 27 report pass; main readiness sent before reached.",
+      "id": "check-0001",
+      "observed": "Compact report implemented at report commits 63ed399/a9ec523 + lead 7f441e4: map schemaVersion 2 view compact default/full opt-in, metric/phase/task-type/ledger/frozen axes, sparse primary cells, count-only group cells no composite state/value/score, missing· vs explicit unknown?, unknown never 0, details sidecar all primary facts/negatives/artifacts/sessions with unambiguous length-prefixed detailId and exact addresses, renderDetailsMarkdown filters, renderMarkdown view-aware, renderReport options pass-through; every primary non-null fact/negative reachable; frozen bytes/hash/cells/negatives and original assessment unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "durable-reuse-max source findings arc-000008/loop-000002/turn-000001/run-000001; report overlay tests; audit-guard-max PASS check-0002; external source pin 9e0c954.",
+      "id": "check-0002",
+      "observed": "Verified source-addressed frozen overlay facts from VanDalkvist/arc-loop@9e0c954 (A/B 48 same task/tool availability differed; reader 6/6 vs native first candidate 2/6) recorded in overlay schema arc-loop-audit.overlay v1 defaultHistoricalOverlay 3 entries with sourceRefs/hashes/limits; overlays opt-in only, never mutate frozen cells/negatives/frozenSha/original map/assessment; overlaySha separate; target collision fixed; source verification assignment arc-000008/loop-000002/run-000001 SATISFIED recorded in 8e4744a.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "guard review 7f441e4 PASS; remote v0.4.1=7f441e4, v0.4.0=a9ec523 untouched; tar sha 01e835ed...; tests 52/0/1 under 0.2.3.",
+      "id": "check-0003",
+      "observed": "Assignment arc-000008/loop-000001/turn-000001/run-000001 published before work (69886cf); exact v0.4.1 candidate 7f441e4 tar sha 01e835edb15bc6baf7f87def22dd6d65e45d6f08986c00ba4f4237c32376de44, clean install/no-Pi/no-fs verified by guard; version/docs 0.4.1 sync; historical premature v0.4.0 (a9ec523) marked unaccepted/untouched; v0.4.1 tagged remote exact commit; old tags untouched; no npm publish/live/deploy/real DB. Main frozen-base verification requested before reached.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
