@@ -59,7 +59,7 @@ test("compact ATIF report default has no historical attribution and keeps exact 
   assert.ok(markdown.includes("session:new"));
   assert.ok(markdown.includes("Coverage summary"));
   const details = renderDetailsMarkdown(map);
-  assert.ok(details.includes("d:session:new:fact:entries.total"));
+  assert.ok(details.includes("d:11:session:new:18:fact:entries.total"));
   assert.ok(details.includes("entries.total"));
 });
 
@@ -183,7 +183,7 @@ test("valid schema-bound usage.reasoning null passes both sensor and map and sta
   assert.equal(cell.state, "unknown");
   assert.equal(cell.value, null);
   assert.notEqual(cell.value, 0);
-  const filtered = renderDetailsMarkdown(map, { detailId: "d:session:rn:fact:tokens.reasoning" });
+  const filtered = renderDetailsMarkdown(map, { detailId: "d:10:session:rn:21:fact:tokens.reasoning" });
   assert.match(filtered, /unknown/i);
   assert.match(filtered, /null/);
   assert.equal(filtered.includes("| 0 |"), false);
