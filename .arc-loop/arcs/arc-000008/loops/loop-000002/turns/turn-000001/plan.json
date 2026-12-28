@@ -1,0 +1,19 @@
+{
+  "alternative": "If a correction cannot be established from primary sources or would require rewriting original frozen data/assessment, keep it open/unknown and report the gap instead of altering baseline.",
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "Historical frozen baseline corrections are applied only via an explicit source-addressed overlay/new version reference without rewriting the original map/assessment: (1) A/B 48 same task with differing tool availability; (2) independent reader 6/6 vs native first candidate 2/6; independently verified against primary sources in VanDalkvist/arc-loop@9e0c954; original data/assessment remains immutable; deterministic opt-in/version semantics and source addresses documented.",
+      "id": "check-0001"
+    }
+  ],
+  "falsifier": "Unverified claim, missing source address, rewritten original frozen map/assessment, nondeterministic overlay, hidden default change, or private/raw data exposed.",
+  "goal": "Independently verify the two disputed historical frozen baseline judgments from primary sources and define an explicit source-addressed overlay/new version reference without rewriting the original frozen map or assessment.",
+  "hypothesis": "Primary-source inspection can verify both corrected statements with exact addresses and produce a deterministic source-addressed overlay/new frozen version that leaves original data/map/assessment immutable and is consumable by report opt-in.",
+  "intervention": "Publish this plan/assignment; durable-reuse-max independently reads the exact external primary sources and returns verified addresses, controls, corrected overlay entries and limits; map owner integrates only via explicit opt-in/new version after interface agreement; independent guard recheck and main frozen-base verification before reached; no raw/private data or real DB.",
+  "loopId": "loop-000002",
+  "loopSha256": "bd5a0fa664ab4d96c7a6fe7acb384bcd8223a8dea8c39d1c511834f12c900ced",
+  "observation": "External audit VanDalkvist/arc-loop@9e0c954 issues.md P1 says frozen statements need explicit correction: (1) A/B 48 is the same task with tool availability differing; (2) independent reader 6/6 vs native first candidate 2/6; see audit-method-arc/first-candidate-check.md and arc-48-session-comparative-audit.md; original assessment must not be changed.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
