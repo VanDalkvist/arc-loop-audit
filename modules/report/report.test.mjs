@@ -8,6 +8,7 @@ import {
   canonicalJson,
   sha256Hex,
   defaultFrozenInput,
+  emptyFrozenInput,
   SCHEMA,
   STATE,
   BASIS,
@@ -25,6 +26,10 @@ const FROZEN_SHA256 =
   "d76d3122e2f83a40ec768a0787e4734b36ffd4665fe4a934275004b91dd1142c";
 const BASE_CONTENT_SHA256 =
   "7be1aa66272136c626efe715086210ec125ec54cc6c3ac96a578d47dcabe09cc";
+const EMPTY_FROZEN_SHA256 =
+  "f17180ae132c1830dc69690527a38c4a975fc0c033ad44f6de017db0f0cc61e3";
+const EMPTY_CONTENT_SHA256 =
+  "57dfb6734ddf91f52a1fd2be5615c91748ccdd8279db4d947bb32f548d4b46f0";
 
 function baseInput() {
   return { schema: SCHEMA.reportInput, schemaVersion: 1, frozen: defaultFrozenInput() };
@@ -42,7 +47,7 @@ function cellOf(map, column, row) {
   return map.cells.find((cell) => cell.column === column && cell.row === row);
 }
 
-test("frozen map: deterministic canonical hash, 9 columns, 46 rows, 414 cells and legacy negatives", () => {
+test("published Arc Loop example snapshot (explicit opt-in): deterministic hash, 9 columns, 46 rows, 414 cells, legacy negatives", () => {
   const input = baseInput();
   const map = buildComparisonMap(input);
   assert.deepEqual(
@@ -64,11 +69,22 @@ test("frozen map: deterministic canonical hash, 9 columns, 46 rows, 414 cells an
   assert.equal(canonicalJson(second), canonicalJson(map));
   assert.equal(second.contentSha256, map.contentSha256);
 
+  // The published Arc Loop example snapshot is explicit opt-in only.
   const mapWithoutExplicitFrozen = buildComparisonMap({
     schema: SCHEMA.reportInput,
     schemaVersion: 1,
   });
-  assert.equal(canonicalJson(mapWithoutExplicitFrozen), canonicalJson(map));
+  assert.notEqual(canonicalJson(mapWithoutExplicitFrozen), canonicalJson(map));
+  assert.deepEqual(mapWithoutExplicitFrozen.columns, []);
+  assert.deepEqual(mapWithoutExplicitFrozen.rows, []);
+  assert.deepEqual(mapWithoutExplicitFrozen.cells, []);
+  assert.deepEqual(mapWithoutExplicitFrozen.negatives, []);
+  assert.equal(mapWithoutExplicitFrozen.frozenSha256, EMPTY_FROZEN_SHA256);
+  assert.equal(mapWithoutExplicitFrozen.frozenSha256, sha256Hex(canonicalJson(emptyFrozenInput())));
+  assert.equal(mapWithoutExplicitFrozen.contentSha256, EMPTY_CONTENT_SHA256);
+  const emptyMd = renderMarkdown(mapWithoutExplicitFrozen);
+  assert.ok(emptyMd.includes("No columns supplied"));
+  assert.equal(emptyMd.includes("Аудит"), false);
 
   // Published legacy symbols/states and boundaries survive unchanged.
   const observed = cellOf(map, "44", "agent.orients");
@@ -170,6 +186,46 @@ test("frozen part stays byte/value-stable when sessions and artifacts are added"
   assert.equal(cellOf(twoSessions, "session:53", "agent.orients").state, "unknown");
 });
 
+test("without explicit frozen: portable session column only, no Arc Loop 46 rows or 9 columns", () => {
+  const map = buildComparisonMap({
+    schema: SCHEMA.reportInput,
+    schemaVersion: 1,
+    sessions: [
+      { rowId: "arc-000052", label: "52", role: "worker", snapshot: completeSnapshot() },
+    ],
+  });
+  assert.equal(map.frozenSha256, EMPTY_FROZEN_SHA256);
+  assert.equal(map.columns.length, 1);
+  assert.equal(map.columns[0].id, "session:52");
+  assert.equal(map.columns[0].frozen, false);
+  assert.equal(map.columns.some((column) => ["39", "40", "41", "43", "47", "44", "49", "48", "audit"].includes(column.id)), false);
+  assert.equal(map.rows.length, 75);
+  assert.ok(map.rows.every((row) => row.id.startsWith("fact:") && row.group === "session facts"));
+  assert.equal(map.cells.length, 75);
+  assert.ok(map.cells.every((cell) => cell.row.startsWith("fact:")));
+  assert.equal(cellOf(map, "session:52", "fact:entries.total").value, 10);
+  assert.equal(cellOf(map, "session:52", "fact:toolPairs.matched").value, 3);
+  assert.equal(cellOf(map, "session:52", "fact:tokens.totalTokens").value, 735);
+  assert.equal(cellOf(map, "session:52", "fact:cost.total").value, 0.75);
+  assert.equal(cellOf(map, "session:52", "fact:cost.payment").state, "unknown");
+  assert.equal(cellOf(map, "session:52", "fact:cost.payment").value, null);
+  assert.equal(map.negatives.length, 0);
+
+  const markdown = renderMarkdown(map);
+  assert.equal(markdown.includes("Ориентируется в задаче"), false);
+  assert.equal(markdown.includes("| Аудит |"), false);
+  assert.equal(markdown.includes("46 rows"), false);
+  assert.ok(markdown.includes("session:52"));
+  assert.ok(markdown.includes("fact:tokens.totalTokens"));
+  assert.ok(markdown.includes("fact:cost.payment"));
+  const paymentLine = markdown.split("\n").find((line) => line.includes("| fact:cost.payment |"));
+  assert.ok(paymentLine);
+  assert.ok(paymentLine.includes("| unknown |"));
+  assert.equal(paymentLine.includes("| 0 |"), false);
+  assert.match(markdown, /## Dynamic columns/);
+  assert.match(markdown, /## Sessions/);
+});
+
 test("session column is generated from a portable snapshot without Pi or manual rows", () => {
   const input = {
     ...baseInput(),
@@ -226,6 +282,11 @@ test("session column is generated from a portable snapshot without Pi or manual 
   assert.equal(threadEntries.value, 10);
   assert.equal(threadEntries.address.threadId, "thread-synthetic-1");
   assert.equal(threadEntries.address.rowId, "fact:thread:thread-synthetic-1:entries.total");
+
+  const matchedPairs = cellOf(map, "session:52", "fact:toolPairs.matched");
+  assert.equal(matchedPairs.state, "observed");
+  assert.equal(matchedPairs.value, 3);
+  assert.equal(matchedPairs.address.rowId, "fact:toolPairs.matched");
 
   const tokens = cellOf(map, "session:52", "fact:tokens.totalTokens");
   assert.equal(tokens.state, "partial");

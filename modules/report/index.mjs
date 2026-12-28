@@ -228,17 +228,22 @@ function validateProjectionCoverage(coverage, path) {
 // ---------------------------------------------------------------------------
 // Frozen input
 
+/** Empty frozen base used when the caller does not supply an explicit frozen map. */
+export function emptyFrozenInput() {
+  return { columns: [], rows: [], cells: [], negatives: [] };
+}
+
 function validateFrozenInput(frozen) {
   checkObject(frozen, "frozen");
   checkKeys(frozen, ["columns", "rows", "cells", "negatives"], "frozen");
   for (const key of ["columns", "rows", "cells"]) {
     if (!Array.isArray(frozen[key])) fail("INVALID_INPUT", `frozen.${key}: expected array`);
   }
-  if (frozen.columns.length < 1 || frozen.columns.length > 64) {
-    fail("INVALID_INPUT", "frozen.columns: expected 1..64 columns");
+  if (frozen.columns.length > 64) {
+    fail("INVALID_INPUT", "frozen.columns: expected at most 64 columns");
   }
-  if (frozen.rows.length < 1 || frozen.rows.length > 512) {
-    fail("INVALID_INPUT", "frozen.rows: expected 1..512 rows");
+  if (frozen.rows.length > 512) {
+    fail("INVALID_INPUT", "frozen.rows: expected at most 512 rows");
   }
   if (frozen.cells.length > 8192) fail("INPUT_TOO_LARGE", "frozen.cells: too many cells");
   if (frozen.negatives !== undefined) {
@@ -518,7 +523,7 @@ export function buildComparisonMap(input) {
   }
 
   const frozen = input.frozen === undefined
-    ? validateFrozenInput(defaultFrozenInput())
+    ? validateFrozenInput(emptyFrozenInput())
     : validateFrozenInput(input.frozen);
   const frozenColumns = frozen.columns;
   const frozenRows = frozen.rows;

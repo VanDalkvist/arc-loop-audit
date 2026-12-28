@@ -161,24 +161,29 @@ export function renderMarkdown(map) {
   lines.push("");
   lines.push(
     `Columns: ${columns.map((column) => escapeMarkdown(column.label)).join(", ")}. ` +
-      "Frozen columns and cells are preserved verbatim; dynamic columns are appended after them.",
+      "Frozen columns and cells (when an explicit frozen map is supplied) are preserved verbatim; " +
+      "dynamic columns are appended after them.",
   );
   lines.push("");
-  lines.push(`| Capability / command / tool | ${columns.map((column) => escapeMarkdown(column.label)).join(" | ")} |`);
-  lines.push(`| ${["---", ...columns.map(() => "---")].join(" | ")} |`);
-  let currentGroup = null;
-  for (const row of rows) {
-    if (row.group && row.group !== currentGroup) {
-      currentGroup = row.group;
-      lines.push(
-        `| **${escapeMarkdown(row.group)}** | ${columns.map((column) => escapeMarkdown(column.label)).join(" | ")} |`,
-      );
+  if (columns.length === 0) {
+    lines.push("No columns supplied.");
+  } else {
+    lines.push(`| Capability / command / tool | ${columns.map((column) => escapeMarkdown(column.label)).join(" | ")} |`);
+    lines.push(`| ${["---", ...columns.map(() => "---")].join(" | ")} |`);
+    let currentGroup = null;
+    for (const row of rows) {
+      if (row.group && row.group !== currentGroup) {
+        currentGroup = row.group;
+        lines.push(
+          `| **${escapeMarkdown(row.group)}** | ${columns.map((column) => escapeMarkdown(column.label)).join(" | ")} |`,
+        );
+      }
+      const rendered = columns.map((column) => {
+        const cell = cellByKey.get(cellKey(column.id, row.id));
+        return stateSymbol(columnById.get(column.id), cell);
+      });
+      lines.push(`| ${escapeMarkdown(row.title)} | ${rendered.join(" | ")} |`);
     }
-    const rendered = columns.map((column) => {
-      const cell = cellByKey.get(cellKey(column.id, row.id));
-      return stateSymbol(columnById.get(column.id), cell);
-    });
-    lines.push(`| ${escapeMarkdown(row.title)} | ${rendered.join(" | ")} |`);
   }
   lines.push("");
   lines.push(

@@ -1,4 +1,9 @@
-// Frozen comparison map fixture: columns 39, 40, 41, 43, 47, 44, 49, 48 + audit.
+// Published Arc Loop example snapshot (explicit opt-in frozen fixture):
+// columns 39, 40, 41, 43, 47, 44, 49, 48 + audit.
+//
+// This is NOT a default for foreign projects: buildComparisonMap without an
+// explicit frozen input starts from an empty frozen base. Callers opt in by
+// passing frozen: defaultFrozenInput() (or their own explicit frozen map).
 //
 // Public, depersonalised research data transcribed from:
 //   VanDalkvist/arc-loop@3aad3a506d0940a78e2b352a28cde28dcf39c715
@@ -230,7 +235,7 @@ const FROZEN_NEGATIVES = [
 ];
 
 /**
- * Fresh deep copy of the default frozen comparison map input.
+ * Fresh deep copy of the published Arc Loop example snapshot (explicit opt-in).
  * Deterministic: no timestamps, paths, randomness or environment reads.
  */
 export function defaultFrozenInput() {
