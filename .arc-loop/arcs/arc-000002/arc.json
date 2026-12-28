@@ -1,0 +1,23 @@
+{
+  "arcId": "arc-000002",
+  "criteria": [
+    {
+      "criterion": "The Pi Roam 1.12.0 schema gate accepts official Chord row-version semantics on a realistic synthetic worker snapshot: each Durable table row's $v must equal its table definition version (tasks/submissions version 2 -> rows $v=2; conversations/entries/entry_heads/record_ids version 1 -> rows $v=1; empty tables allowed) and record$v must equal the record json column version 1; table definition versions/state/columns still gate; mixed, old, wrong or unknown row/record versions are rejected as explicit unsupported; both durable-readonly and metadata-sql accept the realistic fixture and produce byte-identical valid snapshots.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "pi.harness.input is recognized as a standard portable entry kind (metadata-only common fields only) and does not mark standard real-like threads unknown or partial; unknown fields inside standard entries are ignored safely and cannot empty or zero other threads; truly unknown entry kinds remain explicitly unknown/partial without discarding other threads; tasks with manual abort true/false and missing/unfilled abortRequested/background flags are preserved or null explicitly (invalid non-boolean present values flagged truncated) identically in both reader branches.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Release 0.2.0 is synchronized across root package/lock, modules/pi-reader package/lock/constants/README, docs/contract.md, README and tests; existing v0.1.0 tag is not modified; v0.2.0 is tagged only on independently rechecked code and verified on remote plus clean disposable consumer install and pack; no private data, paths, real database contents or old synthetic Run claim are published.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "Independent reviewer audit-guard-max rechecks the exact fix candidate and release boundary; every actual finding is recorded, fixed and rechecked; the fix is reported to main for verification on the owner's real snapshot before final acceptance, without claiming the agent opened real data or that the previous synthetic Run proves real-data behavior.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "An owner or next engineer can read an explicitly supplied frozen Pi Roam 1.12.0 worker snapshot of the documented version with the offline reader on both its public Durable read-only branch and its version-gated metadata SQL fallback, receiving the same strict metadata-only portable snapshot with standard Pi Roam input entries and task flags preserved and with no gate weakening, private data leakage or false success; the corrected 0.2.0 package is released and independently rechecked before final acceptance.",
+  "schemaVersion": 4
+}

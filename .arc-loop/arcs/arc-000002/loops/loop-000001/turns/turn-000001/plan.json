@@ -1,0 +1,31 @@
+{
+  "alternative": "Keep the gate strict at $v=1 and declare real 1.12.0 worker snapshots unsupported. Rejected if official Chord 1.12.0 semantics prove tasks/submissions v2 rows legitimately carry $v=2 and a realistic synthetic fixture with official table definitions is accepted only after the correct version mapping. If proof or clean synthetic reproduction is impossible, do not weaken the gate; report the gap.",
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "The Pi Roam 1.12.0 schema gate accepts official Chord row-version semantics on a realistic synthetic worker snapshot: each Durable table row's $v must equal its table definition version (tasks/submissions version 2 -> rows $v=2; conversations/entries/entry_heads/record_ids version 1 -> rows $v=1; empty tables allowed) and record$v must equal the record json column version 1; table definition versions/state/columns still gate; mixed, old, wrong or unknown row/record versions are rejected as explicit unsupported; both durable-readonly and metadata-sql accept the realistic fixture and produce byte-identical valid snapshots.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "pi.harness.input is recognized as a standard portable entry kind (metadata-only common fields only) and does not mark standard real-like threads unknown or partial; unknown fields inside standard entries are ignored safely and cannot empty or zero other threads; truly unknown entry kinds remain explicitly unknown/partial without discarding other threads; tasks with manual abort true/false and missing/unfilled abortRequested/background flags are preserved or null explicitly (invalid non-boolean present values flagged truncated) identically in both reader branches.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Release 0.2.0 is synchronized across root package/lock, modules/pi-reader package/lock/constants/README, docs/contract.md, README and tests; existing v0.1.0 tag is not modified; v0.2.0 is tagged only on independently rechecked code and verified on remote plus clean disposable consumer install and pack; no private data, paths, real database contents or old synthetic Run claim are published.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Independent reviewer audit-guard-max rechecks the exact fix candidate and release boundary; every actual finding is recorded, fixed and rechecked; the fix is reported to main for verification on the owner's real snapshot before final acceptance, without claiming the agent opened real data or that the previous synthetic Run proves real-data behavior.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Any gate weakening/wrong version accepted; realistic fixture with tasks/submissions rows $v=2 rejected in either branch or branches disagree; mixed/old/wrong row or record versions accepted; pi.harness.input still marks standard input unknown/partial or an unknown field/kind empties/zeroes other threads; manual abort or missing/unfilled flags hidden or crashing; version 0.2.0 inconsistent across root/pi-reader/docs/tests or fails clean install; existing v0.1.0 tag changed; v0.2.0 tagged on unverified code; private data/paths/real DB contents published; claiming the agent opened real data or that the old synthetic Run proves real-data behavior; reporting final acceptance before main verifies the owner snapshot.",
+  "goal": "Fix the Pi Roam 1.12.0 worker-snapshot gate/row-version semantics and standard metadata handling, verify both reader branches on a realistic synthetic fixture, and release synchronized 0.2.0 with independent recheck without touching v0.1.0.",
+  "hypothesis": "Validating each table row $v against its recorded definition version (1 for v1 tables, 2 for tasks/submissions), keeping record$v=1, table definition/state/columns checks strict, recognizing pi.harness.input as a standard metadata-only kind, and handling task boolean flags explicitly will make both reader branches accept realistic 1.12.0 snapshots identically without weakening gates or leaking private data.",
+  "intervention": "Record this negative result and plan in arc-000002 as a separate commit before product edits. Inspect official Chord 1.12.0 source already installed in modules/pi-reader/node_modules (no network, no real DB). Fix gate semantics to expected table definition version and record$v 1; build a realistic synthetic 1.12.0 fixture through official Chord/Durable APIs plus table-correct raw task/submission rows ($v=2, record$v=1) including manual abort and missing flags and standard pi.harness.input; test both branches byte-identical, negative/mixed/wrong versions rejected, unknown kind/field isolation without zeroing threads. Update portable projection/schema/report for pi.harness.input and version 0.2.0 synchronously (root, pi-reader, lockfiles, constants, docs, tests). Pack and clean-install tested package; request audit-guard-max independent recheck; fix findings and recheck; report fix ready to main for real-snapshot check before final acceptance; tag and verify remote v0.2.0 only on rechecked code, leaving v0.1.0 untouched.",
+  "loopId": "loop-000001",
+  "loopSha256": "b1706edf2bc4f9c20b2085befea8c858a955205ccba8a61896651f69dc953e02",
+  "observation": "Negative result reported by main after checking a real Pi Roam 1.12.0 worker snapshot created with sqlite3 .backup (two allowlisted threads): metadata-sql and durable-readonly both returned unsupported. Owner schema inspection: chord_store_schema=4, tasks and submissions definition.version=2, actual rows $v=2 and record$v=1. The agent did not open the real database or copy its contents. Current modules/pi-reader/src/sqlite-gate.mjs wrongly requires every table distinct $v values to be 1; official @earendil-works/chord 1.12.0 rows.js/table-migration.js shows $v is stamped with the table definition version (put(row, version) and migration target version), while record$v is the json(record) column version 1. Existing synthetic fixture manually inserted tasks with $v=1, masking the defect. Standard Pi Roam 1.12.0 entries also include pi.harness.input, which the reader currently maps to unknown/partial; task flags may be missing/manual-abort values; both branches and realistic synthetic tests must cover these.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
