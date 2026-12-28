@@ -1,0 +1,32 @@
+{
+  "arcId": "arc-000003",
+  "checks": [
+    {
+      "criterion": "Before product edits, the producer/consumer contract and reuse choice are agreed with durable-owner-max and the reuse researcher: exact portable consumer/producer contract and ownership, no old arc-loop-audit API published as new, reuse choice among existing standards/plugins (Effect Schema + standard JSON Schema and pure Pi Durable/Chord where possible, or researcher-proven alternative), and boundaries recorded without inventing a new standard.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact control examples are preserved before transfer and published with provenance: synthetic positive/negative fixtures, realistic Pi Durable schema/row-version and input/task controls, report frozen-map opt-in/default controls, strict sensor input/privacy canaries, and only the main-approved aggregate real observation; no private data, paths, real DB contents or raw transcripts; before/after guarantee comparison on examples is recorded; old synthetic Run is not used as real-data proof.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "After transfer, ALL Pi-specific reader/session analytics and Pi dependencies/examples are removed from arc-loop-audit with no dual paths or reverse dependency (modules/pi-reader, moved analysis engine, Pi package/locks/docs/tests); arc-loop-audit retains only Arc Loop/harness consumption and comparison (portable input, report/map, strict project-tool adapter, release/integration) with no mandatory Pi dependency; manual validation and other hand-rolled mechanisms are rebuilt with Effect plus existing standards and compared on control examples; package/tests/docs versions are synchronized.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "The refactored consumer works in a clean disposable consumer with the agreed portable contract and Arc Loop project tool (add, discover, CLI, MCP, disable, history intact, privacy canaries, package allowlist), independent reviewer audit-guard-max rechecks the exact published candidate and all findings are fixed and rechecked via Arc Loop plan/observe/assess CLI, with no npm publish, no live-project install, no deploy and no changes to the neighboring pi-durable-audit repository.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "9f7fb1a597a920e1753ab4d68ef023672369fd1b5118a6b3a917ac0397a0d0c8",
+  "revision": "e4d418d7605eb3acb9179196bbb8aa704770cd9793f1ae5cd85a061a7931ed28",
+  "runId": "run-000001",
+  "sample": "contract-reuse",
+  "schemaVersion": 2,
+  "target": "docs/contract.md",
+  "turnId": "turn-000001"
+}
