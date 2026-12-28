@@ -9,6 +9,7 @@ node_modules/
 *.tgz
 *.jsonl
 *.ndjson
+!docs/research/2026-12-28/control-examples/atif/*.atif.jsonl
 private/
 .snapshots/
 .DS_Store

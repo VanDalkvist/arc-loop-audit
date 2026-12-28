@@ -1,0 +1,4 @@
+{"type":"meta","meta":{"schema_version":"ATIF-v2.0","document_type":"trajectories"}}
+{"type":"trajectory","trajectory_id":"thread-bad","trajectory":{"agent":{"name":"synthetic"},"status":"completed","step_count":2,"first_step_id":1}}
+{"type":"step","trajectory_id":"thread-bad","step":{"step_id":1,"source":"agent","metrics":{"input_tokens":100,"output_tokens":10,"cache_read_tokens":200,"cache_write_tokens":0,"reasoning_tokens":20,"cost_usd":0.1}}}
+{"type":"step","trajectory_id":"thread-bad","step":{"step_id":3,"source":"agent","actions":[{"action_id":"missing-name"}]}}
