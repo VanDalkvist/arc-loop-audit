@@ -222,14 +222,8 @@ test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger witho
   assert.equal(map.sessions[0].taskCount, 1);
 
   const records = positiveAtifRecords();
-  const decoded = decodeAtifAuditDocument(positiveAtifNdjson());
-  assert.equal(decoded.ok, true);
   const fromRecords = buildComparisonMap(portableInput({ rowId: "arc-000052", label: "52", role: "worker", atif: records }));
-  const fromDecodedDoc = buildComparisonMap(portableInput({ rowId: "arc-000052", label: "52", role: "worker", atif: decoded.document }));
-  const fromDecodedResult = buildComparisonMap(portableInput({ rowId: "arc-000052", label: "52", role: "worker", atif: decoded }));
   assert.equal(canonicalJson(fromRecords), canonicalJson(map));
-  assert.equal(canonicalJson(fromDecodedDoc), canonicalJson(map));
-  assert.equal(canonicalJson(fromDecodedResult), canonicalJson(map));
   assert.equal(fromRecords.contentSha256, map.contentSha256);
 
   const out = JSON.stringify(map);
@@ -426,21 +420,31 @@ test("negative ATIF control is rejected with safe findings and no value echo", (
   );
 });
 
-test("ATIF native content canary is never surfaced in map or Markdown", () => {
+test("ATIF raw content/reasoning keys are rejected by the shared privacy policy without echo", () => {
   const canary = "CANARY_ATIF_CONTENT_9f2c";
   const input = portableInput({ rowId: "canary-1", atif: positiveWithContentCanaryNdjson(canary) });
-  let map = null;
+  let error = null;
   try {
-    map = buildComparisonMap(input);
-  } catch (error) {
-    assert.ok(error instanceof ReportInputError);
-    assert.equal(error.message.includes(canary), false);
-    assert.equal(error.detail.includes(canary), false);
-    return;
+    buildComparisonMap(input);
+  } catch (caught) {
+    error = caught;
   }
-  const out = JSON.stringify(map) + renderMarkdown(map);
-  assert.equal(out.includes(canary), false);
-  assert.equal(cellOf(map, "session:canary-1", "fact:tokens.totalTokens").value, 735);
+  assert.ok(error instanceof ReportInputError);
+  assert.equal(error.code, "PRIVACY_VIOLATION");
+  assert.equal(error.message.includes(canary), false);
+  assert.equal(error.detail.includes(canary), false);
+
+  // A legitimate redaction marker map is not mistaken for raw content.
+  const redacted = mutatePositive(({ records }) => {
+    const step2 = records.find((record) => record.type === "step" && record.step.step_id === 2);
+    step2.step.modified_fields = {
+      content: {
+        redactions: [{ strategy: "omitted", reason: "policy", code: "METADATA_ONLY_ALLOWLIST" }],
+      },
+    };
+  });
+  const map = buildComparisonMap(portableInput({ rowId: "redacted-1", atif: redacted }));
+  assert.equal(cellOf(map, "session:redacted-1", "fact:tokens.totalTokens").value, 735);
 });
 
 test("artifacts stay separate; explicit column+row fills only a dynamic frozen cell and never frozen cells", () => {
@@ -672,7 +676,7 @@ test("validation rejects legacy snapshot/projection inputs, raw fields, paths, i
       }),
     "DUPLICATE_CELL",
   );
-  // Non-data state with a numeric value inside a decoded audit is rejected.
+  // Non-data state never surfaces a numeric value as a measured zero.
   const badValue = mutatePositive(({ metaExt }) => {
     metaExt.metrics.push(
       metricFixture({
@@ -692,10 +696,10 @@ test("validation rejects legacy snapshot/projection inputs, raw fields, paths, i
       }),
     );
   });
-  expectCode(
-    () => buildComparisonMap(portableInput({ rowId: "bad-value", atif: badValue })),
-    "INVALID_ATIF_DOCUMENT",
-  );
+  const normalized = buildComparisonMap(portableInput({ rowId: "bad-value", atif: badValue }));
+  const normalizedCell = cellOf(normalized, "session:bad-value", "fact:state.bad");
+  assert.equal(normalizedCell.state, "unknown");
+  assert.equal(normalizedCell.value, null);
 
   // Error hygiene: raw values and key names never appear in message/detail.
   const canary = "CANARY_REPORT_VALUE_4a1c";
@@ -749,6 +753,155 @@ test("validation rejects legacy snapshot/projection inputs, raw fields, paths, i
       }),
     "DUPLICATE_ARTIFACT",
   );
+});
+
+test("forged decoded objects are rejected and privacy scanner fails closed on secrets/paths/raw fields", () => {
+  const forgedValue = "sk-live-FORGED_VALUE";
+  const forgedDocument = {
+    atif: { schemaVersion: "ATIF-v2.0", trajectories: [] },
+    audit: {
+      formatVersion: 1,
+      status: "ok",
+      issues: [],
+      source: { kind: "BOGUS", inputFormatVersion: "BOGUS", storeSchemaVersion: 4, completeness: "complete", inputSha256: null },
+      bounds: { maxThreads: 1, maxEntriesPerThread: 1, maxTasksPerThread: 1, maxPhasesPerThread: 1 },
+      metrics: [
+        {
+          id: "total:x",
+          scope: { type: "total" },
+          metric: "x",
+          state: "observed",
+          basis: "exact",
+          value: forgedValue,
+          coverage: null,
+          address: { sourceKind: "audit-document", sourceId: "total", threadId: null, phaseId: null, entryId: null, field: "entries" },
+          method: "x",
+        },
+      ],
+      threads: [],
+    },
+  };
+  for (const atif of [{ ok: true, document: forgedDocument }, forgedDocument]) {
+    let error = null;
+    try {
+      buildComparisonMap(portableInput({ rowId: "forged-1", atif }));
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError);
+    assert.equal(error.code, "INVALID_ATIF_DOCUMENT");
+    assert.equal(error.message.includes(forgedValue), false);
+    assert.equal(error.detail.includes(forgedValue), false);
+    assert.equal(JSON.stringify(error.findings ?? []).includes(forgedValue), false);
+  }
+
+  const expectPrivacyRejection = (records, canary, label) => {
+    const decoded = decodeAtifAuditDocument(records);
+    assert.equal(decoded.ok, true, `${label}: decoder should accept the raw metadata input first`);
+    let error = null;
+    try {
+      buildComparisonMap(portableInput({ rowId: "privacy-1", atif: records }));
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError, `${label}: expected ReportInputError`);
+    assert.ok(
+      error.code === "PRIVACY_VIOLATION" || error.code === "INVALID_ATIF_DOCUMENT",
+      `${label}: unexpected code ${error.code}`,
+    );
+    assert.equal(error.message.includes(canary), false, `${label}: message echoed canary`);
+    assert.equal(error.detail.includes(canary), false, `${label}: detail echoed canary`);
+    assert.equal(JSON.stringify(error.findings ?? []).includes(canary), false, `${label}: findings echoed canary`);
+  };
+
+  const secretPayloads = [
+    "sk-live-CANARY_METRIC_123456 /Users/vanya/CANARY",
+    "/Users/vanya/CANARY",
+    "/tmp/CANARY",
+    "../../CANARY",
+    "C:/Users/CANARY",
+    "file:///CANARY",
+    "%2FUsers%2FCANARY",
+    "sk-live-CANARY123456",
+    "pk-live-CANARY123456",
+    "rk-live-CANARY123456",
+    "ghp_CANARY12345678",
+    "github_pat_CANARY12345678",
+    "xoxb-CANARY-12345678",
+    "AKIA1234567890ABCDEF",
+    "-----BEGIN PRIVATE KEY-----",
+    "Bearer CANARYTOKEN123",
+    "password=hunter2CANARY",
+    "secret: CANARY_VALUE",
+    "apiKey=CANARY123",
+  ];
+  for (const payload of secretPayloads) {
+    const records = mutatePositive(({ metaExt }) => {
+      metaExt.metrics[0].value = payload;
+    });
+    expectPrivacyRejection(records, "CANARY", `metric value ${payload.slice(0, 12)}`);
+  }
+
+  const pathEntry = mutatePositive(({ threadExt }) => {
+    threadExt.entries[0].id = "/Users/vanya/CANARY_ENTRY";
+  });
+  expectPrivacyRejection(pathEntry, "CANARY_ENTRY", "entry id path");
+
+  const secretTool = mutatePositive(({ threadExt }) => {
+    threadExt.entries[1].toolCalls[0].name = "sk-live-CANARY_TOOL_123456";
+  });
+  expectPrivacyRejection(secretTool, "CANARY_TOOL", "tool call name secret");
+
+  const extraNamespace = mutatePositive(({ records }) => {
+    records[1].trajectory.extensions["https://non-producer.example/CANARY_NS"] = { x: 1 };
+  });
+  const extraDecoded = decodeAtifAuditDocument(extraNamespace);
+  assert.equal(extraDecoded.ok, true);
+  expectPrivacyRejection(extraNamespace, "CANARY_NS", "non-producer extension namespace");
+
+  const rawContent = mutatePositive(({ records }) => {
+    const step2 = records.find((record) => record.type === "step" && record.step.step_id === 2);
+    step2.step.content = [{ type: "text", text: "CANARY_CONTENT" }];
+  });
+  expectPrivacyRejection(rawContent, "CANARY_CONTENT", "raw step content");
+
+  const rawAction = mutatePositive(({ records }) => {
+    const step2 = records.find((record) => record.type === "step" && record.step.step_id === 2);
+    step2.step.actions[0].arguments = { command: "CANARY_ARGUMENTS" };
+  });
+  const actionDecoded = decodeAtifAuditDocument(rawAction);
+  if (actionDecoded.ok) {
+    expectPrivacyRejection(rawAction, "CANARY_ARGUMENTS", "raw action arguments");
+  } else {
+    let error = null;
+    try {
+      buildComparisonMap(portableInput({ rowId: "privacy-1", atif: rawAction }));
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError);
+    assert.equal(error.message.includes("CANARY_ARGUMENTS"), false);
+  }
+
+  const sessionRecord = [
+    { type: "meta", meta: { schema_version: "ATIF-v2.0", document_type: "trajectories" } },
+    { type: "session", session_id: "s1", session: { title: "CANARY_SESSION" } },
+  ];
+  let sessionError = null;
+  try {
+    buildComparisonMap(portableInput({ rowId: "privacy-1", atif: sessionRecord }));
+  } catch (caught) {
+    sessionError = caught;
+  }
+  assert.ok(sessionError instanceof ReportInputError);
+  assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(sessionError.code));
+  assert.equal(sessionError.message.includes("CANARY_SESSION"), false);
+
+  // Legitimate public strings are not rejected by the privacy scanner.
+  const normal = buildComparisonMap(
+    portableInput({ rowId: "normal-1", label: "normal", atif: positiveAtifNdjson() }),
+  );
+  assert.equal(cellOf(normal, "session:normal", "fact:cost.provenance").value, "catalog-estimate");
 });
 
 test("local path detection rejects traversal and encoded forms across values, labels, ids and addresses", () => {

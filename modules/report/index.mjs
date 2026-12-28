@@ -10,6 +10,7 @@
 import { createHash } from "node:crypto";
 import { Schema } from "effect";
 import {
+  ATIF_AUDIT_EXTENSION_NAMESPACE,
   ATIF_SCHEMA_VERSION,
   canonicalJson,
   decodeAtifAuditDocument,
@@ -152,6 +153,249 @@ const RAW_FIELD_NAMES = new Set([
   "secrets",
   "apiKey",
 ]);
+
+// ---------------------------------------------------------------------------
+// Privacy policy scanner (strings and forbidden keys only; no ATIF schema)
+
+const PRIVACY_FORBIDDEN_KEYS = new Set([
+  "content",
+  "reasoning",
+  "reasoning_content",
+  "arguments",
+  "args",
+  "output",
+  "citations",
+  "citation",
+  "summary",
+  "command",
+  "commands",
+  "cwd",
+  "parameters",
+  "parameter",
+  "approval",
+  "notes",
+  "note",
+  "title",
+  "titles",
+  "tags",
+  "tag",
+  "principal",
+  "system_instructions",
+  "systeminstructions",
+  "tools",
+  "tool",
+  "environments",
+  "environment",
+  "session",
+  "sessions",
+  "extension",
+  "messages",
+  "message",
+  "prompt",
+  "prompts",
+  "thinking",
+  "toolresult",
+  "toolresults",
+  "raw",
+  "transcript",
+  "transcripts",
+  "sqlite",
+  "database",
+  "path",
+  "paths",
+  "secret",
+  "secrets",
+  "apikey",
+  "api_key",
+  "password",
+  "passwd",
+  "credential",
+  "credentials",
+  "working_directory",
+  "workdir",
+  "stdout",
+  "stderr",
+  "stdin",
+  "url",
+  "uri",
+  "link",
+  "links",
+  "metadata",
+]);
+
+const SAFE_SLASH_TOKEN_RE =
+  /^[A-Za-z0-9._:@+\-\[\]]+(?:\/[A-Za-z0-9._:@+\-\[\]]+)*$/u;
+const PRIVACY_PATH_SEGMENTS = new Set([
+  "users",
+  "home",
+  "private",
+  "tmp",
+  "var",
+  "opt",
+  "root",
+  "etc",
+  "mnt",
+  "media",
+  "volumes",
+  "usr",
+  "bin",
+  "srv",
+  "library",
+  "system",
+  "applications",
+]);
+
+const PEM_PREFIX = ["-", "-", "-", "-", "-"].join("");
+const PRIVACY_CREDENTIAL_PATTERNS = Object.freeze([
+  /\b(?:sk|pk|rk)[-_](?:live|test|prod)(?:[-_]\S*)?/iu,
+  /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{12,}/iu,
+  /\bgh[pousr]_[A-Za-z0-9]{8,}/iu,
+  /\bgithub_pat_[A-Za-z0-9_]{8,}/iu,
+  /\bxox[baprs]-[A-Za-z0-9-]{8,}/iu,
+  /\b(?:AKIA|ASIA)[0-9A-Z]{12,}/u,
+  new RegExp(`${PEM_PREFIX}BEGIN[A-Z ]*PRIVATE${" "}KEY${PEM_PREFIX}`, "u"),
+  new RegExp(`\\bBEGIN[A-Z ]*PRIVATE${" "}KEY\\b`, "u"),
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{6,}/iu,
+  /\b(?:password|passwd|secret|client[_-]?secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key)\b\s*[:=]\s*\S{2,}/iu,
+  /\b(?:password|passwd|secret|apikey|api_key|token)\s*=/iu,
+  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\./u,
+]);
+
+function privacyViolation(text, path) {
+  fail("PRIVACY_VIOLATION", `${path}: privacy policy violation`);
+}
+
+function privacyStringViolation(value) {
+  if (typeof value !== "string") return false;
+  if (value === ATIF_AUDIT_EXTENSION_NAMESPACE) return false;
+  const candidates = [value];
+  const decoded = decodePercent(value);
+  if (decoded !== value) candidates.push(decoded);
+  for (const text of candidates) {
+    if (text.includes("\\")) return true;
+    if (text.includes("/")) {
+      const safeToken = SAFE_SLASH_TOKEN_RE.test(text);
+      const segments = text.split("/");
+      const unsafeSegment =
+        text.startsWith("/") ||
+        text.endsWith("/") ||
+        text.includes("//") ||
+        segments.some(
+          (segment) =>
+            segment.length === 0 ||
+            segment === "." ||
+            segment === ".." ||
+            segment.startsWith("~") ||
+            PRIVACY_PATH_SEGMENTS.has(segment.toLowerCase()),
+        );
+      if (!safeToken || unsafeSegment || /\s/u.test(text)) return true;
+    }
+    if (
+      text === ".." ||
+      /(?:^|[\\/])\.\.(?:[\\/]|$)/u.test(text) ||
+      /^[A-Za-z]:$/u.test(text) ||
+      /(?:^|[\s"'([=:,])~[\\/]/u.test(text) ||
+      /file:\/\//iu.test(text)
+    ) {
+      return true;
+    }
+    for (const pattern of PRIVACY_CREDENTIAL_PATTERNS) {
+      if (pattern.test(text)) return true;
+    }
+  }
+  return false;
+}
+
+function privacyWalk(value, path, depth, skipKeyDeny = false) {
+  if (depth > 32) privacyViolation("depth", path);
+  if (typeof value === "string") {
+    if (privacyStringViolation(value)) privacyViolation("string", path);
+    return;
+  }
+  if (value === null || typeof value === "number" || typeof value === "boolean") return;
+  if (Array.isArray(value)) {
+    if (value.length > 8192) privacyViolation("array", path);
+    for (let index = 0; index < value.length; index += 1) {
+      privacyWalk(value[index], `${path}[${index}]`, depth + 1, false);
+    }
+    return;
+  }
+  if (!isObject(value)) privacyViolation("value", path);
+  const keys = Object.keys(value);
+  if (keys.length > 256) privacyViolation("object", path);
+  for (let index = 0; index < keys.length; index += 1) {
+    const key = keys[index];
+    const child = value[key];
+    if (key === "extensions" && isObject(child)) {
+      for (const [nsIndex, namespace] of Object.keys(child).entries()) {
+        if (namespace !== ATIF_AUDIT_EXTENSION_NAMESPACE) {
+          privacyViolation("extension-namespace", `${path}[extensions][${nsIndex}]`);
+        }
+        privacyWalk(child[namespace], `${path}[extensions][${nsIndex}]`, depth + 1, false);
+      }
+      continue;
+    }
+    if (!skipKeyDeny) {
+      if (privacyStringViolation(key)) privacyViolation("key", `${path}[field ${index}]`);
+      const lower = key.toLowerCase();
+      if (PRIVACY_FORBIDDEN_KEYS.has(lower)) {
+        const numericUsage = (lower === "output" || lower === "reasoning") && typeof child === "number";
+        if (!numericUsage) privacyViolation("key", `${path}[field ${index}]`);
+      }
+    }
+    if (key === "modified_fields" && isObject(child)) {
+      const fieldKeys = Object.keys(child);
+      for (let fieldIndex = 0; fieldIndex < fieldKeys.length; fieldIndex += 1) {
+        const fieldName = fieldKeys[fieldIndex];
+        if (privacyStringViolation(fieldName)) {
+          privacyViolation("key", `${path}[modified_fields][${fieldIndex}]`);
+        }
+        privacyWalk(
+          child[fieldName],
+          `${path}[modified_fields][${fieldIndex}]`,
+          depth + 1,
+          false,
+        );
+      }
+      continue;
+    }
+    if (key === "extensions" && !isObject(child)) {
+      privacyViolation("extensions", `${path}[field ${index}]`);
+    }
+    privacyWalk(child, `${path}[field ${index}]`, depth + 1, false);
+  }
+}
+
+function parseAtifRecords(atif) {
+  if (Array.isArray(atif)) return atif;
+  let text = atif;
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  const records = [];
+  for (const line of lines) {
+    const raw = line.endsWith("\r") ? line.slice(0, -1) : line;
+    if (raw.length === 0) continue;
+    try {
+      records.push(JSON.parse(raw));
+    } catch {
+      fail("INVALID_ATIF_DOCUMENT", "ATIF record parse failed");
+    }
+  }
+  return records;
+}
+
+function privacyScanAtif(atif, document, path) {
+  const records = parseAtifRecords(atif);
+  for (let index = 0; index < records.length; index += 1) {
+    const record = records[index];
+    if (isObject(record) && (record.type === "session" || record.type === "extension")) {
+      privacyViolation("record-type", `${path}[record ${index}]`);
+    }
+  }
+  privacyWalk(records, `${path}[records]`, 0, false);
+  privacyWalk(document, `${path}[decoded]`, 0, false);
+}
 
 // ---------------------------------------------------------------------------
 // Safe pre-checks and Effect Schema envelope
@@ -388,36 +632,7 @@ function cloneJson(value, path = "value", depth = 0) {
   fail("INVALID_INPUT", `${path}: unsupported JSON value`);
 }
 
-function cloneProducerValue(value, path = "value", depth = 0) {
-  if (depth > 24) fail("INVALID_ATIF_DOCUMENT", `${path}: nested value is too deep`);
-  if (value === null || typeof value === "boolean") return value;
-  if (typeof value === "string") {
-    if (CONTROL_CHARS.test(value)) fail("INVALID_ATIF_DOCUMENT", `${path}: control characters are not allowed`);
-    if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
-    return value;
-  }
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) fail("INVALID_ATIF_DOCUMENT", `${path}: non-finite number`);
-    return value;
-  }
-  if (Array.isArray(value)) {
-    if (value.length > 512) fail("INPUT_TOO_LARGE", `${path}: array is too long`);
-    return value.map((item, index) => cloneProducerValue(item, `${path}[${index}]`, depth + 1));
-  }
-  if (isObject(value)) {
-    const keys = Object.keys(value);
-    if (keys.length > 256) fail("INPUT_TOO_LARGE", `${path}: object has too many fields`);
-    const out = {};
-    for (let index = 0; index < keys.length; index += 1) {
-      const key = keys[index];
-      if (CONTROL_CHARS.test(key)) fail("INVALID_ATIF_DOCUMENT", `${path}: invalid field name at key index ${index}`);
-      if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-      out[key] = cloneProducerValue(value[key], `${path}[field ${index}]`, depth + 1);
-    }
-    return out;
-  }
-  fail("INVALID_ATIF_DOCUMENT", `${path}: unsupported value`);
-}
+
 
 // ---------------------------------------------------------------------------
 // Producer ATIF decoder integration
@@ -445,104 +660,27 @@ function failAtif(path, findings) {
   });
 }
 
-function scanAuditStrings(value, path, depth) {
-  if (depth > 24) fail("INVALID_ATIF_DOCUMENT", `${path}: nested value is too deep`);
-  if (typeof value === "string") {
-    if (CONTROL_CHARS.test(value)) fail("INVALID_ATIF_DOCUMENT", `${path}: control characters are not allowed`);
-    if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
-    if (value.length > 2048) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
-    return;
-  }
-  if (Array.isArray(value)) {
-    if (value.length > 8192) fail("INPUT_TOO_LARGE", `${path}: array is too long`);
-    for (let index = 0; index < value.length; index += 1) {
-      scanAuditStrings(value[index], `${path}[${index}]`, depth + 1);
-    }
-    return;
-  }
-  if (isObject(value)) {
-    const keys = Object.keys(value);
-    for (let index = 0; index < keys.length; index += 1) {
-      const key = keys[index];
-      if (CONTROL_CHARS.test(key)) fail("INVALID_ATIF_DOCUMENT", `${path}: invalid field name at key index ${index}`);
-      if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-      scanAuditStrings(value[key], `${path}[field ${index}]`, depth + 1);
-    }
-  }
-}
-
-function assertDecodedDocument(document, path) {
-  if (!isObject(document) || !isObject(document.atif) || !isObject(document.audit)) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: decoded document is missing ATIF/audit parts`);
-  }
-  const { atif, audit } = document;
-  if (atif.schemaVersion !== ATIF_SCHEMA_VERSION) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: unexpected ATIF schema version`);
-  }
-  if (!Array.isArray(atif.trajectories)) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF trajectories missing`);
-  }
-  if (audit.formatVersion !== 1) fail("INVALID_ATIF_DOCUMENT", `${path}: unexpected audit format version`);
-  if (!["ok", "partial", "unsupported"].includes(audit.status)) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: unexpected audit status`);
-  }
-  if (
-    !Array.isArray(audit.metrics) ||
-    !Array.isArray(audit.threads) ||
-    !Array.isArray(audit.issues) ||
-    !isObject(audit.source) ||
-    !isObject(audit.bounds)
-  ) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: audit document collections are incomplete`);
-  }
-  scanAuditStrings(audit, `${path}.audit`, 0);
-  const threadIds = new Set();
-  for (let index = 0; index < audit.threads.length; index += 1) {
-    const thread = audit.threads[index];
-    if (!isObject(thread)) fail("INVALID_ATIF_DOCUMENT", `${path}: thread entry is not an object`);
-    if (typeof thread.id !== "string" || !SAFE_TOKEN_RE.test(thread.id)) {
-      fail("INVALID_ATIF_DOCUMENT", `${path}: thread id is invalid`);
-    }
-    if (threadIds.has(thread.id)) fail("DUPLICATE_THREAD", `${path}: duplicate thread id`);
-    threadIds.add(thread.id);
-    if (
-      !Array.isArray(thread.phases) ||
-      !Array.isArray(thread.metrics) ||
-      !Array.isArray(thread.entries) ||
-      !Array.isArray(thread.tasks)
-    ) {
-      fail("INVALID_ATIF_DOCUMENT", `${path}: thread collections are incomplete`);
-    }
-    if (!(thread.ledger === null || isObject(thread.ledger))) {
-      fail("INVALID_ATIF_DOCUMENT", `${path}: thread ledger is invalid`);
-    }
-  }
-  return document;
-}
 
 function decodeSessionAtif(atif, path) {
-  if (typeof atif === "string" || Array.isArray(atif)) {
-    let result;
-    try {
-      result = decodeAtifAuditDocument(atif);
-    } catch (error) {
-      fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF decoder failed`, { cause: error });
-    }
-    if (!isObject(result) || typeof result.ok !== "boolean") {
-      fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF decoder result is malformed`);
-    }
-    if (!result.ok) failAtif(path, result.findings);
-    return assertDecodedDocument(result.document, path);
+  if (typeof atif !== "string" && !Array.isArray(atif)) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: expected ATIF NDJSON string or record array`);
   }
-  if (isObject(atif)) {
-    if (atif.ok === false) fail("INVALID_ATIF_DOCUMENT", `${path}: decoded result is not valid`);
-    let document;
-    if (atif.ok === true && isObject(atif.document)) document = atif.document;
-    else if (isObject(atif.atif) && isObject(atif.audit)) document = atif;
-    else fail("INVALID_ATIF_DOCUMENT", `${path}: expected ATIF NDJSON, record array or decoded document`);
-    return assertDecodedDocument(document, path);
+  let result;
+  try {
+    result = decodeAtifAuditDocument(atif);
+  } catch (error) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF decoder failed`, { cause: error });
   }
-  fail("INVALID_ATIF_DOCUMENT", `${path}: expected ATIF NDJSON, record array or decoded document`);
+  if (!isObject(result) || typeof result.ok !== "boolean") {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF decoder result is malformed`);
+  }
+  if (!result.ok) failAtif(path, result.findings);
+  privacyScanAtif(atif, result.document, path);
+  return result.document;
+}
+
+function cloneValue(value) {
+  return value === undefined ? null : structuredClone(value);
 }
 
 function validateFrozenSemantics(frozen) {
@@ -622,64 +760,6 @@ function metricRowTitle(scope, metric) {
   return `${metric} (thread: ${scope.threadId}, phase: ${scope.phaseId})`;
 }
 
-function assertMetricFact(fact, path) {
-  if (
-    !isObject(fact) ||
-    !isObject(fact.scope) ||
-    typeof fact.metric !== "string" ||
-    typeof fact.id !== "string" ||
-    !STATE.includes(fact.state) ||
-    !BASIS.includes(fact.basis) ||
-    !isObject(fact.address) ||
-    typeof fact.address.sourceKind !== "string" ||
-    typeof fact.address.sourceId !== "string" ||
-    typeof fact.address.field !== "string" ||
-    typeof fact.method !== "string"
-  ) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: malformed metric fact`);
-  }
-  const scope = fact.scope;
-  if (
-    !(
-      scope.type === "total" ||
-      (scope.type === "thread" && typeof scope.threadId === "string") ||
-      (scope.type === "phase" &&
-        typeof scope.threadId === "string" &&
-        typeof scope.phaseId === "string")
-    )
-  ) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: malformed metric scope`);
-  }
-  if (!["observed", "partial"].includes(fact.state) && fact.value !== null) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: non-data metric value must be null`);
-  }
-  if (
-    fact.coverage !== null &&
-    !(
-      isObject(fact.coverage) &&
-      (fact.coverage.observed === null || Number.isSafeInteger(fact.coverage.observed)) &&
-      (fact.coverage.total === null || Number.isSafeInteger(fact.coverage.total))
-    )
-  ) {
-    fail("INVALID_ATIF_DOCUMENT", `${path}: malformed metric coverage`);
-  }
-  return {
-    scope:
-      scope.type === "total"
-        ? { type: "total" }
-        : scope.type === "thread"
-          ? { type: "thread", threadId: scope.threadId }
-          : { type: "phase", threadId: scope.threadId, phaseId: scope.phaseId },
-    metric: fact.metric,
-    value: cloneProducerValue(fact.value, `${path}.value`),
-    coverage: fact.coverage === null ? null : cloneProducerValue(fact.coverage, `${path}.coverage`),
-    address: cloneProducerValue(fact.address, `${path}.address`),
-    method: fact.method,
-    state: fact.state,
-    basis: fact.basis,
-  };
-}
-
 function buildSessionRecords(session, document, path, columnId, frozenRows, rowState) {
   const audit = document.audit;
   const threadRole = new Map();
@@ -698,22 +778,30 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
   };
 
   const pushMetric = (fact, factPath) => {
-    const clean = assertMetricFact(fact, factPath);
-    const row = metricRowId(clean.scope, clean.metric);
+    const scope =
+      fact.scope.type === "total"
+        ? { type: "total" }
+        : fact.scope.type === "thread"
+          ? { type: "thread", threadId: fact.scope.threadId }
+          : { type: "phase", threadId: fact.scope.threadId, phaseId: fact.scope.phaseId };
+    const row = metricRowId(scope, fact.metric);
+    const value = ["observed", "partial"].includes(fact.state)
+      ? cloneValue(fact.value)
+      : null;
     addRecord(
       {
         row,
-        title: metricRowTitle(clean.scope, clean.metric),
-        state: clean.state,
-        basis: clean.basis,
-        value: clean.value,
-        coverage: clean.coverage,
-        boundary: metricBoundary(clean.metric),
-        address: { ...clean.address, rowId: row },
-        method: clean.method,
-        role: roleFor(clean.scope),
-        metric: clean.metric,
-        scope: clean.scope,
+        title: metricRowTitle(scope, fact.metric),
+        state: fact.state,
+        basis: fact.basis,
+        value,
+        coverage: fact.coverage === null ? null : cloneValue(fact.coverage),
+        boundary: metricBoundary(fact.metric),
+        address: { ...cloneValue(fact.address), rowId: row },
+        method: fact.method,
+        role: roleFor(scope),
+        metric: fact.metric,
+        scope,
         producerFactKind: "metric",
         source: "session",
       },
@@ -734,18 +822,6 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
     const role = thread.role ?? sessionRole ?? "all";
     for (let index = 0; index < thread.phases.length; index += 1) {
       const phase = thread.phases[index];
-      const phasePath = `${threadPath}.phases[${index}]`;
-      if (
-        !isObject(phase) ||
-        typeof phase.id !== "string" ||
-        typeof phase.completeness !== "string" ||
-        typeof phase.method !== "string" ||
-        typeof phase.basis !== "string" ||
-        !BASIS.includes(phase.basis) ||
-        !["complete", "partial", "unknown"].includes(phase.completeness)
-      ) {
-        fail("INVALID_ATIF_DOCUMENT", `${phasePath}: malformed phase fact`);
-      }
       const row = `phase:${thread.id}:${phase.id}`;
       addRecord(
         {
@@ -753,7 +829,7 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
           title: `phase ${phase.id} (thread: ${thread.id})`,
           state: completenessState(phase.completeness),
           basis: phase.basis,
-          value: cloneProducerValue(phase, `${phasePath}.value`),
+          value: cloneValue(phase),
           coverage: null,
           boundary:
             "phase boundary: starts at the phase input entry and ends at the first final stop after it; " +
@@ -773,15 +849,12 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
           scope: { type: "thread", threadId: thread.id },
           source: "session",
         },
-        phasePath,
+        `${threadPath}.phases[${index}]`,
       );
     }
     const state = completenessState(thread.completeness);
     for (let index = 0; index < thread.tasks.length; index += 1) {
       const task = thread.tasks[index];
-      if (!isObject(task) || typeof task.id !== "string") {
-        fail("INVALID_ATIF_DOCUMENT", `${threadPath}.tasks[${index}]: malformed task fact`);
-      }
       const row = `task:${thread.id}:${task.id}`;
       addRecord(
         {
@@ -789,7 +862,7 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
           title: `task ${task.id} (thread: ${thread.id})`,
           state,
           basis: "derived",
-          value: cloneProducerValue(task, `${threadPath}.tasks[${index}].value`),
+          value: cloneValue(task),
           coverage: null,
           boundary: "producer task metadata; task status and abort flags are facts, not proof of effect",
           address: {
@@ -817,7 +890,7 @@ function buildSessionRecords(session, document, path, columnId, frozenRows, rowS
         title: `ledger (thread: ${thread.id})`,
         state: thread.ledger === null ? "not-observed" : state,
         basis: "derived",
-        value: thread.ledger === null ? null : cloneProducerValue(thread.ledger, `${threadPath}.ledger`),
+        value: thread.ledger === null ? null : cloneValue(thread.ledger),
         coverage: null,
         boundary:
           "ledger is cumulative and separate from entries; timeKnown=false; comparableToEntries=false; " +
@@ -951,9 +1024,9 @@ export function buildComparisonMap(input) {
       status: audit.status,
       schemaVersion: ATIF_SCHEMA_VERSION,
       auditSha256,
-      source: cloneProducerValue(audit.source, "session.source"),
-      bounds: cloneProducerValue(audit.bounds, "session.bounds"),
-      issues: cloneProducerValue(audit.issues, "session.issues"),
+      source: cloneValue(audit.source),
+      bounds: cloneValue(audit.bounds),
+      issues: cloneValue(audit.issues),
       threadCount: audit.threads.length,
       metricCount:
         audit.metrics.length +

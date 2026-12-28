@@ -72,6 +72,13 @@ export function positiveAtifRecords() {
       present: true,
       completeness: "complete",
     },
+    truncation: {
+      entries: false,
+      entriesFields: false,
+      unknownKind: false,
+      tasks: false,
+      ledger: false,
+    },
     phases: [
       {
         id: "phase-1",
