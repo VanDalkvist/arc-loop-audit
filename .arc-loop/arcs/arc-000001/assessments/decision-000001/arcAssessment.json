@@ -1,0 +1,63 @@
+{
+  "arcId": "arc-000001",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000001",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "83eec13601e5876ab6b1f559eb7aefb873c8672b41508ac2774a0255c0f3ea07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000001",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "83eec13601e5876ab6b1f559eb7aefb873c8672b41508ac2774a0255c0f3ea07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000001",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "83eec13601e5876ab6b1f559eb7aefb873c8672b41508ac2774a0255c0f3ea07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000001",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "83eec13601e5876ab6b1f559eb7aefb873c8672b41508ac2774a0255c0f3ea07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000001",
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "83eec13601e5876ab6b1f559eb7aefb873c8672b41508ac2774a0255c0f3ea07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000001",
+      "checkId": "check-0006",
+      "criterionId": "ISC-6",
+      "loopId": "loop-000001",
+      "resultSha256": "83eec13601e5876ab6b1f559eb7aefb873c8672b41508ac2774a0255c0f3ea07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Delivered @arc-loop/audit 0.1.0 at main 836ee42 (tag review-candidate-4): pure deterministic portable projection with explicit addresses/basis/unknown/unsupported states, explicit offline Pi Roam 1.12.0 metadata-only reader edge with Pi/Durable deps isolated to modules/pi-reader, comparison report with empty default frozen base and explicit published Arc Loop opt-in (dynamic metric facts filled; unevidenced mechanism rows unknown), and a self-contained strict inline-only read-only Arc Loop sensor. Clean disposable consumer with reviewed Arc Loop 0.40.1 archive verified add/discover/CLI/MCP/disable/uninstall/history/package allowlist/privacy. Independent reviewer audit-guard-max recorded findings F1-F17 across four candidates, all blockers fixed and rechecked; final candidate 836ee42 accepted with explicit limits (trusted provider not sandbox; synthetic fixtures only, no real Pi sessions/DB; no npm publish/live install/deploy; no semantic/LLM/causal/ROI/payment claims; cost is catalog estimate not payment; identifiers are addresses and not secrets).",
+  "verdict": "reached"
+}

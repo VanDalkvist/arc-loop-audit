@@ -1,0 +1,46 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "d30ff926c94b44f3c1d95d946b249267e75c03340a2a16349ea49bbaa75c23cc",
+  "checks": [
+    {
+      "evidence": "commit 836ee42; docs/contract.md; modules/projection/index.mjs; modules/projection/index.test.mjs; guard audit-guard-max accepted review-candidate-4; root suite 38 pass",
+      "id": "check-0001",
+      "observed": "Canonical projection passes deterministic/state/address tests and guard review (ISC-1).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 836ee42; modules/pi-reader/index.mjs; modules/pi-reader/offline.mjs; modules/pi-reader/README.md; pi-reader tests 24 pass; synthetic 1.12.0 fixture",
+      "id": "check-0002",
+      "observed": "Explicit offline Pi reader edge is metadata-only, bounded and isolated; guard accepted ISC-2.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 836ee42; modules/report/index.mjs; modules/report/report.test.mjs (18 pass); modules/integration/portable.test.mjs (4 pass)",
+      "id": "check-0003",
+      "observed": "Report default has empty frozen base, published 46-row map is explicit opt-in, dynamic facts filled and mechanism rows unknown; guard accepted ISC-3.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 836ee42; tools.json; modules/project-tool/schema.mjs; modules/projection/index.mjs projectAudit; docs/research/2026-12-28/plugin-contract.md",
+      "id": "check-0004",
+      "observed": "Sensor manifest is strict inline-only, self-contained entry imports only node:crypto, no measurement/arc-check or path/SQL surface; guard accepted ISC-4.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 836ee42; modules/integration/consumer.test.mjs; reviewed arc-loop-0.40.1.tgz sha256 ee61dc21bbf90aee6a06db2a139a3a6f1480714811bad351e14ac0608d4a99f5; root suite 38 pass; package tarball sha256 b2c8bf9abd251a960478298098aa2f8f0e1fec5f596c275d0383dfed3a9fb43f",
+      "id": "check-0005",
+      "observed": "Clean consumer integration passed add/discover/CLI/MCP/negative/disable/uninstall/history with reviewed host 0.40.1 and 21-file package allowlist; guard accepted ISC-5.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "audit-guard-max reviews review-candidate-1..4; final verdict candidate 836ee42 accepted; residual minors documented in acceptance report",
+      "id": "check-0006",
+      "observed": "Independent review findings F1-F17 were recorded, fixed and rechecked; final candidate 836ee42 accepted with explicit limits and no unmeasured semantic/ROI/payment claims.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
