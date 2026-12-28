@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000007",
+  "assignmentSha256": "c2a735ed035e2685e4aa30c03e62a0a6ec31e8b2b1cabbe7c806c1b7233b04ff",
+  "checks": [
+    {
+      "evidence": "external issues.md P0/coverage.json; report c4c0c7f; lead 9754204; guard recheck 9754204 check-0001 PASS; exact producer 0.2.3 tar sha 6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc; exact tar sha 4efdaa6e6a3a2d8005583bf3b126cdc842cdcc301f3c55b6dd6803c86bf69b37.",
+      "id": "check-0001",
+      "observed": "External audit P0 source VanDalkvist/arc-loop@9e0c954 docs/research/2026-12-28/first-plugin-audit/issues.md and coverage.json: exact producer 0.2.3 + consumer 0.3.2 gave 29/29 producer/validator and sensor, 21/29 map; 8 failures shared schema-valid entries[].usage.reasoning=null. Report fix c4c0c7f and adapter alignment 9754204 accept schema-valid usage.reasoning=null (and schema sibling usage.output null) via producer decoder, keep unknown null/unknown never zero, and do not use null→0 substitution. Shared controls sensor-admitted pass map; 43/43 tests with exact archives; synthetic reasoning-null control sha256 0690507c6ada232c83b688ef047a62315df360cf7c4c592453f20cd127e99ae0 passes official atif strict, producer 0.2.3 decode, sensor and map.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "report c4c0c7f tests 17/17; adapter 9754204 tests 15/15; integration portable 8/8; guard recheck check-0002 PASS; manifest hashes verified.",
+      "id": "check-0002",
+      "observed": "Strict privacy boundary maintained: only direct reasoning/output fields of schema-validated usage objects and ledger modelUsages/toolUsages items may be number|null; arbitrary reasoning/null/forbidden keys anywhere else, reasoning text, private paths, canaries and forged decoded inputs are rejected without echo. audit-map-impl-max changed only modules/report/**; lead changed project-tool, shared contract, integration, controls, root/docs/version 0.3.3; no SQL, second engine or Pi reader; synthetic-only controls.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "guard recheck arc-000007/loop-000001/turn-000001/run-000001 PASS; git ls-remote refs/heads/main and tags v0.1.0/v0.2.0/v0.3.0/v0.3.1/v0.3.2/v0.3.3; exact tar /tmp/arc-loop-audit-0.3.3-release/arc-loop-audit-0.3.3.tgz sha256 4efdaa6e...; 43/43 suite.",
+      "id": "check-0003",
+      "observed": "Assignment published in 07b7f79 before measurements; independent audit-guard-max rechecked exact candidate 9754204/tar 4efdaa6e... and clean disposable install (host 0.40.1 + producer 0.2.3, add/discover/CLI/MCP/disable/history/tamper/no Pi/no-fs) PASS. After PASS main/tag verified: remote main and new immutable tag v0.3.3 -> 97542044284bc496d02cfd62345c15b2832bb089; v0.1.0/v0.2.0/v0.3.0/v0.3.1/v0.3.2 untouched. Exact producer 0.2.3 compatibility run done separately; new producer tar is not published yet, so separate same-set run is pending and not mixed. Main notified with exact candidate/interface/tar before reached assessment; no npm publish/live install/deploy; no real DB opened.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
