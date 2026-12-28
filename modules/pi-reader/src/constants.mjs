@@ -1,4 +1,4 @@
-export const READER_VERSION = "0.1.0";
+export const READER_VERSION = "0.2.0";
 export const READER_ID = `arc-loop-audit/pi-reader@${READER_VERSION}`;
 
 export const PORTABLE_SNAPSHOT_SCHEMA = "arc-loop-audit.snapshot";
@@ -20,6 +20,7 @@ export const RECOGNIZED_ENTRY_KINDS = Object.freeze([
   "pi.system",
   "pi.compaction",
   "pi.reset",
+  "pi.harness.input",
 ]);
 
 export const STOP_REASONS = Object.freeze([
@@ -52,6 +53,7 @@ export const THREAD_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export const SUPPORTED_STORE_SCHEMA_VERSION = 4;
 export const SUPPORTED_INPUT_FORMAT_VERSION = "pi-roam-1.12.0";
+export const SUPPORTED_RECORD_VERSION = 1;
 
 export const SUPPORTED_DURABLE_TABLES = Object.freeze({
   "pi.harness.durable:conversations": Object.freeze({

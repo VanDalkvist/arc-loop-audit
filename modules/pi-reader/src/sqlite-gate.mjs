@@ -4,6 +4,7 @@ import {
   ISSUE_CODES,
   SUPPORTED_DURABLE_TABLES,
   SUPPORTED_INPUT_FORMAT_VERSION,
+  SUPPORTED_RECORD_VERSION,
   SUPPORTED_STORE_SCHEMA_VERSION,
 } from "./constants.mjs";
 import { PiReaderError } from "./errors.mjs";
@@ -183,7 +184,11 @@ export function gateSnapshot(workingPath) {
       }
       if (spec.recordColumn) {
         const recordColumn = definition.columns && definition.columns.record;
-        if (!recordColumn || typeof recordColumn !== "object" || recordColumn.version !== 1) {
+        if (
+          !recordColumn ||
+          typeof recordColumn !== "object" ||
+          recordColumn.version !== SUPPORTED_RECORD_VERSION
+        ) {
           issues.add(ISSUE_CODES.UNSUPPORTED_RECORD_VERSION);
           continue;
         }
@@ -200,14 +205,18 @@ export function gateSnapshot(workingPath) {
         continue;
       }
       try {
+        // Chord 1.12.0 rows.js/table-migration.js: "record$v" is the json(record) column
+        // version (1 in this Durable layout), while "$v" is stamped with the table
+        // definition version (1 for v1 tables; 2 for tasks/submissions v2). Empty
+        // tables have no rows to check; any other value is unsupported.
         if (spec.recordColumn) {
           const recordVersions = distinctColumnValues(db, table, '"record$v"');
-          if (recordVersions.some((value) => value !== 1)) {
+          if (recordVersions.some((value) => value !== SUPPORTED_RECORD_VERSION)) {
             issues.add(ISSUE_CODES.UNSUPPORTED_RECORD_VERSION);
           }
         }
         const rowVersions = distinctColumnValues(db, table, '"$v"');
-        if (rowVersions.some((value) => value !== 1)) {
+        if (rowVersions.some((value) => value !== spec.version)) {
           issues.add(ISSUE_CODES.UNSUPPORTED_RECORD_VERSION);
         }
       } catch {

@@ -1,6 +1,6 @@
 # Arc Loop Audit
 
-**Development · 0.1.0 · pre-release, not published to npm, not installed on a live project.**
+**Development · 0.2.0 · pre-release, not published to npm, not installed on a live project.**
 
 Optional offline session evidence for [Arc Loop](https://github.com/VanDalkvist/arc-loop). It provides a pure, deterministic projection of portable anonymised metadata, a data-driven comparison-map report, an explicit offline Pi Roam reader edge, and a read-only Arc Loop project sensor that accepts only inline portable data. It does **not** replace Arc Loop's built-in artifact history, does not read live sessions, does not discover local files or databases, and does not access a database from a project-tool call.
 
@@ -30,7 +30,7 @@ Full field-level contract: [`docs/contract.md`](docs/contract.md). SDK and host 
 
 ## Portable snapshot and deterministic projection
 
-A portable snapshot is strict metadata-only JSON (`schema: "arc-loop-audit.snapshot"`, `schemaVersion: 1`, `status: "ok" | "partial" | "unsupported"`, `issues`, `source`, `threads`). A thread contains allowlisted metadata entries (`pi.user`, `pi.assistant`, `pi.tool-result`, `pi.system`, `pi.compaction`, `pi.reset`, `unknown`), tasks and an optional anonymous usage ledger. Entries may include timestamps, durations, stop reason, model/provider-independent usage numbers and cost provenance, tool call/result ids and names, nested call counts, section/tool names and event flags — never prompts, thinking, summaries, handoffs, tool arguments/results, error text, paths, SQL rows or secrets.
+A portable snapshot is strict metadata-only JSON (`schema: "arc-loop-audit.snapshot"`, `schemaVersion: 1`, `status: "ok" | "partial" | "unsupported"`, `issues`, `source`, `threads`). A thread contains allowlisted metadata entries (`pi.user`, `pi.assistant`, `pi.tool-result`, `pi.system`, `pi.compaction`, `pi.reset`, `pi.harness.input`, `unknown`), tasks and an optional anonymous usage ledger. Entries may include timestamps, durations, stop reason, model/provider-independent usage numbers and cost provenance, tool call/result ids and names, nested call counts, section/tool names and event flags — never prompts, thinking, summaries, handoffs, tool arguments/results, error text, paths, SQL rows or secrets.
 
 `projectSnapshot(snapshot)` returns canonical data (`arc-loop-audit.projection` v1) with:
 
@@ -76,7 +76,7 @@ node modules/pi-reader/offline.mjs \
   [--mode auto|durable-readonly|metadata-sql]
 ```
 
-Input is one explicit regular file plus explicit allowlisted conversation ids and required limits (hard caps 16 / 500 / 64). The reader refuses directories, auto-discovery, live servers and `server/store.sqlite` / server paths; it never modifies the source snapshot or its `-wal`/`-shm` sidecars (it copies the main file and, for WAL headers, the existing `-wal` to a private temporary working directory). A version gate checks Chord store schema 4, Durable table versions and `record$v`/`$v`; a foreign/unsupported SQLite version returns a valid snapshot with `status: "unsupported"`; a non-SQLite/missing/corrupt file throws a safe code. Missing allowlisted threads are reported as `unknown` with an issue, truncation marks `partial`, and fork prefixes are never counted. See [`modules/pi-reader/README.md`](modules/pi-reader/README.md).
+Input is one explicit regular file plus explicit allowlisted conversation ids and required limits (hard caps 16 / 500 / 64). The reader refuses directories, auto-discovery, live servers and `server/store.sqlite` / server paths; it never modifies the source snapshot or its `-wal`/`-shm` sidecars (it copies the main file and, for WAL headers, the existing `-wal` to a private temporary working directory). A version gate checks Chord store schema 4, Durable table definition versions/state/columns, and official Chord 1.12.0 row versions: each row's `$v` equals its table definition version (`tasks`/`submissions` v2 -> `$v`=2; `conversations`/`entries`/`entry_heads`/`record_ids` v1 -> `$v`=1; empty tables allowed), while `record$v` equals the record json column version 1; mixed/old/wrong values are rejected as `unsupported`. Both `durable-readonly` and `metadata-sql` accept the same realistic schema and return byte-identical snapshots. Standard `pi.harness.input` entries are recognized as metadata; unknown fields are ignored safely; truly unknown kinds mark only their thread partial without discarding other threads. Missing allowlisted threads are reported as `unknown` with an issue, truncation marks `partial`, and fork prefixes are never counted. See [`modules/pi-reader/README.md`](modules/pi-reader/README.md).
 
 ## Arc Loop project sensor — trusted, self-contained, inline-only
 
@@ -107,11 +107,11 @@ Reviewed host archive in this acceptance was built from tag `f6800de` (v0.40.1),
 ```sh
 OUT=$(mktemp -d)
 # Build/obtain the reviewed host archive, then in a clean disposable consumer:
-npm pack --pack-destination "$OUT" --ignore-scripts     # produces arc-loop-audit-0.1.0.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts     # produces arc-loop-audit-0.2.0.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.1.0.tgz"
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.2.0.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-projection
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
@@ -149,6 +149,13 @@ npm run test:pi-reader
 ```
 
 `npm run test:all` runs both the portable suite and the Pi-reader suite. Integration consumer tests skip unless `ARC_TGZ` is set.
+
+## Release 0.2.0 — Pi Roam 1.12.0 v2 row compatibility
+
+- Fixed the offline reader schema gate described above: `tasks` and `submissions` table definitions are version 2 and their rows legitimately carry `$v`=2 (official Chord 1.12.0 semantics: `put` and migration steps stamp the table definition version), while `record$v` is the record JSON column version 1. The previous gate wrongly required `$v`=1 for every table and returned `unsupported` for realistic 1.12.0 worker snapshots. The gate remains strict: mixed/old/wrong row or record versions and wrong table definitions/state/columns are rejected as `unsupported`; empty tables are allowed.
+- `pi.harness.input` is recognized as a standard metadata-only entry kind; unknown fields in records are ignored safely; truly unknown kinds mark only their thread partial without zeroing other threads.
+- Task flags: manual abort (`abortRequested` true/false) is preserved; missing/unfilled `abortRequested`/`background` stay explicit `null`; present non-boolean values are nulled and flagged truncated.
+- Both `durable-readonly` and `metadata-sql` are tested byte-identical on a realistic synthetic 1.12.0 fixture with official table definitions, `$v`=2 task/submission rows and `$v`=1 v1 tables. Version 0.2.0 is synchronized across root package/lock, `modules/pi-reader` package/lock/constants/README, docs, tests and package allowlist. The historical `v0.1.0` tag is untouched. No real database or transcript was opened by this repository; real-snapshot verification is reported separately by the owner/main.
 
 ## Limits and non-claims
 

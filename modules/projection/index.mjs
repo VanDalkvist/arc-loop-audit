@@ -16,7 +16,7 @@ export const STATE = Object.freeze([
 ]);
 export const BASIS = Object.freeze(["exact", "derived", "heuristic", "judgment"]);
 export const LIMITS = Object.freeze({ maxThreads: 16, maxEntriesPerThread: 500, maxTasksPerThread: 64 });
-export const READER_IDS = Object.freeze(["arc-loop-audit/pi-reader@0.1.0", "synthetic", "unknown"]);
+export const READER_IDS = Object.freeze(["arc-loop-audit/pi-reader@0.2.0", "synthetic", "unknown"]);
 export const INPUT_FORMAT_VERSIONS = Object.freeze(["pi-roam-1.12.0", "unknown"]);
 export const STOP_REASONS = Object.freeze([
   "pending",
@@ -167,6 +167,7 @@ function validateEntry(entry, path, issues) {
     "pi.system": ["sectionKeys", "toolsAdded", "toolsRemoved"],
     "pi.compaction": ["reason", "head"],
     "pi.reset": ["hadHandoff"],
+    "pi.harness.input": [],
     unknown: [],
   };
   if (!isSafeString(entry.id, 64)) issues.push(`${path}.id:INVALID_STRING`);
@@ -583,6 +584,7 @@ function computeMetricCells(scope, thread, completeness) {
     ["pi.system", "entries.system"],
     ["pi.compaction", "entries.compaction"],
     ["pi.reset", "entries.reset"],
+    ["pi.harness.input", "entries.harnessInput"],
     ["unknown", "entries.unknown"],
   ]) {
     cells.push(countCell(scope, metric, account(kind), completeness, "entries[].kind", "count-entries-by-kind-v1"));

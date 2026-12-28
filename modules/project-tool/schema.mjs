@@ -56,6 +56,7 @@ const entry = {
         "pi.system",
         "pi.compaction",
         "pi.reset",
+        "pi.harness.input",
         "unknown",
       ],
     },

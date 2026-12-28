@@ -345,6 +345,19 @@ export async function buildSyntheticSnapshot(dir, { name = "snapshot.sqlite" } =
   );
   ids.forkEntry = forkEntry.id;
 
+  // Standard Durable write creates a submissions table v2 row through official Chord APIs
+  // (so its "$v" is stamped 2 by the library, not by the fixture).
+  await harness.commit(
+    (tx) =>
+      tx.createSubmission({
+        conversationId: main.id,
+        type: "write",
+        status: "done",
+        entry: ids.user,
+      }),
+    BACKGROUND_CONTEXT,
+  );
+
   await harness.commit(async (tx) => {
     await recordUsage(tx, main.id, "models", "synthetic-provider/synthetic-model", {
       input: 5,
@@ -359,8 +372,11 @@ export async function buildSyntheticSnapshot(dir, { name = "snapshot.sqlite" } =
   await writer.close();
 
   const sqlite = new DatabaseSync(dbPath);
+  // Official Chord 1.12.0 semantics: $v is stamped with the table definition version
+  // (tasks/submissions v2 -> "$v"=2; conversations/entries/entry_heads/record_ids v1 -> 1),
+  // while record$v is the json(record) column version (1).
   const taskStatement = sqlite.prepare(
-    'INSERT INTO "pi.harness.durable:tasks" (id, conversation_id, kind, status, abort_requested, background, record, "record$v", "$v") VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)',
+    'INSERT INTO "pi.harness.durable:tasks" (id, conversation_id, kind, status, abort_requested, background, record, "record$v", "$v") VALUES (?, ?, ?, ?, ?, ?, ?, 1, 2)',
   );
   taskStatement.run(
     9001,

@@ -416,7 +416,7 @@ const PROJECTION_SOURCE_KINDS = Object.freeze([
   "unknown",
 ]);
 const PROJECTION_SOURCE_READERS = Object.freeze([
-  "arc-loop-audit/pi-reader@0.1.0",
+  "arc-loop-audit/pi-reader@0.2.0",
   "synthetic",
   "unknown",
 ]);

@@ -18,6 +18,7 @@ const ENTRY_EXTRA = {
   "pi.compaction": ["head", "reason"],
   "pi.reset": ["hadHandoff"],
   "pi.user": [],
+  "pi.harness.input": [],
   unknown: [],
 };
 
@@ -84,7 +85,7 @@ export function assertSnapshotShape(snapshot, { allowEmptyThreads = false } = {}
   ]);
   assert.equal(snapshot.source.kind, "pi-roam-worker-snapshot");
   assert.equal(snapshot.source.redaction, "metadata-only-allowlist");
-  assert.equal(snapshot.source.reader, "arc-loop-audit/pi-reader@0.1.0");
+  assert.equal(snapshot.source.reader, "arc-loop-audit/pi-reader@0.2.0");
   assert.ok(["complete", "partial", "unknown"].includes(snapshot.source.completeness));
   assert.ok(
     snapshot.source.inputFormatVersion === "pi-roam-1.12.0" ||

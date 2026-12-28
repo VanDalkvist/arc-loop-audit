@@ -62,6 +62,7 @@ test("complete synthetic snapshot yields deterministic addressed cells with expl
   assert.equal(thread("entries.system").value, 1);
   assert.equal(thread("entries.compaction").value, 1);
   assert.equal(thread("entries.reset").value, 1);
+  assert.equal(thread("entries.harnessInput").value, 0);
   assert.equal(thread("entries.unknown").value, 0);
 
   assert.equal(thread("toolCalls.total").value, 3);
@@ -127,6 +128,7 @@ test("partial snapshot keeps unknown values null instead of zero and distinguish
   assert.equal(entries.value, 2);
   assert.deepEqual(entries.coverage, { observed: 2, total: null });
   assert.equal(cells.get("thread:thread-p:entries.unknown").value, 1);
+  assert.equal(cells.get("thread:thread-p:entries.harnessInput").value, 0);
 
   const tokens = cells.get("thread:thread-p:tokens.input");
   assert.equal(tokens.state, "unknown");
@@ -270,6 +272,31 @@ test("duplicate thread ids and unexpected keys are rejected without echoing key 
   const negativeTask = completeSnapshot();
   negativeTask.threads[0].tasks[0].startedAt = -10;
   assert.throws(() => projectSnapshot(negativeTask), PortableSnapshotError);
+});
+
+test("pi.harness.input is a standard metadata-only kind; extra fields are still rejected", () => {
+  const snapshot = completeSnapshot();
+  snapshot.threads[0].entries.push({
+    id: "e11",
+    kind: "pi.harness.input",
+    timestamp: 1400,
+    durationMs: null,
+  });
+  const cells = byId(projectSnapshot(snapshot));
+  assert.equal(cells.get("thread:thread-1:entries.total").value, 11);
+  assert.equal(cells.get("thread:thread-1:entries.harnessInput").value, 1);
+  assert.equal(cells.get("thread:thread-1:entries.unknown").value, 0);
+  assert.equal(cells.get("total:entries.harnessInput").value, 1);
+
+  const withExtraField = completeSnapshot();
+  withExtraField.threads[0].entries.push({
+    id: "e11",
+    kind: "pi.harness.input",
+    timestamp: 1400,
+    durationMs: null,
+    author: "raw-value-must-not-pass",
+  });
+  assert.throws(() => projectSnapshot(withExtraField), PortableSnapshotError);
 });
 
 test("usage with all-null fields is missing, not a catalog estimate or measured zero", () => {

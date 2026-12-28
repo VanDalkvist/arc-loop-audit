@@ -211,9 +211,9 @@ test("without explicit frozen: portable session column only, no Arc Loop 46 rows
   assert.equal(map.columns[0].id, "session:52");
   assert.equal(map.columns[0].frozen, false);
   assert.equal(map.columns.some((column) => ["39", "40", "41", "43", "47", "44", "49", "48", "audit"].includes(column.id)), false);
-  assert.equal(map.rows.length, 75);
+  assert.equal(map.rows.length, 77);
   assert.ok(map.rows.every((row) => row.id.startsWith("fact:") && row.group === "session facts"));
-  assert.equal(map.cells.length, 75);
+  assert.equal(map.cells.length, 77);
   assert.ok(map.cells.every((cell) => cell.row.startsWith("fact:")));
   assert.equal(cellOf(map, "session:52", "fact:entries.total").value, 10);
   assert.equal(cellOf(map, "session:52", "fact:toolPairs.matched").value, 3);
@@ -261,8 +261,8 @@ test("session column is generated from a portable snapshot without Pi or manual 
   assert.equal(column.status, "observed");
   assert.equal(column.order, 9);
 
-  assert.equal(map.rows.length, 121);
-  assert.equal(map.cells.length, 535);
+  assert.equal(map.rows.length, 123);
+  assert.equal(map.cells.length, 537);
   assert.equal(map.sessions.length, 1);
   assert.equal(map.sessions[0].column, "session:52");
   assert.equal(map.sessions[0].rowId, "arc-000052");
@@ -270,7 +270,7 @@ test("session column is generated from a portable snapshot without Pi or manual 
   assert.equal(map.sessions[0].projectionSha256.length, 64);
 
   const factRows = map.rows.filter((row) => row.group === "session facts");
-  assert.equal(factRows.length, 75);
+  assert.equal(factRows.length, 77);
   assert.ok(map.rows.indexOf(factRows[0]) >= 46);
   assert.ok(factRows.every((row, index) => index === 0 || row.order > factRows[index - 1].order));
 

@@ -10,6 +10,7 @@ export const METRIC_BOUNDARIES = Object.freeze({
   "entries.system": "entry counts by kind in the bounded snapshot",
   "entries.compaction": "entry counts by kind in the bounded snapshot",
   "entries.reset": "entry counts by kind in the bounded snapshot",
+  "entries.harnessInput": "entry counts by kind in the bounded snapshot",
   "entries.unknown": "entry counts by kind in the bounded snapshot",
   "toolCalls.total": "top-level tool calls only; a call is not a completed command",
   "toolResults.total": "top-level tool results only",

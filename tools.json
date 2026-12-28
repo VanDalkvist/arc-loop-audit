@@ -75,7 +75,7 @@
               "reader": {
                 "type": "string",
                 "enum": [
-                  "arc-loop-audit/pi-reader@0.1.0",
+                  "arc-loop-audit/pi-reader@0.2.0",
                   "synthetic",
                   "unknown"
                 ]
@@ -178,6 +178,7 @@
                   "pi.system",
                   "pi.compaction",
                   "pi.reset",
+                  "pi.harness.input",
                   "unknown"
                 ]
               },

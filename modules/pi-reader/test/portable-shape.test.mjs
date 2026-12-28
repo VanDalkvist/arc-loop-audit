@@ -29,11 +29,11 @@ test("durable-readonly emits the strict metadata allowlist, preserves absence vs
     assert.deepEqual(after, before, "snapshot bytes and sidecars must remain unchanged");
 
     assertSnapshotShape(snapshot);
-    assert.equal(snapshot.status, "partial");
-    assert.deepEqual(snapshot.issues, [{ code: "UNKNOWN_ENTRY_KIND" }]);
+    assert.equal(snapshot.status, "ok");
+    assert.deepEqual(snapshot.issues, []);
     assert.equal(snapshot.source.inputFormatVersion, "pi-roam-1.12.0");
     assert.equal(snapshot.source.storeSchemaVersion, 4);
-    assert.equal(snapshot.source.completeness, "partial");
+    assert.equal(snapshot.source.completeness, "complete");
     assert.deepEqual(snapshot.source.bounds, LIMITS);
 
     assert.equal(snapshot.threads.length, 2);
@@ -41,7 +41,7 @@ test("durable-readonly emits the strict metadata allowlist, preserves absence vs
     assert.equal(main.id, fixture.mainId);
     assert.equal(main.role, "main");
     assert.equal(main.parentId, null);
-    assert.equal(main.completeness, "partial");
+    assert.equal(main.completeness, "complete");
     assert.equal(fork.id, fixture.forkId);
     assert.equal(fork.role, "unknown");
     assert.equal(fork.parentId, fixture.mainId);
@@ -84,10 +84,10 @@ test("durable-readonly emits the strict metadata allowlist, preserves absence vs
     assert.equal(Object.hasOwn(user, "stopReason"), false);
     assert.deepEqual(Object.keys(user).sort(), ["durationMs", "id", "kind", "timestamp"]);
 
-    // pi.harness.input is outside the v1 kind allowlist: mapped to unknown, thread marked partial.
+    // pi.harness.input is a standard Pi Roam 1.12.0 entry kind: recognized with common metadata only.
     for (const id of [fixture.entryIds.inputPlugin, fixture.entryIds.inputSubagent]) {
       const entry = byId.get(id);
-      assert.equal(entry.kind, "unknown");
+      assert.equal(entry.kind, "pi.harness.input");
       assert.deepEqual(Object.keys(entry).sort(), ["durationMs", "id", "kind", "timestamp"]);
     }
 

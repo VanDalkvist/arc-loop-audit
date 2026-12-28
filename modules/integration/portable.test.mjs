@@ -21,7 +21,7 @@ test("portable route without frozen does not attribute the 46-row Arc Loop map t
   assert.equal(map.schema, "arc-loop-audit.map");
   assert.deepEqual(map.columns.map((column) => column.id), ["session:new"]);
   assert.ok(!map.columns.some((column) => ["39", "40", "41", "43", "47", "44", "49", "48", "audit"].includes(column.id)));
-  assert.equal(map.rows.length, 75);
+  assert.equal(map.rows.length, 77);
   assert.ok(map.rows.every((row) => row.id.startsWith("fact:")));
   assert.ok(!map.rows.some((row) => row.id === "agent.orients" || /Аудит/.test(row.title ?? "")));
   assert.equal(map.frozenSha256, sha256Hex(canonicalJson({ columns: [], rows: [], cells: [], negatives: [] })));

@@ -17,7 +17,10 @@ handoffs, tool arguments/results, paths, secrets and SQL rows never leave the re
 - Version gate before reading: SQLite header/quick_check, UTF-8 encoding,
   `chord_store_schema.version = 4`, Durable table definitions
   (conversations/entries/entry_heads/record_ids v1, tasks/submissions v2), physical
-  columns, and every row's `record$v = 1` / `$v = 1`.
+  columns, and official Chord 1.12.0 row versions: each row's `$v` equals its table
+  definition version (v1 tables -> `$v`=1; tasks/submissions v2 -> `$v`=2; empty
+  tables allowed), while every `record$v` equals the record JSON column version 1.
+  Mixed, old, wrong or unknown values are rejected.
   A valid SQLite file that fails the version gate returns a valid portable snapshot with
   `status: "unsupported"`, `threads: []` and safe issue codes (never zeros or success).
   A non-SQLite, missing, unreadable or corrupt file throws `PiReaderError` with a safe
@@ -28,7 +31,12 @@ handoffs, tool arguments/results, paths, secrets and SQL rows never leave the re
   fallback using Node's built-in `node:sqlite`. `auto` tries the durable path, then
   falls back to the gated SQL path (also when Pi SDK packages are not installed).
 - Fork history is filtered to the requested conversation ID only; parent prefixes are
-  never counted or emitted.
+  never counted or emitted. Standard `pi.harness.input` entries are recognized with
+  common metadata only (no input text/author fields); unknown fields are ignored safely;
+  truly unknown entry kinds mark only their thread `partial` with
+  `UNKNOWN_ENTRY_KIND`, never zeroing other threads or entries. Task `abortRequested`
+  and `background` preserve manual boolean values, stay `null` when absent/unfilled,
+  and flag truncation for present non-boolean values.
 - Truncation at a limit sets `thread.completeness = "partial"`, contributes an issue code
   and sets `source.completeness = "partial"`; it never silently succeeds. An allowlisted
   thread absent from the snapshot is reported as `completeness: "unknown"` with an issue

@@ -206,7 +206,7 @@ export function unsupportedStatusSnapshot() {
     issues: [{ code: "UNSUPPORTED_STORE_SCHEMA" }],
     source: {
       kind: "pi-roam-worker-snapshot",
-      reader: "arc-loop-audit/pi-reader@0.1.0",
+      reader: "arc-loop-audit/pi-reader@0.2.0",
       inputFormatVersion: "unknown",
       storeSchemaVersion: "unknown",
       redaction: "metadata-only-allowlist",

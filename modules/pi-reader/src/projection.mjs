@@ -39,6 +39,13 @@ function booleanOrNull(value) {
   return typeof value === "boolean" ? value : null;
 }
 
+/** Task flags: absent/null stays null without loss; a present non-boolean is truncated. */
+function optionalBooleanResult(value) {
+  if (value === null || value === undefined) return { value: null, truncated: false };
+  if (typeof value === "boolean") return { value, truncated: false };
+  return { value: null, truncated: true };
+}
+
 function corrupt() {
   throw new PiReaderError(ERROR_CODES.SNAPSHOT_CORRUPT);
 }
@@ -377,15 +384,24 @@ export function projectTask(record) {
   }
   const startedAt = nonNegativeNumberResult(record.startedAt);
   const endedAt = nonNegativeNumberResult(record.endedAt);
-  if (startedAt.truncated || endedAt.truncated) truncated = true;
+  const abortRequested = optionalBooleanResult(record.abortRequested);
+  const background = optionalBooleanResult(record.background);
+  if (
+    startedAt.truncated ||
+    endedAt.truncated ||
+    abortRequested.truncated ||
+    background.truncated
+  ) {
+    truncated = true;
+  }
   return {
     task: {
       id: id.value,
       status,
       startedAt: startedAt.value,
       endedAt: endedAt.value,
-      abortRequested: booleanOrNull(record.abortRequested),
-      background: booleanOrNull(record.background),
+      abortRequested: abortRequested.value,
+      background: background.value,
     },
     truncated,
   };

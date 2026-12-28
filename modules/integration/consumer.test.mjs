@@ -134,7 +134,7 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
   const addedRow = added[0];
   assert.equal(addedRow.id, "audit-projection");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.1.0");
+  assert.equal(addedRow.version, "0.2.0");
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);
@@ -158,7 +158,7 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
   assert.equal(reply.tool.revision, addedRow.revision);
   assert.equal(reply.result.tool, "audit-projection");
   assert.equal(reply.result.projection.status, "observed");
-  assert.equal(reply.result.projection.cells.length, 75);
+  assert.equal(reply.result.projection.cells.length, 77);
   assert.match(reply.result.projectionSha256, /^[a-f0-9]{64}$/);
   const replyAgain = cliJson("tools", "call", "audit-projection", "--payload", payload, "--json");
   assert.deepEqual(reply, replyAgain);

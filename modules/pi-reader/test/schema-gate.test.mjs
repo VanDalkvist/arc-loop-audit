@@ -111,7 +111,7 @@ test("unsupported Chord schema versions and Durable table versions are explicit"
     await copyFile(fixture.dbPath, columnVersion);
     {
       const db = new DatabaseSync(columnVersion);
-      db.prepare('UPDATE "pi.harness.durable:tasks" SET "$v" = 2 WHERE id = (SELECT min(id) FROM "pi.harness.durable:tasks")').run();
+      db.prepare('UPDATE "pi.harness.durable:tasks" SET "$v" = 1 WHERE id = (SELECT min(id) FROM "pi.harness.durable:tasks")').run();
       db.close();
     }
     assert.deepEqual((await readUnsupported(columnVersion)).issues, [{ code: "UNSUPPORTED_RECORD_VERSION" }]);

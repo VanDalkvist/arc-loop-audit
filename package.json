@@ -1,6 +1,6 @@
 {
   "name": "@arc-loop/audit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Optional read-only portable metadata projection and Arc Loop project sensor for offline session evidence. No live collection, database access or automatic local discovery.",
   "type": "module",
