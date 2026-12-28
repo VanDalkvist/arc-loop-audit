@@ -100,8 +100,8 @@ const FORBIDDEN_RAW_KEYS = new Set([
   "arguments",
   "args",
   "details",
-  "errorMessage",
-  "errorText",
+  "errormessage",
+  "errortext",
   "diagnostics",
   "prompt",
   "prompts",
@@ -114,33 +114,201 @@ const FORBIDDEN_RAW_KEYS = new Set([
   "command",
   "commands",
   "cwd",
-  "workingDirectory",
+  "workingdirectory",
   "working_directory",
   "raw",
   "transcript",
   "transcripts",
   "messages",
+  "message",
   "subject",
-  "errorDetail",
-  "reasonText",
-  "inputText",
-  "outputText",
-  "toolArguments",
-  "toolOutput",
+  "errordetail",
+  "reasontext",
+  "inputtext",
+  "outputtext",
+  "toolarguments",
+  "tooloutput",
+  "note",
+  "notes",
+  "payload",
+  "reasoning_content",
+  "citations",
+  "citation",
+  "parameters",
+  "parameter",
+  "approval",
+  "title",
+  "titles",
+  "tags",
+  "tag",
+  "principal",
+  "system_instructions",
+  "systeminstructions",
+  "tools",
+  "tool",
+  "environments",
+  "environment",
+  "extension",
+  "sqlite",
+  "database",
+  "env",
+  "secret",
+  "secrets",
+  "apikey",
+  "api_key",
+  "password",
+  "passwd",
+  "credential",
+  "credentials",
 ]);
 
-const LOCAL_PATH_PATTERNS = [
-  /\/Users\//u,
-  /\/home\//u,
-  /\/private\//u,
-  /\/tmp\//u,
-  /(?:^|\s)\/var\//u,
-  /^file:/iu,
-  /^[A-Za-z]:[\\/]/u,
-  /\\\\[^\\\s]+\\/u,
-  /^~(?:[\\/]|$)/u,
-  /[\u0000-\u001f\u007f]/u,
+const SAFE_SLASH_TOKEN_RE = /^[A-Za-z0-9._:@+\-\[\]]+(?:\/[A-Za-z0-9._:@+\-\[\]]+)*$/u;
+const WINDOWS_DRIVE_PREFIX_RE = /^[A-Za-z]:/u;
+const URI_SCHEME_SLASH_RE = /^[A-Za-z][A-Za-z0-9+.-]*:\//u;
+const DANGEROUS_SCHEME_RE = /^(?:file|https?|ftps?|sftp|ssh|scp|data|javascript|vbscript|mailto|tel|urn|ldap|smb|nfs|ws|wss|s3|gs|gcs|blob|about|chrome|chrome-extension|moz-extension|view-source|git|svn|docker|vscode|temp):/iu;
+const UNSAFE_CHARS = /[\u0000-\u001F\u007F-\u009F\u2028\u2029]/u;
+const PATH_ROOT_SEGMENTS = new Set([
+  "users", "home", "private", "tmp", "var", "opt", "root", "etc", "mnt", "media",
+  "volumes", "usr", "bin", "srv", "library", "system", "applications",
+]);
+const CREDENTIAL_PATTERNS = [
+  /\b(?:sk|pk|rk)[-_](?:live|test|prod|proj|ant)(?:[-_]\S*)?/iu,
+  /\b(?:sk|pk|rk)[-_][A-Za-z0-9_-]{12,}/iu,
+  /\bgh[pousr]_[A-Za-z0-9]{8,}/iu,
+  /\bgithub_pat_[A-Za-z0-9_]{8,}/iu,
+  /\bxox[baprs]-[A-Za-z0-9-]{8,}/iu,
+  /\b(?:AKIA|ASIA)[0-9A-Z]{12,}/u,
+  new RegExp("-".repeat(5) + "BEGIN [A-Z ]*PRIVATE KEY"),
+  /\bBEGIN [A-Z ]*PRIVATE KEY\b/u,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{6,}/iu,
+  /\b(?:password|passwd|secret|client[_-]?secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key)\b\s*[:=]\s*\S{2,}/iu,
+  /\b(?:password|passwd|secret|apikey|api_key|token)\s*=/iu,
+  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\./u,
+  /CANARY/iu,
 ];
+const MAX_PERCENT_DECODE_PASSES = 64;
+const PERCENT_ESCAPE_RE = /%[0-9A-Fa-f]{2}/u;
+
+function decodePercentCandidates(value) {
+  const candidates = [value];
+  let current = value;
+  for (let pass = 0; pass < MAX_PERCENT_DECODE_PASSES; pass += 1) {
+    const next = current.replace(/%([0-9A-Fa-f]{2})/gu, (_, hex) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    );
+    if (next === current) break;
+    current = next;
+    candidates.push(current);
+  }
+  if (PERCENT_ESCAPE_RE.test(current)) return null;
+  return candidates;
+}
+
+function hasUnpairedSurrogate(text) {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function safeSemanticString(value, { allowContinuation = false } = {}) {
+  if (typeof value !== "string" || value.length === 0) return false;
+  const maxLength = allowContinuation ? 60000 : 256;
+  if (value.length > maxLength) return false;
+  const candidates = decodePercentCandidates(value);
+  if (candidates === null) return false;
+  for (const text of candidates) {
+    if (text.length === 0 || text.length > maxLength) return false;
+    if (UNSAFE_CHARS.test(text) || hasUnpairedSurrogate(text)) return false;
+    if (text.includes("\\")) return false;
+    if (
+      WINDOWS_DRIVE_PREFIX_RE.test(text) ||
+      URI_SCHEME_SLASH_RE.test(text) ||
+      DANGEROUS_SCHEME_RE.test(text)
+    ) {
+      return false;
+    }
+    if (text.includes("/")) {
+      const safeToken = SAFE_SLASH_TOKEN_RE.test(text);
+      const segments = text.split("/");
+      const unsafeSegment =
+        text.startsWith("/") ||
+        text.endsWith("/") ||
+        text.includes("//") ||
+        segments.some(
+          (segment) =>
+            segment.length === 0 ||
+            segment === "." ||
+            segment === ".." ||
+            segment.startsWith("~") ||
+            PATH_ROOT_SEGMENTS.has(segment.toLowerCase()),
+        );
+      if (!safeToken || unsafeSegment || /\s/u.test(text)) return false;
+    }
+    if (
+      text === ".." ||
+      /(?:^|[\\/])\.\.(?:[\\/]|$)/u.test(text) ||
+      /(?:^|[\s"'([=:,])~[\\/]/u.test(text) ||
+      /file:\/\//iu.test(text)
+    ) {
+      return false;
+    }
+    for (const pattern of CREDENTIAL_PATTERNS) {
+      if (pattern.test(text)) return false;
+    }
+  }
+  return true;
+}
+
+function scanUnsafeValue(value, { auditMode = false, inUsage = false, keyName = "" } = {}) {
+  if (value === null || typeof value === "boolean") return { ok: true };
+  if (typeof value === "number") {
+    return Number.isFinite(value)
+      ? { ok: true }
+      : { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (typeof value === "string") {
+    return safeSemanticString(value, { allowContinuation: keyName === "continuation" })
+      ? { ok: true }
+      : { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const result = scanUnsafeValue(item, { auditMode, inUsage });
+      if (!result.ok) return result;
+    }
+    return { ok: true };
+  }
+  if (!isPlain(value)) return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+  for (const [key, entry] of Object.entries(value)) {
+    if (!safeSemanticString(key)) return { ok: false, code: "PRIVACY_UNSAFE_VALUE" };
+    const lower = key.toLowerCase();
+    const isUsageKey = lower === "usage" || lower === "modelusages" || lower === "toolusages";
+    if (auditMode) {
+      const allowedUsageField = inUsage && (lower === "output" || lower === "reasoning");
+      if (FORBIDDEN_RAW_KEYS.has(lower) && !allowedUsageField) {
+        return { ok: false, code: "PRIVACY_FORBIDDEN_FIELD" };
+      }
+      if ((lower === "output" || lower === "reasoning") && !inUsage) {
+        return { ok: false, code: "PRIVACY_FORBIDDEN_FIELD" };
+      }
+    }
+    const result = scanUnsafeValue(entry, {
+      auditMode,
+      inUsage: isUsageKey ? true : inUsage,
+      keyName: key,
+    });
+    if (!result.ok) return result;
+  }
+  return { ok: true };
+}
 
 export class SemanticInputError extends Error {
   constructor(code = "INVALID_SEMANTIC_INPUT", findings = [{ code }]) {
@@ -163,37 +331,6 @@ const compact = (value) => {
   return out;
 };
 
-function hasUnsafeString(value) {
-  if (typeof value !== "string") return false;
-  return LOCAL_PATH_PATTERNS.some((pattern) => pattern.test(value));
-}
-
-function scanAuditRaw(value, inUsage = false) {
-  if (value === null) return true;
-  if (typeof value === "string") return !hasUnsafeString(value);
-  if (typeof value === "number") return Number.isFinite(value);
-  if (typeof value === "boolean") return true;
-  if (Array.isArray(value)) return value.every((item) => scanAuditRaw(item, inUsage));
-  if (!isPlain(value)) return false;
-  for (const [key, entry] of Object.entries(value)) {
-    if (FORBIDDEN_RAW_KEYS.has(key)) return false;
-    if (key === "output" || key === "reasoning") {
-      if (!inUsage) return false;
-      if (!(entry === null || (typeof entry === "number" && Number.isFinite(entry)))) {
-        return false;
-      }
-      continue;
-    }
-    if (key === "usage" || key === "modelUsages" || key === "toolUsages") {
-      if (!(entry === null || isPlain(entry) || Array.isArray(entry))) return false;
-      if (entry !== null && !scanAuditRaw(entry, true)) return false;
-      continue;
-    }
-    if (!scanAuditRaw(entry, inUsage)) return false;
-  }
-  return true;
-}
-
 function decodeStrict(schema, value, options) {
   try {
     return { ok: true, value: Schema.decodeUnknownSync(schema, options)(value) };
@@ -214,20 +351,38 @@ function pathSafeFailure(code, path) {
   return { ok: false, findings: [{ code, path }] };
 }
 
+/**
+ * Validates an explicit scoped safe semantic input.
+ *
+ * Provenance limit for Input A (`input.audit`): it is caller-supplied
+ * producer-decoded audit metadata (normally the `audit` object returned by the
+ * trusted public `decodeAtifAuditDocument(atif)`), not raw ATIF and not a
+ * re-validated ATIF document. This leaf validates its strict allowlisted shape,
+ * bounds and privacy, but it does not authenticate the producer origin, prove
+ * ATIF conformance, or re-run producer decoding. Callers must validate raw ATIF
+ * with the public producer decoder separately. Input B (`input.pairs`) is an
+ * optional owner/main-supplied normalized matched-pair envelope.
+ */
 export function decodeSemanticInput(input) {
   if (!isPlain(input)) return pathSafeFailure("INVALID_SEMANTIC_INPUT", "input");
+
+  for (const [section, auditMode] of [
+    ["source", false],
+    ["audit", true],
+    ["nativeRecords", false],
+    ["pairs", false],
+  ]) {
+    if (Object.hasOwn(input, section)) {
+      const scanned = scanUnsafeValue(input[section], { auditMode });
+      if (!scanned.ok) return pathSafeFailure(scanned.code, section);
+    }
+  }
+
   const envelope = decodeStrict(SemanticInputEnvelopeSchema, input, { onExcessProperty: "error" });
   if (!envelope.ok) return pathSafeFailure("INVALID_SEMANTIC_INPUT", "input");
   const { source, audit, nativeRecords, pairs } = envelope.value;
 
-  if (!scanAuditRaw(audit)) return pathSafeFailure("RAW_FIELD_REJECTED", "audit");
-  if (pairs !== undefined) {
-    // Input B is already strictly typed; scan for local-path-like strings too.
-    const pairsRaw = JSON.stringify(pairs);
-    if (hasUnsafeString(pairsRaw)) return pathSafeFailure("RAW_FIELD_REJECTED", "pairs");
-  }
-
-  const auditView = decodeSafe(AuditViewSchema, audit, { onExcessProperty: "ignore" });
+  const auditView = decodeStrict(AuditViewSchema, audit, { onExcessProperty: "error" });
   if (!auditView.ok) return pathSafeFailure("INVALID_AUDIT_METADATA", "audit");
 
   const scopeIds = new Set(source.scope.threads.map((thread) => thread.id));
@@ -235,8 +390,12 @@ export function decodeSemanticInput(input) {
     if (!scopeIds.has(thread.id)) return pathSafeFailure("OUT_OF_SCOPE_THREAD", "audit");
   }
   if (pairs !== undefined) {
+    const seenPairKeys = new Set();
     for (const item of pairs.items) {
       if (!scopeIds.has(item.threadId)) return pathSafeFailure("OUT_OF_SCOPE_THREAD", "pairs");
+      const key = `${item.threadId}\u0000${item.callEntryId}\u0000${item.resultEntryId}`;
+      if (seenPairKeys.has(key)) return pathSafeFailure("PAIR_DUPLICATE", "pairs");
+      seenPairKeys.add(key);
     }
     const maxEvents = source.scope.bounds?.maxEvents;
     if (maxEvents !== undefined && pairs.items.length > maxEvents) {
@@ -396,10 +555,9 @@ const isErrorPlaceholder = (auditCall, auditResult) => {
       (usage.output ?? 0) === 0 &&
       (usage.cacheRead ?? 0) === 0 &&
       (usage.cacheWrite ?? 0) === 0;
-    if (zeroUsage && (auditCall.stopReason === "error" || auditCall.error === true)) return true;
+    if (auditCall.stopReason === "error" || auditCall.error === true || zeroUsage) return true;
   }
-  return auditResult?.isError === true && auditResult?.kind === "pi.tool-result" &&
-    auditResult?.toolName === null;
+  return auditResult?.isError === true;
 };
 
 export function buildSemanticFacts(input) {
@@ -723,6 +881,9 @@ export function buildSemanticFacts(input) {
 
     // Proven result fact: normalized Input B result or explicit unknown.
     const placeholder = isErrorPlaceholder(pair.auditCall, pair.auditResult);
+    const flaggedError = placeholder || pair.isError === true || pair.auditResult?.isError === true;
+    const claimedSuccess =
+      pair.resultClass === "ok" || pair.resultClass === "verified" || pair.resultClass === "pass";
     if (!pair.fromInputB || pair.resultClass === undefined) {
       addFact({
         kind: "result",
@@ -751,6 +912,19 @@ export function buildSemanticFacts(input) {
         address: pairAddress(source, pair, "result"),
         method: RECOGNIZER.result,
         limits: ["unknown-insufficient-evidence", ...(placeholder ? ["error-zero-placeholder"] : [])],
+      });
+      addIssue("RESULT_UNKNOWN", pairAddress(source, pair, "result"));
+    } else if (claimedSuccess && flaggedError) {
+      addFact({
+        kind: "result",
+        subject: baseSubject,
+        state: "unknown",
+        value: null,
+        basis: "exact",
+        coverage: null,
+        address: pairAddress(source, pair, "result"),
+        method: RECOGNIZER.result,
+        limits: ["error-zero-placeholder", "native-flag-not-result", "contradictory-result-unknown"],
       });
       addIssue("RESULT_UNKNOWN", pairAddress(source, pair, "result"));
     } else {
@@ -1158,16 +1332,23 @@ export function buildSemanticFacts(input) {
 
   const output = decodeSafe(SemanticFactsDocumentSchema, document, { onExcessProperty: "error" });
   if (!output.ok) throw new SemanticInputError("INVALID_SEMANTIC_OUTPUT");
-  if (hasUnsafeString(JSON.stringify(output.value))) {
+  const outputScan = scanUnsafeValue(output.value, { auditMode: false });
+  if (!outputScan.ok) {
     // Defensive: output is built only from allowlists/safe IDs, so this must
     // never happen; fail closed without echoing the value.
-    throw new SemanticInputError("RAW_FIELD_REJECTED");
+    throw new SemanticInputError(outputScan.code);
   }
   return output.value;
 }
 
 export function validateSemanticFacts(document) {
-  if (!isPlain(document)) return { ok: false, findings: [{ code: "INVALID_SEMANTIC_FACTS", path: "document" }] };
+  if (!isPlain(document)) {
+    return { ok: false, findings: [{ code: "INVALID_SEMANTIC_FACTS", path: "document" }] };
+  }
+  const documentScan = scanUnsafeValue(document, { auditMode: false });
+  if (!documentScan.ok) {
+    return { ok: false, findings: [{ code: documentScan.code, path: "document" }] };
+  }
   const decoded = decodeStrict(SemanticFactsDocumentSchema, document, { onExcessProperty: "error" });
   if (!decoded.ok) return { ok: false, findings: [{ code: "INVALID_SEMANTIC_FACTS", path: "document" }] };
   return { ok: true };

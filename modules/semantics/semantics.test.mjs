@@ -328,22 +328,102 @@ test("policy/validation rejects raw/forged/extra/path/canary inputs without echo
   assert.equal(addressesText(doc).includes(PATH), false);
   assert.equal(JSON.stringify(doc).includes("CANARY"), false);
   // Unrecognized tool name from Input A is normalized to allowlist, not echoed.
+  const MYSTERY_TOOL = "MYSTERY_XYZ";
   const rawTool = semanticInput({
     pairsPresent: false,
     auditThreads: [{
       id: "thread-1", role: "worker",
       entries: [
-        { id: "1", kind: "pi.assistant", toolCalls: [{ id: "c1", name: CANARY }] },
-        { id: "2", kind: "pi.tool-result", toolCallId: "c1", toolName: CANARY, isError: false },
+        { id: "1", kind: "pi.assistant", toolCalls: [{ id: "c1", name: MYSTERY_TOOL }] },
+        { id: "2", kind: "pi.tool-result", toolCallId: "c1", toolName: MYSTERY_TOOL, isError: false },
       ],
     }],
   });
   const rawDoc = buildSemanticFacts(rawTool);
-  assert.equal(JSON.stringify(rawDoc).includes(CANARY), false);
+  assert.equal(JSON.stringify(rawDoc).includes(MYSTERY_TOOL), false);
   assert.ok(factsOf(rawDoc, (f) => f.kind === "invocation")[0].subject.toolClass === "other");
-  // Forged output validation.
+  // Forged output validation (including unsafe strings not start-anchored).
   assert.equal(validateSemanticFacts({ ...doc, extra: true }).ok, false);
   assert.equal(validateSemanticFacts({ ...doc, facts: [{ ...doc.facts[0], causality: "caused" }] }).ok, false);
+  assert.equal(validateSemanticFacts({ ...doc, source: { ...doc.source, datasetId: "sk-live-ABCDEFGHIJKLMNOP123456" } }).ok, false);
+  const forgedValue = structuredClone(doc);
+  forgedValue.facts[0].value = "sk-live-ABCDEFGHIJKLMNOP123456";
+  const forgedValueResult = validateSemanticFacts(forgedValue);
+  assert.equal(forgedValueResult.ok, false);
+  assert.equal(JSON.stringify(forgedValueResult.findings).includes("sk-live"), false);
+});
+
+test("strict recursive privacy scanner rejects guard probes everywhere without echo", () => {
+  const valid = semanticInput({ items: [pairItem()] });
+  const probes = [
+    ["\.dataset-credential", { ...valid, source: { ...valid.source, datasetId: "sk-live-ABCDEFGHIJKLMNOP123456" } }, "sk-live-ABCDEFGHIJKLMNOP123456"],
+    [".dataset-canary", { ...valid, source: { ...valid.source, datasetId: "CANARY_DATASET" } }, "CANARY_DATASET"],
+    [".dataset-file", { ...valid, source: { ...valid.source, datasetId: "file:secret" } }, "file:secret"],
+    [".thread-canary", { ...valid, source: { ...valid.source, scope: { threads: [{ id: "CANARY_THREAD", role: "worker" }] } } }, "CANARY_THREAD"],
+    [".call-canary", { ...valid, pairs: { ...valid.pairs, items: [{ ...valid.pairs.items[0], callEntryId: "CANARY_CALL" }] } }, "CANARY_CALL"],
+    [".audit-extra-content", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", Content: "CANARY_CONTENT" }] }] } }, "CANARY_CONTENT"],
+    [".audit-extra-note", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", note: "hello" }] }] } }, "hello"],
+    [".audit-extra-payload", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", PAYLOAD: "%2FUsers%2Fexample%2Fsecret" }] }] } }, "%2FUsers"],
+    [".audit-lone-surrogate", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "\ud800" }] }] } }, "\ud800"],
+    [".audit-line-sep", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "a\u2028b" }] }] } }, "\u2028"],
+    [".audit-percent-path", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "%2FUsers%2Fexample%2Fsecret" }] }] } }, "%2FUsers"],
+    [".audit-drive", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "C:\\secret" }] }] } }, "C:\\secret"],
+    [".audit-uri", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "https://example.test/x" }] }] } }, "https://"],
+    [".audit-traversal", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "../secret" }] }] } }, "../secret"],
+    [".audit-bearer", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "Bearer abcdefgh123456" }] }] } }, "Bearer"],
+    [".audit-jwt", { ...valid, audit: { threads: [{ id: "thread-1", entries: [{ id: "1", kind: "pi.user", authorKind: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.x" }] }] } }, "eyJ"],
+    [".pairs-extra-raw", { ...valid, pairs: { ...valid.pairs, items: [{ ...valid.pairs.items[0], Content: "CANARY_PAIR" }] } }, "CANARY_PAIR"],
+    [".native-extra-raw", { ...valid, nativeRecords: [{ kind: "result", arcId: "arc-000001", loopId: "loop-000001", turnId: "turn-000001", runId: "run-000001", payload: "CANARY_NATIVE" }] }, "CANARY_NATIVE"],
+  ];
+  for (const [label, input, forbidden] of probes) {
+    assert.equal(validateSemanticInput(input).ok, false, label);
+    const result = validateSemanticInput(input);
+    assert.equal(JSON.stringify(result.findings).includes(forbidden), false, label);
+    assert.throws(() => buildSemanticFacts(input), (error) => {
+      assert.ok(error instanceof SemanticInputError, label);
+      assert.equal(error.message.includes(forbidden), false, label);
+      assert.equal(JSON.stringify(error.findings).includes(forbidden), false, label);
+      return true;
+    }, label);
+  }
+  // Percent-encoded and nested unsafe strings in valid fields also fail closed.
+  for (const unsafe of ["%252FUsers%252Fexample%252Fsecret", "..%2F..%2Fsecret", "file%3A%2F%2Fsecret", "%2525252FUsers%2525252Fsecret"]) {
+    const input = semanticInput({ items: [pairItem()] });
+    input.source.datasetId = unsafe;
+    assert.equal(validateSemanticInput(input).ok, false, unsafe);
+    assert.equal(JSON.stringify(validateSemanticInput(input).findings).includes("Users"), false, unsafe);
+  }
+});
+
+test("error placeholder never becomes observed success when Input B claims ok/verified/pass", () => {
+  for (const resultClass of ["ok", "verified", "pass"]) {
+    const input = controlErrorPlaceholderInput();
+    input.pairs.items[0].resultClass = resultClass;
+    const doc = buildSemanticFacts(input);
+    const result = factsOf(doc, (f) => f.kind === "result")[0];
+    assert.equal(result.state, "unknown");
+    assert.equal(result.value, null);
+    assert.ok(result.limits.includes("error-zero-placeholder"));
+    assert.ok(result.limits.includes("contradictory-result-unknown"));
+    assert.equal(factsOf(doc, (f) => f.kind === "result" && f.state === "observed" && ["ok", "verified", "pass"].includes(f.value)).length, 0);
+  }
+});
+
+test("duplicate pair identity keys are rejected independent of input order", () => {
+  const first = pairItem({ callEntryId: "call-dup", resultEntryId: "result-dup", resultClass: "ok" });
+  const second = { ...first, resultClass: "not-verified" };
+  for (const items of [[first, second], [second, first]]) {
+    const input = semanticInput({ items });
+    const result = validateSemanticInput(input);
+    assert.equal(result.ok, false);
+    assert.equal(result.findings[0].code, "PAIR_DUPLICATE");
+    assert.equal(JSON.stringify(result.findings).includes("call-dup"), false);
+    assert.throws(() => buildSemanticFacts(input), (error) => {
+      assert.ok(error instanceof SemanticInputError);
+      assert.equal(error.code, "PAIR_DUPLICATE");
+      return true;
+    });
+  }
 });
 
 test("scoped input boundaries: out-of-scope threads, bounds and missing audit threads", () => {
