@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000001",
+  "arcSha256": "b4fa2f9bdcd8a1edc3013a427b019591f666ca55a333c339759e18f74ffa2f83",
+  "loopId": "loop-000001",
+  "question": "Can the next audit column be delivered as a portable deterministic projection and a bounded read-only Arc Loop sensor without duplicating history, reading private data, or depending on Pi in the core route?",
+  "schemaVersion": 2
+}

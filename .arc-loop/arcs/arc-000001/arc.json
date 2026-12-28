@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000001",
+  "criteria": [
+    {
+      "criterion": "A pure deterministic projection accepts only a documented portable anonymised JSON snapshot and produces canonical JSON with identical SHA-256 on repeated runs; every cell carries an address (source kind/id/field) and an explicit basis (exact, derived, heuristic, judgment); missing, unsupported and unknown values stay explicit and are never emitted as zero or success; unknown schema versions are reported as unsupported.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "The offline Pi reader is an explicit edge entrypoint that accepts an explicit snapshot path, explicit allowlisted conversation/thread IDs and explicit bounds, reads only a synthetic or owner-authorised Pi Roam 1.12.0 worker snapshot through the documented read-only composition (or a schema-version-gated metadata path), emits only allowlisted metadata with no paths, prompts, thinking, summaries, tool arguments/results, secrets or raw rows, and marks absent fields unknown; Pi/Durable dependencies remain only in modules/pi-reader and are absent from root/core dependencies.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "The report module builds the frozen comparison map (columns 39-48 and audit) byte-stable by hash and a data-driven new column from supplied project artifacts and portable sessions without requiring Pi; adding a new session only supplies data, rows and cells carry exact addresses/basis/coverage, unknown/not-applicable/unsupported are distinct, and legacy negatives are preserved.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The public Arc Loop project tool is a read-only computational sensor with a strictly bounded input schema that accepts only supplied portable audit data (no path, URL, command, SQL or arbitrary fields), computes through the public tool SDK without filesystem, database or network access, and returns bounded deterministic evidence; malformed, oversized or extra input fails without claiming zero or success.",
+      "id": "ISC-4"
+    },
+    {
+      "criterion": "In a clean disposable consumer with a reviewed packed Arc Loop host, the packed audit package is installed, added as a selected sensor, discovered by prepare/tools list, invoked through both CLI tools call and stdio MCP tools/call on synthetic portable input, disabled without breaking existing history or recorded facts, and the built-in arc-loop history still reads successfully before and after; package allowlist, version, dry-run pack and privacy canaries pass with no raw SQLite, personal paths, secrets or unpublished transcripts in Git, tests or tarball; Arc Loop core and its records are not modified and there is no reverse dependency.",
+      "id": "ISC-5"
+    },
+    {
+      "criterion": "An independent reviewer (audit-guard-max) receives the published target commit/address, candidate package and tests, verifies boundaries and criteria against the promise, and every actual finding is recorded, fixed and rechecked; the final assessment distinguishes verified facts from unmeasured semantic or ROI claims and does not claim research-wide proof or savings without comparison.",
+      "id": "ISC-6"
+    }
+  ],
+  "idealState": "An owner or next engineer can obtain a reproducible, privacy-safe metadata projection and comparison column from an explicitly supplied offline Pi Roam worker snapshot or portable anonymised export, and invoke its deterministic check as a read-only Arc Loop project sensor, with explicit addresses, evidence basis and unknown/unsupported states instead of zero or success, while Arc Loop's own core, artifact history and built-in history remain independent.",
+  "schemaVersion": 4
+}

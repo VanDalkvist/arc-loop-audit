@@ -1,0 +1,39 @@
+{
+  "alternative": "Keep only the existing research script, frozen map and research links; if clean-consumer integration, determinism, privacy or bounded input cannot be demonstrated, do not ship a product tool and do not add path/database access to fill the gap.",
+  "arcId": "arc-000001",
+  "checks": [
+    {
+      "criterion": "A pure deterministic projection accepts only a documented portable anonymised JSON snapshot and produces canonical JSON with identical SHA-256 on repeated runs; every cell carries an address (source kind/id/field) and an explicit basis (exact, derived, heuristic, judgment); missing, unsupported and unknown values stay explicit and are never emitted as zero or success; unknown schema versions are reported as unsupported.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "The offline Pi reader is an explicit edge entrypoint that accepts an explicit snapshot path, explicit allowlisted conversation/thread IDs and explicit bounds, reads only a synthetic or owner-authorised Pi Roam 1.12.0 worker snapshot through the documented read-only composition (or a schema-version-gated metadata path), emits only allowlisted metadata with no paths, prompts, thinking, summaries, tool arguments/results, secrets or raw rows, and marks absent fields unknown; Pi/Durable dependencies remain only in modules/pi-reader and are absent from root/core dependencies.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "The report module builds the frozen comparison map (columns 39-48 and audit) byte-stable by hash and a data-driven new column from supplied project artifacts and portable sessions without requiring Pi; adding a new session only supplies data, rows and cells carry exact addresses/basis/coverage, unknown/not-applicable/unsupported are distinct, and legacy negatives are preserved.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "The public Arc Loop project tool is a read-only computational sensor with a strictly bounded input schema that accepts only supplied portable audit data (no path, URL, command, SQL or arbitrary fields), computes through the public tool SDK without filesystem, database or network access, and returns bounded deterministic evidence; malformed, oversized or extra input fails without claiming zero or success.",
+      "id": "check-0004"
+    },
+    {
+      "criterion": "In a clean disposable consumer with a reviewed packed Arc Loop host, the packed audit package is installed, added as a selected sensor, discovered by prepare/tools list, invoked through both CLI tools call and stdio MCP tools/call on synthetic portable input, disabled without breaking existing history or recorded facts, and the built-in arc-loop history still reads successfully before and after; package allowlist, version, dry-run pack and privacy canaries pass with no raw SQLite, personal paths, secrets or unpublished transcripts in Git, tests or tarball; Arc Loop core and its records are not modified and there is no reverse dependency.",
+      "id": "check-0005"
+    },
+    {
+      "criterion": "An independent reviewer (audit-guard-max) receives the published target commit/address, candidate package and tests, verifies boundaries and criteria against the promise, and every actual finding is recorded, fixed and rechecked; the final assessment distinguishes verified facts from unmeasured semantic or ROI claims and does not claim research-wide proof or savings without comparison.",
+      "id": "check-0006"
+    }
+  ],
+  "falsifier": "Any criterion fails if repeated runs differ or canonical hashes differ; unknown, unsupported or missing data becomes zero or success; raw prompts, thinking, summaries, tool arguments/results, paths, SQLite rows, secrets or personal data appear in Git, tests, package or outputs; Pi/Durable dependencies leak into root/core or the core route needs Pi; the sensor accepts arbitrary paths, URLs, commands, SQL or extra fields or performs filesystem/database/network access; malformed or oversized input yields a green/zero result; the pack cannot be installed/discovered/called in a clean consumer through CLI or MCP; disabling the tool or uninstalling breaks built-in history or existing records; frozen map columns change or adding a column requires editing them; the independent reviewer finds an unaddressed boundary failure or the assessment claims research-wide proof or savings without comparison.",
+  "goal": "Deliver a reproducible, privacy-safe portable audit projection and a bounded read-only Arc Loop project sensor, plus the frozen/dynamic comparison map, with clean-consumer evidence and independent review.",
+  "hypothesis": "A small pure projection over a documented portable anonymised JSON snapshot, an explicit offline reader edge under modules/pi-reader, a report composer under modules/report and a strict-schema read-only Arc Loop sensor can satisfy the reproducibility, privacy, portability and consumer-integration boundaries using the public Arc Loop tool API without changing Arc Loop core, duplicating its history, or depending on Pi in the core route.",
+  "intervention": "Publish this arc and plan as a separate commit before product edits. Agree the minimal portable/report/reader/plugin contract with the owners of modules/pi-reader and modules/report. Implement the pure projection, explicit offline Pi reader edge, report/map composition, strict read-only project sensor and root package/composition; add synthetic tests and fixtures; pack the package; install it in a clean disposable consumer with a reviewed Arc Loop archive; exercise tools add/list/call (CLI and stdio MCP), disable, recorded facts and built-in history; run allowlist/version/privacy-canary checks; publish the exact target address for audit-guard-max review, record real findings, fix and recheck; record observations and assessment without claiming unmeasured research-wide proof or savings.",
+  "loopId": "loop-000001",
+  "loopSha256": "be69237d2380f810c92cd075cf5f43d4e12d8c782d587e0c9c02b326e3b20bda",
+  "observation": "The repository starts at 18dcd80 with only AGENTS.md, README.md and .gitignore; no product code or tests exist yet. The 2026-12-28 synthesis map in arc-loop/docs/research records the need for a metadata-only deterministic projection, a data-driven comparison column, explicit unknown vs zero and offline Pi edge reading; the installed arc-loop CLI at arc-loop/.agent-tools/node_modules/.bin/arc-loop is 0.32.0 while arc-loop source/dist at main is 0.40.1; the public tool SDK and integrations/arch-boundary show the manifest, strict input schema, read-only sensor pattern and clean-consumer tests; no global ISA change is requested.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
