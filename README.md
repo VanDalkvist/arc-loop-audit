@@ -1,8 +1,8 @@
 # Arc Loop Audit
 
-**0.3.3 · patch release on main (not published to npm, not installed on a live project).**
+**0.4.0 · minor release on main (not published to npm, not installed on a live project).**
 
-Release history/tags are immutable: use **v0.3.3** for this patch. Historical tags `v0.3.0` (rejected candidate `5fc65e6`) and `v0.3.1` (premature/unaccepted candidate `d4aad9b`) are never used or moved; `v0.3.2` remains immutable. `v0.1.0` and `v0.2.0` are unchanged and never moved.
+Release history/tags are immutable: use **v0.4.0** for this release. Historical tags `v0.3.0` (rejected candidate `5fc65e6`) and `v0.3.1` (premature/unaccepted candidate `d4aad9b`) are never used or moved; `v0.3.2` and `v0.3.3` remain immutable. `v0.1.0` and `v0.2.0` are unchanged and never moved.
 
 Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
@@ -20,11 +20,11 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 | Module / file | Responsibility | Public contract |
 |---|---|---|
 | `modules/project-tool/index.mjs` | Strict read-only Arc Loop adapter sensor over inline metadata-only ATIF | `auditAtif`, `TOOL_INPUT_SCHEMA`, `TOOL_ID = "audit-atif"`, `AtifSensorError` |
-| `modules/report/` | Pure comparison map and deterministic Markdown over producer ATIF facts/phases/tasks/ledger; no Pi/DB/analytics | `buildComparisonMap`, `renderMarkdown`, `renderReport`, `defaultFrozenInput`, `emptyFrozenInput`, `FROZEN_SOURCE`, `SCHEMA`, `ReportInputError`, `STATE`, `BASIS`, `canonicalJson`, `sha256Hex` |
+| `modules/report/` | Compact comparison axes + separate exact details/drill-down + source-addressed overlays over producer ATIF facts/phases/tasks/ledger; no Pi/DB/analytics | `buildComparisonMap`, `renderMarkdown`, `renderDetailsMarkdown`, `renderReport`, `defaultFrozenInput`, `emptyFrozenInput`, `FROZEN_SOURCE`, `defaultHistoricalOverlay`, `HISTORICAL_OVERLAY_SOURCE`, `SCHEMA`, `OVERLAY_SCHEMA`, `ReportInputError`, `STATE`, `BASIS`, `canonicalJson`, `sha256Hex` |
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` 0.3.3 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
+Root package `@arc-loop/audit` 0.4.0 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
@@ -43,16 +43,16 @@ Package files are an explicit runtime allowlist: `tools.json`, `modules/project-
 - **Output:** deterministic envelope `{ schema: "arc-loop-audit.atif-sensor-result", schemaVersion: 1, tool: "audit-atif", atifSchemaVersion: "ATIF-v2.0", extensionNamespace, documentSha256, status, audit }`, where `audit` is the producer-decoded ready facts/metrics/phases/tasks/ledger. The adapter does not recompute session analytics. Invalid ATIF throws `AtifSensorError("INVALID_ATIF_DOCUMENT")` with safe finding codes; privacy policy violations throw `METADATA_ONLY_POLICY_VIOLATION`; invalid input envelope throws `INVALID_ATIF_INPUT`. A valid producer document with `audit.status = "unsupported"` stays explicitly `unsupported`, never zero or success.
 - **Trusted provider:** the Arc Loop host is not a sandbox. Guarantees come from the strict schema, single producer decoder (pure no-fs in producer 0.2.3), self-contained entry with no local runtime imports, code review and negative tests. The host revision covers package.json, tools.json and entry bytes; the external `pi-durable-audit` dependency is pinned by the consumer's package manager/lock (`>=0.2.3 <1`; acceptance uses exact producer tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`), not by the host revision. Raw snapshots/databases stay outside the project root.
 
-## Comparison map (`report`)
+## Compact comparison map (`report`)
 
-`buildComparisonMap(input)` accepts `schema: "arc-loop-audit.report-input"`, `schemaVersion: 2`, optional `frozen`, optional `artifacts`, and `sessions: [{ rowId, label?, role?, atif }]` where ATIF input is validated/decoded only through `pi-durable-audit/schema`. The retired snapshot/projection input is removed completely.
+`buildComparisonMap(input, options?)` accepts `schema: "arc-loop-audit.report-input"`, `schemaVersion: 2`, optional `frozen`, optional `artifacts`, optional `overlays`, and `sessions: [{ rowId, label?, role?, atif }]` where ATIF input is validated/decoded only through `pi-durable-audit/schema`. Output map schema is `arc-loop-audit.map` `schemaVersion: 2`.
 
-By default the frozen base is empty — a third-party project is not attributed Arc Loop's published 46-row map. Passing `frozen: defaultFrozenInput()` explicitly opts into the published example snapshot (columns `39,40,41,43,47,44,49,48,audit`, 46 rows, 414 cells, 11 legacy negatives; pinned `frozenSha256` unchanged). In a dynamic session column:
-
-- producer `audit.metrics` become fact rows (`fact:*`, `fact:thread:<id>:*`, `fact:thread:<id>:<phaseId>:*`); producer phases, tasks and ledger become phase/task/ledger rows — each with state, basis, value, coverage, address, method and boundary;
-- frozen mechanism rows without supplied evidence remain `unknown` with `value: null` (or `unsupported` when the producer audit status is unsupported), never zero or success;
-- artifacts remain a separate section and an explicit `column`+`row` binding fills only that dynamic cell, never overwriting frozen cells;
-- `unknown / not-applicable / unsupported / unavailable / not-observed` remain distinct, including in `renderMarkdown(map)`. No semantic inference, causal/ROI claim or payment inference is added; cost stays the producer's stored provenance.
+- **View/default:** default `view: "compact"`; explicit `options.view="full"` opts into the previous full matrix for regression/comparison. `renderMarkdown(map)` renders according to `map.view`; `renderDetailsMarkdown(map, options?)` provides the separate deterministic details/drill-down with filters; `renderReport(input, options?)` remains the convenience entrypoint.
+- **Compact axes:** metric axis (`metric + unit + scope + role`), phase axis (`role + producer method`), task type (`status + background + abortRequested`, null distinct from false), ledger axis (`role`), and frozen mechanism rows only with explicit frozen. Sparse cells exist only for primary facts: single fact keeps exact state/basis/value/coverage/address/method; multiple primary facts become a count-only group cell (`factCount`, state/basis counts, `detailIds`) with no composite state/value/score; zero facts are absent and rendered as missing/not-recorded, distinct from explicit unknown primary facts. Descriptive coverage counts are shown; no unknown becomes zero.
+- **Details sidecar:** `map.details.facts` retains every primary non-synthesized fact (producer metrics/phases/tasks/ledger, frozen cells, artifact-bound cells) with deterministic `detailId`, original row id and exact producer address; negatives/artifacts/sessions are preserved. Every primary non-null fact and negative result is reachable by `detailId`/address and via `renderDetailsMarkdown` (filters `column`, `axis`, `kind`, `state`, `detailId`).
+- **Historical frozen opt-in:** default frozen is still empty; `frozen: defaultFrozenInput()` explicitly opts into the published 46-row/9-column/414-cell/11-negative example with unchanged `frozenSha256`. Original frozen cells/negatives and historical assessment are never rewritten.
+- **Overlays:** `overlays` is an explicit opt-in strict `arc-loop-audit.overlay` v1 list of source-addressed corrections (target `column-coverage`, `negative`, or `frozen-cell`); overlay never mutates frozen cells/negatives/`frozenSha256`, is reported separately with `overlaySha256`, and original bytes remain intact. `defaultHistoricalOverlay()` contains only verified public corrections from `VanDalkvist/arc-loop@9e0c954` (A/B 48 is the same task with differing tool availability; independent reader 6/6 vs native first candidate 2/6), with source refs/hashes and limits.
+- **Invariants:** no unknown-to-zero conversion, no composite score, no silent dropping of primary facts/negatives, no raw/private/DB data and no semantic/causal/ROI/payment inference; cost stays producer provenance. `unknown / not-applicable / unsupported / unavailable / not-observed` remain distinct in compact, full and details renderings.
 
 Full consumer contract and removal ledger: [`docs/contract.md`](docs/contract.md).
 
@@ -62,12 +62,12 @@ Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800
 
 ```sh
 OUT=$(mktemp -d)
-npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.3.3.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.4.0.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
 npm install --ignore-scripts /path/to/pi-durable-audit-0.2.3.tgz   # producer peer (schema/decoder, pure no-fs)
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.3.3.tgz"
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.4.0.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
@@ -79,7 +79,7 @@ MCP uses `arc-loop --mcp`: `tools/call` name `tools_call_audit-atif`, arguments 
 
 ## Controls and tests
 
-Baseline synthetic controls are frozen in [`docs/research/2026-12-28/control-examples/`](docs/research/2026-12-28/control-examples/): legacy portable baseline, report controls, realistic synthetic Pi Durable controls and the official ATIF v2.0 positive/negative examples plus producer fixtures (updated with provenance `pi-durable-audit` 0.2.3 `0dc7ac7`, tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`; narrow positive `36590fdc…c5e4a` and negative `ed423859…a1004` bytes unchanged, 44 total + 125 thread/phase MetricFacts; new `producer-narrow-system-section.atif.jsonl` `3a74a50a…1b9f` has a synthetic `pi.system` entry with `sectionCount: 2`, no `sectionKeys`, and no path/canary strings; `reasoning-null.atif.jsonl` `0690507c…9ae0` is a schema-valid `usage.reasoning:null` control with unknown reasoning metric). Official `atif` CLI 2.0.0 `validate --strict` gives 0 findings on positive/system-section/reasoning-null controls and rejects negatives (non-inclusive tokens, non-contiguous step ids, missing action name). The strict adapter and report add metadata-only policy tests: schema-bound `usage.reasoning:null` compatibility with unknown/null preserved and wrong-field reasoning/forbidden keys rejected, U+2028/U+2029 parity, raw content/arguments/output/summary/model.payload canaries, credential/path strings injected into producer extension metric values/entry ids/tool names/raw fields, old `sectionKeys`/path injection rejection, unexpected extension namespaces, unsafe redactions, unallowed record types, path/SQL/extra payload fields and oversized input all fail without echo; decoder exceptions and lone-surrogate canonicalization are safe errors. Both surfaces follow the common rule that sensor-admitted metadata-only controls pass the map (tested across the shared control set).
+Baseline synthetic controls are frozen in [`docs/research/2026-12-28/control-examples/`](docs/research/2026-12-28/control-examples/): legacy portable baseline, report controls, realistic synthetic Pi Durable controls and the official ATIF v2.0 positive/negative examples plus producer fixtures (updated with provenance `pi-durable-audit` 0.2.3 `0dc7ac7`, tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`; narrow positive `36590fdc…c5e4a` and negative `ed423859…a1004` bytes unchanged, 44 total + 125 thread/phase MetricFacts; new `producer-narrow-system-section.atif.jsonl` `3a74a50a…1b9f` has a synthetic `pi.system` entry with `sectionCount: 2`, no `sectionKeys`, and no path/canary strings; `reasoning-null.atif.jsonl` `0690507c…9ae0` is a schema-valid `usage.reasoning:null` control with unknown reasoning metric). Official `atif` CLI 2.0.0 `validate --strict` gives 0 findings on positive/system-section/reasoning-null controls and rejects negatives (non-inclusive tokens, non-contiguous step ids, missing action name). The strict adapter and report add metadata-only policy tests: schema-bound `usage.reasoning:null` compatibility with unknown/null preserved and wrong-field reasoning/forbidden keys rejected, U+2028/U+2029 parity, raw content/arguments/output/summary/model.payload canaries, credential/path strings injected into producer extension metric values/entry ids/tool names/raw fields, old `sectionKeys`/path injection rejection, unexpected extension namespaces, unsafe redactions, unallowed record types, path/SQL/extra payload fields and oversized input all fail without echo; decoder exceptions and lone-surrogate canonicalization are safe errors. Both surfaces follow the common rule that sensor-admitted metadata-only controls pass the map (tested across the shared control set). Compact map tests cover sparse axis/group cells without composite scores, unknown≠zero/missing distinction, exact detail reachability for primary facts/negatives, full-view opt-in, frozen immutability, opt-in source-addressed overlays and deterministic render/details output; external audit P1 controls (`VanDalkvist/arc-loop@9e0c954` `issues.md`, `coverage.json`, reader/first-candidate checks) supply the verified overlay facts.
 
 Only the main-approved aggregate real observation is recorded with controls: both producer read modes gave identical canonical JSON, 154+84 entries, `status: partial`, 132 tool pairs; this is not full coverage, not transferable to tasks without phase boundaries, and no real database was opened by this repository.
 
@@ -96,6 +96,7 @@ PI_DURABLE_AUDIT_TGZ=/path/to/pi-durable-audit-0.2.3.tgz npm test
 ## Limits and non-claims
 
 - No live collection, automatic discovery, network, LLM, semantic/causal/ROI/payment inference; no automatic recovery of meaning or transfer of a result to another task without phase boundaries.
+- Compact map summary is a comparison view, not a composite score or coverage claim; details/drill-down and exact source addresses remain the evidence surface, and historical frozen corrections are explicit opt-in source-addressed overlays rather than silent rewrites of the original map/assessment.
 - Producer 0.2.3 removes arbitrary `sectionKeys` strings from system entry metadata and replaces them with numeric `sectionCount`; real section keys can be absolute instruction-file paths, so the strict path/credential filter is intentionally not weakened and these arbitrary strings do not enter the transfer. `toolsAdded`/`toolsRemoved` remain subject to the same strict string filter.
 - ATIF JSON Schema is record-level; official document invariants and audit extension are enforced by the producer decoder. ATIF permits content fields; metadata-only is a producer allowlist plus this adapter's strict rejection policy, not schema enforcement.
 - ATIF has no native phases/tasks/ledger/coverage/basis/address/method: those live only in the producer extension namespace. Pi catalog estimates are not payment; ledger is separate from entries; error placeholders are not measured zero.

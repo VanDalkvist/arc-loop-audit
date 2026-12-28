@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url";
 import {
   buildComparisonMap,
   defaultFrozenInput,
+  defaultHistoricalOverlay,
   renderMarkdown,
+  renderDetailsMarkdown,
   canonicalJson,
   sha256Hex,
   SCHEMA,
@@ -27,76 +29,106 @@ const input = (extra = {}) => ({
   sessions: [{ rowId: "s1", label: "new", role: "reviewer", atif: positive }],
   ...extra,
 });
+const singleInput = (rowId, atif, extra = {}) => ({
+  schema: SCHEMA.reportInput,
+  schemaVersion: 2,
+  sessions: [{ rowId, label: rowId, role: "reviewer", atif }],
+  ...extra,
+});
+const factBySourceRow = (map, sourceRowId, column = "session:new") =>
+  map.details.facts.find((fact) => fact.sourceRowId === sourceRowId && fact.column === column);
 
-test("ATIF report path without frozen does not attribute the 46-row Arc Loop map to another project", () => {
+test("compact ATIF report default has no historical attribution and keeps exact primary facts", () => {
   const map = buildComparisonMap(input());
   assert.equal(map.schema, "arc-loop-audit.map");
+  assert.equal(map.schemaVersion, 2);
+  assert.equal(map.view, "compact");
   assert.deepEqual(map.columns.map((column) => column.id), ["session:new"]);
   assert.ok(!map.columns.some((column) => ["39", "40", "41", "43", "47", "44", "49", "48", "audit"].includes(column.id)));
-  assert.equal(map.rows.length, 172);
-  assert.ok(map.rows.every((row) => !row.id.startsWith("agent.")));
-  assert.ok(!map.rows.some((row) => /Аудит/.test(row.title ?? "")));
+  assert.equal(map.rows.length, 133);
+  assert.equal(map.cells.length, 133);
+  assert.equal(map.details.facts.length, 172);
+  assert.equal(map.cells.some((cell) => cell.synthesized), false);
+  assert.ok(map.rows.every((row) => row.id.startsWith("axis:")));
+  assert.ok(!map.rows.some((row) => row.id.startsWith("agent.")));
+  assert.ok(!map.rows.some((row) => /Аудит/.test(row.title ?? row.label ?? "")));
   assert.equal(map.frozenSha256, sha256Hex(canonicalJson({ columns: [], rows: [], cells: [], negatives: [] })));
   const markdown = renderMarkdown(map);
   assert.ok(!markdown.includes("agent.orients"));
   assert.ok(!markdown.includes("| 39 |"));
   assert.ok(markdown.includes("session:new"));
+  assert.ok(markdown.includes("Coverage summary"));
+  const details = renderDetailsMarkdown(map);
+  assert.ok(details.includes("d:session:new:fact:entries.total"));
+  assert.ok(details.includes("entries.total"));
 });
 
-test("session column consumes producer metrics and phase facts without recomputation", () => {
+test("compact map consumes producer metrics and phases without recomputation", () => {
   const map = buildComparisonMap(input());
-  const cells = new Map(map.cells.map((cell) => [cell.row, cell]));
-  const entry = cells.get("fact:entries.total");
-  assert.equal(entry.column, "session:new");
-  assert.equal(entry.value, 4);
+  const entry = factBySourceRow(map, "fact:entries.total");
   assert.equal(entry.state, "observed");
   assert.equal(entry.basis, "exact");
+  assert.equal(entry.value, 4);
   assert.deepEqual(entry.coverage, { observed: 4, total: 4 });
   assert.equal(entry.address.sourceKind, "audit-document");
   assert.ok(entry.address.field);
   assert.match(entry.boundary, /entry counts/i);
+  assert.equal(factBySourceRow(map, "fact:tokens.totalTokens").value, 24);
+  assert.equal(factBySourceRow(map, "fact:toolPairs.matched").value, 0);
+  assert.equal(factBySourceRow(map, "fact:cost.total").value, 0.012);
+  const payment = factBySourceRow(map, "fact:cost.payment");
+  assert.equal(payment.state, "unknown");
+  assert.equal(payment.value, null);
+  assert.notEqual(payment.value, 0);
 
-  assert.equal(cells.get("fact:tokens.totalTokens").value, 24);
-  assert.equal(cells.get("fact:tokens.totalTokens").state, "observed");
-  assert.equal(cells.get("fact:toolPairs.matched").value, 0);
-  assert.equal(cells.get("fact:cost.total").value, 0.012);
-  assert.equal(cells.get("fact:cost.payment").state, "unknown");
-  assert.equal(cells.get("fact:cost.payment").value, null);
-
-  const phase1 = cells.get("phase:1:phase-1");
+  const phase1 = map.details.facts.find((fact) => fact.sourceRowId === "phase:1:phase-1" && fact.column === "session:new");
+  const phase2 = map.details.facts.find((fact) => fact.sourceRowId === "phase:1:phase-2" && fact.column === "session:new");
   assert.equal(phase1.state, "observed");
   assert.equal(phase1.value.id, "phase-1");
   assert.equal(phase1.value.endStatus, "final-stop");
   assert.equal(phase1.value.durationMs, 200);
   assert.equal(phase1.value.method, "input-to-first-final-stop-v1");
-  assert.equal(phase1.basis, "derived");
-  assert.equal(cells.get("phase:1:phase-2").value.durationMs, 150);
+  assert.equal(phase2.value.durationMs, 150);
 
-  const ledger = cells.get("ledger:1");
+  const phaseCell = map.cells.find((cell) => cell.column === "session:new" && cell.row.startsWith("axis:phase:"));
+  assert.equal(phaseCell.kind, "group");
+  assert.equal(phaseCell.factCount, 2);
+  assert.equal(phaseCell.states.observed, 2);
+  assert.equal(Object.hasOwn(phaseCell, "value"), false);
+  assert.equal(Object.hasOwn(phaseCell, "state"), false);
+  assert.equal(phaseCell.detailIds.length, 2);
+
+  const ledger = factBySourceRow(map, "ledger:1");
   assert.equal(ledger.state, "not-observed");
   assert.equal(ledger.value, null);
 });
 
-test("published Arc Loop map is explicit opt-in; unevidenced capability rows stay unknown while metric facts are filled", () => {
+test("published Arc Loop map is explicit opt-in; compact and full views preserve frozen and artifacts", () => {
   const frozen = defaultFrozenInput();
-  const map = buildComparisonMap(input({ frozen }));
+  const compact = buildComparisonMap(input({ frozen }));
   assert.deepEqual(
-    map.columns.map((column) => column.id),
+    compact.columns.map((column) => column.id),
     ["39", "40", "41", "43", "47", "44", "49", "48", "audit", "session:new"],
   );
-  assert.equal(map.frozenSha256, sha256Hex(canonicalJson(frozen)));
-  const frozenCells = map.cells.filter((cell) => cell.column !== "session:new");
+  assert.equal(compact.frozenSha256, sha256Hex(canonicalJson(frozen)));
+  assert.equal(compact.rows.length, 179);
+  assert.equal(compact.cells.length, 547);
+  const frozenCells = compact.cells.filter((cell) => cell.column !== "session:new");
   assert.equal(frozenCells.length, 414);
+  assert.equal(compact.cells.some((cell) => cell.column === "session:new" && cell.synthesized), false);
+  assert.equal(compact.cells.filter((cell) => cell.column === "session:new" && cell.row.startsWith("axis:")).length > 0, true);
+  assert.equal(compact.details.facts.length, 586);
 
-  const byColumnRow = new Map(map.cells.filter((cell) => cell.column === "session:new").map((cell) => [cell.row, cell]));
-  const mechanics = byColumnRow.get("agent.orients");
-  assert.equal(mechanics.state, "unknown");
-  assert.equal(mechanics.value, null);
-  assert.equal(mechanics.synthesized, true);
-  const unknownFrozenRows = [...byColumnRow.values()].filter((cell) => !cell.row.startsWith("fact:") && !cell.row.startsWith("phase:") && !cell.row.startsWith("task:") && !cell.row.startsWith("ledger:") && cell.state === "unknown");
-  assert.equal(unknownFrozenRows.length, 46);
-  assert.equal(byColumnRow.get("fact:tokens.totalTokens").value, 24);
-  assert.equal(byColumnRow.get("phase:1:phase-1").value.durationMs, 200);
+  const full = buildComparisonMap(input({ frozen }), { view: "full" });
+  assert.equal(full.view, "full");
+  assert.equal(full.schemaVersion, 2);
+  assert.equal(full.rows.length, 218);
+  assert.equal(full.cells.length, 632);
+  assert.equal(full.cells.filter((cell) => cell.column !== "session:new").length, 414);
+  assert.deepEqual(full.cells.filter((cell) => cell.column !== "session:new"), frozenCells);
+  assert.equal(full.cells.filter((cell) => cell.column === "session:new" && cell.synthesized).length, 46);
+  assert.equal(full.rows.some((row) => row.id === "agent.orients"), true);
+  assert.match(renderMarkdown(full), /agent\.orients/);
 
   const artifact = {
     id: "artifact-1",
@@ -112,31 +144,26 @@ test("published Arc Loop map is explicit opt-in; unevidenced capability rows sta
     method: "synthetic-test-artifact",
   };
   const withArtifact = buildComparisonMap(input({ frozen, artifacts: [artifact] }));
-  assert.equal(withArtifact.frozenSha256, map.frozenSha256);
-  assert.deepEqual(
-    withArtifact.cells.filter((cell) => cell.column !== "session:new"),
-    frozenCells,
-  );
+  assert.equal(withArtifact.frozenSha256, compact.frozenSha256);
+  assert.deepEqual(withArtifact.cells.filter((cell) => cell.column !== "session:new"), frozenCells);
   const filled = withArtifact.cells.find((cell) => cell.column === "session:new" && cell.row === "agent.orients");
-  assert.equal(filled.state, "observed");
-  assert.equal(filled.value, "Explicit synthetic artifact evidence.");
-  assert.equal(filled.source, "artifact");
+  assert.equal(filled?.state, "observed");
+  assert.equal(filled?.value, "Explicit synthetic artifact evidence.");
+  assert.equal(filled?.source, "artifact");
 });
 
-test("producer 0.2.3 system section fixture maps without arbitrary section strings", () => {
-  const map = buildComparisonMap({
-    schema: SCHEMA.reportInput,
-    schemaVersion: 2,
-    sessions: [{ rowId: "sys", label: "sys", role: "reviewer", atif: systemPositive }],
-  });
+test("producer 0.2.3 system section fixture maps compactly without arbitrary section strings", () => {
+  const map = buildComparisonMap({ ...singleInput("sys", systemPositive) });
   assert.equal(map.schema, "arc-loop-audit.map");
-  assert.equal(map.rows.length, 172);
+  assert.equal(map.view, "compact");
+  assert.equal(map.rows.length, 133);
+  assert.equal(map.cells.length, 133);
+  assert.equal(map.details.facts.length, 172);
+  assert.equal(factBySourceRow(map, "fact:entries.total", "session:sys").value, 5);
   const serialized = JSON.stringify(map);
   assert.equal(serialized.includes("sectionKeys"), false);
   assert.equal(serialized.includes("PI_AUDIT_CANARY_SECTION"), false);
   assert.equal(serialized.includes("/Users/example/"), false);
-  const cells = new Map(map.cells.map((cell) => [cell.row, cell]));
-  assert.equal(cells.get("fact:entries.total").value, 5);
 });
 
 test("valid schema-bound usage.reasoning null passes both sensor and map and stays unknown/null, not zero", () => {
@@ -144,32 +171,30 @@ test("valid schema-bound usage.reasoning null passes both sensor and map and sta
   assert.equal(sensor.status, "ok");
   assert.equal(sensor.audit.threads[0].entries.find((entry) => entry.id === "e2").usage.reasoning, null);
 
-  const map = buildComparisonMap({
-    schema: SCHEMA.reportInput,
-    schemaVersion: 2,
-    sessions: [{ rowId: "rn", label: "rn", role: "reviewer", atif: reasoningNull }],
-  });
+  const map = buildComparisonMap(singleInput("rn", reasoningNull));
   assert.equal(map.rows.length, 16);
-  const cell = map.cells.find((item) => item.column === "session:rn" && item.row === "fact:tokens.reasoning");
+  assert.equal(map.cells.length, 16);
+  const fact = map.details.facts.find((item) => item.sourceRowId === "fact:tokens.reasoning");
+  assert.equal(fact.state, "unknown");
+  assert.equal(fact.value, null);
+  assert.notEqual(fact.value, 0);
+  assert.match(fact.boundary, /subset of output/);
+  const cell = map.cells.find((item) => item.column === "session:rn" && item.row.startsWith("axis:metric:total:tokens.reasoning"));
   assert.equal(cell.state, "unknown");
   assert.equal(cell.value, null);
   assert.notEqual(cell.value, 0);
-  assert.match(cell.boundary, /subset of output/);
-  const markdown = renderMarkdown(map);
-  const line = markdown.split("\n").find((row) => row.includes("| fact:tokens.reasoning |"));
-  assert.ok(line.includes("| unknown |"));
-  assert.equal(line.includes("| 0 |"), false);
+  const filtered = renderDetailsMarkdown(map, { detailId: "d:session:rn:fact:tokens.reasoning" });
+  assert.match(filtered, /unknown/i);
+  assert.match(filtered, /null/);
+  assert.equal(filtered.includes("| 0 |"), false);
 });
 
-test("sensor-admitted metadata-only controls pass map; wrong-field reasoning rejected by both", () => {
+test("sensor-admitted metadata-only controls pass compact map; wrong-field reasoning rejected by both", () => {
   for (const atif of [positiveSimple, positive, systemPositive, reasoningNull]) {
     assert.equal(auditAtif({ atif }).status, "ok");
-    const map = buildComparisonMap({
-      schema: SCHEMA.reportInput,
-      schemaVersion: 2,
-      sessions: [{ rowId: "p", label: "p", role: "reviewer", atif }],
-    });
+    const map = buildComparisonMap({ ...singleInput("p", atif) });
     assert.equal(map.schema, "arc-loop-audit.map");
+    assert.equal(map.view, "compact");
   }
   const ns = "https://github.com/VanDalkvist/pi-durable-audit/schema/audit/v1";
   const mutated = positive.trimEnd().split("\n").map((line) => JSON.parse(line));
@@ -180,11 +205,7 @@ test("sensor-admitted metadata-only controls pass map; wrong-field reasoning rej
   assert.ok(sensorError);
   let reportError;
   try {
-    buildComparisonMap({
-      schema: SCHEMA.reportInput,
-      schemaVersion: 2,
-      sessions: [{ rowId: "bad", label: "bad", role: "reviewer", atif: wrong }],
-    });
+    buildComparisonMap(singleInput("bad", wrong));
   } catch (error) { reportError = error; }
   assert.ok(reportError);
   assert.equal(JSON.stringify(sensorError).includes("reasoning"), false);
@@ -209,15 +230,26 @@ test("negative ATIF input is rejected with sanitized findings and no echo", () =
   assert.ok(codes.includes("schema-violation"));
 });
 
-test("rendering is deterministic and never prints unknown as zero", () => {
+test("rendering and details drill-down are deterministic; overlay is opt-in and frozen remains immutable", () => {
   const portable = buildComparisonMap(input());
-  const first = renderMarkdown(portable);
-  const second = renderMarkdown(buildComparisonMap(input()));
-  assert.equal(first, second);
-  assert.match(first, /Unknown|unknown/);
-  const withFrozen = buildComparisonMap(input({ frozen: defaultFrozenInput() }));
-  const markdown = renderMarkdown(withFrozen);
-  assert.match(markdown, /agent\.orients/);
-  assert.match(markdown, /unknown/);
-  assert.ok(markdown.includes("cost.payment"));
+  assert.equal(renderMarkdown(portable), renderMarkdown(buildComparisonMap(input())));
+  assert.equal(renderDetailsMarkdown(portable), renderDetailsMarkdown(buildComparisonMap(input())));
+  assert.match(renderMarkdown(portable), /unknown|Unknown|·/);
+  assert.match(renderDetailsMarkdown(portable), /Details Drill-Down/i);
+
+  const frozenBefore = JSON.stringify(defaultFrozenInput());
+  const frozen = defaultFrozenInput();
+  const base = buildComparisonMap(input({ frozen }));
+  const withOverlay = buildComparisonMap(input({ frozen, overlays: [defaultHistoricalOverlay()] }));
+  assert.equal(withOverlay.frozenSha256, base.frozenSha256);
+  assert.deepEqual(withOverlay.cells.filter((cell) => cell.column !== "session:new"), base.cells.filter((cell) => cell.column !== "session:new"));
+  assert.equal(base.overlays.length, 0);
+  assert.equal(withOverlay.overlays.length, 1);
+  assert.equal(withOverlay.overlays[0].entries.length, 3);
+  assert.notEqual(withOverlay.overlaySha256, base.overlaySha256);
+  assert.match(renderDetailsMarkdown(withOverlay), /Overlays|Overlay/);
+  assert.equal(JSON.stringify(defaultFrozenInput()), frozenBefore);
+  assert.equal(withOverlay.details.negatives.length, 11);
+  assert.equal(withOverlay.details.artifacts.length, 0);
+  assert.equal(withOverlay.details.sessions.length, 1);
 });
