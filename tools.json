@@ -74,20 +74,26 @@
               },
               "reader": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 96
+                "enum": [
+                  "arc-loop-audit/pi-reader@0.1.0",
+                  "synthetic",
+                  "unknown"
+                ]
               },
               "inputFormatVersion": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 64
+                "enum": [
+                  "pi-roam-1.12.0",
+                  "unknown"
+                ]
               },
               "storeSchemaVersion": {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "minimum": 0,
-                    "maximum": 1000000
+                    "enum": [
+                      4
+                    ]
                   },
                   {
                     "type": "string",
@@ -491,8 +497,19 @@
               },
               "status": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 64
+                "enum": [
+                  "pending",
+                  "running",
+                  "waiting",
+                  "sleeping",
+                  "completing",
+                  "terminal",
+                  "completed",
+                  "failed",
+                  "aborted",
+                  "cancelled",
+                  "unknown"
+                ]
               },
               "startedAt": {
                 "anyOf": [
@@ -800,7 +817,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 128,
-                "pattern": "^[A-Za-z0-9._:-]+$"
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
               },
               "role": {
                 "type": "string",

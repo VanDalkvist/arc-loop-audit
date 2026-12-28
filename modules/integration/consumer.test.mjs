@@ -171,11 +171,20 @@ test("clean consumer: add/discover/CLI/MCP/disable/history/tamper boundaries", {
 
   // Negative inputs: extra fields, paths, SQL-like or oversized payloads must fail, never claim success.
   const canary = "CANARY_REJECTED_VALUE_5c7d";
+  const badSource = completeSnapshot();
+  badSource.source.reader = canary;
+  const badTaskStatus = completeSnapshot();
+  badTaskStatus.threads[0].tasks[0].status = "/tmp/CANARY_TASK_STATUS";
+  const duplicateThreads = completeSnapshot();
+  duplicateThreads.threads.push({ ...duplicateThreads.threads[0] });
   for (const bad of [
     { ...snapshot, snapshotPath: "/tmp/private/store.sqlite" },
     { ...snapshot, extra: canary },
     { ...snapshot, sql: "SELECT * FROM entries" },
     { ...snapshot, threads: Array.from({ length: 17 }, (_, index) => ({ ...snapshot.threads[0], id: "thread-x" + index })) },
+    badSource,
+    badTaskStatus,
+    duplicateThreads,
   ]) {
     const rejected = cliResult("tools", "call", "audit-projection", "--payload", JSON.stringify(bad), "--json");
     assert.notEqual(rejected.status, 0, JSON.stringify(bad).slice(0, 120));

@@ -20,6 +20,7 @@
     "modules/report/frozen.mjs",
     "modules/report/render.mjs",
     "modules/report/metrics.mjs",
+    "modules/pi-reader/package.json",
     "modules/pi-reader/index.mjs",
     "modules/pi-reader/offline.mjs",
     "modules/pi-reader/src/chord-delta.mjs",

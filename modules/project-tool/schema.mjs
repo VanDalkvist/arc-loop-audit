@@ -1,4 +1,4 @@
-import { LIMITS } from "../projection/index.mjs";
+import { INPUT_FORMAT_VERSIONS, LIMITS, READER_IDS, TASK_STATUSES } from "../projection/index.mjs";
 
 const nullable = (node) => ({ anyOf: [node, { type: "null" }] });
 const string = (maxLength) => ({ type: "string", minLength: 1, maxLength });
@@ -94,7 +94,7 @@ const task = {
   required: ["id", "status", "startedAt", "endedAt", "abortRequested", "background"],
   properties: {
     id: string(64),
-    status: string(64),
+    status: { type: "string", enum: TASK_STATUSES },
     startedAt: nullableNonNegative(),
     endedAt: nullableNonNegative(),
     abortRequested: nullableBoolean(),
@@ -120,7 +120,7 @@ const thread = {
   additionalProperties: false,
   required: ["id", "role", "parentId", "completeness", "entries", "tasks", "ledger"],
   properties: {
-    id: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9._:-]+$" },
+    id: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
     role: { type: "string", enum: ["main", "reviewer", "worker", "unknown"] },
     parentId: nullableString(128),
     completeness: { type: "string", enum: ["complete", "partial", "unknown"] },
@@ -165,11 +165,11 @@ export const TOOL_INPUT_SCHEMA = {
           type: "string",
           enum: ["pi-roam-worker-snapshot", "portable-export", "synthetic-fixture"],
         },
-        reader: string(96),
-        inputFormatVersion: string(64),
+        reader: { type: "string", enum: READER_IDS },
+        inputFormatVersion: { type: "string", enum: INPUT_FORMAT_VERSIONS },
         storeSchemaVersion: {
           anyOf: [
-            { type: "integer", minimum: 0, maximum: 1000000 },
+            { type: "integer", enum: [4] },
             { type: "string", enum: ["unknown"] },
           ],
         },

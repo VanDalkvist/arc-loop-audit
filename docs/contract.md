@@ -35,7 +35,7 @@ Emitted by `modules/pi-reader` or produced as a portable anonymised export. Stri
 }
 ```
 
-Hard bounds: at most 16 threads, 500 entries per thread, 64 tasks per thread. Thread ids are safe tokens `[A-Za-z0-9._:-]+`. The portable snapshot contains no paths, raw database rows, text, prompts, thinking, summaries, handoffs, tool arguments/results or secrets.
+Hard bounds: at most 16 threads, 500 entries per thread, 64 tasks per thread. Thread ids are safe tokens `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}` and must be unique (duplicate thread ids are rejected). `source.reader` is one of `arc-loop-audit/pi-reader@0.1.0 | synthetic | unknown`, `source.inputFormatVersion` is `pi-roam-1.12.0 | unknown`, and `source.storeSchemaVersion` is `4 | "unknown"`. The portable snapshot contains no paths, raw database rows, text, prompts, thinking, summaries, handoffs, tool arguments/results or secrets. Unknown keys are rejected; the projection validator does not echo their names or values.
 
 ### Entries
 
@@ -55,7 +55,7 @@ Kind-specific allowlist (all other keys rejected):
 
 `Usage` has exactly: `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `totalTokens`, `costTotal` (number|null) and `totalFromProvider` (boolean|null). Absence is `null`/missing, never zero.
 
-`Task`: `{id, status, startedAt, endedAt, abortRequested, background}`. No task input/outcome/checkpoint text.
+`Task`: `{id, status, startedAt, endedAt, abortRequested, background}`. `status` is an allowlisted token (`pending | running | waiting | sleeping | completing | terminal | completed | failed | aborted | cancelled | unknown`), not arbitrary text. No task input/outcome/checkpoint text.
 
 `ledger` (optional, nullable): `{present: true, timeKnown: false, comparableToEntries: false, modelUsages: [Usage], toolUsages: [Usage]}` — anonymous usage objects only, no provider/model/tool name keys.
 
@@ -67,7 +67,7 @@ Kind-specific allowlist (all other keys rejected):
 - Never opens the source through SQLite or writes to it/sidecars; copies main file and an existing `-wal` for WAL headers into a private temporary directory.
 - Version gate: Chord store schema 4, Durable table versions, physical columns, `record$v`/`$v` = 1. A foreign/unsupported SQLite snapshot returns `status: "unsupported"`, `threads: []`, `source` unknown and an issue code; a non-SQLite/missing/corrupt file throws `PiReaderError` with a safe code.
 - Fork prefixes are excluded; truncation at limits marks `partial` and adds an issue; missing allowlisted threads are `unknown` with an issue (not empty success); unknown entry kinds are mapped to `unknown` and mark the thread partial.
-- Pi/Durable packages are declared only in `modules/pi-reader/package.json` and loaded dynamically only on the durable read path.
+- Pi/Durable packages are declared only in `modules/pi-reader/package.json` (included in the packed manifest allowlist; its lockfile/node_modules stay development-only) and loaded dynamically only on the durable read path.
 
 ## 2. Projection (`arc-loop-audit.projection`, version 1)
 
@@ -110,7 +110,7 @@ Per-thread (`thread:<id>:<metric>`) and total (`total:<metric>`) scopes use the 
 - `tasks.total`, `tasks.byStatus`
 - ledger: `ledger.present`, `ledger.modelUsages.count`, `ledger.toolUsages.count`, `ledger.models.totalTokens`, `ledger.tools.totalTokens`
 
-Rules: tool pairs join by `toolCallId`; assistant error responses with all-zero usage and absent reasoning are classified as placeholders (derived rule) and excluded from measured token sums; reasoning is reported separately (subset of output), cacheRead separately; total formula is `input+output+cacheRead+cacheWrite`; catalog estimates are never called payment (`cost.payment` is explicitly `unknown`/`null`); the ledger is never merged into entry sums.
+Rules: tool pairs join by `toolCallId`; assistant error responses with all-zero usage and absent reasoning are classified as placeholders (derived rule) and excluded from measured token sums; a usage object with no numeric fields is missing, not a measured zero or catalog estimate; cost counts/provenance only include entries with numeric `costTotal` (missing cost is counted as missing, never as an estimate); reasoning is reported separately (subset of output), cacheRead separately; total formula is `input+output+cacheRead+cacheWrite`; catalog estimates are never called payment (`cost.payment` is explicitly `unknown`/`null`); the ledger is never merged into entry sums. Unknown/unsupported schema paths sanitize `source` to allowlisted values only and never copy raw input strings or arbitrary bounds.
 
 ## 3. Report (`arc-loop-audit.report-input` → `arc-loop-audit.map`, version 1)
 
@@ -118,7 +118,7 @@ Rules: tool pairs join by `toolCallId`; assistant error responses with all-zero 
 
 Input: `{schema:"arc-loop-audit.report-input", schemaVersion:1, frozen?, artifacts?, sessions?}`. Without explicit `frozen`, the frozen base is empty — no Arc Loop rows or columns are attributed to another project. `frozen: defaultFrozenInput()` opts into the published Arc Loop example snapshot (columns `39,40,41,43,47,44,49,48,audit`, 46 rows, 414 cells, 11 legacy negatives). `frozenSha256` covers only the frozen part and is stable when sessions/artifacts are added.
 
-`sessions: [{rowId, label?, role?, snapshot | projection}]` append a dynamic column `session:<safe label|rowId>`. Projection cells become fact rows (`fact:<metric>`, `fact:thread:<id>:<metric>`) with the actual metric value/state/basis/coverage/address/boundary. Frozen mechanism rows in that dynamic column default to `unknown`, `value: null`, `synthesized: true` unless an artifact explicitly binds `column` + frozen `row`. Artifacts remain a separate section and never overwrite frozen cells or synthesize session numeric facts from text. Unknown/not-applicable/unsupported/unavailable/not-observed remain distinct; non-data state values must be null. The module does not import filesystem, SQLite, shell, network, Pi or Arc Loop core/history.
+`sessions: [{rowId, label?, role?, snapshot | projection}]` append a dynamic column `session:<safe label|rowId>`. Projection cells become fact rows (`fact:<metric>`, `fact:thread:<id>:<metric>`) with the actual metric value/state/basis/coverage/address/boundary. Frozen mechanism rows in that dynamic column default to `unknown`, `value: null`, `synthesized: true` unless an artifact explicitly binds `column` + frozen `row`. Artifacts remain a separate section and never overwrite frozen cells or synthesize session numeric facts from text. Unknown/not-applicable/unsupported/unavailable/not-observed remain distinct; non-data state values must be null. Supplied projection validation requires unique cell ids, a non-empty `address.field`, allowlisted status and empty cells for `unsupported`. Local path-like input (absolute POSIX/Windows/traversal patterns such as `/tmp/`, `/var/folders/`, `../../`, `C:/`) is rejected, and error details never interpolate raw input values or key names. The module does not import filesystem, SQLite, shell, network, Pi or Arc Loop core/history.
 
 `renderMarkdown(map)` is deterministic, uses English headings/metadata, escapes supplied labels/values and renders comparison map, dynamic columns, supplied cells/facts with boundaries, artifacts, sessions, unknown/not-applicable/unsupported and legacy negatives/boundaries. No hidden conversion of unknown to zero or success.
 

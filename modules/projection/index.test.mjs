@@ -189,3 +189,95 @@ test("malformed snapshots are rejected with safe codes and without echoing raw v
   const invalid = validatePortableSnapshot({ schema: "arc-loop-audit.snapshot", schemaVersion: 2 });
   assert.ok(invalid.includes("snapshot.schemaVersion:UNSUPPORTED_SCHEMA_VERSION"));
 });
+
+test("metadata allowlist rejects path/canary values and unsupported path never echoes raw source", () => {
+  const canary = "CANARY_READER_SECRET_sk-1234567890";
+  const badReader = completeSnapshot();
+  badReader.source.reader = canary;
+  assert.throws(() => projectSnapshot(badReader), PortableSnapshotError);
+  const badFormat = completeSnapshot();
+  badFormat.source.inputFormatVersion = "/Users/vanya/CANARY_TASK_PATH/secret";
+  assert.throws(() => projectSnapshot(badFormat), PortableSnapshotError);
+  const badStatus = completeSnapshot();
+  badStatus.threads[0].tasks[0].status = "/Users/vanya/CANARY_TASK_PATH/secret";
+  assert.throws(() => projectSnapshot(badStatus), (error) => {
+    assert.ok(error instanceof PortableSnapshotError);
+    assert.equal(JSON.stringify(error.issues).includes("CANARY_TASK_PATH"), false);
+    return true;
+  });
+
+  const unsupported = unsupportedSchemaVersionSnapshot();
+  unsupported.source = {
+    kind: "synthetic-fixture",
+    reader: canary,
+    inputFormatVersion: "/Users/vanya/CANARY_TASK_PATH/secret",
+    storeSchemaVersion: "secret.sqlite",
+    redaction: "metadata-only-allowlist",
+    completeness: "complete",
+    bounds: { nested: { secret: "/Users/vanya/CANARY_TASK_PATH/secret" } },
+  };
+  const projection = projectSnapshot(unsupported);
+  assert.equal(projection.status, "unsupported");
+  assert.equal(projection.source.reader, "unknown");
+  assert.equal(projection.source.inputFormatVersion, "unknown");
+  assert.equal(projection.source.storeSchemaVersion, "unknown");
+  assert.equal(projection.source.bounds, null);
+  const text = canonicalJson(projection);
+  assert.equal(text.includes("CANARY"), false);
+  assert.equal(text.includes("/Users/"), false);
+});
+
+test("duplicate thread ids and unexpected keys are rejected without echoing key names", () => {
+  const duplicate = completeSnapshot();
+  duplicate.threads.push({ ...completeSnapshot().threads[0] });
+  assert.throws(() => projectSnapshot(duplicate), (error) => {
+    assert.ok(error instanceof PortableSnapshotError);
+    assert.ok(error.issues.some((issue) => issue.includes("DUPLICATE_THREAD_ID")));
+    return true;
+  });
+
+  const canaryKey = "CANARY_KEY_SECRET_NAME";
+  const unexpected = completeSnapshot();
+  unexpected.threads[0].entries[0][canaryKey] = "value";
+  assert.throws(() => projectSnapshot(unexpected), (error) => {
+    assert.ok(error instanceof PortableSnapshotError);
+    assert.equal(JSON.stringify(error.issues).includes(canaryKey), false);
+    assert.ok(error.issues.some((issue) => issue.includes("UNEXPECTED_KEY")));
+    return true;
+  });
+
+  const duplicateId = completeSnapshot();
+  duplicateId.threads[0].id = ".hidden";
+  assert.throws(() => projectSnapshot(duplicateId), PortableSnapshotError);
+});
+
+test("usage with all-null fields is missing, not a catalog estimate or measured zero", () => {
+  const snapshot = completeSnapshot();
+  snapshot.threads[0].entries = snapshot.threads[0].entries.filter((entry) => entry.id === "e1" || entry.id === "e2");
+  const entry = snapshot.threads[0].entries[1];
+  entry.usage = {
+    input: null,
+    output: null,
+    cacheRead: null,
+    cacheWrite: null,
+    reasoning: null,
+    totalTokens: null,
+    costTotal: null,
+    totalFromProvider: null,
+  };
+  entry.error = false;
+  entry.stopReason = "stop";
+  snapshot.threads[0].tasks = [];
+  const cells = byId(projectSnapshot(snapshot));
+  assert.equal(cells.get("thread:thread-1:usage.presentCount").value, 0);
+  assert.equal(cells.get("thread:thread-1:usage.missingCount").value, 1);
+  assert.equal(cells.get("thread:thread-1:tokens.input").state, "unknown");
+  assert.equal(cells.get("thread:thread-1:tokens.input").value, null);
+  assert.equal(cells.get("thread:thread-1:cost.total").state, "unknown");
+  assert.equal(cells.get("thread:thread-1:cost.total").value, null);
+  assert.equal(cells.get("thread:thread-1:cost.catalogEstimateCount").value, 0);
+  assert.equal(cells.get("thread:thread-1:cost.catalogEstimateCount").state, "partial");
+  assert.equal(cells.get("thread:thread-1:cost.missingCount").value, 1);
+  assert.equal(cells.get("thread:thread-1:cost.provenance").state, "unknown");
+  assert.equal(cells.get("thread:thread-1:cost.provenance").value, null);
+});

@@ -16,6 +16,21 @@ export const STATE = Object.freeze([
 ]);
 export const BASIS = Object.freeze(["exact", "derived", "heuristic", "judgment"]);
 export const LIMITS = Object.freeze({ maxThreads: 16, maxEntriesPerThread: 500, maxTasksPerThread: 64 });
+export const READER_IDS = Object.freeze(["arc-loop-audit/pi-reader@0.1.0", "synthetic", "unknown"]);
+export const INPUT_FORMAT_VERSIONS = Object.freeze(["pi-roam-1.12.0", "unknown"]);
+export const TASK_STATUSES = Object.freeze([
+  "pending",
+  "running",
+  "waiting",
+  "sleeping",
+  "completing",
+  "terminal",
+  "completed",
+  "failed",
+  "aborted",
+  "cancelled",
+  "unknown",
+]);
 export const SENSOR_RESULT_SCHEMA = "arc-loop-audit.sensor-result";
 export const SENSOR_RESULT_SCHEMA_VERSION = 1;
 export const SENSOR_TOOL_ID = "audit-projection";
@@ -69,9 +84,17 @@ function isOptionalString(value, maxLength = 128) {
 }
 
 function onlyKeys(value, allowed, path, issues) {
+  let unexpected = 0;
   for (const key of Object.keys(value)) {
-    if (!allowed.includes(key)) issues.push(`${path}.${key}:UNEXPECTED_KEY`);
+    if (!allowed.includes(key)) {
+      issues.push(`${path}:UNEXPECTED_KEY[${unexpected}]`);
+      unexpected += 1;
+    }
   }
+}
+
+function compareText(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function requireKeys(value, required, path, issues) {
@@ -220,7 +243,7 @@ function validateTask(task, path, issues) {
   onlyKeys(task, allowed, path, issues);
   requireKeys(task, allowed, path, issues);
   if (!isSafeString(task.id, 64)) issues.push(`${path}.id:INVALID_STRING`);
-  if (!isSafeString(task.status, 64)) issues.push(`${path}.status:INVALID_STRING`);
+  if (!TASK_STATUSES.includes(task.status)) issues.push(`${path}.status:INVALID_STATUS`);
   if (!isNullableNumber(task.startedAt)) issues.push(`${path}.startedAt:EXPECTED_NUMBER_OR_NULL`);
   if (!isNullableNumber(task.endedAt)) issues.push(`${path}.endedAt:EXPECTED_NUMBER_OR_NULL`);
   for (const key of ["abortRequested", "background"]) {
@@ -298,12 +321,12 @@ export function validatePortableSnapshot(snapshot) {
     if (!["pi-roam-worker-snapshot", "portable-export", "synthetic-fixture"].includes(snapshot.source.kind)) {
       issues.push("snapshot.source.kind:INVALID_KIND");
     }
-    if (!isSafeString(snapshot.source.reader, 96)) issues.push("snapshot.source.reader:INVALID_STRING");
-    if (!isSafeString(snapshot.source.inputFormatVersion, 64)) {
-      issues.push("snapshot.source.inputFormatVersion:INVALID_STRING");
+    if (!READER_IDS.includes(snapshot.source.reader)) issues.push("snapshot.source.reader:INVALID_READER");
+    if (!INPUT_FORMAT_VERSIONS.includes(snapshot.source.inputFormatVersion)) {
+      issues.push("snapshot.source.inputFormatVersion:INVALID_VERSION");
     }
     const sv = snapshot.source.storeSchemaVersion;
-    if (!(Number.isInteger(sv) && sv >= 0) && sv !== "unknown") {
+    if (sv !== 4 && sv !== "unknown") {
       issues.push("snapshot.source.storeSchemaVersion:INVALID_VERSION");
     }
     if (snapshot.source.redaction !== "metadata-only-allowlist") {
@@ -337,14 +360,19 @@ export function validatePortableSnapshot(snapshot) {
   if (!Array.isArray(snapshot.threads) || snapshot.threads.length > LIMITS.maxThreads) {
     issues.push(`snapshot.threads:EXPECTED_ARRAY_MAX_${LIMITS.maxThreads}`);
   } else {
+    const threadIds = new Set();
     snapshot.threads.forEach((thread, index) => {
       const path = `snapshot.threads[${index}]`;
       if (!isObject(thread)) return issues.push(`${path}:EXPECTED_OBJECT`);
       const allowed = ["id", "role", "parentId", "completeness", "entries", "tasks", "ledger"];
       onlyKeys(thread, allowed, path, issues);
       requireKeys(thread, allowed, path, issues);
-      if (!isSafeString(thread.id, 128) || !/^[A-Za-z0-9._:-]+$/.test(thread.id)) {
+      if (!isSafeString(thread.id, 128) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(thread.id)) {
         issues.push(`${path}.id:INVALID_STRING`);
+      } else if (threadIds.has(thread.id)) {
+        issues.push(`${path}.id:DUPLICATE_THREAD_ID`);
+      } else {
+        threadIds.add(thread.id);
       }
       if (!["main", "reviewer", "worker", "unknown"].includes(thread.role)) {
         issues.push(`${path}.role:INVALID_ROLE`);
@@ -373,38 +401,46 @@ export function validatePortableSnapshot(snapshot) {
   return issues;
 }
 
-function projectionSource(snapshot) {
-  if (!isObject(snapshot) || !isObject(snapshot.source)) {
-    return {
-      snapshotSchemaVersion:
-        isObject(snapshot) && Number.isInteger(snapshot.schemaVersion) ? snapshot.schemaVersion : "unknown",
-      kind: "unknown",
-      reader: "unknown",
-      inputFormatVersion: "unknown",
-      storeSchemaVersion: "unknown",
-      redaction: "metadata-only-allowlist",
-      completeness: "unknown",
-      bounds: null,
-      threadCount: 0,
-    };
+function safeBounds(bounds) {
+  if (!isObject(bounds)) return null;
+  const keys = Object.keys(bounds);
+  const expected = ["maxThreads", "maxEntriesPerThread", "maxTasksPerThread"];
+  if (keys.length !== expected.length || !expected.every((key) => Object.hasOwn(bounds, key))) return null;
+  for (const key of expected) {
+    if (!Number.isInteger(bounds[key]) || bounds[key] < 1 || bounds[key] > LIMITS[key]) return null;
   }
-  const source = snapshot.source;
   return {
-    snapshotSchemaVersion: Number.isInteger(snapshot.schemaVersion) ? snapshot.schemaVersion : "unknown",
-    kind: typeof source.kind === "string" ? source.kind : "unknown",
-    reader: typeof source.reader === "string" ? source.reader : "unknown",
-    inputFormatVersion:
-      typeof source.inputFormatVersion === "string" ? source.inputFormatVersion : "unknown",
-    storeSchemaVersion:
-      typeof source.storeSchemaVersion === "number" || typeof source.storeSchemaVersion === "string"
-        ? source.storeSchemaVersion
-        : "unknown",
+    maxEntriesPerThread: bounds.maxEntriesPerThread,
+    maxTasksPerThread: bounds.maxTasksPerThread,
+    maxThreads: bounds.maxThreads,
+  };
+}
+
+function projectionSource(snapshot) {
+  const source = isObject(snapshot) && isObject(snapshot.source) ? snapshot.source : {};
+  const kind = ["pi-roam-worker-snapshot", "portable-export", "synthetic-fixture"].includes(source.kind)
+    ? source.kind
+    : "unknown";
+  const reader = READER_IDS.includes(source.reader) ? source.reader : "unknown";
+  const inputFormatVersion = INPUT_FORMAT_VERSIONS.includes(source.inputFormatVersion)
+    ? source.inputFormatVersion
+    : "unknown";
+  const storeSchemaVersion = source.storeSchemaVersion === 4 ? 4 : "unknown";
+  const completeness = ["complete", "partial", "unknown"].includes(source.completeness)
+    ? source.completeness
+    : "unknown";
+  const snapshotSchemaVersion =
+    isObject(snapshot) && Number.isInteger(snapshot.schemaVersion) ? snapshot.schemaVersion : "unknown";
+  return {
+    snapshotSchemaVersion,
+    kind,
+    reader,
+    inputFormatVersion,
+    storeSchemaVersion,
     redaction: "metadata-only-allowlist",
-    completeness: ["complete", "partial", "unknown"].includes(source.completeness)
-      ? source.completeness
-      : "unknown",
-    bounds: isObject(source.bounds) ? sortValue(source.bounds) : null,
-    threadCount: Array.isArray(snapshot.threads) ? snapshot.threads.length : 0,
+    completeness,
+    bounds: safeBounds(source.bounds),
+    threadCount: isObject(snapshot) && Array.isArray(snapshot.threads) ? snapshot.threads.length : 0,
   };
 }
 
@@ -471,6 +507,19 @@ function numberCell(scope, metric, value, state, basis, coverage, field, method)
 function usageClass(entry) {
   if (entry.kind !== "pi.assistant") return null;
   if (entry.usage === null || entry.usage === undefined) return "missing";
+  const numericFields = [
+    "input",
+    "output",
+    "cacheRead",
+    "cacheWrite",
+    "reasoning",
+    "totalTokens",
+    "costTotal",
+  ];
+  const hasNumeric = numericFields.some(
+    (key) => typeof entry.usage[key] === "number" && Number.isFinite(entry.usage[key]),
+  );
+  if (!hasNumeric) return "missing";
   const flags = ["input", "output", "cacheRead", "cacheWrite", "totalTokens"];
   const zero = flags.every((key) => entry.usage[key] === 0);
   const reasoningAbsent = entry.usage.reasoning === null || entry.usage.reasoning === 0;
@@ -728,54 +777,51 @@ function computeMetricCells(scope, thread, completeness) {
       costMissing += 1;
       continue;
     }
+    const costValue = entry.usage.costTotal;
+    if (typeof costValue !== "number" || !Number.isFinite(costValue)) {
+      costMissing += 1;
+      continue;
+    }
     if (entry.usage.totalFromProvider === true) providerReported += 1;
     else catalogEstimate += 1;
   }
-  cells.push(
-    makeCell(scope, "cost.providerReportedCount", {
-      state: baseState(completeness, true),
-      basis: "exact",
-      value: completeness === "unknown" ? null : providerReported,
-      coverage:
-        completeness === "complete"
-          ? { observed: assistants.length, total: assistants.length }
-          : { observed: assistants.length, total: null },
-      field: "entries[].usage.totalFromProvider",
-      method: "classify-cost-provenance-v1",
-    }),
-  );
-  cells.push(
-    makeCell(scope, "cost.catalogEstimateCount", {
-      state: baseState(completeness, true),
-      basis: "exact",
-      value: completeness === "unknown" ? null : catalogEstimate,
-      coverage:
-        completeness === "complete"
-          ? { observed: assistants.length, total: assistants.length }
-          : { observed: assistants.length, total: null },
-      field: "entries[].usage.totalFromProvider",
-      method: "classify-cost-provenance-v1",
-    }),
-  );
-  cells.push(
-    makeCell(scope, "cost.missingCount", {
-      state: baseState(completeness, true),
-      basis: "exact",
-      value: completeness === "unknown" ? null : costMissing,
-      coverage:
-        completeness === "complete"
-          ? { observed: assistants.length, total: assistants.length }
-          : { observed: assistants.length, total: null },
-      field: "entries[].usage.costTotal",
-      method: "classify-cost-provenance-v1",
-    }),
-  );
+  const presentCostCount = providerReported + catalogEstimate;
+  const costCountState =
+    assistants.length === 0
+      ? completeness === "unknown"
+        ? "unknown"
+        : "not-applicable"
+      : completeness === "unknown"
+        ? "unknown"
+        : completeness === "partial" || presentCostCount < assistants.length
+          ? "partial"
+          : "observed";
+  const costCoverage = {
+    observed: presentCostCount,
+    total: completeness === "complete" ? assistants.length : null,
+  };
+  for (const [metric, value, field] of [
+    ["cost.providerReportedCount", providerReported, "entries[].usage.totalFromProvider"],
+    ["cost.catalogEstimateCount", catalogEstimate, "entries[].usage.totalFromProvider"],
+    ["cost.missingCount", costMissing, "entries[].usage.costTotal"],
+  ]) {
+    cells.push(
+      makeCell(scope, metric, {
+        state: costCountState,
+        basis: "exact",
+        value: costCountState === "observed" || costCountState === "partial" ? value : null,
+        coverage: costCountState === "not-applicable" ? { observed: 0, total: 0 } : costCoverage,
+        field,
+        method: "classify-cost-provenance-v1",
+      }),
+    );
+  }
   {
     let provenance = null;
     let state = "unknown";
     if (assistants.length === 0) {
       state = completeness === "unknown" ? "unknown" : "not-applicable";
-    } else if (completeness !== "unknown" && providerReported + catalogEstimate > 0) {
+    } else if (completeness !== "unknown" && presentCostCount > 0) {
       if (providerReported > 0 && catalogEstimate === 0) provenance = "provider";
       else if (providerReported === 0) provenance = "catalog-estimate";
       else provenance = "mixed";
@@ -787,7 +833,7 @@ function computeMetricCells(scope, thread, completeness) {
         basis: "derived",
         value: state === "observed" || state === "partial" ? provenance : null,
         coverage: {
-          observed: providerReported + catalogEstimate,
+          observed: presentCostCount,
           total: completeness === "complete" ? assistants.length : null,
         },
         field: "entries[].usage.totalFromProvider",
@@ -958,9 +1004,9 @@ function unsupportedProjection(snapshot, extraIssues = []) {
   for (const issue of issues) unique.set(`${issue.code}:${issue.address.sourceId}:${issue.address.field}`, issue);
   const sortedIssues = [...unique.values()].sort(
     (a, b) =>
-      a.code.localeCompare(b.code) ||
-      String(a.address.sourceId).localeCompare(String(b.address.sourceId)) ||
-      String(a.address.field).localeCompare(String(b.address.field)),
+      compareText(a.code, b.code) ||
+      compareText(String(a.address.sourceId), String(b.address.sourceId)) ||
+      compareText(String(a.address.field), String(b.address.field)),
   );
   return {
     schema: PROJECTION_SCHEMA,
@@ -1107,9 +1153,9 @@ export function projectSnapshot(snapshot) {
   }
   const sortedIssues = [...uniqueIssues.values()].sort(
     (a, b) =>
-      a.code.localeCompare(b.code) ||
-      String(a.address.sourceId).localeCompare(String(b.address.sourceId)) ||
-      String(a.address.field).localeCompare(String(b.address.field)),
+      compareText(a.code, b.code) ||
+      compareText(String(a.address.sourceId), String(b.address.sourceId)) ||
+      compareText(String(a.address.field), String(b.address.field)),
   );
 
   return {
