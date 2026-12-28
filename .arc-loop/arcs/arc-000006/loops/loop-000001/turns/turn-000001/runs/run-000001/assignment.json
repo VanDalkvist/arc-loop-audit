@@ -1,19 +1,28 @@
 {
-  "arcId": "arc-000005",
-  "criteria": [
+  "arcId": "arc-000006",
+  "checks": [
     {
       "criterion": "Current-slice test paths are fully neutralized (no real local username; neutral /Users/example/ and home/example/), U+2028/U+2029 parity in adapter/report remains fail-closed on raw and percent-decoded candidates with regression tests, and the strict path/credential/control privacy filter is not weakened.",
-      "id": "ISC-1"
+      "id": "check-0001"
     },
     {
       "criterion": "Producer 0.2.3 sectionCount replaces arbitrary sectionKeys; consumer accepts the synthetic system fixture with sectionCount/no sectionKeys and keeps path/credential/old-sectionKeys negatives; version 0.3.2 is synchronized across package.json, package-lock.json, README, docs/contract.md, release/integration tests and tar filename; docs explicitly mark v0.3.0 as rejected and v0.3.1 as premature/unaccepted historical tags that are never used or moved.",
-      "id": "ISC-2"
+      "id": "check-0002"
     },
     {
       "criterion": "Arc Loop assignment is published before measurements; independent audit-guard-max rechecks the exact v0.3.2 candidate tar and clean disposable install; all findings are fixed/rechecked; old tags v0.1.0/v0.2.0/v0.3.0/v0.3.1/v0.2.2 are never moved; after PASS, new tag v0.3.2 points to the accepted commit with verified remote ref, SHA-256 and tar SHA-256; no npm publish, live install or deploy occurs.",
-      "id": "ISC-3"
+      "id": "check-0003"
     }
   ],
-  "idealState": "Ship a clean immutable v0.3.2 patch on main: neutral test paths, U+2028 parity, producer 0.2.3 sectionCount compatibility, synchronized 0.3.2 version/docs marking rejected v0.3.0 and premature v0.3.1, independent exact-tar/clean-install recheck, no moved old tags, verified new v0.3.2 tag, no npm publish/deploy.",
-  "schemaVersion": 4
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "686a86e53d01c5e5ac1b916132e66feeb3d975ddec60ed189b1163c1be14142b",
+  "revision": "435e2f15be7394ad36b3a1ea62d9fc77dde064718ef2e68337111a37d4914c99",
+  "runId": "run-000001",
+  "sample": "v0.3.2-release-audit",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
 }

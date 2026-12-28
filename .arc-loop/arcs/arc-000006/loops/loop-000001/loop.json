@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000006",
+  "arcSha256": "a7fb344d2bb51b9cec98059a67c1e8d4d82a20dcc569fffa1c17a0d88fb417dd",
+  "loopId": "loop-000001",
+  "question": "Can we ship a clean v0.3.2 patch with immutable historical tags and independent exact-tar verification?",
+  "schemaVersion": 2
+}

@@ -1,7 +1,0 @@
-{
-  "arcId": "arc-000005",
-  "arcSha256": "cb9c15c26e4b64aa0674f919679db6a1f3f628abbf921070b8c139362a2720bc",
-  "loopId": "loop-000001",
-  "question": "Can we release a clean v0.3.2 patch without moving any historical tag after the v0.3.1 auto-tag and test-path blocker?",
-  "schemaVersion": 2
-}
