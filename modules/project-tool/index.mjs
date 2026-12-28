@@ -113,27 +113,42 @@ const ATIF_NESTED_KEYS = Object.freeze({
   ],
 });
 
-const SAFE_PHASE_REF = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}\/phase-[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/u;
+const SAFE_SLASH_TOKEN_RE = /^[A-Za-z0-9._:@+\-\[\]]+(?:\/[A-Za-z0-9._:@+\-\[\]]+)*$/u;
+const WINDOWS_DRIVE_PREFIX_RE = /^[A-Za-z]:/u;
+const URI_SCHEME_SLASH_RE = /^[A-Za-z][A-Za-z0-9+.-]*:\//u;
+const DANGEROUS_SCHEME_RE = /^(?:file|https?|ftps?|sftp|ssh|scp|data|javascript|vbscript|mailto|tel|urn|ldap|smb|nfs|ws|wss|s3|gs|gcs|blob|about|chrome|chrome-extension|moz-extension|view-source|git|svn|docker|vscode|temp):/iu;
 const UNSAFE_CHARS = /[\u0000-\u001F\u007F-\u009F\u2028\u2029]/u;
 const PATH_ROOT_SEGMENTS = new Set([
-  "users", "home", "tmp", "etc", "private", "var", "opt", "root", "mnt", "media",
-  "volumes", "usr", "bin", "sbin", "library", "system", "applications", "dev",
-  "proc", "sys", "run", "srv", "boot", "lib", "lib64", "desktop", "documents", "downloads",
+  "users", "home", "private", "tmp", "var", "opt", "root", "etc", "mnt", "media",
+  "volumes", "usr", "bin", "srv", "library", "system", "applications",
 ]);
 const CREDENTIAL_PATTERNS = [
-  /(?:^|[._\s-])(?:sk|pk|rk)[-_](?:live|test|prod|proj|ant)[-_A-Za-z0-9]*/iu,
-  /(?:^|[._\s-])(?:sk|pk|rk)-[A-Za-z0-9_-]{8,}/iu,
-  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}/u,
-  /\bgithub_pat_[A-Za-z0-9_]{8,}/u,
-  /\bxox[baprs]-[A-Za-z0-9-]{8,}/u,
+  /\b(?:sk|pk|rk)[-_](?:live|test|prod|proj|ant)(?:[-_]\S*)?/iu,
+  /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{12,}/iu,
+  /\bgh[pousr]_[A-Za-z0-9]{8,}/iu,
+  /\bgithub_pat_[A-Za-z0-9_]{8,}/iu,
+  /\bxox[baprs]-[A-Za-z0-9-]{8,}/iu,
   /\b(?:AKIA|ASIA)[0-9A-Z]{12,}/u,
   new RegExp("-".repeat(5) + "BEGIN [A-Z ]*PRIVATE KEY"),
   /\bBEGIN [A-Z ]*PRIVATE KEY\b/u,
   /\bBearer\s+[A-Za-z0-9._~+/=-]{6,}/iu,
   /\b(?:password|passwd|secret|client[_-]?secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key)\b\s*[:=]\s*\S{2,}/iu,
+  /\b(?:password|passwd|secret|apikey|api_key|token)\s*=/iu,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\./u,
   /CANARY/iu,
 ];
+
+function decodePercent(value) {
+  let current = value;
+  for (let pass = 0; pass < 4; pass += 1) {
+    const next = current.replace(/%([0-9A-Fa-f]{2})/gu, (_, hex) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    );
+    if (next === current) break;
+    current = next;
+  }
+  return current;
+}
 
 function hasUnpairedSurrogate(text) {
   for (let index = 0; index < text.length; index += 1) {
@@ -151,19 +166,49 @@ function hasUnpairedSurrogate(text) {
 
 function safeMetadataString(value, { tokenOnly = false } = {}) {
   if (typeof value !== "string" || value.length === 0 || value.length > 256) return false;
-  if (UNSAFE_CHARS.test(value) || hasUnpairedSurrogate(value)) return false;
-  if (value.includes("\\") || value.includes("~") || value.includes("..") || value.includes("%")) return false;
-  if (value.startsWith(".") || value.startsWith("/") || value.endsWith("/") || value.includes("//")) return false;
-  if (/^[A-Za-z]:/u.test(value) || /^[A-Za-z][A-Za-z0-9+.-]*:\//u.test(value)) return false;
-  if (/^[A-Za-z][A-Za-z0-9+.-]*:/u.test(value) && !/^(?:total|phase|thread):/u.test(value)) return false;
-  if (value.includes("/")) {
-    if (!SAFE_PHASE_REF.test(value)) return false;
-    const left = value.slice(0, value.indexOf("/"));
-    if (PATH_ROOT_SEGMENTS.has(left.toLowerCase())) return false;
-  }
-  if (tokenOnly && /\s/u.test(value)) return false;
-  for (const pattern of CREDENTIAL_PATTERNS) {
-    if (pattern.test(value)) return false;
+  const candidates = [value];
+  const decoded = decodePercent(value);
+  if (decoded !== value) candidates.push(decoded);
+  for (const text of candidates) {
+    if (text.length === 0 || text.length > 256) return false;
+    if (UNSAFE_CHARS.test(text) || hasUnpairedSurrogate(text)) return false;
+    if (text.includes("\\")) return false;
+    if (
+      WINDOWS_DRIVE_PREFIX_RE.test(text) ||
+      URI_SCHEME_SLASH_RE.test(text) ||
+      DANGEROUS_SCHEME_RE.test(text)
+    ) {
+      return false;
+    }
+    if (text.includes("/")) {
+      const safeToken = SAFE_SLASH_TOKEN_RE.test(text);
+      const segments = text.split("/");
+      const unsafeSegment =
+        text.startsWith("/") ||
+        text.endsWith("/") ||
+        text.includes("//") ||
+        segments.some(
+          (segment) =>
+            segment.length === 0 ||
+            segment === "." ||
+            segment === ".." ||
+            segment.startsWith("~") ||
+            PATH_ROOT_SEGMENTS.has(segment.toLowerCase()),
+        );
+      if (!safeToken || unsafeSegment || /\s/u.test(text)) return false;
+    }
+    if (
+      text === ".." ||
+      /(?:^|[\\/])\.\.(?:[\\/]|$)/u.test(text) ||
+      /(?:^|[\s"'([=:,])~[\\/]/u.test(text) ||
+      /file:\/\//iu.test(text)
+    ) {
+      return false;
+    }
+    if (tokenOnly && /\s/u.test(text)) return false;
+    for (const pattern of CREDENTIAL_PATTERNS) {
+      if (pattern.test(text)) return false;
+    }
   }
   return true;
 }
@@ -297,7 +342,6 @@ function checkPrivacy(records) {
       if (!checkKeys(record.trajectory, ATIF_NESTED_KEYS.trajectory, add)) continue;
       requireRawTokens(
         add,
-        record.trajectory.parent_trajectory_id,
         record.trajectory.parent_reason,
         record.trajectory.status,
         record.trajectory.start_time,
@@ -342,7 +386,7 @@ function checkPrivacy(records) {
               Object.fromEntries(Object.entries(action).filter(([key]) => key !== "extensions")),
               add,
             );
-            requireRawTokens(add, action.action_id, action.type, action.start_time, action.end_time);
+            requireRawTokens(add, action.type, action.start_time, action.end_time);
             checkMetrics(action.metrics, add);
             if (action.modified_fields !== undefined) checkModifiedFields(action.modified_fields, add);
             if (action.extensions !== undefined) checkExtensions(action.extensions, add);

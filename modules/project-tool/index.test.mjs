@@ -256,6 +256,43 @@ test("guard path/credential probes are rejected; valid producer whitespace metad
   assert.equal(out.audit.threads[0].entries[1].toolCalls[0].name, "my tool");
 });
 
+test("credential boundaries, encoded probes and producer printable metadata match policy", () => {
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const boundaryCredentials = [
+    "thread:sk-ABCDEFGHIJKLMNOP",
+    "phase:1:sk-ABCDEFGHIJKLMNOP",
+    "total:sk-live-ABCDEFGHIJKLMNOP",
+    "thread:sk-ant-api03-ABCDEFGHIJKLMNOP",
+    "x(sk-ABCDEFGHIJKLMNOP)",
+    "x=sk-ABCDEFGHIJKLMNOP",
+    "x,sk-ABCDEFGHIJKLMNOP",
+    "x;sk-ABCDEFGHIJKLMNOP",
+    "[sk-ABCDEFGHIJKLMNOP]",
+    "%73k-ABCDEFGHIJKLMNOP",
+    "%2FUsers%2Fprivate",
+  ];
+  for (const value of boundaryCredentials) {
+    const lines = records(producerPositive);
+    lines[0].meta.extensions[ns].metrics.find((metric) => metric.id === "total:cost.provenance").value = value;
+    const error = expectError({ atif: serialize(lines) }, "METADATA_ONLY_POLICY_VIOLATION");
+    assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+    assert.equal(JSON.stringify(error).includes("sk-"), false);
+  }
+
+  for (const name of ["foo:bar", "100%", ".hidden", "server/tool", "my tool"]) {
+    const lines = records(producerPositive);
+    lines[1].trajectory.extensions[ns].entries[1].toolCalls = [{ id: "call 1", name }];
+    const out = auditAtif({ atif: serialize(lines) });
+    assert.equal(out.status, "ok");
+    assert.equal(out.audit.threads[0].entries[1].toolCalls[0].name, name);
+  }
+
+  const withAction = records(positive);
+  withAction[2].step.actions = [{ action_id: "call 1", type: "tool", name: "my tool" }];
+  const actionOut = auditAtif({ atif: serialize(withAction) });
+  assert.equal(actionOut.status, "ok");
+});
+
 test("extra raw metadata fields and malformed strings fail closed as safe errors", () => {
   const withParent = records(positive);
   withParent[1].trajectory.parent_reason = "CANARY_RAW_PARENT /Users/vanya/CANARY";
