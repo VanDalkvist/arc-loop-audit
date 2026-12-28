@@ -29,7 +29,7 @@ test("ATIF report path without frozen does not attribute the 46-row Arc Loop map
   assert.equal(map.schema, "arc-loop-audit.map");
   assert.deepEqual(map.columns.map((column) => column.id), ["session:new"]);
   assert.ok(!map.columns.some((column) => ["39", "40", "41", "43", "47", "44", "49", "48", "audit"].includes(column.id)));
-  assert.equal(map.rows.length, 168);
+  assert.equal(map.rows.length, 172);
   assert.ok(map.rows.every((row) => !row.id.startsWith("agent.")));
   assert.ok(!map.rows.some((row) => /Аудит/.test(row.title ?? "")));
   assert.equal(map.frozenSha256, sha256Hex(canonicalJson({ columns: [], rows: [], cells: [], negatives: [] })));

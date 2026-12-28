@@ -27,7 +27,7 @@
     "effect": "4.*"
   },
   "peerDependencies": {
-    "pi-durable-audit": ">=0.2.0 <1"
+    "pi-durable-audit": ">=0.2.2 <1"
   },
   "peerDependenciesMeta": {
     "pi-durable-audit": {

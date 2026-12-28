@@ -12,7 +12,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const arcTgz = process.env.ARC_TGZ ? resolve(process.env.ARC_TGZ) : "";
 const durableTgz = process.env.PI_DURABLE_AUDIT_TGZ ? resolve(process.env.PI_DURABLE_AUDIT_TGZ) : "";
 const skip = !arcTgz || !durableTgz
-  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to the packed pi-durable-audit 0.2.0 archive"
+  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to the packed pi-durable-audit 0.2.2 archive"
   : false;
 
 const positive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
@@ -116,7 +116,15 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
   const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
   assert.equal(installedPkg.version, "0.3.0");
-  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.0 <1");
+  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.2 <1");
+  const producerContract = join(consumer, "node_modules/pi-durable-audit/modules/contract");
+  for (const file of ["index.mjs", "extension-schema.mjs", "encode.mjs", "atif-schema-embedded.mjs"]) {
+    const source = readFileSync(join(producerContract, file), "utf8");
+    assert.equal(source.includes("node:fs"), false, file);
+    assert.equal(source.includes("readFileSync"), false, file);
+  }
+  rmSync(join(producerContract, "atif-schema"), { recursive: true, force: true });
+  rmSync(join(producerContract, "atif-extension.schema.json"), { force: true });
 
   // A fake local database inside the project must never be needed or affected; the tool has no measurement contract.
   const fakeDb = join(consumer, "fake-store.sqlite");
@@ -193,8 +201,8 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const richPayload = JSON.stringify({ atif: producerPositive });
   const richReply = cliJson("tools", "call", "audit-atif", "--payload", richPayload, "--json");
   assert.equal(richReply.result.status, "ok");
-  assert.equal(richReply.result.audit.metrics.length, 43);
-  assert.equal(richReply.result.audit.threads[0].metrics.length, 122);
+  assert.equal(richReply.result.audit.metrics.length, 44);
+  assert.equal(richReply.result.audit.threads[0].metrics.length, 125);
   assert.equal(richReply.result.audit.threads[0].phases.length, 2);
 
   // Negative inputs: official ATIF violations, privacy policy violations, extra fields, paths, SQL-like or malformed payloads must fail.

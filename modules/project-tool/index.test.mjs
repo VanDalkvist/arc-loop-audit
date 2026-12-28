@@ -94,7 +94,10 @@ test("strict privacy policy rejects raw content, unexpected extensions and unsaf
   const withContent = records(positive);
   withContent[3].step.content = [{ type: "text", text: canary }];
   let error = expectError({ atif: serialize(withContent) }, "METADATA_ONLY_POLICY_VIOLATION");
-  assert.deepEqual(error.findings, [{ code: "PRIVACY_FIELD_FORBIDDEN" }]);
+  assert.deepEqual(error.findings, [
+    { code: "PRIVACY_FIELD_FORBIDDEN" },
+    { code: "PRIVACY_UNSAFE_METADATA_VALUE" },
+  ]);
   assert.equal(JSON.stringify(error).includes(canary), false);
   assert.equal(JSON.stringify(error).includes("/Users/"), false);
 
@@ -103,13 +106,19 @@ test("strict privacy policy rejects raw content, unexpected extensions and unsaf
     { action_id: "call-1", name: "bash", arguments: { command: canary }, output: [{ type: "text", text: canary }] },
   ];
   error = expectError({ atif: serialize(withArgs) }, "METADATA_ONLY_POLICY_VIOLATION");
-  assert.deepEqual(error.findings, [{ code: "PRIVACY_FIELD_FORBIDDEN" }]);
+  assert.deepEqual(error.findings, [
+    { code: "PRIVACY_FIELD_FORBIDDEN" },
+    { code: "PRIVACY_UNSAFE_METADATA_VALUE" },
+  ]);
   assert.equal(JSON.stringify(error).includes(canary), false);
 
   const withExtension = records(positive);
   withExtension[0].meta.extensions["com.example.private"] = { value: canary };
   error = expectError({ atif: serialize(withExtension) }, "METADATA_ONLY_POLICY_VIOLATION");
-  assert.deepEqual(error.findings, [{ code: "PRIVACY_EXTENSION_NAMESPACE" }]);
+  assert.deepEqual(error.findings, [
+    { code: "PRIVACY_EXTENSION_NAMESPACE" },
+    { code: "PRIVACY_UNSAFE_METADATA_VALUE" },
+  ]);
   assert.equal(JSON.stringify(error).includes("com.example.private"), false);
 
   const withModification = records(positive);
@@ -140,9 +149,9 @@ test("producer narrow ATIF positive/negative fixtures pass through the strict ad
   const out = auditAtif({ atif: producerPositive });
   assert.equal(out.status, "ok");
   assert.equal(out.audit.threads.length, 1);
-  assert.equal(out.audit.metrics.length, 43);
+  assert.equal(out.audit.metrics.length, 44);
   const thread = out.audit.threads[0];
-  assert.equal(thread.metrics.length, 122);
+  assert.equal(thread.metrics.length, 125);
   assert.deepEqual(
     thread.phases.map((phase) => [phase.id, phase.sequence, phase.endStatus, phase.completeness]),
     [
@@ -159,6 +168,84 @@ test("producer narrow ATIF positive/negative fixtures pass through the strict ad
   assert.ok(codes.includes("non-inclusive-tokens"));
   assert.ok(codes.includes("non-contiguous-step-id"));
   assert.equal(JSON.stringify(error).includes("CANARY"), false);
+});
+
+test("strict extension/raw payload privacy rejects credentials and paths without echo", () => {
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const probes = [
+    (lines) => {
+      const metrics = lines[0].meta.extensions[ns].metrics;
+      metrics.find((metric) => metric.id === "total:cost.provenance").value =
+        "sk-live-CANARY_METRIC_123456 /Users/vanya/CANARY";
+    },
+    (lines) => {
+      lines[1].trajectory.extensions[ns].entries[0].id = "/Users/vanya/CANARY_ENTRY_PATH";
+    },
+    (lines) => {
+      lines[1].trajectory.extensions[ns].entries[1].toolCalls = [
+        { id: "sk-live-CANARY_TOOL_ID", name: "sk-live-CANARY_TOOL_NAME" },
+      ];
+    },
+    (lines) => {
+      lines[1].trajectory.agent.name = "sk-live-CANARY_AGENT_NAME";
+    },
+  ];
+  for (const mutate of probes) {
+    const lines = records(producerPositive);
+    mutate(lines);
+    const error = expectError({ atif: serialize(lines) }, "METADATA_ONLY_POLICY_VIOLATION");
+    assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+    const text = JSON.stringify(error);
+    assert.equal(text.includes("CANARY"), false);
+    assert.equal(text.includes("/Users/"), false);
+    assert.equal(text.includes("sk-live-"), false);
+  }
+
+  const rawCompaction = records(positive);
+  rawCompaction[3].step.compaction = { summary: "CANARY_RAW_SUMMARY /Users/vanya/CANARY" };
+  let error = expectError({ atif: serialize(rawCompaction) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+  assert.equal(JSON.stringify(error).includes("CANARY"), false);
+
+  const rawModel = records(positive);
+  rawModel[3].step.model = {
+    name: "synthetic",
+    provider: "synthetic",
+    parameters: { prompt: "CANARY_RAW_PROMPT /Users/vanya/CANARY" },
+  };
+  error = expectError({ atif: serialize(rawModel) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
+  assert.equal(JSON.stringify(error).includes("CANARY"), false);
+});
+
+test("extra raw metadata fields and malformed strings fail closed as safe errors", () => {
+  const withParent = records(positive);
+  withParent[1].trajectory.parent_reason = "CANARY_RAW_PARENT /Users/vanya/CANARY";
+  let error = expectError({ atif: serialize(withParent) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+  assert.equal(JSON.stringify(error).includes("CANARY"), false);
+
+  const withAgentName = records(positive);
+  withAgentName[3].step.agent_name = "sk-live-CANARY_AGENT";
+  error = expectError({ atif: serialize(withAgentName) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
+  assert.equal(JSON.stringify(error).includes("sk-live-"), false);
+
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const withSurrogate = records(producerPositive);
+  withSurrogate[0].meta.extensions[ns].metrics.find((metric) => metric.id === "total:cost.provenance").value =
+    "bad\ud800char";
+  let caught;
+  try {
+    auditAtif({ atif: serialize(withSurrogate) });
+  } catch (failure) {
+    caught = failure;
+  }
+  assert.ok(caught instanceof AtifSensorError, "lone surrogate must not escape raw");
+  assert.ok(["METADATA_ONLY_POLICY_VIOLATION", "ATIF_PROCESSING_FAILED", "INVALID_ATIF_DOCUMENT"].includes(caught.code));
+  assert.equal(caught.message, caught.code);
+  assert.equal(JSON.stringify(caught).includes("ud800"), false);
 });
 
 test("valid unsupported audit status stays explicit unsupported, never success or zero", () => {

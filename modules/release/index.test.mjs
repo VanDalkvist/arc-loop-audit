@@ -36,7 +36,7 @@ test("release 0.3.0 is synchronized across root, ATIF adapter, report, docs and 
   assert.equal(pkg.exports["./pi-reader"], undefined);
   assert.equal(pkg.exports["./projection"], undefined);
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["effect"]);
-  assert.equal(pkg.peerDependencies["pi-durable-audit"], ">=0.2.0 <1");
+  assert.equal(pkg.peerDependencies["pi-durable-audit"], ">=0.2.2 <1");
   assert.equal(Object.keys(pkg.dependencies).some((name) => name.startsWith("@earendil-works/")), false);
 });
 
