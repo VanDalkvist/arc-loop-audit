@@ -13,7 +13,7 @@
 // Legacy published symbols are preserved verbatim in `value`; `state` is the
 // normalised token. The published map legend fuses "недоступно или неприменимо"
 // into `—`, so legacy cells keep `unavailable-or-not-applicable`; new dynamic
-// columns use the distinct projection STATE values (including `not-applicable`
+// columns use the distinct report STATE values (including `not-applicable`
 // and `unsupported`). Published `🔴 сбой` keeps the legacy state `failed`.
 
 export const FROZEN_SOURCE = Object.freeze({

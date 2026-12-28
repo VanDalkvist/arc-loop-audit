@@ -1,0 +1,313 @@
+// Synthetic ATIF v2.0 + pi-durable-audit extension fixtures.
+// Public metadata-only synthetic data only; no real sessions, databases or paths.
+
+import { ATIF_AUDIT_EXTENSION_NAMESPACE as NS } from "pi-durable-audit/schema";
+
+const usage = (overrides = {}) => ({
+  input: 0,
+  output: 0,
+  cacheRead: 0,
+  cacheWrite: 0,
+  reasoning: 0,
+  totalTokens: 0,
+  costTotal: 0,
+  totalFromProvider: null,
+  ...overrides,
+});
+
+const metric = (id, scope, name, state, basis, value, coverage, field, method) => ({
+  id,
+  scope,
+  metric: name,
+  state,
+  basis,
+  value,
+  coverage,
+  address: {
+    sourceKind: "audit-document",
+    sourceId: scope.type === "total" ? "total" : scope.threadId,
+    threadId: scope.type === "total" ? null : scope.threadId,
+    phaseId: scope.type === "phase" ? scope.phaseId : null,
+    entryId: null,
+    field,
+  },
+  method,
+});
+
+export function positiveAtifRecords() {
+  const total = { type: "total" };
+  const thread = { type: "thread", threadId: "thread-1" };
+  const phase = { type: "phase", threadId: "thread-1", phaseId: "phase-1" };
+  const documentExtension = {
+    formatVersion: 1,
+    status: "ok",
+    issues: [],
+    source: {
+      kind: "synthetic-fixture",
+      inputFormatVersion: "pi-roam-1.12.0",
+      storeSchemaVersion: "unknown",
+      completeness: "complete",
+      inputSha256: null,
+    },
+    bounds: {
+      maxThreads: 16,
+      maxEntriesPerThread: 500,
+      maxTasksPerThread: 64,
+      maxPhasesPerThread: 32,
+    },
+    metrics: [
+      metric("total:entries.total", total, "entries.total", "observed", "exact", 3, { observed: 3, total: 3 }, "entries", "count-entries-v1"),
+      metric("total:tokens.totalTokens", total, "tokens.totalTokens", "observed", "derived", 735, { observed: 2, total: 2 }, "entries[].usage.totalTokens", "sum-stored-usage-v1"),
+      metric("total:toolPairs.matched", total, "toolPairs.matched", "observed", "exact", 3, { observed: 3, total: 3 }, "entries[].toolCalls[].id", "join-by-toolcallid-v1"),
+      metric("total:cost.total", total, "cost.total", "observed", "derived", 0.75, { observed: 2, total: 2 }, "entries[].usage.costTotal", "sum-stored-cost-v1"),
+      metric("total:cost.payment", total, "cost.payment", "unknown", "derived", null, null, "entries[].usage.costTotal", "payment-not-derived-v1"),
+      metric("total:cost.provenance", total, "cost.provenance", "observed", "derived", "catalog-estimate", { observed: 2, total: 2 }, "entries[].usage.totalFromProvider", "classify-cost-provenance-v1"),
+    ],
+  };
+  const threadExtension = {
+    thread: {
+      id: "thread-1",
+      role: "reviewer",
+      parentId: null,
+      present: true,
+      completeness: "complete",
+    },
+    phases: [
+      {
+        id: "phase-1",
+        sequence: 1,
+        inputEntryId: "e1",
+        startEntryId: "e1",
+        endEntryId: "e3",
+        endStatus: "final-stop",
+        startTimestamp: 1000,
+        endTimestamp: 1300,
+        durationMs: 300,
+        completeness: "complete",
+        method: "input-to-first-final-stop-v1",
+        basis: "derived",
+      },
+    ],
+    metrics: [
+      metric("thread:thread-1:entries.total", thread, "entries.total", "observed", "exact", 3, { observed: 3, total: 3 }, "entries", "count-entries-v1"),
+      metric("thread:thread-1:tokens.totalTokens", thread, "tokens.totalTokens", "observed", "derived", 735, { observed: 2, total: 2 }, "entries[].usage.totalTokens", "sum-stored-usage-v1"),
+      metric("thread:thread-1:toolPairs.matched", thread, "toolPairs.matched", "observed", "exact", 3, { observed: 3, total: 3 }, "entries[].toolCalls[].id", "join-by-toolcallid-v1"),
+      metric("thread:thread-1:cost.payment", thread, "cost.payment", "unknown", "derived", null, null, "entries[].usage.costTotal", "payment-not-derived-v1"),
+      metric("phase:thread-1:phase-1:time.wall", phase, "time.wall", "observed", "derived", 300, { observed: 1, total: 1 }, "phases[].durationMs", "phase-wall-ms-v1"),
+      metric("phase:thread-1:phase-1:time.wait", phase, "time.wait", "unknown", "derived", null, null, "phases[].durationMs", "phase-wait-ms-v1"),
+    ],
+    entries: [
+      { id: "e1", kind: "pi.harness.input", timestamp: 1000, durationMs: null },
+      {
+        id: "e2",
+        kind: "pi.assistant",
+        timestamp: 1100,
+        durationMs: 100,
+        stopReason: "toolUse",
+        usage: usage({
+          input: 100,
+          output: 50,
+          cacheRead: 400,
+          cacheWrite: 10,
+          reasoning: 20,
+          totalTokens: 560,
+          costTotal: 0.5,
+          totalFromProvider: false,
+        }),
+        toolCalls: [{ id: "call-1", name: "bash" }],
+        error: false,
+      },
+      {
+        id: "e3",
+        kind: "pi.assistant",
+        timestamp: 1200,
+        durationMs: 50,
+        stopReason: "stop",
+        usage: usage({
+          input: 50,
+          output: 20,
+          cacheRead: 100,
+          cacheWrite: 5,
+          reasoning: 4,
+          totalTokens: 175,
+          costTotal: 0.25,
+          totalFromProvider: false,
+        }),
+        toolCalls: [],
+        error: false,
+      },
+    ],
+    tasks: [
+      {
+        id: "task-1",
+        status: "completed",
+        startedAt: 1000,
+        endedAt: 1300,
+        abortRequested: false,
+        background: false,
+      },
+    ],
+    ledger: {
+      present: true,
+      timeKnown: false,
+      comparableToEntries: false,
+      modelUsages: [
+        usage({
+          input: 100,
+          output: 50,
+          cacheRead: 400,
+          cacheWrite: 10,
+          reasoning: 20,
+          totalTokens: 560,
+          costTotal: 0.5,
+          totalFromProvider: false,
+        }),
+      ],
+      toolUsages: [],
+    },
+  };
+  const meta = {
+    type: "meta",
+    meta: {
+      schema_version: "ATIF-v2.0",
+      document_type: "trajectories",
+      extensions: { [NS]: documentExtension },
+    },
+  };
+  const trajectory = {
+    type: "trajectory",
+    session_id: "synthetic-session-1",
+    trajectory_id: "thread-1",
+    trajectory: {
+      agent: { name: "pi-durable-audit-synthetic", role: "reviewer" },
+      status: "completed",
+      start_time: "2026-12-28T00:00:00Z",
+      end_time: "2026-12-28T00:00:10Z",
+      step_count: 3,
+      first_step_id: 1,
+      final_metrics: {
+        total_input_tokens: 665,
+        total_output_tokens: 70,
+        total_cache_read_tokens: 500,
+        total_cache_write_tokens: 15,
+        total_reasoning_tokens: 24,
+        total_cost_usd: 0.75,
+        total_steps: 3,
+        total_llm_calls: 2,
+        total_duration_ms: 10000,
+      },
+      extensions: { [NS]: threadExtension },
+    },
+  };
+  const step1 = {
+    type: "step",
+    trajectory_id: "thread-1",
+    step: {
+      step_id: 1,
+      source: "user",
+      start_time: "2026-12-28T00:00:00Z",
+      end_time: "2026-12-28T00:00:00Z",
+      extensions: { [NS]: { entryId: "e1", kind: "pi.harness.input", phaseId: "phase-1" } },
+    },
+  };
+  const step2 = {
+    type: "step",
+    trajectory_id: "thread-1",
+    step: {
+      step_id: 2,
+      source: "agent",
+      start_time: "2026-12-28T00:00:01Z",
+      end_time: "2026-12-28T00:00:05Z",
+      stop_reason: "tools",
+      actions: [{ action_id: "call-1", name: "bash", errored: false }],
+      metrics: {
+        input_tokens: 510,
+        output_tokens: 50,
+        cache_read_tokens: 400,
+        cache_write_tokens: 10,
+        reasoning_tokens: 20,
+        cost_usd: 0.5,
+        cost_source: "estimated",
+        duration_ms: 4000,
+      },
+      extensions: { [NS]: { entryId: "e2", kind: "pi.assistant", phaseId: "phase-1" } },
+    },
+  };
+  const step3 = {
+    type: "step",
+    trajectory_id: "thread-1",
+    step: {
+      step_id: 3,
+      source: "agent",
+      start_time: "2026-12-28T00:00:06Z",
+      end_time: "2026-12-28T00:00:10Z",
+      stop_reason: "completed",
+      metrics: {
+        input_tokens: 155,
+        output_tokens: 20,
+        cache_read_tokens: 100,
+        cache_write_tokens: 5,
+        reasoning_tokens: 4,
+        cost_usd: 0.25,
+        cost_source: "estimated",
+        duration_ms: 4000,
+      },
+      extensions: { [NS]: { entryId: "e3", kind: "pi.assistant", phaseId: "phase-1" } },
+    },
+  };
+  return [meta, trajectory, step1, step2, step3];
+}
+
+export function positiveAtifNdjson() {
+  return positiveAtifRecords().map((record) => JSON.stringify(record)).join("\n") + "\n";
+}
+
+export const NEGATIVE_ATIF_CANARY = "CANARY_ATIF_NEGATIVE_001";
+
+export function negativeAtifNdjson() {
+  return [
+    JSON.stringify({
+      type: "meta",
+      meta: { schema_version: "ATIF-v2.0", document_type: "trajectories" },
+    }),
+    JSON.stringify({
+      type: "trajectory",
+      trajectory_id: NEGATIVE_ATIF_CANARY,
+      trajectory: { agent: { name: "synthetic" }, status: "completed", step_count: 2, first_step_id: 1 },
+    }),
+    JSON.stringify({
+      type: "step",
+      trajectory_id: NEGATIVE_ATIF_CANARY,
+      step: {
+        step_id: 1,
+        source: "agent",
+        metrics: {
+          input_tokens: 100,
+          output_tokens: 10,
+          cache_read_tokens: 200,
+          cache_write_tokens: 0,
+          reasoning_tokens: 20,
+          cost_usd: 0.1,
+        },
+      },
+    }),
+    JSON.stringify({
+      type: "step",
+      trajectory_id: NEGATIVE_ATIF_CANARY,
+      step: {
+        step_id: 3,
+        source: "agent",
+        actions: [{ action_id: `${NEGATIVE_ATIF_CANARY}_ACTION` }],
+      },
+    }),
+  ].join("\n") + "\n";
+}
+
+export function positiveWithContentCanaryNdjson(canary) {
+  const records = positiveAtifRecords();
+  const step2 = records.find(
+    (record) => record.type === "step" && record.step.step_id === 2,
+  );
+  step2.step.content = [{ type: "text", text: canary }];
+  return records.map((record) => JSON.stringify(record)).join("\n") + "\n";
+}

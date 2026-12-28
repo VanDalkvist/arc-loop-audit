@@ -1,6 +1,6 @@
-// Calculation boundaries for the stable projection metric ids.
+// Calculation boundaries for producer audit metric ids.
 // These are explanatory limits, not measurements; row titles/metric ids stay
-// verbatim as emitted by the projection.
+// verbatim as emitted by the producer audit metrics.
 
 export const METRIC_BOUNDARIES = Object.freeze({
   "entries.total": "entry counts by kind in the bounded snapshot",
@@ -46,7 +46,7 @@ export const METRIC_BOUNDARIES = Object.freeze({
   "ledger.tools.totalTokens": "cumulative ledger total, separate from entries; may include compaction/cache-warming/failed attempts",
 });
 
-const FALLBACK_BOUNDARY = "see projection method; missing data stays unknown, never zero";
+const FALLBACK_BOUNDARY = "see producer audit method; missing data stays unknown, never zero";
 
 export function metricBoundary(metric) {
   return typeof metric === "string" && Object.hasOwn(METRIC_BOUNDARIES, metric)

@@ -5,7 +5,7 @@
 // can never inject uncontrolled Markdown or HTML. No timestamps, randomness,
 // filesystem or environment reads.
 
-import { canonicalJson } from "../projection/index.mjs";
+import { canonicalJson } from "pi-durable-audit/schema";
 import { DYNAMIC_SYMBOL_BY_STATE, LEGACY_SYMBOL_BY_STATE } from "./frozen.mjs";
 import { metricBoundary } from "./metrics.mjs";
 
@@ -269,14 +269,27 @@ export function renderMarkdown(map) {
 
   lines.push("## Sessions");
   lines.push("");
-  lines.push("Agent-session evidence comes only from structured portable projection cells, never from artifact text.");
+  lines.push("Agent-session evidence comes only from the public pi-durable-audit ATIF v2.0 decoder; artifacts never supply it.");
   lines.push("");
   if (sessions.length === 0) {
     lines.push("None supplied.");
   } else {
     lines.push(
       ...table(
-        ["Column", "Row id", "Label", "Role", "Status", "Source", "Projection sha256", "Cells", "Issues"],
+        [
+          "Column",
+          "Row id",
+          "Label",
+          "Role",
+          "Status",
+          "Source",
+          "Audit sha256",
+          "Threads",
+          "Metrics",
+          "Phases",
+          "Tasks",
+          "Issues",
+        ],
         sessions.map((session) => [
           escapeMarkdown(session.column),
           escapeMarkdown(session.rowId),
@@ -284,8 +297,11 @@ export function renderMarkdown(map) {
           escapeMarkdown(session.role ?? "n/a"),
           escapeMarkdown(session.status),
           formatSource(session.source ?? null),
-          escapeMarkdown(session.projectionSha256 ?? "n/a"),
-          escapeMarkdown(session.cellCount ?? 0),
+          escapeMarkdown(session.auditSha256 ?? "n/a"),
+          escapeMarkdown(session.threadCount ?? 0),
+          escapeMarkdown(session.metricCount ?? 0),
+          escapeMarkdown(session.phaseCount ?? 0),
+          escapeMarkdown(session.taskCount ?? 0),
           escapeMarkdown(
             Array.isArray(session.issues) && session.issues.length > 0
               ? session.issues.map((issue) => issue.code ?? "issue").join(", ")
@@ -310,7 +326,7 @@ export function renderMarkdown(map) {
   );
   lines.push(
     "- Synthesized cells carry value null and never imply zero or success; unsupported cells come from an " +
-      "unsupported projection status or an explicitly unsupported state.",
+      "unsupported audit status or an explicitly unsupported state.",
   );
   for (const column of dynamicColumns) {
     const columnCells = map.cells.filter((cell) => cell.column === column.id);
@@ -372,6 +388,10 @@ export function renderMarkdown(map) {
       "not command counts; one tool pair is not one command.",
   );
   lines.push("- Adding a session column does not change frozen columns, cells, negatives or frozenSha256.");
+  lines.push(
+    "- ATIF validation and session metrics/phases come from the single public pi-durable-audit decoder; " +
+      "the report does not recompute entries, tokens, pairs, cost, tasks, ledger or phases.",
+  );
   lines.push("- No causal, equivalence or ROI claim is made from co-occurrence, one pair or neighboring timestamps.");
   lines.push("");
   return lines.join("\n");

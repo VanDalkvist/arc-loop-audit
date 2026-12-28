@@ -9,7 +9,9 @@ const productFiles = ["index.mjs", "render.mjs", "frozen.mjs", "metrics.mjs"];
 
 test("report product modules have no Pi, SQLite, shell, fs, network or Arc Loop core imports", () => {
   const allowedSpecifiers = new Set([
-    "../projection/index.mjs",
+    "node:crypto",
+    "effect",
+    "pi-durable-audit/schema",
     "./frozen.mjs",
     "./render.mjs",
     "./metrics.mjs",
@@ -33,6 +35,11 @@ test("report product modules have no Pi, SQLite, shell, fs, network or Arc Loop 
       /\.sqlite/u,
       /\.arc-loop/u,
       /history\/index/u,
+      /\.\.\/projection/u,
+      /\.\.\/pi-reader/u,
+      /projectSnapshot/u,
+      /arc-loop-audit\.snapshot/u,
+      /arc-loop-audit\.projection/u,
       /\bfetch\s*\(/u,
       /process\.env/u,
       /Date\.now/u,

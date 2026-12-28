@@ -1,73 +1,87 @@
 // Arc Loop Audit · report module
 //
-// Pure deterministic comparison map composer and Markdown renderer.
-// No filesystem, shell, SQLite, network, clock, randomness, Pi or Arc Loop
-// core imports. Inputs are portable metadata-only report facts; missing data
-// stays unknown/unsupported (never zero or success).
+// Pure deterministic comparison-map composer and Markdown renderer over the
+// public pi-durable-audit ATIF v2.0 contract. ATIF validation/decoding and all
+// session metrics/phases come from the single producer decoder; this module
+// never recomputes session analytics and does not accept the retired
+// snapshot/projection API. No filesystem, shell, SQLite, network, clock,
+// randomness, Pi or Arc Loop core imports.
 
+import { createHash } from "node:crypto";
+import { Schema } from "effect";
 import {
-  STATE,
-  BASIS,
+  ATIF_SCHEMA_VERSION,
   canonicalJson,
-  sha256Hex,
-  projectSnapshot,
-} from "../projection/index.mjs";
-import {
-  defaultFrozenInput,
-  FROZEN_SOURCE,
-  LEGACY_STATES,
-} from "./frozen.mjs";
+  decodeAtifAuditDocument,
+} from "pi-durable-audit/schema";
+import { defaultFrozenInput, FROZEN_SOURCE, LEGACY_STATES } from "./frozen.mjs";
 import { renderMarkdown } from "./render.mjs";
 import { metricBoundary } from "./metrics.mjs";
 
 export {
-  STATE,
-  BASIS,
   canonicalJson,
-  sha256Hex,
   renderMarkdown,
   defaultFrozenInput,
   FROZEN_SOURCE,
 };
 
+export const STATE = Object.freeze([
+  "observed",
+  "partial",
+  "not-observed",
+  "unavailable",
+  "unknown",
+  "not-applicable",
+  "unsupported",
+]);
+
+export const BASIS = Object.freeze(["exact", "derived", "heuristic", "judgment"]);
+
 export const SCHEMA = Object.freeze({
   reportInput: "arc-loop-audit.report-input",
+  reportInputVersion: 2,
   map: "arc-loop-audit.map",
-  projection: "arc-loop-audit.projection",
-  snapshot: "arc-loop-audit.snapshot",
-  version: 1,
+  mapVersion: 1,
 });
 
 export class ReportInputError extends Error {
-  constructor(code, detail) {
-    super(`${code}: ${detail}`);
+  constructor(code, detail, { cause, findings } = {}) {
+    super(`${code}: ${detail}`, cause === undefined ? undefined : { cause });
     this.name = "ReportInputError";
     this.code = code;
     this.detail = detail;
+    if (findings !== undefined) this.findings = findings;
   }
 }
 
-function fail(code, detail) {
-  throw new ReportInputError(code, detail);
+function fail(code, detail, options) {
+  throw new ReportInputError(code, detail, options);
 }
+
+function sha256Hex(text) {
+  return createHash("sha256").update(text).digest("hex");
+}
+
+export { sha256Hex };
 
 const isObject = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const HEX64 = /^[0-9a-f]{64}$/;
-const SAFE_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._:#-]{0,127}$/;
-const SAFE_LABEL_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
-const SAFE_ROW_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/;
-const SAFE_ROLE_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
-const SAFE_METRIC = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
-const LOCAL_PATH_SEGMENTS = /\/+(?:Users|home|private|tmp|var|opt|root|etc|mnt|media|Volumes|usr|bin|srv|Library|System|Applications)\//iu;
+const HEX64_RE = /^[0-9a-f]{64}$/u;
+const SAFE_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._:#-]{0,127}$/u;
+const SAFE_LABEL_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/u;
+const SAFE_ROW_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/u;
+const SAFE_ROLE_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/u;
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/u;
+
+const LOCAL_PATH_SEGMENTS =
+  /\/+(?:Users|home|private|tmp|var|opt|root|etc|mnt|media|Volumes|usr|bin|srv|Library|System|Applications)\//iu;
 const LOCAL_PATH_TRAVERSAL = /(?:^|[\\/])\.\.(?:[\\/]|$)/u;
 const LOCAL_PATH_DRIVE = /(?:^|[\\/\s"'([=:,])[A-Za-z]:[\\/]/u;
 const LOCAL_PATH_UNC = /\\\\[^\\\s]+\\/u;
 const LOCAL_PATH_BACKSLASH_ROOT = /\\+(?:Users|home|private|tmp|var)\\+/iu;
 const LOCAL_PATH_FILE = /file:\/\//iu;
 const LOCAL_PATH_HOME = /(?:^|[\s"'([=:,])~[\\/]/u;
-
 const MAX_PERCENT_DECODE_PASSES = 16;
 
 function decodePercent(value) {
@@ -104,7 +118,6 @@ function hasLocalPath(value) {
   }
   return false;
 }
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/u;
 
 const FROZEN_STATES = Object.freeze([...new Set([...STATE, ...LEGACY_STATES])]);
 const ARTIFACT_KINDS = Object.freeze([
@@ -140,52 +153,207 @@ const RAW_FIELD_NAMES = new Set([
   "apiKey",
 ]);
 
-function checkObject(value, path) {
-  if (!isObject(value)) fail("INVALID_INPUT", `${path}: expected object`);
-  return value;
+// ---------------------------------------------------------------------------
+// Safe pre-checks and Effect Schema envelope
+
+function precheckString(value, path) {
+  if (CONTROL_CHARS.test(value)) fail("INVALID_INPUT", `${path}: control characters are not allowed`);
+  if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
+  if (value.length > 4000) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
 }
 
-function checkKeys(value, allowed, path) {
+function precheckKeys(value, path, skipKeys) {
   const keys = Object.keys(value);
+  if (keys.length > 256) fail("INPUT_TOO_LARGE", `${path}: object has too many fields`);
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index];
-    if (!allowed.includes(key)) {
-      if (RAW_FIELD_NAMES.has(key)) {
-        fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
+    if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
+    if (CONTROL_CHARS.test(key)) fail("INVALID_INPUT", `${path}: invalid field name at key index ${index}`);
+    if (RAW_FIELD_NAMES.has(key)) {
+      fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
+    }
+    if (skipKeys !== undefined && skipKeys.has(key)) continue;
+    precheckValue(value[key], `${path}[field ${index}]`, 1);
+  }
+}
+
+function precheckValue(value, path, depth, skipKeys) {
+  if (depth > 24) fail("INPUT_TOO_LARGE", `${path}: nested value is too deep`);
+  if (value === null || typeof value === "boolean") return;
+  if (typeof value === "string") return precheckString(value, path);
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) fail("INVALID_INPUT", `${path}: non-finite number`);
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > 512) fail("INPUT_TOO_LARGE", `${path}: array is too long`);
+    for (let index = 0; index < value.length; index += 1) {
+      precheckValue(value[index], `${path}[${index}]`, depth + 1);
+    }
+    return;
+  }
+  if (isObject(value)) return precheckKeys(value, path, depth === 0 ? skipKeys : undefined);
+  fail("INVALID_INPUT", `${path}: unsupported JSON value`);
+}
+
+function precheckReportInput(raw) {
+  if (!isObject(raw)) fail("INVALID_INPUT", "input: expected object");
+  if (raw.schema !== SCHEMA.reportInput) fail("INVALID_SCHEMA", "input.schema");
+  if (raw.schemaVersion !== SCHEMA.reportInputVersion) {
+    fail("UNSUPPORTED_SCHEMA", "input.schemaVersion: unsupported schema version");
+  }
+  precheckKeys(raw, "input", new Set(["sessions"]));
+  if (raw.sessions !== undefined) {
+    if (!Array.isArray(raw.sessions)) fail("INVALID_INPUT", "input.sessions: expected array");
+    for (let index = 0; index < raw.sessions.length; index += 1) {
+      const session = raw.sessions[index];
+      if (isObject(session)) {
+        precheckKeys(session, `input.sessions[${index}]`, new Set(["atif"]));
+      } else {
+        precheckValue(session, `input.sessions[${index}]`, 1);
       }
-      fail("INVALID_INPUT", `${path}: unexpected field at key index ${index}`);
     }
   }
 }
 
-function checkText(value, path, { min = 1, max = 240 } = {}) {
-  if (typeof value !== "string") fail("INVALID_INPUT", `${path}: expected string`);
-  if (CONTROL_CHARS.test(value)) fail("INVALID_INPUT", `${path}: control characters are not allowed`);
-  if (value.length < min || value.length > max) {
-    fail("INVALID_INPUT", `${path}: length must be ${min}..${max}`);
-  }
-  if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
-  return value;
+function schemaFilter(check) {
+  return Schema.makeFilter((value) => (check(value) ? undefined : "constraint failed"));
 }
 
-function checkToken(value, path, pattern = SAFE_TOKEN) {
-  if (typeof value === "string" && hasLocalPath(value)) {
-    fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
-  }
-  if (typeof value !== "string" || !pattern.test(value)) {
-    fail("INVALID_INPUT", `${path}: invalid token`);
-  }
-  return value;
+function textSchema(max, min = 1) {
+  return Schema.String.pipe(
+    Schema.check(Schema.isMinLength(min)),
+    Schema.check(Schema.isMaxLength(max)),
+    Schema.check(schemaFilter((value) => !CONTROL_CHARS.test(value))),
+    Schema.check(schemaFilter((value) => !hasLocalPath(value))),
+  );
 }
 
-function checkOptionalText(value, path, options) {
-  if (value === undefined || value === null) return value;
-  return checkText(value, path, options);
+function tokenSchema(regex, max = 128) {
+  return Schema.String.pipe(
+    Schema.check(Schema.isMaxLength(max)),
+    Schema.check(Schema.isPattern(regex)),
+    Schema.check(schemaFilter((value) => !CONTROL_CHARS.test(value))),
+    Schema.check(schemaFilter((value) => !hasLocalPath(value))),
+  );
 }
 
-function checkOrder(value, path) {
-  if (!Number.isInteger(value) || value < 0) fail("INVALID_INPUT", `${path}: expected non-negative integer`);
-  return value;
+function nullableText(max) {
+  return Schema.NullOr(textSchema(max));
+}
+
+const NonNegativeInt = Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0)));
+const CoverageObjectSchema = Schema.Struct({
+  observed: Schema.NullOr(NonNegativeInt),
+  total: Schema.NullOr(NonNegativeInt),
+});
+const CoverageInputSchema = Schema.Union([CoverageObjectSchema, textSchema(240), Schema.Null]);
+const AddressSchema = Schema.Struct({
+  sourceKind: textSchema(64),
+  sourceId: textSchema(160),
+  field: Schema.optionalKey(nullableText(160)),
+  rowId: Schema.optionalKey(nullableText(160)),
+  threadId: Schema.optionalKey(nullableText(160)),
+  entryId: Schema.optionalKey(nullableText(160)),
+});
+const StateSchema = Schema.Literals([...STATE]);
+const BasisSchema = Schema.Literals([...BASIS]);
+const LegacyStateSchema = Schema.Literals([...FROZEN_STATES]);
+
+const FrozenColumnSchema = Schema.Struct({
+  id: tokenSchema(SAFE_TOKEN_RE, 128),
+  label: textSchema(60),
+  order: NonNegativeInt,
+  frozen: Schema.Literal(true),
+  source: Schema.optionalKey(
+    Schema.Struct({
+      kind: textSchema(64),
+      ref: textSchema(200),
+      sha256: Schema.optionalKey(
+        Schema.String.pipe(Schema.check(Schema.isPattern(HEX64_RE))),
+      ),
+    }),
+  ),
+});
+const FrozenRowSchema = Schema.Struct({
+  id: tokenSchema(SAFE_TOKEN_RE, 128),
+  title: textSchema(160),
+  group: Schema.optionalKey(textSchema(160)),
+  groupId: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  order: Schema.optionalKey(NonNegativeInt),
+});
+const FrozenCellSchema = Schema.Struct({
+  column: tokenSchema(SAFE_TOKEN_RE, 128),
+  row: tokenSchema(SAFE_TOKEN_RE, 128),
+  state: LegacyStateSchema,
+  basis: BasisSchema,
+  value: Schema.optionalKey(Schema.Json),
+  role: Schema.optionalKey(textSchema(64)),
+  coverage: Schema.optionalKey(Schema.Json),
+  address: AddressSchema,
+  method: Schema.optionalKey(textSchema(240)),
+});
+const FrozenNegativeSchema = Schema.Struct({
+  id: tokenSchema(SAFE_TOKEN_RE, 128),
+  column: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  row: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  kind: Schema.optionalKey(textSchema(64)),
+  state: Schema.optionalKey(textSchema(64)),
+  basis: Schema.optionalKey(BasisSchema),
+  text: textSchema(400),
+  value: Schema.optionalKey(Schema.Json),
+  address: Schema.optionalKey(AddressSchema),
+  method: Schema.optionalKey(textSchema(240)),
+  coverage: Schema.optionalKey(Schema.Json),
+});
+const FrozenSchema = Schema.Struct({
+  columns: Schema.Array(FrozenColumnSchema).pipe(Schema.check(Schema.isMaxLength(64))),
+  rows: Schema.Array(FrozenRowSchema).pipe(Schema.check(Schema.isMaxLength(512))),
+  cells: Schema.Array(FrozenCellSchema).pipe(Schema.check(Schema.isMaxLength(8192))),
+  negatives: Schema.optionalKey(
+    Schema.Array(FrozenNegativeSchema).pipe(Schema.check(Schema.isMaxLength(128))),
+  ),
+});
+
+const ArtifactSchema = Schema.Struct({
+  id: tokenSchema(SAFE_TOKEN_RE, 128),
+  column: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  row: Schema.optionalKey(tokenSchema(SAFE_TOKEN_RE, 128)),
+  kind: Schema.Literals([...ARTIFACT_KINDS]),
+  state: StateSchema,
+  basis: BasisSchema,
+  role: Schema.optionalKey(tokenSchema(SAFE_ROLE_TOKEN_RE, 32)),
+  value: Schema.optionalKey(Schema.Json),
+  coverage: Schema.optionalKey(CoverageInputSchema),
+  boundary: Schema.optionalKey(nullableText(240)),
+  address: AddressSchema,
+  method: Schema.optionalKey(nullableText(240)),
+});
+
+const SessionInputSchema = Schema.Struct({
+  rowId: tokenSchema(SAFE_ROW_TOKEN_RE, 48),
+  label: Schema.optionalKey(textSchema(60)),
+  role: Schema.optionalKey(tokenSchema(SAFE_ROLE_TOKEN_RE, 32)),
+  atif: Schema.Unknown,
+});
+const ReportInputSchema = Schema.Struct({
+  schema: Schema.Literal(SCHEMA.reportInput),
+  schemaVersion: Schema.Literal(SCHEMA.reportInputVersion),
+  frozen: Schema.optionalKey(FrozenSchema),
+  artifacts: Schema.optionalKey(
+    Schema.Array(ArtifactSchema).pipe(Schema.check(Schema.isMaxLength(128))),
+  ),
+  sessions: Schema.optionalKey(
+    Schema.Array(SessionInputSchema).pipe(Schema.check(Schema.isMaxLength(32))),
+  ),
+});
+
+function decodeWithSchema(schema, value, section) {
+  try {
+    return Schema.decodeUnknownSync(schema, { onExcessProperty: "error" })(value);
+  } catch {
+    fail("INVALID_INPUT", `${section}: report schema mismatch`);
+  }
 }
 
 function cloneJson(value, path = "value", depth = 0) {
@@ -211,15 +379,8 @@ function cloneJson(value, path = "value", depth = 0) {
     const out = {};
     for (let index = 0; index < keys.length; index += 1) {
       const key = keys[index];
-      if (hasLocalPath(key)) {
-        fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
-      }
-      if (CONTROL_CHARS.test(key)) {
-        fail("INVALID_INPUT", `${path}: invalid field name at key index ${index}`);
-      }
-      if (RAW_FIELD_NAMES.has(key)) {
-        fail("RAW_FIELD_NOT_ALLOWED", `${path}: forbidden raw field at key index ${index}`);
-      }
+      if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
+      if (CONTROL_CHARS.test(key)) fail("INVALID_INPUT", `${path}: invalid field name at key index ${index}`);
       out[key] = cloneJson(value[key], `${path}[field ${index}]`, depth + 1);
     }
     return out;
@@ -227,614 +388,619 @@ function cloneJson(value, path = "value", depth = 0) {
   fail("INVALID_INPUT", `${path}: unsupported JSON value`);
 }
 
-function validateAddress(address, path, { allowedExtraKeys = [], requireField = false } = {}) {
-  checkObject(address, path);
-  checkKeys(
-    address,
-    ["sourceKind", "sourceId", "field", "rowId", "threadId", "entryId", ...allowedExtraKeys],
-    path,
-  );
-  checkText(address.sourceKind, `${path}.sourceKind`, { min: 1, max: 64 });
-  checkText(address.sourceId, `${path}.sourceId`, { min: 1, max: 160 });
-  if (address.field !== undefined) {
-    if (address.field === null) {
-      if (requireField) fail("INVALID_INPUT", `${path}.field: required`);
-    } else {
-      checkText(address.field, `${path}.field`, { min: 1, max: 160 });
-      if (address.field.trim().length === 0) {
-        fail("INVALID_INPUT", `${path}.field: required`);
-      }
+function cloneProducerValue(value, path = "value", depth = 0) {
+  if (depth > 24) fail("INVALID_ATIF_DOCUMENT", `${path}: nested value is too deep`);
+  if (value === null || typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    if (CONTROL_CHARS.test(value)) fail("INVALID_ATIF_DOCUMENT", `${path}: control characters are not allowed`);
+    if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
+    return value;
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) fail("INVALID_ATIF_DOCUMENT", `${path}: non-finite number`);
+    return value;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > 512) fail("INPUT_TOO_LARGE", `${path}: array is too long`);
+    return value.map((item, index) => cloneProducerValue(item, `${path}[${index}]`, depth + 1));
+  }
+  if (isObject(value)) {
+    const keys = Object.keys(value);
+    if (keys.length > 256) fail("INPUT_TOO_LARGE", `${path}: object has too many fields`);
+    const out = {};
+    for (let index = 0; index < keys.length; index += 1) {
+      const key = keys[index];
+      if (CONTROL_CHARS.test(key)) fail("INVALID_ATIF_DOCUMENT", `${path}: invalid field name at key index ${index}`);
+      if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
+      out[key] = cloneProducerValue(value[key], `${path}[field ${index}]`, depth + 1);
     }
-  } else if (requireField) {
-    fail("INVALID_INPUT", `${path}.field: required`);
+    return out;
   }
-  for (const key of ["rowId", "threadId", "entryId"]) {
-    if (address[key] !== undefined && address[key] !== null) {
-      checkText(address[key], `${path}.${key}`, { min: 1, max: 160 });
-    }
-  }
-  return address;
-}
-
-function validateCoverageObject(coverage, path) {
-  if (coverage === null) return null;
-  checkObject(coverage, path);
-  checkKeys(coverage, ["observed", "total"], path);
-  for (const key of ["observed", "total"]) {
-    const value = coverage[key];
-    if (value === null) continue;
-    if (!Number.isInteger(value) || value < 0) {
-      fail("INVALID_INPUT", `${path}: coverage field expected non-negative integer or null`);
-    }
-  }
-  if (
-    typeof coverage.observed === "number" &&
-    typeof coverage.total === "number" &&
-    coverage.observed > coverage.total
-  ) {
-    fail("INVALID_INPUT", `${path}: observed exceeds total`);
-  }
-  return coverage;
-}
-
-function validateProjectionCoverage(coverage, path) {
-  if (coverage === null || coverage === undefined) return null;
-  return validateCoverageObject(coverage, path);
+  fail("INVALID_ATIF_DOCUMENT", `${path}: unsupported value`);
 }
 
 // ---------------------------------------------------------------------------
-// Frozen input
+// Producer ATIF decoder integration
+
+function sanitizeFindings(findings) {
+  if (!Array.isArray(findings)) return [];
+  const out = [];
+  for (const finding of findings.slice(0, 64)) {
+    if (!isObject(finding)) continue;
+    const code =
+      typeof finding.code === "string" && /^[A-Za-z0-9_.:-]{1,80}$/u.test(finding.code)
+        ? finding.code
+        : "invalid-atif";
+    const clean = { code };
+    if (Number.isInteger(finding.line) && finding.line >= 0) clean.line = finding.line;
+    out.push(clean);
+  }
+  return out;
+}
+
+function failAtif(path, findings) {
+  const clean = sanitizeFindings(findings);
+  fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF validation failed (${clean.length} findings)`, {
+    findings: clean,
+  });
+}
+
+function scanAuditStrings(value, path, depth) {
+  if (depth > 24) fail("INVALID_ATIF_DOCUMENT", `${path}: nested value is too deep`);
+  if (typeof value === "string") {
+    if (CONTROL_CHARS.test(value)) fail("INVALID_ATIF_DOCUMENT", `${path}: control characters are not allowed`);
+    if (hasLocalPath(value)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local paths are not allowed`);
+    if (value.length > 2048) fail("INPUT_TOO_LARGE", `${path}: string is too long`);
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > 8192) fail("INPUT_TOO_LARGE", `${path}: array is too long`);
+    for (let index = 0; index < value.length; index += 1) {
+      scanAuditStrings(value[index], `${path}[${index}]`, depth + 1);
+    }
+    return;
+  }
+  if (isObject(value)) {
+    const keys = Object.keys(value);
+    for (let index = 0; index < keys.length; index += 1) {
+      const key = keys[index];
+      if (CONTROL_CHARS.test(key)) fail("INVALID_ATIF_DOCUMENT", `${path}: invalid field name at key index ${index}`);
+      if (hasLocalPath(key)) fail("LOCAL_PATH_NOT_ALLOWED", `${path}: local path in key at key index ${index}`);
+      scanAuditStrings(value[key], `${path}[field ${index}]`, depth + 1);
+    }
+  }
+}
+
+function assertDecodedDocument(document, path) {
+  if (!isObject(document) || !isObject(document.atif) || !isObject(document.audit)) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: decoded document is missing ATIF/audit parts`);
+  }
+  const { atif, audit } = document;
+  if (atif.schemaVersion !== ATIF_SCHEMA_VERSION) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: unexpected ATIF schema version`);
+  }
+  if (!Array.isArray(atif.trajectories)) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF trajectories missing`);
+  }
+  if (audit.formatVersion !== 1) fail("INVALID_ATIF_DOCUMENT", `${path}: unexpected audit format version`);
+  if (!["ok", "partial", "unsupported"].includes(audit.status)) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: unexpected audit status`);
+  }
+  if (
+    !Array.isArray(audit.metrics) ||
+    !Array.isArray(audit.threads) ||
+    !Array.isArray(audit.issues) ||
+    !isObject(audit.source) ||
+    !isObject(audit.bounds)
+  ) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: audit document collections are incomplete`);
+  }
+  scanAuditStrings(audit, `${path}.audit`, 0);
+  const threadIds = new Set();
+  for (let index = 0; index < audit.threads.length; index += 1) {
+    const thread = audit.threads[index];
+    if (!isObject(thread)) fail("INVALID_ATIF_DOCUMENT", `${path}: thread entry is not an object`);
+    if (typeof thread.id !== "string" || !SAFE_TOKEN_RE.test(thread.id)) {
+      fail("INVALID_ATIF_DOCUMENT", `${path}: thread id is invalid`);
+    }
+    if (threadIds.has(thread.id)) fail("DUPLICATE_THREAD", `${path}: duplicate thread id`);
+    threadIds.add(thread.id);
+    if (
+      !Array.isArray(thread.phases) ||
+      !Array.isArray(thread.metrics) ||
+      !Array.isArray(thread.entries) ||
+      !Array.isArray(thread.tasks)
+    ) {
+      fail("INVALID_ATIF_DOCUMENT", `${path}: thread collections are incomplete`);
+    }
+    if (!(thread.ledger === null || isObject(thread.ledger))) {
+      fail("INVALID_ATIF_DOCUMENT", `${path}: thread ledger is invalid`);
+    }
+  }
+  return document;
+}
+
+function decodeSessionAtif(atif, path) {
+  if (typeof atif === "string" || Array.isArray(atif)) {
+    let result;
+    try {
+      result = decodeAtifAuditDocument(atif);
+    } catch (error) {
+      fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF decoder failed`, { cause: error });
+    }
+    if (!isObject(result) || typeof result.ok !== "boolean") {
+      fail("INVALID_ATIF_DOCUMENT", `${path}: ATIF decoder result is malformed`);
+    }
+    if (!result.ok) failAtif(path, result.findings);
+    return assertDecodedDocument(result.document, path);
+  }
+  if (isObject(atif)) {
+    if (atif.ok === false) fail("INVALID_ATIF_DOCUMENT", `${path}: decoded result is not valid`);
+    let document;
+    if (atif.ok === true && isObject(atif.document)) document = atif.document;
+    else if (isObject(atif.atif) && isObject(atif.audit)) document = atif;
+    else fail("INVALID_ATIF_DOCUMENT", `${path}: expected ATIF NDJSON, record array or decoded document`);
+    return assertDecodedDocument(document, path);
+  }
+  fail("INVALID_ATIF_DOCUMENT", `${path}: expected ATIF NDJSON, record array or decoded document`);
+}
+
+function validateFrozenSemantics(frozen) {
+  const columnIds = new Set();
+  for (const column of frozen.columns) {
+    if (columnIds.has(column.id)) fail("DUPLICATE_COLUMN", "frozen.columns: duplicate id");
+    columnIds.add(column.id);
+  }
+  const rowIds = new Set();
+  for (const row of frozen.rows) {
+    if (rowIds.has(row.id)) fail("DUPLICATE_ROW", "frozen.rows: duplicate id");
+    rowIds.add(row.id);
+  }
+  const cells = new Set();
+  for (const cell of frozen.cells) {
+    if (!columnIds.has(cell.column)) fail("INVALID_INPUT", "frozen.cells: unknown frozen column");
+    if (!rowIds.has(cell.row)) fail("INVALID_INPUT", "frozen.cells: unknown frozen row");
+    const key = `${cell.column}\u0000${cell.row}`;
+    if (cells.has(key)) fail("DUPLICATE_CELL", "frozen.cells: duplicate column/row cell");
+    cells.add(key);
+  }
+  if (frozen.negatives !== undefined) {
+    const ids = new Set();
+    for (const negative of frozen.negatives) {
+      if (ids.has(negative.id)) fail("DUPLICATE_NEGATIVE", "frozen.negatives: duplicate id");
+      ids.add(negative.id);
+    }
+  }
+  return frozen;
+}
+
+function validateArtifactSemantics(artifacts) {
+  const ids = new Set();
+  for (const artifact of artifacts) {
+    if (ids.has(artifact.id)) fail("DUPLICATE_ARTIFACT", "artifacts: duplicate id");
+    ids.add(artifact.id);
+    if (!["observed", "partial"].includes(artifact.state) && artifact.value !== undefined && artifact.value !== null) {
+      fail("UNKNOWN_VALUE_NOT_ALLOWED", "artifacts: value must be null for a non-data state");
+    }
+    if (isObject(artifact.coverage)) {
+      if (
+        typeof artifact.coverage.observed === "number" &&
+        typeof artifact.coverage.total === "number" &&
+        artifact.coverage.observed > artifact.coverage.total
+      ) {
+        fail("INVALID_INPUT", "artifacts: coverage observed exceeds total");
+      }
+    }
+  }
+  return artifacts;
+}
 
 /** Empty frozen base used when the caller does not supply an explicit frozen map. */
 export function emptyFrozenInput() {
   return { columns: [], rows: [], cells: [], negatives: [] };
 }
 
-function validateFrozenInput(frozen) {
-  checkObject(frozen, "frozen");
-  checkKeys(frozen, ["columns", "rows", "cells", "negatives"], "frozen");
-  for (const key of ["columns", "rows", "cells"]) {
-    if (!Array.isArray(frozen[key])) fail("INVALID_INPUT", "frozen: expected array field");
-  }
-  if (frozen.columns.length > 64) {
-    fail("INVALID_INPUT", "frozen.columns: expected at most 64 columns");
-  }
-  if (frozen.rows.length > 512) {
-    fail("INVALID_INPUT", "frozen.rows: expected at most 512 rows");
-  }
-  if (frozen.cells.length > 8192) fail("INPUT_TOO_LARGE", "frozen.cells: too many cells");
-  if (frozen.negatives !== undefined) {
-    if (!Array.isArray(frozen.negatives) || frozen.negatives.length > 128) {
-      fail("INVALID_INPUT", "frozen.negatives: expected array of at most 128 items");
-    }
-  }
-
-  const columnIds = new Set();
-  for (const [index, column] of frozen.columns.entries()) {
-    const path = `frozen.columns[${index}]`;
-    checkObject(column, path);
-    checkKeys(column, ["id", "label", "order", "frozen", "source"], path);
-    checkToken(column.id, `${path}.id`, SAFE_TOKEN);
-    if (columnIds.has(column.id)) fail("DUPLICATE_COLUMN", `${path}.id: duplicate id`);
-    columnIds.add(column.id);
-    checkText(column.label, `${path}.label`, { min: 1, max: 60 });
-    checkOrder(column.order, `${path}.order`);
-    if (column.frozen !== true) fail("INVALID_INPUT", `${path}.frozen: must be true`);
-    if (column.source !== undefined) {
-      checkObject(column.source, `${path}.source`);
-      checkKeys(column.source, ["kind", "ref", "sha256"], `${path}.source`);
-      checkText(column.source.kind, `${path}.source.kind`, { min: 1, max: 64 });
-      checkText(column.source.ref, `${path}.source.ref`, { min: 1, max: 200 });
-      if (column.source.sha256 !== undefined) {
-        if (typeof column.source.sha256 !== "string" || !HEX64.test(column.source.sha256)) {
-          fail("INVALID_INPUT", `${path}.source.sha256: expected sha256 hex`);
-        }
-      }
-    }
-  }
-
-  const rowIds = new Set();
-  for (const [index, row] of frozen.rows.entries()) {
-    const path = `frozen.rows[${index}]`;
-    checkObject(row, path);
-    checkKeys(row, ["id", "title", "group", "groupId", "order"], path);
-    checkToken(row.id, `${path}.id`, SAFE_TOKEN);
-    if (rowIds.has(row.id)) fail("DUPLICATE_ROW", `${path}.id: duplicate id`);
-    rowIds.add(row.id);
-    checkText(row.title, `${path}.title`, { min: 1, max: 160 });
-    checkOptionalText(row.group, `${path}.group`, { max: 160 });
-    if (row.groupId !== undefined) checkToken(row.groupId, `${path}.groupId`, SAFE_TOKEN);
-    if (row.order !== undefined) checkOrder(row.order, `${path}.order`);
-  }
-
-  const cellKeys = new Set();
-  for (const [index, cell] of frozen.cells.entries()) {
-    const path = `frozen.cells[${index}]`;
-    checkObject(cell, path);
-    checkKeys(cell, ["column", "row", "state", "basis", "value", "role", "coverage", "address", "method"], path);
-    checkToken(cell.column, `${path}.column`, SAFE_TOKEN);
-    checkToken(cell.row, `${path}.row`, SAFE_TOKEN);
-    if (!columnIds.has(cell.column)) fail("INVALID_INPUT", `${path}.column: unknown frozen column`);
-    if (!rowIds.has(cell.row)) fail("INVALID_INPUT", `${path}.row: unknown frozen row`);
-    const pair = `${cell.column}\u0000${cell.row}`;
-    if (cellKeys.has(pair)) fail("DUPLICATE_CELL", `${path}: duplicate column/row cell`);
-    cellKeys.add(pair);
-    if (!FROZEN_STATES.includes(cell.state)) fail("INVALID_INPUT", `${path}.state: invalid state`);
-    if (!BASIS.includes(cell.basis)) fail("INVALID_INPUT", `${path}.basis: invalid basis`);
-    if (cell.value !== undefined) cloneJson(cell.value, `${path}.value`);
-    if (cell.role !== undefined) checkText(cell.role, `${path}.role`, { max: 64 });
-    if (cell.coverage !== undefined) cloneJson(cell.coverage, `${path}.coverage`);
-    validateAddress(cell.address, `${path}.address`);
-    checkOptionalText(cell.method, `${path}.method`, { max: 240 });
-  }
-
-  if (frozen.negatives !== undefined) {
-    const negativeIds = new Set();
-    for (const [index, negative] of frozen.negatives.entries()) {
-      const path = `frozen.negatives[${index}]`;
-      checkObject(negative, path);
-      checkKeys(
-        negative,
-        ["id", "column", "row", "kind", "state", "basis", "text", "value", "address", "method", "coverage"],
-        path,
-      );
-      checkToken(negative.id, `${path}.id`, SAFE_TOKEN);
-      if (negativeIds.has(negative.id)) fail("DUPLICATE_NEGATIVE", `${path}.id: duplicate id`);
-      negativeIds.add(negative.id);
-      checkText(negative.text, `${path}.text`, { min: 1, max: 400 });
-      if (negative.column !== undefined) checkToken(negative.column, `${path}.column`, SAFE_TOKEN);
-      if (negative.row !== undefined) checkToken(negative.row, `${path}.row`, SAFE_TOKEN);
-      if (negative.state !== undefined) checkText(negative.state, `${path}.state`, { max: 64 });
-      if (negative.basis !== undefined && !BASIS.includes(negative.basis)) {
-        fail("INVALID_INPUT", `${path}.basis: invalid basis`);
-      }
-      if (negative.address !== undefined) validateAddress(negative.address, `${path}.address`);
-    }
-  }
-
-  return cloneJson(frozen, "frozen");
-}
-
-// ---------------------------------------------------------------------------
-// Projection / session input
-
-const PROJECTION_SOURCE_KEYS = Object.freeze([
-  "snapshotSchemaVersion",
-  "kind",
-  "reader",
-  "inputFormatVersion",
-  "storeSchemaVersion",
-  "redaction",
-  "completeness",
-  "bounds",
-  "threadCount",
-]);
-const PROJECTION_SOURCE_KINDS = Object.freeze([
-  "pi-roam-worker-snapshot",
-  "portable-export",
-  "synthetic-fixture",
-  "unknown",
-]);
-const PROJECTION_SOURCE_READERS = Object.freeze([
-  "arc-loop-audit/pi-reader@0.2.0",
-  "synthetic",
-  "unknown",
-]);
-const PROJECTION_SOURCE_INPUT_FORMATS = Object.freeze(["pi-roam-1.12.0", "unknown"]);
-const PROJECTION_SOURCE_COMPLETENESS = Object.freeze(["complete", "partial", "unknown"]);
-const PROJECTION_SOURCE_BOUNDS_LIMITS = Object.freeze({
-  maxThreads: 16,
-  maxEntriesPerThread: 500,
-  maxTasksPerThread: 64,
-});
-
-function validateProjectionSource(source, path) {
-  if (!isObject(source)) fail("INVALID_PROJECTION_SOURCE", `${path}: expected object`);
-  const keys = Object.keys(source);
-  for (let index = 0; index < keys.length; index += 1) {
-    if (!PROJECTION_SOURCE_KEYS.includes(keys[index])) {
-      fail("INVALID_PROJECTION_SOURCE", `${path}: unexpected field at key index ${index}`);
-    }
-  }
-  for (const required of [
-    "kind",
-    "reader",
-    "inputFormatVersion",
-    "storeSchemaVersion",
-    "redaction",
-    "completeness",
-    "bounds",
-  ]) {
-    if (!Object.hasOwn(source, required)) {
-      fail("INVALID_PROJECTION_SOURCE", `${path}.${required}: required`);
-    }
-  }
-  if (!PROJECTION_SOURCE_KINDS.includes(source.kind)) {
-    fail("INVALID_PROJECTION_SOURCE", `${path}.kind: not allowed`);
-  }
-  if (!PROJECTION_SOURCE_READERS.includes(source.reader)) {
-    fail("INVALID_PROJECTION_SOURCE", `${path}.reader: not allowed`);
-  }
-  if (!PROJECTION_SOURCE_INPUT_FORMATS.includes(source.inputFormatVersion)) {
-    fail("INVALID_PROJECTION_SOURCE", `${path}.inputFormatVersion: not allowed`);
-  }
-  if (!(source.storeSchemaVersion === 4 || source.storeSchemaVersion === "unknown")) {
-    fail("INVALID_PROJECTION_SOURCE", `${path}.storeSchemaVersion: not allowed`);
-  }
-  if (source.redaction !== "metadata-only-allowlist") {
-    fail("INVALID_PROJECTION_SOURCE", `${path}.redaction: not allowed`);
-  }
-  if (!PROJECTION_SOURCE_COMPLETENESS.includes(source.completeness)) {
-    fail("INVALID_PROJECTION_SOURCE", `${path}.completeness: not allowed`);
-  }
-  if (source.bounds !== null) {
-    if (!isObject(source.bounds)) {
-      fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: expected object or null`);
-    }
-    const boundsKeys = Object.keys(source.bounds);
-    const expected = ["maxThreads", "maxEntriesPerThread", "maxTasksPerThread"];
-    if (boundsKeys.length !== expected.length) {
-      fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: invalid fields`);
-    }
-    for (const key of expected) {
-      if (!Object.hasOwn(source.bounds, key)) {
-        fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: missing field`);
-      }
-      const value = source.bounds[key];
-      if (
-        !Number.isInteger(value) ||
-        value < 1 ||
-        value > PROJECTION_SOURCE_BOUNDS_LIMITS[key]
-      ) {
-        fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: invalid value`);
-      }
-    }
-    for (const key of boundsKeys) {
-      if (!expected.includes(key)) {
-        fail("INVALID_PROJECTION_SOURCE", `${path}.bounds: invalid fields`);
-      }
-    }
-  }
-  if (source.snapshotSchemaVersion !== undefined) {
-    if (
-      source.snapshotSchemaVersion !== "unknown" &&
-      !(Number.isInteger(source.snapshotSchemaVersion) && source.snapshotSchemaVersion >= 0)
-    ) {
-      fail("INVALID_PROJECTION_SOURCE", `${path}.snapshotSchemaVersion: not allowed`);
-    }
-  }
-  if (source.threadCount !== undefined) {
-    if (
-      !Number.isInteger(source.threadCount) ||
-      source.threadCount < 0 ||
-      source.threadCount > 1024
-    ) {
-      fail("INVALID_PROJECTION_SOURCE", `${path}.threadCount: not allowed`);
-    }
-  }
-  return cloneJson(source, path);
-}
-
-function validateProjection(projection, path) {
-  checkObject(projection, path);
-  checkKeys(projection, ["schema", "schemaVersion", "status", "source", "cells", "issues"], path);
-  if (projection.schema !== SCHEMA.projection) fail("INVALID_PROJECTION", `${path}.schema`);
-  if (projection.schemaVersion !== SCHEMA.version) fail("INVALID_PROJECTION", `${path}.schemaVersion`);
-  if (!["observed", "partial", "unknown", "unsupported"].includes(projection.status)) {
-    fail("INVALID_PROJECTION", `${path}.status`);
-  }
-  const source = validateProjectionSource(projection.source, `${path}.source`);
-  if (!Array.isArray(projection.cells) || projection.cells.length > 4096) {
-    fail("INPUT_TOO_LARGE", `${path}.cells: expected bounded array`);
-  }
-  const issues = projection.issues ?? [];
-  if (!Array.isArray(issues) || issues.length > 512) {
-    fail("INPUT_TOO_LARGE", `${path}.issues: expected bounded array`);
-  }
-  cloneJson(issues, `${path}.issues`);
-
-  if (projection.status === "unsupported" && projection.cells.length !== 0) {
-    fail("INVALID_PROJECTION", `${path}.cells: expected empty cells for unsupported status`);
-  }
-  const cells = [];
-  const cellIds = new Set();
-  for (const [index, cell] of projection.cells.entries()) {
-    const cellPath = `${path}.cells[${index}]`;
-    checkObject(cell, cellPath);
-    checkKeys(
-      cell,
-      ["id", "scope", "metric", "state", "basis", "value", "coverage", "address", "method"],
-      cellPath,
-    );
-    checkText(cell.id, `${cellPath}.id`, { min: 1, max: 256 });
-    if (cellIds.has(cell.id)) {
-      fail("DUPLICATE_CELL", `${cellPath}.id: duplicate cell id`);
-    }
-    cellIds.add(cell.id);
-    checkObject(cell.scope, `${cellPath}.scope`);
-    checkKeys(cell.scope, ["type", "id"], `${cellPath}.scope`);
-    if (!["total", "thread"].includes(cell.scope.type)) {
-      fail("INVALID_PROJECTION", `${cellPath}.scope.type`);
-    }
-    if (cell.scope.type === "thread") {
-      checkToken(cell.scope.id, `${cellPath}.scope.id`, SAFE_TOKEN);
-    } else if (cell.scope.id !== undefined) {
-      fail("INVALID_PROJECTION", `${cellPath}.scope.id: not allowed for total scope`);
-    }
-    checkToken(cell.metric, `${cellPath}.metric`, SAFE_METRIC);
-    if (!STATE.includes(cell.state)) fail("INVALID_PROJECTION", `${cellPath}.state`);
-    if (!BASIS.includes(cell.basis)) fail("INVALID_PROJECTION", `${cellPath}.basis`);
-    const value = cell.value === undefined ? null : cloneJson(cell.value, `${cellPath}.value`);
-    if (!["observed", "partial"].includes(cell.state) && value !== null) {
-      fail("UNKNOWN_VALUE_NOT_ALLOWED", `${cellPath}.value: must be null for a non-data state`);
-    }
-    const coverage = validateProjectionCoverage(cell.coverage, `${cellPath}.coverage`);
-    validateAddress(cell.address, `${cellPath}.address`, {
-      allowedExtraKeys: ["threadId", "entryId"],
-      requireField: true,
-    });
-    const method = cell.method === undefined || cell.method === null
-      ? null
-      : checkText(cell.method, `${cellPath}.method`, { max: 160 });
-    cells.push({
-      id: cell.id,
-      scope: cell.scope.type === "thread"
-        ? { type: "thread", id: cell.scope.id }
-        : { type: "total" },
-      metric: cell.metric,
-      state: cell.state,
-      basis: cell.basis,
-      value,
-      coverage: coverage === null ? null : { observed: coverage.observed, total: coverage.total },
-      address: cloneJson(cell.address, `${cellPath}.address`),
-      method,
-    });
-  }
-  return {
-    schema: projection.schema,
-    schemaVersion: projection.schemaVersion,
-    status: projection.status,
-    source,
-    cells,
-    issues: cloneJson(issues, `${path}.issues`),
-  };
-}
-
-function validateSessions(input, frozenColumnIds) {
-  const sessions = input.sessions ?? [];
-  if (!Array.isArray(sessions)) fail("INVALID_INPUT", "sessions: expected array");
-  if (sessions.length > 32) fail("INPUT_TOO_LARGE", "sessions: at most 32 sessions");
-  const usedColumns = new Set(frozenColumnIds);
-  const out = [];
-  for (const [index, session] of sessions.entries()) {
-    const path = `sessions[${index}]`;
-    checkObject(session, path);
-    checkKeys(session, ["rowId", "label", "role", "snapshot", "projection"], path);
-    checkToken(session.rowId, `${path}.rowId`, SAFE_ROW_TOKEN);
-    const label = session.label === undefined
-      ? session.rowId
-      : checkText(session.label, `${path}.label`, { min: 1, max: 60 });
-    let role = null;
-    if (session.role !== undefined) {
-      role = checkToken(session.role, `${path}.role`, SAFE_ROLE_TOKEN);
-    }
-    const hasSnapshot = Object.hasOwn(session, "snapshot");
-    const hasProjection = Object.hasOwn(session, "projection");
-    if (hasSnapshot === hasProjection) {
-      fail("INVALID_INPUT", `${path}: exactly one of snapshot or projection is required`);
-    }
-    let projection;
-    if (hasProjection) {
-      projection = validateProjection(session.projection, `${path}.projection`);
-    } else {
-      projection = validateProjection(projectSnapshot(session.snapshot), `${path}.projection`);
-    }
-    const suffix = typeof session.label === "string" && SAFE_LABEL_TOKEN.test(session.label)
-      ? session.label
-      : session.rowId;
-    const columnId = `session:${suffix}`;
-    if (usedColumns.has(columnId)) fail("DUPLICATE_COLUMN", `${path}: duplicate column`);
-    usedColumns.add(columnId);
-    out.push({ rowId: session.rowId, label, role, columnId, projection });
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
-// Artifacts input
-
-function validateArtifacts(input) {
-  const artifacts = input.artifacts ?? [];
-  if (!Array.isArray(artifacts)) fail("INVALID_INPUT", "artifacts: expected array");
-  if (artifacts.length > 128) fail("INPUT_TOO_LARGE", "artifacts: at most 128 items");
-  const ids = new Set();
-  const out = [];
-  for (const [index, artifact] of artifacts.entries()) {
-    const path = `artifacts[${index}]`;
-    checkObject(artifact, path);
-    checkKeys(
-      artifact,
-      ["id", "column", "row", "kind", "state", "basis", "role", "value", "coverage", "boundary", "address", "method"],
-      path,
-    );
-    checkToken(artifact.id, `${path}.id`, SAFE_TOKEN);
-    if (ids.has(artifact.id)) fail("DUPLICATE_ARTIFACT", `${path}.id: duplicate id`);
-    ids.add(artifact.id);
-    if (artifact.column !== undefined) checkToken(artifact.column, `${path}.column`, SAFE_TOKEN);
-    if (artifact.row !== undefined) checkToken(artifact.row, `${path}.row`, SAFE_TOKEN);
-    if (!ARTIFACT_KINDS.includes(artifact.kind)) fail("INVALID_INPUT", `${path}.kind: invalid artifact kind`);
-    if (!STATE.includes(artifact.state)) fail("INVALID_INPUT", `${path}.state: invalid state`);
-    if (!BASIS.includes(artifact.basis)) fail("INVALID_INPUT", `${path}.basis: invalid basis`);
-    if (artifact.role !== undefined) checkToken(artifact.role, `${path}.role`, SAFE_ROLE_TOKEN);
-    if (artifact.value !== undefined) {
-      cloneJson(artifact.value, `${path}.value`);
-      if (!["observed", "partial"].includes(artifact.state) && artifact.value !== null) {
-        fail("UNKNOWN_VALUE_NOT_ALLOWED", `${path}.value: must be null for a non-data state`);
-      }
-    }
-    if (artifact.coverage !== undefined && artifact.coverage !== null) {
-      if (typeof artifact.coverage === "string") {
-        checkText(artifact.coverage, `${path}.coverage`, { max: 240 });
-      } else {
-        validateCoverageObject(artifact.coverage, `${path}.coverage`);
-      }
-    }
-    checkOptionalText(artifact.boundary, `${path}.boundary`, { max: 240 });
-    validateAddress(artifact.address, `${path}.address`, {
-      allowedExtraKeys: ["threadId", "entryId"],
-    });
-    checkOptionalText(artifact.method, `${path}.method`, { max: 240 });
-    out.push(cloneJson(artifact, path));
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
-// Map builder
-
 function compareIds(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-export function buildComparisonMap(input) {
-  checkObject(input, "input");
-  checkKeys(input, ["schema", "schemaVersion", "frozen", "artifacts", "sessions"], "input");
-  if (input.schema !== SCHEMA.reportInput) fail("INVALID_SCHEMA", "input.schema");
-  if (input.schemaVersion !== SCHEMA.version) {
-    fail("UNSUPPORTED_SCHEMA", "input.schemaVersion: unsupported schema version");
+function completenessState(completeness) {
+  if (completeness === "complete") return "observed";
+  if (completeness === "partial") return "partial";
+  return "unknown";
+}
+
+function metricRowId(scope, metric) {
+  if (scope.type === "total") return `fact:${metric}`;
+  if (scope.type === "thread") return `fact:thread:${scope.threadId}:${metric}`;
+  return `fact:thread:${scope.threadId}:${scope.phaseId}:${metric}`;
+}
+
+function metricRowTitle(scope, metric) {
+  if (scope.type === "total") return metric;
+  if (scope.type === "thread") return `${metric} (thread: ${scope.threadId})`;
+  return `${metric} (thread: ${scope.threadId}, phase: ${scope.phaseId})`;
+}
+
+function assertMetricFact(fact, path) {
+  if (
+    !isObject(fact) ||
+    !isObject(fact.scope) ||
+    typeof fact.metric !== "string" ||
+    typeof fact.id !== "string" ||
+    !STATE.includes(fact.state) ||
+    !BASIS.includes(fact.basis) ||
+    !isObject(fact.address) ||
+    typeof fact.address.sourceKind !== "string" ||
+    typeof fact.address.sourceId !== "string" ||
+    typeof fact.address.field !== "string" ||
+    typeof fact.method !== "string"
+  ) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: malformed metric fact`);
+  }
+  const scope = fact.scope;
+  if (
+    !(
+      scope.type === "total" ||
+      (scope.type === "thread" && typeof scope.threadId === "string") ||
+      (scope.type === "phase" &&
+        typeof scope.threadId === "string" &&
+        typeof scope.phaseId === "string")
+    )
+  ) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: malformed metric scope`);
+  }
+  if (!["observed", "partial"].includes(fact.state) && fact.value !== null) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: non-data metric value must be null`);
+  }
+  if (
+    fact.coverage !== null &&
+    !(
+      isObject(fact.coverage) &&
+      (fact.coverage.observed === null || Number.isSafeInteger(fact.coverage.observed)) &&
+      (fact.coverage.total === null || Number.isSafeInteger(fact.coverage.total))
+    )
+  ) {
+    fail("INVALID_ATIF_DOCUMENT", `${path}: malformed metric coverage`);
+  }
+  return {
+    scope:
+      scope.type === "total"
+        ? { type: "total" }
+        : scope.type === "thread"
+          ? { type: "thread", threadId: scope.threadId }
+          : { type: "phase", threadId: scope.threadId, phaseId: scope.phaseId },
+    metric: fact.metric,
+    value: cloneProducerValue(fact.value, `${path}.value`),
+    coverage: fact.coverage === null ? null : cloneProducerValue(fact.coverage, `${path}.coverage`),
+    address: cloneProducerValue(fact.address, `${path}.address`),
+    method: fact.method,
+    state: fact.state,
+    basis: fact.basis,
+  };
+}
+
+function buildSessionRecords(session, document, path, columnId, frozenRows, rowState) {
+  const audit = document.audit;
+  const threadRole = new Map();
+  for (const thread of audit.threads) threadRole.set(thread.id, thread.role);
+  const sessionRole = session.role ?? null;
+  const roleFor = (scope) => {
+    if (scope.type === "total") return sessionRole ?? "all";
+    const role = threadRole.get(scope.threadId);
+    return role ?? sessionRole ?? "all";
+  };
+  const records = new Map();
+
+  const addRecord = (record, label) => {
+    if (records.has(record.row)) fail("DUPLICATE_CELL", `${label}: duplicate report row`);
+    records.set(record.row, record);
+  };
+
+  const pushMetric = (fact, factPath) => {
+    const clean = assertMetricFact(fact, factPath);
+    const row = metricRowId(clean.scope, clean.metric);
+    addRecord(
+      {
+        row,
+        title: metricRowTitle(clean.scope, clean.metric),
+        state: clean.state,
+        basis: clean.basis,
+        value: clean.value,
+        coverage: clean.coverage,
+        boundary: metricBoundary(clean.metric),
+        address: { ...clean.address, rowId: row },
+        method: clean.method,
+        role: roleFor(clean.scope),
+        metric: clean.metric,
+        scope: clean.scope,
+        producerFactKind: "metric",
+        source: "session",
+      },
+      factPath,
+    );
+  };
+
+  for (let index = 0; index < audit.metrics.length; index += 1) {
+    pushMetric(audit.metrics[index], `${path}.metrics[${index}]`);
   }
 
-  const frozen = input.frozen === undefined
-    ? validateFrozenInput(emptyFrozenInput())
-    : validateFrozenInput(input.frozen);
+  for (let threadIndex = 0; threadIndex < audit.threads.length; threadIndex += 1) {
+    const thread = audit.threads[threadIndex];
+    const threadPath = `${path}.threads[${threadIndex}]`;
+    for (let index = 0; index < thread.metrics.length; index += 1) {
+      pushMetric(thread.metrics[index], `${threadPath}.metrics[${index}]`);
+    }
+    const role = thread.role ?? sessionRole ?? "all";
+    for (let index = 0; index < thread.phases.length; index += 1) {
+      const phase = thread.phases[index];
+      const phasePath = `${threadPath}.phases[${index}]`;
+      if (
+        !isObject(phase) ||
+        typeof phase.id !== "string" ||
+        typeof phase.completeness !== "string" ||
+        typeof phase.method !== "string" ||
+        typeof phase.basis !== "string" ||
+        !BASIS.includes(phase.basis) ||
+        !["complete", "partial", "unknown"].includes(phase.completeness)
+      ) {
+        fail("INVALID_ATIF_DOCUMENT", `${phasePath}: malformed phase fact`);
+      }
+      const row = `phase:${thread.id}:${phase.id}`;
+      addRecord(
+        {
+          row,
+          title: `phase ${phase.id} (thread: ${thread.id})`,
+          state: completenessState(phase.completeness),
+          basis: phase.basis,
+          value: cloneProducerValue(phase, `${phasePath}.value`),
+          coverage: null,
+          boundary:
+            "phase boundary: starts at the phase input entry and ends at the first final stop after it; " +
+            "a later input starts a follow-up phase excluded from this phase",
+          address: {
+            sourceKind: "audit-document",
+            sourceId: thread.id,
+            threadId: thread.id,
+            phaseId: phase.id,
+            entryId: null,
+            field: "phases",
+            rowId: row,
+          },
+          method: phase.method,
+          role,
+          producerFactKind: "phase",
+          scope: { type: "thread", threadId: thread.id },
+          source: "session",
+        },
+        phasePath,
+      );
+    }
+    const state = completenessState(thread.completeness);
+    for (let index = 0; index < thread.tasks.length; index += 1) {
+      const task = thread.tasks[index];
+      if (!isObject(task) || typeof task.id !== "string") {
+        fail("INVALID_ATIF_DOCUMENT", `${threadPath}.tasks[${index}]: malformed task fact`);
+      }
+      const row = `task:${thread.id}:${task.id}`;
+      addRecord(
+        {
+          row,
+          title: `task ${task.id} (thread: ${thread.id})`,
+          state,
+          basis: "derived",
+          value: cloneProducerValue(task, `${threadPath}.tasks[${index}].value`),
+          coverage: null,
+          boundary: "producer task metadata; task status and abort flags are facts, not proof of effect",
+          address: {
+            sourceKind: "audit-document",
+            sourceId: thread.id,
+            threadId: thread.id,
+            phaseId: null,
+            entryId: null,
+            field: "tasks",
+            rowId: row,
+          },
+          method: "producer-task-fact-v1",
+          role,
+          producerFactKind: "task",
+          scope: { type: "thread", threadId: thread.id },
+          source: "session",
+        },
+        `${threadPath}.tasks[${index}]`,
+      );
+    }
+    const ledgerRow = `ledger:${thread.id}`;
+    addRecord(
+      {
+        row: ledgerRow,
+        title: `ledger (thread: ${thread.id})`,
+        state: thread.ledger === null ? "not-observed" : state,
+        basis: "derived",
+        value: thread.ledger === null ? null : cloneProducerValue(thread.ledger, `${threadPath}.ledger`),
+        coverage: null,
+        boundary:
+          "ledger is cumulative and separate from entries; timeKnown=false; comparableToEntries=false; " +
+          "never add it to entry/step sums",
+        address: {
+          sourceKind: "audit-document",
+          sourceId: thread.id,
+          threadId: thread.id,
+          phaseId: null,
+          entryId: null,
+          field: "ledger",
+          rowId: ledgerRow,
+        },
+        method: "producer-ledger-fact-v1",
+        role,
+        producerFactKind: "ledger",
+        scope: { type: "thread", threadId: thread.id },
+        source: "session",
+      },
+      `${threadPath}.ledger`,
+    );
+  }
+
+  const ordered = [...records.values()].sort((a, b) => compareIds(a.row, b.row));
+  for (const record of ordered) {
+    if (!rowState.rowById.has(record.row)) {
+      rowState.rowOrder += 1;
+      const row = {
+        id: record.row,
+        title: record.title,
+        group: "session facts",
+        order: rowState.rowOrder,
+      };
+      rowState.rows.push(row);
+      rowState.dynamicRows.push(row);
+      rowState.rowById.set(record.row, row);
+    }
+    record.column = columnId;
+  }
+  return ordered;
+}
+
+export function buildComparisonMap(input) {
+  precheckReportInput(input);
+  const decodedInput = decodeWithSchema(ReportInputSchema, input, "input");
+  const frozen = decodedInput.frozen === undefined
+    ? validateFrozenSemantics(emptyFrozenInput())
+    : validateFrozenSemantics(decodedInput.frozen);
   const frozenColumns = frozen.columns;
   const frozenRows = frozen.rows;
   const frozenCells = frozen.cells;
   const negatives = frozen.negatives ?? [];
-  const frozenColumnIds = frozenColumns.map((column) => column.id);
   const frozenRowIds = new Set(frozenRows.map((row) => row.id));
+  const artifacts = validateArtifactSemantics(decodedInput.artifacts ?? []);
 
-  const sessionsInput = validateSessions(input, new Set(frozenColumnIds));
-  const artifacts = validateArtifacts(input);
+  const sessionsInput = decodedInput.sessions ?? [];
+  const usedColumns = new Set(frozenColumns.map((column) => column.id));
+  const preparedSessions = [];
+  for (let index = 0; index < sessionsInput.length; index += 1) {
+    const session = sessionsInput[index];
+    const path = `input.sessions[${index}]`;
+    if (!Object.hasOwn(session, "atif")) fail("INVALID_ATIF_DOCUMENT", `${path}.atif: required`);
+    const document = decodeSessionAtif(session.atif, `${path}.atif`);
+    const suffix =
+      typeof session.label === "string" && SAFE_LABEL_TOKEN_RE.test(session.label)
+        ? session.label
+        : session.rowId;
+    const columnId = `session:${suffix}`;
+    if (usedColumns.has(columnId)) fail("DUPLICATE_COLUMN", `${path}: duplicate column`);
+    usedColumns.add(columnId);
+    preparedSessions.push({
+      rowId: session.rowId,
+      label: session.label ?? session.rowId,
+      role: session.role ?? null,
+      columnId,
+      document,
+    });
+  }
 
   const frozenMaxColumnOrder = Math.max(-1, ...frozenColumns.map((column) => column.order));
   const frozenMaxRowOrder = Math.max(
     frozenRows.length,
     ...frozenRows.map((row) => (Number.isInteger(row.order) ? row.order : 0)),
   );
+  const rowState = {
+    rows: [...frozenRows],
+    dynamicRows: [],
+    rowById: new Map(frozenRows.map((row) => [row.id, row])),
+    rowOrder: frozenMaxRowOrder,
+  };
 
   const dynamicColumns = [];
-  const rows = [...frozenRows];
-  const rowById = new Map(rows.map((row) => [row.id, row]));
-  const dynamicRows = [];
-  const cellMaps = new Map();
+  const dynamicCellsByColumn = new Map();
   const sessions = [];
-
-  let rowOrder = frozenMaxRowOrder;
-
-  for (const [index, session] of sessionsInput.entries()) {
-    const projectionSha256 = sha256Hex(canonicalJson(session.projection));
+  for (let index = 0; index < preparedSessions.length; index += 1) {
+    const session = preparedSessions[index];
+    const { document } = session;
+    const audit = document.audit;
+    const auditSha256 = sha256Hex(canonicalJson(audit));
     const columnId = session.columnId;
-    const column = {
+    dynamicColumns.push({
       id: columnId,
       label: session.label,
       order: frozenMaxColumnOrder + 1 + index,
       frozen: false,
       kind: "session",
       role: session.role,
-      status: session.projection.status,
-      source: {
-        kind: "session",
-        ref: session.rowId,
-        sha256: projectionSha256,
-      },
-    };
-    dynamicColumns.push(column);
+      status: audit.status,
+      source: { kind: "atif", ref: session.rowId, sha256: auditSha256 },
+    });
 
+    const ordered = buildSessionRecords(
+      session,
+      document,
+      `input.sessions[${index}]`,
+      columnId,
+      frozenRows,
+      rowState,
+    );
     const cellsForColumn = new Map();
-    const sortedCells = [...session.projection.cells].sort((a, b) => compareIds(a.id, b.id));
-    for (const cell of sortedCells) {
-      const rowId = cell.scope.type === "total"
-        ? `fact:${cell.metric}`
-        : `fact:thread:${cell.scope.id}:${cell.metric}`;
-      if (!rowById.has(rowId)) {
-        rowOrder += 1;
-        const title = cell.scope.type === "total"
-          ? cell.metric
-          : `${cell.metric} (thread: ${cell.scope.id})`;
-        const row = {
-          id: rowId,
-          title,
-          group: "session facts",
-          order: rowOrder,
-        };
-        rows.push(row);
-        dynamicRows.push(row);
-        rowById.set(rowId, row);
-      }
-      if (cellsForColumn.has(rowId)) {
-        fail("DUPLICATE_CELL", "projection cells map to the same report row");
-      }
-      const role = session.role ?? (cell.scope.type === "total" ? "all" : `thread:${cell.scope.id}`);
-      const record = {
-        column: columnId,
-        row: rowId,
-        state: cell.state,
-        basis: cell.basis,
-        value: cell.value,
-        coverage: cell.coverage,
-        boundary: metricBoundary(cell.metric),
-        address: { ...cell.address, rowId },
-        method: cell.method,
-        role,
-        metric: cell.metric,
-        scope: cell.scope,
-        source: "session",
-        synthesized: false,
-      };
-      cellsForColumn.set(rowId, record);
+    for (const record of ordered) {
+      const { title, ...cell } = record;
+      cellsForColumn.set(cell.row, { column: columnId, synthesized: false, ...cell });
     }
-    cellMaps.set(columnId, cellsForColumn);
+    dynamicCellsByColumn.set(columnId, cellsForColumn);
     sessions.push({
       rowId: session.rowId,
       label: session.label,
       role: session.role,
       column: columnId,
-      status: session.projection.status,
-      projectionSha256,
-      source: session.projection.source,
-      cellCount: session.projection.cells.length,
-      issues: session.projection.issues,
+      status: audit.status,
+      schemaVersion: ATIF_SCHEMA_VERSION,
+      auditSha256,
+      source: cloneProducerValue(audit.source, "session.source"),
+      bounds: cloneProducerValue(audit.bounds, "session.bounds"),
+      issues: cloneProducerValue(audit.issues, "session.issues"),
+      threadCount: audit.threads.length,
+      metricCount:
+        audit.metrics.length +
+        audit.threads.reduce((total, thread) => total + thread.metrics.length, 0),
+      phaseCount: audit.threads.reduce((total, thread) => total + thread.phases.length, 0),
+      taskCount: audit.threads.reduce((total, thread) => total + thread.tasks.length, 0),
+      entryCount: audit.threads.reduce((total, thread) => total + thread.entries.length, 0),
+      threads: audit.threads.map((thread) => ({
+        id: thread.id,
+        role: thread.role,
+        parentId: thread.parentId,
+        present: thread.present,
+        completeness: thread.completeness,
+        phases: thread.phases.length,
+        metrics: thread.metrics.length,
+        tasks: thread.tasks.length,
+        entries: thread.entries.length,
+      })),
     });
   }
 
-  // Artifacts can fill a dynamic column's frozen capability row only with an
-  // explicit column + frozen-row binding. Frozen cells themselves are never
-  // touched, and artifacts never create session fact rows or numeric facts.
   for (const artifact of artifacts) {
     if (
       artifact.column === undefined ||
       artifact.row === undefined ||
-      !cellMaps.has(artifact.column) ||
+      !dynamicCellsByColumn.has(artifact.column) ||
       !frozenRowIds.has(artifact.row)
     ) {
       continue;
     }
-    const cellsForColumn = cellMaps.get(artifact.column);
+    const cellsForColumn = dynamicCellsByColumn.get(artifact.column);
     if (cellsForColumn.has(artifact.row)) {
       fail("DUPLICATE_CELL", "artifact binding conflicts with an existing cell");
     }
     const state = artifact.state;
-    const value = ["observed", "partial"].includes(state)
-      ? (artifact.value === undefined ? null : cloneJson(artifact.value, "artifact.value"))
-      : null;
     cellsForColumn.set(artifact.row, {
       column: artifact.column,
       row: artifact.row,
       state,
       basis: artifact.basis,
-      value,
-      coverage: artifact.coverage === undefined ? null : cloneJson(artifact.coverage, "artifact.coverage"),
+      value: ["observed", "partial"].includes(state)
+        ? (artifact.value === undefined ? null : cloneJson(artifact.value, "artifact.value"))
+        : null,
+      coverage:
+        artifact.coverage === undefined
+          ? null
+          : cloneJson(artifact.coverage, "artifact.coverage"),
       boundary: artifact.boundary ?? "artifact evidence; not execution proof",
       address: { ...artifact.address, rowId: artifact.row },
       method: artifact.method ?? null,
@@ -845,35 +1011,32 @@ export function buildComparisonMap(input) {
     });
   }
 
-  // Materialize the complete matrix: any row without supplied evidence stays
-  // unknown (or unsupported when the projection itself is unsupported), with
-  // value null and coverage null — never zero and never success.
   const dynamicCells = [];
-  for (const session of sessionsInput) {
-    const columnId = session.columnId;
-    const cellsForColumn = cellMaps.get(columnId);
-    const defaultState = session.projection.status === "unsupported" ? "unsupported" : "unknown";
-    for (const row of rows) {
+  for (let index = 0; index < preparedSessions.length; index += 1) {
+    const session = preparedSessions[index];
+    const cellsForColumn = dynamicCellsByColumn.get(session.columnId);
+    const defaultState = session.document.audit.status === "unsupported" ? "unsupported" : "unknown";
+    for (const row of rowState.rows) {
       let cell = cellsForColumn.get(row.id);
       if (!cell) {
         cell = {
-          column: columnId,
+          column: session.columnId,
           row: row.id,
           state: defaultState,
           basis: "judgment",
           value: null,
           coverage: null,
           boundary: defaultState === "unsupported"
-            ? "projection status unsupported; no measurements"
+            ? "audit status unsupported; no measurements"
             : "no evidence supplied; unknown is not zero or success",
           address: {
             sourceKind: "report",
-            sourceId: columnId,
+            sourceId: session.columnId,
             rowId: row.id,
             field: `row:${row.id}`,
           },
           method: defaultState === "unsupported"
-            ? "synthesized: projection status unsupported"
+            ? "synthesized: audit status unsupported"
             : "synthesized: no evidence supplied by report input",
           role: session.role ?? "all",
           source: "synthesized",
@@ -887,13 +1050,19 @@ export function buildComparisonMap(input) {
 
   const frozenSha256 = sha256Hex(canonicalJson(frozen));
   const dynamicSha256 = sha256Hex(
-    canonicalJson({ columns: dynamicColumns, rows: dynamicRows, cells: dynamicCells, artifacts, sessions }),
+    canonicalJson({
+      columns: dynamicColumns,
+      rows: rowState.dynamicRows,
+      cells: dynamicCells,
+      artifacts,
+      sessions,
+    }),
   );
   const base = {
     schema: SCHEMA.map,
-    schemaVersion: SCHEMA.version,
+    schemaVersion: SCHEMA.mapVersion,
     columns: [...frozenColumns, ...dynamicColumns],
-    rows: [...frozenRows, ...dynamicRows],
+    rows: [...frozenRows, ...rowState.dynamicRows],
     cells: [...frozenCells, ...dynamicCells],
     artifacts,
     sessions,
