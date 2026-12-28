@@ -350,7 +350,7 @@ function privacyStringViolation(value) {
   return false;
 }
 
-function privacyWalk(value, path, depth, skipKeyDeny = false) {
+function privacyWalk(value, path, depth, skipKeyDeny = false, usageObject = false) {
   if (depth > 32) privacyViolation("depth", path);
   if (typeof value === "string") {
     if (privacyStringViolation(value)) privacyViolation("string", path);
@@ -360,7 +360,7 @@ function privacyWalk(value, path, depth, skipKeyDeny = false) {
   if (Array.isArray(value)) {
     if (value.length > 8192) privacyViolation("array", path);
     for (let index = 0; index < value.length; index += 1) {
-      privacyWalk(value[index], `${path}[${index}]`, depth + 1, false);
+      privacyWalk(value[index], `${path}[${index}]`, depth + 1, false, false);
     }
     return;
   }
@@ -375,17 +375,16 @@ function privacyWalk(value, path, depth, skipKeyDeny = false) {
         if (namespace !== ATIF_AUDIT_EXTENSION_NAMESPACE) {
           privacyViolation("extension-namespace", `${path}[extensions][${nsIndex}]`);
         }
-        privacyWalk(child[namespace], `${path}[extensions][${nsIndex}]`, depth + 1, false);
+        privacyWalk(child[namespace], `${path}[extensions][${nsIndex}]`, depth + 1, false, false);
       }
       continue;
     }
     if (privacyStringViolation(key)) privacyViolation("key", `${path}[field ${index}]`);
-    if (!skipKeyDeny) {
-      const lower = key.toLowerCase();
-      if (PRIVACY_FORBIDDEN_KEYS.has(lower)) {
-        const numericUsage = (lower === "output" || lower === "reasoning") && typeof child === "number";
-        if (!numericUsage) privacyViolation("key", `${path}[field ${index}]`);
-      }
+    const lower = key.toLowerCase();
+    if (!skipKeyDeny && PRIVACY_FORBIDDEN_KEYS.has(lower)) {
+      const usageField = usageObject && (lower === "reasoning" || lower === "output");
+      const allowed = usageField && (typeof child === "number" || child === null);
+      if (!allowed) privacyViolation("key", `${path}[field ${index}]`);
     }
     if (key === "modified_fields" && isObject(child)) {
       const fieldKeys = Object.keys(child);
@@ -399,6 +398,7 @@ function privacyWalk(value, path, depth, skipKeyDeny = false) {
           `${path}[modified_fields][${fieldIndex}]`,
           depth + 1,
           false,
+          false,
         );
       }
       continue;
@@ -406,7 +406,24 @@ function privacyWalk(value, path, depth, skipKeyDeny = false) {
     if (key === "extensions" && !isObject(child)) {
       privacyViolation("extensions", `${path}[field ${index}]`);
     }
-    privacyWalk(child, `${path}[field ${index}]`, depth + 1, false);
+    if (key === "usage" && isObject(child)) {
+      privacyWalk(child, `${path}[field ${index}]`, depth + 1, false, true);
+      continue;
+    }
+    if ((key === "modelUsages" || key === "toolUsages") && Array.isArray(child)) {
+      for (let usageIndex = 0; usageIndex < child.length; usageIndex += 1) {
+        const item = child[usageIndex];
+        privacyWalk(
+          item,
+          `${path}[field ${index}][${usageIndex}]`,
+          depth + 1,
+          false,
+          isObject(item),
+        );
+      }
+      continue;
+    }
+    privacyWalk(child, `${path}[field ${index}]`, depth + 1, false, false);
   }
 }
 

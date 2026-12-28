@@ -24,6 +24,7 @@ import {
   negativeAtifNdjson,
   NEGATIVE_ATIF_CANARY,
   positiveWithContentCanaryNdjson,
+  positiveAtifRecordsWithNullReasoning,
 } from "./fixtures/atif.mjs";
 
 const FROZEN_SHA256 =
@@ -244,6 +245,35 @@ test("ATIF v2.0 session column consumes producer facts/phases/tasks/ledger witho
   assert.equal(out.includes("trajectories"), false);
   assert.equal(out.includes("final_metrics"), false);
   assert.equal(out.includes("step_id"), false);
+});
+
+test("valid producer 0.2.3 usage.reasoning/output null is accepted and stays null, not zero", () => {
+  const records = positiveAtifRecordsWithNullReasoning();
+  const decoded = decodeAtifAuditDocument(records);
+  assert.equal(decoded.ok, true);
+  const thread = decoded.document.audit.threads[0];
+  const assistant = thread.entries.find((entry) => entry.id === "e2");
+  assert.equal(assistant.usage.reasoning, null);
+  assert.equal(assistant.usage.output, null);
+  assert.equal(thread.ledger.modelUsages[0].reasoning, null);
+  assert.equal(thread.ledger.modelUsages[0].output, null);
+
+  const map = buildComparisonMap(portableInput({ rowId: "reasoning-null", label: "rn", atif: records }));
+  const reasoning = cellOf(map, "session:rn", "fact:tokens.reasoning");
+  assert.equal(reasoning.state, "unknown");
+  assert.equal(reasoning.value, null);
+  assert.notEqual(reasoning.value, 0);
+  assert.match(reasoning.boundary, /subset of output/);
+
+  const ledger = cellOf(map, "session:rn", "ledger:thread-1");
+  assert.equal(ledger.value.modelUsages[0].reasoning, null);
+  assert.equal(ledger.value.modelUsages[0].output, null);
+  assert.notEqual(ledger.value.modelUsages[0].reasoning, 0);
+  const markdown = renderMarkdown(map);
+  const factLine = markdown.split("\n").find((line) => line.includes("| fact:tokens.reasoning |"));
+  assert.ok(factLine);
+  assert.ok(factLine.includes("| unknown |"));
+  assert.equal(factLine.includes("| 0 |"), false);
 });
 
 test("explicit published example: mechanism rows stay unknown/null while ATIF facts fill dynamic cells", () => {
@@ -952,6 +982,90 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
     assert.ok(error instanceof ReportInputError);
     assert.equal(error.message.includes("CANARY_ARGUMENTS"), false);
   }
+
+  // Wrong-field reasoning numeric is rejected by the privacy scanner outside Usage.
+  const wrongReasoning = mutatePositive(({ metaExt }) => {
+    metaExt.metrics[0].value = { reasoning: 1 };
+  });
+  const wrongDecoded = decodeAtifAuditDocument(wrongReasoning);
+  assert.equal(wrongDecoded.ok, true);
+  expectPrivacyRejection(wrongReasoning, "reasoning", "wrong-field reasoning numeric");
+
+  // Wrong-field reasoning null (schema-invalid extra field) is rejected without echo.
+  for (const mutate of [
+    ({ metaExt }) => {
+      metaExt.metrics[0].value = { reasoning: null };
+    },
+    ({ records }) => {
+      records[1].trajectory.reasoning = null;
+    },
+    ({ records }) => {
+      records[1].trajectory.extensions[NS].reasoning = null;
+    },
+  ]) {
+    const records = mutatePositive(mutate);
+    let error = null;
+    try {
+      buildComparisonMap(portableInput({ rowId: "wrong-null", atif: records }));
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError);
+    assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(error.code));
+    assert.equal(error.message.includes("reasoning"), false);
+    assert.equal(error.detail.includes("reasoning"), false);
+  }
+
+  // Reasoning text/private path in usage or native ATIF content is rejected without echo.
+  const usageText = mutatePositive(({ threadExt }) => {
+    threadExt.entries[1].usage.reasoning = "CANARY_REASONING /Users/example/secret";
+  });
+  let usageTextError = null;
+  try {
+    buildComparisonMap(portableInput({ rowId: "usage-text", atif: usageText }));
+  } catch (caught) {
+    usageTextError = caught;
+  }
+  assert.ok(usageTextError instanceof ReportInputError);
+  assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(usageTextError.code));
+  assert.equal(usageTextError.message.includes("CANARY_REASONING"), false);
+  assert.equal(usageTextError.message.includes("/Users/example/secret"), false);
+
+  const nativeReasoning = mutatePositive(({ records }) => {
+    const step2 = records.find((record) => record.type === "step" && record.step.step_id === 2);
+    step2.step.content = [
+      { type: "reasoning", reasoning: { text: "CANARY_REASONING /Users/example/secret" } },
+    ];
+  });
+  const nativeDecoded = decodeAtifAuditDocument(nativeReasoning);
+  if (nativeDecoded.ok) {
+    expectPrivacyRejection(nativeReasoning, "CANARY_REASONING", "native reasoning content");
+  } else {
+    let error = null;
+    try {
+      buildComparisonMap(portableInput({ rowId: "native-reasoning", atif: nativeReasoning }));
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error instanceof ReportInputError);
+    assert.equal(error.message.includes("CANARY_REASONING"), false);
+    assert.equal(error.message.includes("/Users/example/secret"), false);
+  }
+
+  // Foreign extra field on ATIF record is rejected without echo.
+  const foreignField = mutatePositive(({ records }) => {
+    records[1].trajectory.foreignField = "CANARY_FOREIGN_FIELD";
+  });
+  let foreignError = null;
+  try {
+    buildComparisonMap(portableInput({ rowId: "foreign-field", atif: foreignField }));
+  } catch (caught) {
+    foreignError = caught;
+  }
+  assert.ok(foreignError instanceof ReportInputError);
+  assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(foreignError.code));
+  assert.equal(foreignError.message.includes("CANARY_FOREIGN_FIELD"), false);
+  assert.equal(foreignError.detail.includes("CANARY_FOREIGN_FIELD"), false);
 
   const sessionRecord = [
     { type: "meta", meta: { schema_version: "ATIF-v2.0", document_type: "trajectories" } },

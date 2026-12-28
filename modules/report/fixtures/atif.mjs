@@ -269,6 +269,39 @@ export function positiveAtifNdjson() {
   return positiveAtifRecords().map((record) => JSON.stringify(record)).join("\n") + "\n";
 }
 
+export function positiveAtifRecordsWithNullReasoning() {
+  const records = positiveAtifRecords();
+  const metaExt = records[0].meta.extensions[NS];
+  const threadExt = records[1].trajectory.extensions[NS];
+  const assistant = threadExt.entries.find((entry) => entry.id === "e2");
+  assistant.usage.reasoning = null;
+  assistant.usage.output = null;
+  threadExt.ledger.modelUsages[0].reasoning = null;
+  threadExt.ledger.modelUsages[0].output = null;
+  metaExt.metrics.push(
+    metric(
+      "total:tokens.reasoning",
+      { type: "total" },
+      "tokens.reasoning",
+      "unknown",
+      "derived",
+      null,
+      null,
+      "entries[].usage.reasoning",
+      "sum-stored-usage-v1",
+    ),
+  );
+  return records;
+}
+
+export function positiveAtifNdjsonWithNullReasoning() {
+  return (
+    positiveAtifRecordsWithNullReasoning()
+      .map((record) => JSON.stringify(record))
+      .join("\n") + "\n"
+  );
+}
+
 export const NEGATIVE_ATIF_CANARY = "CANARY_ATIF_NEGATIVE_001";
 
 export function negativeAtifNdjson() {
