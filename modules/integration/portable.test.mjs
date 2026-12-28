@@ -15,6 +15,7 @@ import {
   ReportInputError,
 } from "../report/index.mjs";
 import { auditAtif } from "../project-tool/index.mjs";
+import { decodeAtifAuditDocument } from "pi-durable-audit/schema";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const positive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl"), "utf8");
@@ -22,6 +23,9 @@ const negative = readFileSync(join(root, "docs/research/2026-12-28/control-examp
 const systemPositive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section.atif.jsonl"), "utf8");
 const reasoningNull = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/reasoning-null.atif.jsonl"), "utf8");
 const positiveSimple = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
+const producer031 = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-031.atif.jsonl"), "utf8");
+const producerPaged031 = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-paged-031.atif.jsonl"), "utf8");
+const producerSystem031 = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section-031.atif.jsonl"), "utf8");
 
 const input = (extra = {}) => ({
   schema: SCHEMA.reportInput,
@@ -252,4 +256,50 @@ test("rendering and details drill-down are deterministic; overlay is opt-in and 
   assert.equal(withOverlay.details.negatives.length, 11);
   assert.equal(withOverlay.details.artifacts.length, 0);
   assert.equal(withOverlay.details.sessions.length, 1);
+});
+
+test("producer 0.3.1 additive/paged fixture is accepted when decoder supports it; unsafe continuation rejected", (t) => {
+  if (!decodeAtifAuditDocument(producerPaged031).ok) {
+    t.skip("installed producer decoder predates 0.3.1 additive/paging schema");
+    return;
+  }
+  const sensor = auditAtif({ atif: producerPaged031 });
+  assert.equal(sensor.status, "ok");
+  assert.equal(sensor.audit.paging.continuation.length, 304);
+  assert.equal(sensor.audit.threads[0].window.entries.count, 4);
+  assert.equal(sensor.audit.threads[0].ownerConversationId, "owner-1");
+
+  const map = buildComparisonMap(singleInput("paged", producerPaged031));
+  assert.equal(map.schema, "arc-loop-audit.map");
+  assert.equal(map.view, "compact");
+  assert.ok(map.details.facts.some((fact) => fact.sourceRowId.includes("nested.presentCount")));
+  assert.equal(JSON.stringify(map).includes(sensor.audit.paging.continuation), false);
+
+  assert.equal(decodeAtifAuditDocument(producer031).ok, true);
+  assert.equal(auditAtif({ atif: producer031 }).status, "ok");
+  assert.equal(decodeAtifAuditDocument(producerSystem031).ok, true);
+  assert.equal(auditAtif({ atif: producerSystem031 }).status, "ok");
+  assert.equal(buildComparisonMap(singleInput("n031", producer031)).schema, "arc-loop-audit.map");
+
+  const ns = "https://github.com/VanDalkvist/pi-durable-audit/schema/audit/v1";
+  const probes = [
+    Buffer.from('{"v":1,"x":"/Users/example/CANARY","x":"safe"}', "utf8").toString("base64url"),
+    Buffer.from('{ "v" : 1 , "a" : "safe" }', "utf8").toString("base64url"),
+    Buffer.from(JSON.stringify({ v: 1, x: "sk-live-CANARYHIDDEN123456" }), "utf8").toString("base64url"),
+  ];
+  for (const token of probes) {
+    const records = producerPaged031.trimEnd().split("\n").map((line) => JSON.parse(line));
+    records[0].meta.extensions[ns].paging.continuation = token;
+    const bad = records.map((row) => JSON.stringify(row)).join("\n") + "\n";
+    let sensorError;
+    try { auditAtif({ atif: bad }); } catch (error) { sensorError = error; }
+    assert.ok(sensorError);
+    assert.equal(JSON.stringify(sensorError).includes("CANARY"), false);
+    assert.equal(JSON.stringify(sensorError).includes("sk-live"), false);
+    let reportError;
+    try { buildComparisonMap(singleInput("badpage", bad)); } catch (error) { reportError = error; }
+    assert.ok(reportError);
+    assert.equal(JSON.stringify(reportError).includes("CANARY"), false);
+    assert.equal(JSON.stringify(reportError).includes("sk-live"), false);
+  }
 });

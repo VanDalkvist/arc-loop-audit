@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   ATIF_AUDIT_EXTENSION_NAMESPACE,
   ATIF_SCHEMA_VERSION,
+  decodeAtifAuditDocument,
 } from "pi-durable-audit/schema";
 import {
   MAX_ATIF_INPUT_LENGTH,
@@ -25,6 +26,9 @@ const producerPositive = read("docs/research/2026-12-28/control-examples/atif/pr
 const producerNegative = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-negative.atif.jsonl");
 const producerSystem = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section.atif.jsonl");
 const reasoningNull = read("docs/research/2026-12-28/control-examples/atif/reasoning-null.atif.jsonl");
+const producer031 = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-031.atif.jsonl");
+const producerPaged031 = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-paged-031.atif.jsonl");
+const producerSystem031 = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section-031.atif.jsonl");
 const records = (text) => text.trimEnd().split("\n").map((line) => JSON.parse(line));
 const serialize = (lines) => lines.map((line) => JSON.stringify(line)).join("\n") + "\n";
 
@@ -441,6 +445,43 @@ test("extra raw metadata fields and malformed strings fail closed as safe errors
   assert.ok(["METADATA_ONLY_POLICY_VIOLATION", "ATIF_PROCESSING_FAILED", "INVALID_ATIF_DOCUMENT"].includes(caught.code));
   assert.equal(caught.message, caught.code);
   assert.equal(JSON.stringify(caught).includes("ud800"), false);
+});
+
+test("producer 0.3.1 additive paging/fields accepted when decoder supports it; unsafe continuation rejected", (t) => {
+  if (!decodeAtifAuditDocument(producerPaged031).ok) {
+    t.skip("installed producer decoder predates 0.3.1 additive/paging schema");
+    return;
+  }
+  const paged = auditAtif({ atif: producerPaged031 });
+  assert.equal(paged.status, "ok");
+  assert.equal(paged.audit.paging.continuation.length, 304);
+  assert.equal(paged.audit.threads[0].window.entries.count, 4);
+  assert.equal(paged.audit.threads[0].ownerConversationId, "owner-1");
+  const system = auditAtif({ atif: producerSystem031 });
+  assert.equal(system.status, "ok");
+  assert.equal(system.audit.threads[0].entries.find((entry) => entry.kind === "pi.system").sectionCount, 2);
+  assert.equal(auditAtif({ atif: producer031 }).status, "ok");
+
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const base = records(producerPaged031);
+  const probes = [
+    Buffer.from('{"v":1,"x":"/Users/example/CANARY","x":"safe"}', "utf8").toString("base64url"),
+    Buffer.from('{ "v" : 1 , "a" : "safe" }', "utf8").toString("base64url"),
+    Buffer.from(JSON.stringify({ v: 1, x: "sk-live-CANARYHIDDEN123456" }), "utf8").toString("base64url"),
+  ];
+  for (const token of probes) {
+    const lines = records(producerPaged031);
+    lines[0].meta.extensions[ns].paging.continuation = token;
+    const error = expectError({ atif: serialize(lines) }, "METADATA_ONLY_POLICY_VIOLATION");
+    assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+    assert.equal(JSON.stringify(error).includes("CANARY"), false);
+    assert.equal(JSON.stringify(error).includes("sk-live"), false);
+  }
+  const invalidBase = records(producerPaged031);
+  invalidBase[0].meta.extensions[ns].paging.continuation = "/Users/example/CANARY";
+  const invalidError = expectError({ atif: serialize(invalidBase) }, "INVALID_ATIF_DOCUMENT");
+  assert.equal(JSON.stringify(invalidError).includes("CANARY"), false);
+  assert.equal(base.length > 0, true);
 });
 
 test("valid unsupported audit status stays explicit unsupported, never success or zero", () => {

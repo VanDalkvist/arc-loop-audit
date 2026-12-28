@@ -226,6 +226,7 @@ function checkStringValues(value, add) {
   }
   if (!isObject(value)) return;
   for (const [key, nested] of Object.entries(value)) {
+    if (key === "extensions") continue;
     if (key !== ATIF_AUDIT_EXTENSION_NAMESPACE && !safeMetadataString(key)) {
       add("PRIVACY_UNSAFE_METADATA_VALUE");
     }
@@ -252,6 +253,7 @@ function checkKeys(value, allowed, add) {
   return true;
 }
 
+const PAGING_CONTINUATION_PATTERN = /^[A-Za-z0-9_-]{1,60000}$/u;
 const PRIVACY_FORBIDDEN_KEYS = new Set([
   "content", "reasoning", "reasoning_content", "arguments", "args", "output",
   "citations", "citation", "summary", "command", "commands", "cwd", "parameters",
@@ -265,19 +267,65 @@ const PRIVACY_FORBIDDEN_KEYS = new Set([
   "links", "metadata",
 ]);
 
-function checkExtensionPayload(value, add, usageContext = false) {
+function safePagingContinuation(value) {
+  if (value === null) return true;
+  if (typeof value !== "string" || !PAGING_CONTINUATION_PATTERN.test(value)) return false;
+  let text;
+  let parsed;
+  try {
+    const raw = Buffer.from(value, "base64url");
+    if (raw.toString("base64url") !== value) return false;
+    text = raw.toString("utf8");
+    parsed = JSON.parse(text);
+    if (canonicalJson(parsed) !== text) return false;
+  } catch {
+    return false;
+  }
+  const stack = [[parsed, 0]];
+  let nodes = 0;
+  while (stack.length > 0) {
+    const [node, depth] = stack.pop();
+    nodes += 1;
+    if (nodes > 4096 || depth > 16) return false;
+    if (typeof node === "string") {
+      if (!safeMetadataString(node, { tokenOnly: true })) return false;
+    } else if (Array.isArray(node)) {
+      if (node.length > 512) return false;
+      for (const item of node) stack.push([item, depth + 1]);
+    } else if (isObject(node)) {
+      const keys = Object.keys(node);
+      if (keys.length > 64) return false;
+      for (const key of keys) {
+        if (!safeMetadataString(key, { tokenOnly: true })) return false;
+        if (PRIVACY_FORBIDDEN_KEYS.has(key.toLowerCase())) return false;
+        stack.push([node[key], depth + 1]);
+      }
+    } else if (typeof node === "number") {
+      if (!Number.isFinite(node)) return false;
+    } else if (node !== null && typeof node !== "boolean") {
+      return false;
+    }
+  }
+  return true;
+}
+
+function checkExtensionPayload(value, add, usageContext = false, pagingContext = false) {
   if (typeof value === "string") {
     if (!safeMetadataString(value)) add("PRIVACY_UNSAFE_METADATA_VALUE");
     return;
   }
   if (Array.isArray(value)) {
-    for (const item of value) checkExtensionPayload(item, add, false);
+    for (const item of value) checkExtensionPayload(item, add, false, false);
     return;
   }
   if (!isObject(value)) return;
   for (const [key, nested] of Object.entries(value)) {
     if (key !== ATIF_AUDIT_EXTENSION_NAMESPACE && !safeMetadataString(key)) {
       add("PRIVACY_UNSAFE_METADATA_VALUE");
+    }
+    if (pagingContext && key === "continuation") {
+      if (!safePagingContinuation(nested)) add("PRIVACY_UNSAFE_METADATA_VALUE");
+      continue;
     }
     const lower = key.toLowerCase();
     const usageField = usageContext && (lower === "reasoning" || lower === "output");
@@ -288,11 +336,13 @@ function checkExtensionPayload(value, add, usageContext = false) {
       add("PRIVACY_FIELD_FORBIDDEN");
     }
     if (key === "usage" && isObject(nested)) {
-      checkExtensionPayload(nested, add, true);
+      checkExtensionPayload(nested, add, true, false);
+    } else if (key === "paging" && isObject(nested)) {
+      checkExtensionPayload(nested, add, false, true);
     } else if ((key === "modelUsages" || key === "toolUsages") && Array.isArray(nested)) {
-      for (const item of nested) checkExtensionPayload(item, add, isObject(item));
+      for (const item of nested) checkExtensionPayload(item, add, isObject(item), false);
     } else {
-      checkExtensionPayload(nested, add, false);
+      checkExtensionPayload(nested, add, false, false);
     }
   }
 }
@@ -305,6 +355,7 @@ function checkExtensions(value, add) {
   for (const [namespace, payload] of Object.entries(value)) {
     if (namespace !== ATIF_AUDIT_EXTENSION_NAMESPACE) {
       add("PRIVACY_EXTENSION_NAMESPACE");
+      checkExtensionPayload(payload, add);
       continue;
     }
     if (!isObject(payload)) {
@@ -484,21 +535,25 @@ export function auditAtif(input, _context) {
     throw new AtifSensorError("METADATA_ONLY_POLICY_VIOLATION", privacyIssues.map((code) => ({ code })));
   }
   const auditStrings = new Set();
-  const collectStrings = (value) => {
+  const collectStrings = (value, pagingContext = false) => {
     if (typeof value === "string") {
       if (!safeMetadataString(value)) auditStrings.add("PRIVACY_UNSAFE_METADATA_VALUE");
     } else if (Array.isArray(value)) {
-      for (const item of value) collectStrings(item);
+      for (const item of value) collectStrings(item, false);
     } else if (isObject(value)) {
       for (const [key, nested] of Object.entries(value)) {
         if (key !== ATIF_AUDIT_EXTENSION_NAMESPACE && !safeMetadataString(key)) {
           auditStrings.add("PRIVACY_UNSAFE_METADATA_VALUE");
         }
-        collectStrings(nested);
+        if (pagingContext && key === "continuation") {
+          if (!safePagingContinuation(nested)) auditStrings.add("PRIVACY_UNSAFE_METADATA_VALUE");
+          continue;
+        }
+        collectStrings(nested, key === "paging" && isObject(nested));
       }
     }
   };
-  collectStrings(decoded.document);
+  collectStrings(decoded.document, false);
   if (auditStrings.size > 0) {
     throw new AtifSensorError(
       "METADATA_ONLY_POLICY_VIOLATION",

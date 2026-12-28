@@ -4,14 +4,17 @@
     "baseline": "ab5b2afb1b3d0a65c03d4b6b98d0819b16148f43",
     "tag": "v0.2.0",
     "arc": "arc-000002",
-    "note": "historical baseline controls; not a public API; ATIF controls updated for producer 0.2.3 (0dc7ac7; narrow bytes unchanged, system-section and reasoning-null controls added)"
+    "note": "historical baseline controls; not a public API; ATIF controls include 0.2.3 (0dc7ac7) and separately 0.3.1 (922557a) controls; 0.3.0 rejected"
   },
   "files": {
     "README.md": "9e812718685f63acc46e60b78a0b4444b46e6617cb47b9bfd8fb847ad396c80f",
-    "atif/README.md": "40be8508fef9941ccc68e191ed4013da47311a1f5ad5cd3b95f1eede8a4aba3a",
+    "atif/README.md": "1d82cbc5447e4b365dec39f9b574b5a5e2def41f10654208f0fb622c54c357c4",
     "atif/negative.atif.jsonl": "5f7a6a567445acc14efa7ab687ea612c7e6c37f2eb8194c0a5126a5dabd642af",
     "atif/positive.atif.jsonl": "877f4981857e95f695ae4e4998b2ee8dadbd3227b88e9c7e750db940a05de84b",
     "atif/producer-narrow-negative.atif.jsonl": "ed4238594f06c0a2017843ba18ccf8d87ec8270ea6a971009c558d2e02fa1004",
+    "atif/producer-narrow-031.atif.jsonl": "831bb30ba6aeac3dcfda811dd4b121bfcb12decaf572eb0d2fa3165155d8a0a1",
+    "atif/producer-narrow-paged-031.atif.jsonl": "afde70a2d772026adf098b13a4533e9f1cce30527f334c9a11cc546966ca5c97",
+    "atif/producer-narrow-system-section-031.atif.jsonl": "5f976666f1658270c782d60dd6c4f4235d070db63adf71e42893ce92610d63e6",
     "atif/producer-narrow-system-section.atif.jsonl": "3a74a50ac493e1cd9682327a8f6df599af352346d97bdb13b6526040640f1b9f",
     "atif/producer-narrow.atif.jsonl": "36590fdc0e873ba435c0edaa1dde2f6d675e2292d82fc52b1d605caf0d1c5e4a",
     "atif/reasoning-null.atif.jsonl": "0690507c6ada232c83b688ef047a62315df360cf7c4c592453f20cd127e99ae0",
