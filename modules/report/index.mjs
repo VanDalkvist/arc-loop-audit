@@ -93,25 +93,27 @@ const LOCAL_PATH_UNC = /\\\\[^\\\s]+\\/u;
 const LOCAL_PATH_BACKSLASH_ROOT = /\\+(?:Users|home|private|tmp|var)\\+/iu;
 const LOCAL_PATH_FILE = /file:\/\//iu;
 const LOCAL_PATH_HOME = /(?:^|[\s"'([=:,])~[\\/]/u;
-const MAX_PERCENT_DECODE_PASSES = 16;
+const MAX_PERCENT_DECODE_PASSES = 64;
+const PERCENT_ESCAPE_RE = /%[0-9A-Fa-f]{2}/u;
 
-function decodePercent(value) {
+function decodePercentCandidates(value) {
+  const candidates = [value];
   let current = value;
   for (let pass = 0; pass < MAX_PERCENT_DECODE_PASSES; pass += 1) {
     const next = current.replace(/%([0-9A-Fa-f]{2})/gu, (_, hex) =>
       String.fromCharCode(parseInt(hex, 16)),
     );
-    if (next === current) break;
+    if (next === current) return { candidates, unresolved: false };
+    candidates.push(next);
     current = next;
   }
-  return current;
+  return { candidates, unresolved: PERCENT_ESCAPE_RE.test(current) };
 }
 
 function hasLocalPath(value) {
   if (typeof value !== "string") return false;
-  const candidates = [value];
-  const decoded = decodePercent(value);
-  if (decoded !== value) candidates.push(decoded);
+  const { candidates, unresolved } = decodePercentCandidates(value);
+  if (unresolved) return true;
   for (const text of candidates) {
     if (
       text.startsWith("//") ||
@@ -262,7 +264,7 @@ const PRIVACY_PATH_SEGMENTS = new Set([
 const PEM_PREFIX = ["-", "-", "-", "-", "-"].join("");
 const PRIVACY_CREDENTIAL_PATTERNS = Object.freeze([
   /\b(?:sk|pk|rk)[-_](?:live|test|prod)(?:[-_]\S*)?/iu,
-  /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{12,}/iu,
+  /\b(?:sk|pk|rk)[-_][A-Za-z0-9_-]{12,}/iu,
   /\bgh[pousr]_[A-Za-z0-9]{8,}/iu,
   /\bgithub_pat_[A-Za-z0-9_]{8,}/iu,
   /\bxox[baprs]-[A-Za-z0-9-]{8,}/iu,
@@ -273,6 +275,7 @@ const PRIVACY_CREDENTIAL_PATTERNS = Object.freeze([
   /\b(?:password|passwd|secret|client[_-]?secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key)\b\s*[:=]\s*\S{2,}/iu,
   /\b(?:password|passwd|secret|apikey|api_key|token)\s*=/iu,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\./u,
+  /CANARY/iu,
 ]);
 
 function privacyViolation(text, path) {
@@ -298,9 +301,8 @@ function privacyStringViolation(value) {
   if (typeof value !== "string") return false;
   if (value === ATIF_AUDIT_EXTENSION_NAMESPACE) return false;
   if (hasUnsafeChars(value)) return true;
-  const candidates = [value];
-  const decoded = decodePercent(value);
-  if (decoded !== value) candidates.push(decoded);
+  const { candidates, unresolved } = decodePercentCandidates(value);
+  if (unresolved) return true;
   for (const text of candidates) {
     if (
       WINDOWS_DRIVE_PREFIX_RE.test(text) ||

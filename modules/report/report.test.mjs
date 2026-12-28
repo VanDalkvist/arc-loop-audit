@@ -72,6 +72,20 @@ function mutatePositive(mutator) {
   return records;
 }
 
+function encodeNested(value, passes) {
+  let out = value;
+  for (let pass = 0; pass < passes; pass += 1) {
+    out = [...out]
+      .map((ch) =>
+        /[A-Za-z0-9]/u.test(ch)
+          ? ch
+          : "%" + ch.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase(),
+      )
+      .join("");
+  }
+  return out;
+}
+
 function metricFixture(overrides = {}) {
   return {
     id: "thread:thread-1:state.probe",
@@ -848,12 +862,35 @@ test("forged decoded objects are rejected and privacy scanner fails closed on se
     "%66ile%3Asecret",
     "http%3Asecret",
     "temp%3Afile",
+    "sk_ABCDEFGHIJKLMNOP",
+    "pk_ABCDEFGHIJKLMNOP",
+    "rk_ABCDEFGHIJKLMNOP",
+    "CANARY",
+    "my CANARY token",
   ];
   for (const payload of secretPayloads) {
     const records = mutatePositive(({ metaExt }) => {
       metaExt.metrics[0].value = payload;
     });
     expectPrivacyRejection(records, "CANARY", `metric value ${payload.slice(0, 12)}`);
+  }
+
+  const nestedProbes = [
+    ["sk-ABCDEFGHIJKLMNOP", 5, "ABCDEFGHIJKLMNOP"],
+    ["sk-ABCDEFGHIJKLMNOP", 17, "ABCDEFGHIJKLMNOP"],
+    ["/Users/private/secret", 5, "private"],
+    ["/Users/private/secret", 17, "private"],
+    ["file:/secret", 5, "secret"],
+    ["file:/secret", 17, "secret"],
+    ["sk_ABCDEFGHIJKLMNOP", 17, "ABCDEFGHIJKLMNOP"],
+    ["/Users", 65, "Users"],
+  ];
+  for (const [payload, passes, marker] of nestedProbes) {
+    const encoded = encodeNested(payload, passes);
+    const records = mutatePositive(({ metaExt }) => {
+      metaExt.metrics[0].value = encoded;
+    });
+    expectPrivacyRejection(records, marker, `nested ${passes}x ${payload.slice(0, 8)}`);
   }
 
   const pathEntry = mutatePositive(({ threadExt }) => {
