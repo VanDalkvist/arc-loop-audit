@@ -3,10 +3,14 @@
     "repo": "VanDalkvist/arc-loop-audit",
     "baseline": "ab5b2afb1b3d0a65c03d4b6b98d0819b16148f43",
     "tag": "v0.2.0",
-    "arc": "arc-000002"
+    "arc": "arc-000002",
+    "note": "historical baseline controls; not a public API"
   },
   "files": {
     "README.md": "9e812718685f63acc46e60b78a0b4444b46e6617cb47b9bfd8fb847ad396c80f",
+    "atif/README.md": "b7366ea5e5c4748073ad37b29148a924b384018916a0ba8998d32c36cc57758b",
+    "atif/negative.atif.jsonl": "5f7a6a567445acc14efa7ab687ea612c7e6c37f2eb8194c0a5126a5dabd642af",
+    "atif/positive.atif.jsonl": "38c1bfb18650b30cf1771c938ee1aeb0e3ce45c7f5f1bdea473342871198d08b",
     "pi-durable-controls.json": "38a3ad1d956530a0874766412f42adbdc970b995bf99eb9ab08121fe76bfeb6c",
     "portable-baseline.json": "a76b6660189b119759c3661c1616d179eb8116b7186e36659e898d703429f167",
     "report-controls.json": "fd7aa3fd8c7f0f8c4f47bf79fe3439369ae3819c25e6694d22b10bde8136a727"
