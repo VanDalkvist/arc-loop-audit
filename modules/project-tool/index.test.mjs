@@ -23,6 +23,7 @@ const positive = read("docs/research/2026-12-28/control-examples/atif/positive.a
 const negative = read("docs/research/2026-12-28/control-examples/atif/negative.atif.jsonl");
 const producerPositive = read("docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl");
 const producerNegative = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-negative.atif.jsonl");
+const producerSystem = read("docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section.atif.jsonl");
 const records = (text) => text.trimEnd().split("\n").map((line) => JSON.parse(line));
 const serialize = (lines) => lines.map((line) => JSON.stringify(line)).join("\n") + "\n";
 
@@ -176,10 +177,10 @@ test("strict extension/raw payload privacy rejects credentials and paths without
     (lines) => {
       const metrics = lines[0].meta.extensions[ns].metrics;
       metrics.find((metric) => metric.id === "total:cost.provenance").value =
-        "sk-live-CANARY_METRIC_123456 /Users/vanya/CANARY";
+        "sk-live-CANARY_METRIC_123456 /Users/example/CANARY";
     },
     (lines) => {
-      lines[1].trajectory.extensions[ns].entries[0].id = "/Users/vanya/CANARY_ENTRY_PATH";
+      lines[1].trajectory.extensions[ns].entries[0].id = "/Users/example/CANARY_ENTRY_PATH";
     },
     (lines) => {
       lines[1].trajectory.extensions[ns].entries[1].toolCalls = [
@@ -202,7 +203,7 @@ test("strict extension/raw payload privacy rejects credentials and paths without
   }
 
   const rawCompaction = records(positive);
-  rawCompaction[3].step.compaction = { summary: "CANARY_RAW_SUMMARY /Users/vanya/CANARY" };
+  rawCompaction[3].step.compaction = { summary: "CANARY_RAW_SUMMARY /Users/example/CANARY" };
   let error = expectError({ atif: serialize(rawCompaction) }, "METADATA_ONLY_POLICY_VIOLATION");
   assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
   assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
@@ -212,7 +213,7 @@ test("strict extension/raw payload privacy rejects credentials and paths without
   rawModel[3].step.model = {
     name: "synthetic",
     provider: "synthetic",
-    parameters: { prompt: "CANARY_RAW_PROMPT /Users/vanya/CANARY" },
+    parameters: { prompt: "CANARY_RAW_PROMPT /Users/example/CANARY" },
   };
   error = expectError({ atif: serialize(rawModel) }, "METADATA_ONLY_POLICY_VIOLATION");
   assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_FIELD_FORBIDDEN"));
@@ -293,6 +294,43 @@ test("credential boundaries, encoded probes and producer printable metadata matc
   assert.equal(actionOut.status, "ok");
 });
 
+test("producer 0.2.3 system fixture exposes only sectionCount and keeps path negatives", () => {
+  const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
+  const out = auditAtif({ atif: producerSystem });
+  assert.equal(out.status, "ok");
+  const system = out.audit.threads[0].entries.find((entry) => entry.kind === "pi.system");
+  assert.ok(system);
+  assert.equal(system.sectionCount, 2);
+  assert.equal(Object.hasOwn(system, "sectionKeys"), false);
+  const serialized = JSON.stringify(out);
+  assert.equal(serialized.includes("sectionKeys"), false);
+  assert.equal(serialized.includes("PI_AUDIT_CANARY_SECTION"), false);
+  assert.equal(serialized.includes("/Users/example/"), false);
+  assert.equal(out.audit.threads[0].entries.length, 5);
+
+  const injectedOld = records(producerSystem);
+  const threadExt = injectedOld[1].trajectory.extensions[ns];
+  const systemExt = threadExt.entries.find((entry) => entry.kind === "pi.system");
+  systemExt.sectionKeys = ["/Users/example/CANARY_SECTION_PATH"];
+  let caught;
+  try {
+    auditAtif({ atif: serialize(injectedOld) });
+  } catch (error) {
+    caught = error;
+  }
+  assert.ok(caught instanceof AtifSensorError);
+  assert.ok(["INVALID_ATIF_DOCUMENT", "METADATA_ONLY_POLICY_VIOLATION"].includes(caught.code));
+  assert.equal(JSON.stringify(caught).includes("CANARY_SECTION_PATH"), false);
+
+  const injectedPath = records(producerSystem);
+  const threadExtPath = injectedPath[1].trajectory.extensions[ns];
+  const systemExtPath = threadExtPath.entries.find((entry) => entry.kind === "pi.system");
+  systemExtPath.toolsAdded = ["/Users/example/CANARY_SECTION_PATH"];
+  const error = expectError({ atif: serialize(injectedPath) }, "METADATA_ONLY_POLICY_VIOLATION");
+  assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
+  assert.equal(JSON.stringify(error).includes("CANARY_SECTION_PATH"), false);
+});
+
 test("nested percent encodings, underscore credentials and canaries fail closed", () => {
   const ns = ATIF_AUDIT_EXTENSION_NAMESPACE;
   const encodeLayers = (text, layers) => {
@@ -309,7 +347,17 @@ test("nested percent encodings, underscore credentials and canaries fail closed"
       if (encoded.length <= 256) probes.push(encoded);
     }
   }
-  probes.push("sk_ABCDEFGHIJKLMNOP", "pk_ABCDEFGHIJKLMNOP", "rk_ABCDEFGHIJKLMNOP", "CANARY", "my CANARY token");
+  probes.push(
+    "sk_ABCDEFGHIJKLMNOP",
+    "pk_ABCDEFGHIJKLMNOP",
+    "rk_ABCDEFGHIJKLMNOP",
+    "CANARY",
+    "my CANARY token",
+    "a\u2028b",
+    "a\u2029b",
+    "a%E2%80%A8b",
+    "a%E2%80%A9b",
+  );
   for (const value of probes) {
     const lines = records(producerPositive);
     lines[0].meta.extensions[ns].metrics.find((metric) => metric.id === "total:cost.provenance").value = value;
@@ -331,7 +379,7 @@ test("nested percent encodings, underscore credentials and canaries fail closed"
 
 test("extra raw metadata fields and malformed strings fail closed as safe errors", () => {
   const withParent = records(positive);
-  withParent[1].trajectory.parent_reason = "CANARY_RAW_PARENT /Users/vanya/CANARY";
+  withParent[1].trajectory.parent_reason = "CANARY_RAW_PARENT /Users/example/CANARY";
   let error = expectError({ atif: serialize(withParent) }, "METADATA_ONLY_POLICY_VIOLATION");
   assert.ok(error.findings.some((finding) => finding.code === "PRIVACY_UNSAFE_METADATA_VALUE"));
   assert.equal(JSON.stringify(error).includes("CANARY"), false);

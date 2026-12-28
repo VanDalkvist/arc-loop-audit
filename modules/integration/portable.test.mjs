@@ -16,6 +16,7 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const positive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl"), "utf8");
 const negative = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-negative.atif.jsonl"), "utf8");
+const systemPositive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section.atif.jsonl"), "utf8");
 
 const input = (extra = {}) => ({
   schema: SCHEMA.reportInput,
@@ -117,6 +118,22 @@ test("published Arc Loop map is explicit opt-in; unevidenced capability rows sta
   assert.equal(filled.state, "observed");
   assert.equal(filled.value, "Explicit synthetic artifact evidence.");
   assert.equal(filled.source, "artifact");
+});
+
+test("producer 0.2.3 system section fixture maps without arbitrary section strings", () => {
+  const map = buildComparisonMap({
+    schema: SCHEMA.reportInput,
+    schemaVersion: 2,
+    sessions: [{ rowId: "sys", label: "sys", role: "reviewer", atif: systemPositive }],
+  });
+  assert.equal(map.schema, "arc-loop-audit.map");
+  assert.equal(map.rows.length, 172);
+  const serialized = JSON.stringify(map);
+  assert.equal(serialized.includes("sectionKeys"), false);
+  assert.equal(serialized.includes("PI_AUDIT_CANARY_SECTION"), false);
+  assert.equal(serialized.includes("/Users/example/"), false);
+  const cells = new Map(map.cells.map((cell) => [cell.row, cell]));
+  assert.equal(cells.get("fact:entries.total").value, 5);
 });
 
 test("negative ATIF input is rejected with sanitized findings and no echo", () => {

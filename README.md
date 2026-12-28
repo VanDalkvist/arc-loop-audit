@@ -1,6 +1,8 @@
 # Arc Loop Audit
 
-**Development · 0.3.0 · pre-release, not published to npm, not installed on a live project.**
+**0.3.1 · patch release on main (not published to npm, not installed on a live project).**
+
+Release history/tags are immutable: use **v0.3.1** for this patch. The historical tag `v0.3.0` points to rejected candidate `5fc65e6` and must never be used or moved; `v0.1.0` and `v0.2.0` are unchanged and never moved.
 
 Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only **ATIF v2.0** trajectories produced by [pi-durable-audit](https://github.com/VanDalkvist/pi-durable-audit). Pi Durable session reading and session analytics live in the producer package; this repository owns Arc Loop/harness consumption and comparison, not a second reader or analytics engine. No live collection, database access, automatic local discovery or LLM.
 
@@ -9,7 +11,7 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 ## Transfer contract: ATIF v2.0
 
 - Standard: [ATIF v2.0 Specification](https://atif.harborframework.com/spec/v2.0) (`ATIF-v2.0`, official JSON Schema 2020-12 pinned by the producer from `harbor-framework/atif` commit `8fae085020bd737a3fc712cfbcae032cb8433c49`).
-- Producer package: `pi-durable-audit` 0.2.2 (separate public repo/package). The transfer document is a consolidated metadata-only ATIF v2.0 `trajectories` NDJSON document; Pi-specific tasks/phases/ledger/coverage/basis/address/provenance live in the producer-owned audit extension namespace.
+- Producer package: `pi-durable-audit` 0.2.3 (separate public repo/package; reviewed commit `0dc7ac7`, exact tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`). System entry metadata no longer carries arbitrary `sectionKeys` strings; it carries only numeric `sectionCount` (0..64), while `toolsAdded`/`toolsRemoved` remain. The transfer document is a consolidated metadata-only ATIF v2.0 `trajectories` NDJSON document; Pi-specific tasks/phases/ledger/coverage/basis/address/provenance live in the producer-owned audit extension namespace.
 - **Single public schema/decoder source:** `pi-durable-audit/schema` (pure Node ESM, Effect Schema + Ajv, embedded official ATIF schemas, **no filesystem reads**, no `@earendil-works` runtime imports) exports `ATIF_SCHEMA_VERSION`, `ATIF_AUDIT_EXTENSION_NAMESPACE`, `ATIF_AUDIT_EXTENSION_SCHEMA`, `validateAtifAuditDocument`, `decodeAtifAuditDocument`, `canonicalJson`. The generated extension JSON Schema is `pi-durable-audit/atif.schema.json`. This repository does not redeclare those fields or implement a second validator; its code imports the producer decoder directly. Pi peer packages are optional peers of the producer and are not installed when importing `pi-durable-audit/schema`.
 - Producer interface details, field semantics and known ATIF gaps/losses are owned by `pi-durable-audit` (`docs/contract.md`). This repository documents only consumer behavior, strict policy and guarantees.
 
@@ -22,7 +24,7 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
-Root package `@arc-loop/audit` 0.3.0 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.2 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
+Root package `@arc-loop/audit` 0.3.1 is ESM (`"type": "module"`), private, with direct dependency `effect` (`4.*`) and optional peer dependency `pi-durable-audit` (`>=0.2.3 <1`). Consumer installs must install the producer package; no Pi runtime packages are required for `@arc-loop/audit/report` or `@arc-loop/audit/sensor`. Exports:
 
 - `@arc-loop/audit/arc-loop-tools` → `tools.json`
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
@@ -38,7 +40,7 @@ Package files are an explicit runtime allowlist: `tools.json`, `modules/project-
 - **Single decoder:** the handler calls `decodeAtifAuditDocument(input.atif)` from `pi-durable-audit/schema`. Official ATIF schema and document rules plus the producer Effect Schema extension are validated there; this package never re-implements them.
 - **Strict metadata-only policy on top of ATIF:** because ATIF itself permits raw content and the producer extension schema permits general strings, the adapter applies a fail-closed privacy filter before returning anything: (1) a raw ATIF core allowlist permits only producer-emitted record kinds/fields (`meta`/`trajectory`/`step`, numeric metrics, safe identifiers, metadata redactions); raw content/reasoning/arguments/output/citations/summary/command/cwd/parameters/approval/notes/titles/tags/principal/system-instructions/tools/environments/model/agent extras and `session`/`extension` records are rejected; (2) every string key/value, including inside producer extension payloads, is checked (raw plus every percent-decoded candidate; unresolved percent escapes fail closed after a bounded 64-pass decode) for path-like values and credential-like patterns (known relative path roots, absolute paths, traversal, drive prefixes, URI schemes with slash or known dangerous scheme names, backslashes, control chars; generic sk/pk/rk with `-`/`_` and live/test/prod/proj/ant or 12+ chars, gh*, github_pat_, xox*, AKIA/ASIA, PEM, Bearer, password/secret/api-key assignments, JWT, canaries), with safe printable producer metadata (tool/section names with spaces, safe punctuation such as `%`, colon tokens like `foo:bar`, leading dots, safe slash tokens such as `server/tool`, and producer `thread/phase` ids like `1/phase-1`) allowed while raw enum-like fields stay token-only; `/`-containing names are allowed only when every segment is a safe metadata token and not a known path root/dot/traversal, so this policy does not claim to distinguish every relative name from a path; (3) only the producer audit namespace is admitted and `modified_fields` must be omitted policy redactions with code `METADATA_ONLY_ALLOWLIST`. Raw values, paths, keys and canaries are never echoed in errors or results; decoder exceptions and `canonicalJson` failures are wrapped in safe `AtifSensorError` codes.
 - **Output:** deterministic envelope `{ schema: "arc-loop-audit.atif-sensor-result", schemaVersion: 1, tool: "audit-atif", atifSchemaVersion: "ATIF-v2.0", extensionNamespace, documentSha256, status, audit }`, where `audit` is the producer-decoded ready facts/metrics/phases/tasks/ledger. The adapter does not recompute session analytics. Invalid ATIF throws `AtifSensorError("INVALID_ATIF_DOCUMENT")` with safe finding codes; privacy policy violations throw `METADATA_ONLY_POLICY_VIOLATION`; invalid input envelope throws `INVALID_ATIF_INPUT`. A valid producer document with `audit.status = "unsupported"` stays explicitly `unsupported`, never zero or success.
-- **Trusted provider:** the Arc Loop host is not a sandbox. Guarantees come from the strict schema, single producer decoder (pure no-fs in producer 0.2.2), self-contained entry with no local runtime imports, code review and negative tests. The host revision covers package.json, tools.json and entry bytes; the external `pi-durable-audit` dependency is pinned by the consumer's package manager/lock (`>=0.2.2 <1`; acceptance uses exact producer tar SHA-256 `0e8e48371a1cd060e0d1685c6c40e59130dfb1dd41e3b32a1fad8214d9825608`), not by the host revision. Raw snapshots/databases stay outside the project root.
+- **Trusted provider:** the Arc Loop host is not a sandbox. Guarantees come from the strict schema, single producer decoder (pure no-fs in producer 0.2.3), self-contained entry with no local runtime imports, code review and negative tests. The host revision covers package.json, tools.json and entry bytes; the external `pi-durable-audit` dependency is pinned by the consumer's package manager/lock (`>=0.2.3 <1`; acceptance uses exact producer tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`), not by the host revision. Raw snapshots/databases stay outside the project root.
 
 ## Comparison map (`report`)
 
@@ -59,12 +61,12 @@ Reviewed host archive used in acceptance: Arc Loop v0.40.1 built from tag `f6800
 
 ```sh
 OUT=$(mktemp -d)
-npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.3.0.tgz
+npm pack --pack-destination "$OUT" --ignore-scripts        # arc-loop-audit-0.3.1.tgz
 cd "$OUT"
 printf '{"name":"audit-pilot","private":true,"type":"module"}\n' > package.json
 npm install --ignore-scripts /path/to/reviewed/arc-loop-0.40.1.tgz
-npm install --ignore-scripts /path/to/pi-durable-audit-0.2.2.tgz   # producer peer (schema/decoder, pure no-fs)
-npm install --ignore-scripts "$OUT/arc-loop-audit-0.3.0.tgz"
+npm install --ignore-scripts /path/to/pi-durable-audit-0.2.3.tgz   # producer peer (schema/decoder, pure no-fs)
+npm install --ignore-scripts "$OUT/arc-loop-audit-0.3.1.tgz"
 npx arc-loop tools add @arc-loop/audit --tool audit-atif
 npx arc-loop tools list --json
 npx arc-loop prepare --all-tools --json
@@ -76,25 +78,26 @@ MCP uses `arc-loop --mcp`: `tools/call` name `tools_call_audit-atif`, arguments 
 
 ## Controls and tests
 
-Baseline synthetic controls are frozen in [`docs/research/2026-12-28/control-examples/`](docs/research/2026-12-28/control-examples/): legacy portable baseline, report controls, realistic synthetic Pi Durable controls and the official ATIF v2.0 positive/negative examples plus producer narrow fixtures (updated with provenance `pi-durable-audit` 0.2.2 `af3680a`, fixtures SHA-256 unchanged from 0.2.1; 44 total + 125 thread/phase MetricFacts). Official `atif` CLI 2.0.0 `validate --strict` gives 0 findings on the positive control and rejects the negative control (non-inclusive tokens, non-contiguous step ids, missing action name). The strict adapter adds metadata-only policy tests: raw content/arguments/output/summary/model.payload canaries, credential/path strings injected into producer extension metric values/entry ids/tool names/raw fields, unexpected extension namespaces, unsafe redactions, unallowed record types, path/SQL/extra payload fields and oversized input all fail without echo; decoder exceptions and lone-surrogate canonicalization are safe errors.
+Baseline synthetic controls are frozen in [`docs/research/2026-12-28/control-examples/`](docs/research/2026-12-28/control-examples/): legacy portable baseline, report controls, realistic synthetic Pi Durable controls and the official ATIF v2.0 positive/negative examples plus producer fixtures (updated with provenance `pi-durable-audit` 0.2.3 `0dc7ac7`, tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`; narrow positive `36590fdc…c5e4a` and negative `ed423859…a1004` bytes unchanged, 44 total + 125 thread/phase MetricFacts; new `producer-narrow-system-section.atif.jsonl` `3a74a50a…1b9f` has a synthetic `pi.system` entry with `sectionCount: 2`, no `sectionKeys`, and no path/canary strings). Official `atif` CLI 2.0.0 `validate --strict` gives 0 findings on positive/system-section controls and rejects negatives (non-inclusive tokens, non-contiguous step ids, missing action name). The strict adapter adds metadata-only policy tests: U+2028/U+2029 parity in adapter/report, raw content/arguments/output/summary/model.payload canaries, credential/path strings injected into producer extension metric values/entry ids/tool names/raw fields, old `sectionKeys`/path injection rejection, unexpected extension namespaces, unsafe redactions, unallowed record types, path/SQL/extra payload fields and oversized input all fail without echo; decoder exceptions and lone-surrogate canonicalization are safe errors.
 
 Only the main-approved aggregate real observation is recorded with controls: both producer read modes gave identical canonical JSON, 154+84 entries, `status: partial`, 132 tool pairs; this is not full coverage, not transferable to tasks without phase boundaries, and no real database was opened by this repository.
 
 ```sh
 npm ci --ignore-scripts
 # install producer package for tests (tar or local link); no Pi peers are installed
-npm install --no-save /path/to/pi-durable-audit-0.2.2.tgz
+npm install --no-save /path/to/pi-durable-audit-0.2.3.tgz
 npm test
 # full clean-consumer acceptance with reviewed host and producer archives:
 ARC_TGZ=/path/to/arc-loop-0.40.1.tgz \
-PI_DURABLE_AUDIT_TGZ=/path/to/pi-durable-audit-0.2.2.tgz npm test
+PI_DURABLE_AUDIT_TGZ=/path/to/pi-durable-audit-0.2.3.tgz npm test
 ```
 
 ## Limits and non-claims
 
 - No live collection, automatic discovery, network, LLM, semantic/causal/ROI/payment inference; no automatic recovery of meaning or transfer of a result to another task without phase boundaries.
+- Producer 0.2.3 removes arbitrary `sectionKeys` strings from system entry metadata and replaces them with numeric `sectionCount`; real section keys can be absolute instruction-file paths, so the strict path/credential filter is intentionally not weakened and these arbitrary strings do not enter the transfer. `toolsAdded`/`toolsRemoved` remain subject to the same strict string filter.
 - ATIF JSON Schema is record-level; official document invariants and audit extension are enforced by the producer decoder. ATIF permits content fields; metadata-only is a producer allowlist plus this adapter's strict rejection policy, not schema enforcement.
 - ATIF has no native phases/tasks/ledger/coverage/basis/address/method: those live only in the producer extension namespace. Pi catalog estimates are not payment; ledger is separate from entries; error placeholders are not measured zero.
 - Removed from this repository after extraction: SQL metadata fallback, Chord delta decoder, row-version `$v`/`record$v` SQL gate, Pi/Durable packages and Pi-specific fixtures/tests. Public Pi Durable 1.12 read paths do not expose that row-version gate; incompatible/old store schema handling is now the producer's explicit responsibility/limit.
-- The Arc Loop host is not a sandbox; trusted provider code is bounded by strict input schema, single decoder, code review and tests. Host revision does not hash dependency bytes; reproducibility of `pi-durable-audit` comes from the consumer lock/package manager. Producer 0.2.2 schema/decoder is pure ESM with embedded official schemas (no `node:fs`/`readFileSync`); the clean-consumer test deletes producer schema files before calling the sensor to verify no filesystem dependency.
+- The Arc Loop host is not a sandbox; trusted provider code is bounded by strict input schema, single decoder, code review and tests. Host revision does not hash dependency bytes; reproducibility of `pi-durable-audit` comes from the consumer lock/package manager. Producer 0.2.3 schema/decoder is pure ESM with embedded official schemas (no `node:fs`/`readFileSync`); the clean-consumer test deletes producer schema files before calling the sensor to verify no filesystem dependency.
 - Tests use synthetic/public data only. No npm publication, live-project installation, deployment or claim of research-wide proof/cost savings is made.

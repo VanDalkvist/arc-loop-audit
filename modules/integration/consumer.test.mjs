@@ -12,7 +12,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const arcTgz = process.env.ARC_TGZ ? resolve(process.env.ARC_TGZ) : "";
 const durableTgz = process.env.PI_DURABLE_AUDIT_TGZ ? resolve(process.env.PI_DURABLE_AUDIT_TGZ) : "";
 const skip = !arcTgz || !durableTgz
-  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to the packed pi-durable-audit 0.2.2 archive"
+  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to the packed pi-durable-audit 0.2.3 archive"
   : false;
 
 const positive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
@@ -115,8 +115,8 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   ).stdout.trim().split("\n").filter(Boolean);
   assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
   const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
-  assert.equal(installedPkg.version, "0.3.0");
-  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.2 <1");
+  assert.equal(installedPkg.version, "0.3.1");
+  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.3 <1");
   const producerContract = join(consumer, "node_modules/pi-durable-audit/modules/contract");
   for (const file of ["index.mjs", "extension-schema.mjs", "encode.mjs", "atif-schema-embedded.mjs"]) {
     const source = readFileSync(join(producerContract, file), "utf8");
@@ -169,7 +169,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const addedRow = added[0];
   assert.equal(addedRow.id, "audit-atif");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.3.0");
+  assert.equal(addedRow.version, "0.3.1");
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);
