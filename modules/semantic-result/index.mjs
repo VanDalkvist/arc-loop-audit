@@ -111,40 +111,42 @@ function renderToolUsage(lines,r){
   for(const t of u.tools){const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const k of usageFields)lines.push(`  - ${usageLabels[k]}: ${usageStates[t[k].state]}${t[k].evidence.length?' — '+evidenceText(t[k].evidence):''}`);}
 }
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
-// One actual Arc per column. Source revisions/snapshots remain in evidence,
-// never in the table header. Exact different affirmative/partial/negative
-// observations cannot be averaged; the cell is unknown with both sources below.
-export function renderComparison(results,{includeBaseline=true}={}){
+// One current complete audit per Arc. The inherited matrix is only a fallback
+// for Arcs without a comparable complete audit; it is not fresh evidence.
+const completeRubric=r=>baseline.rows.every(a=>r.abilities.some(x=>same(x,a)));
+export function renderComparison(results,{includeBaseline=true,currentSources=[]}={}){
   if(!Array.isArray(results))throw invalid();
   const fresh=results.map(validateResult).sort(freshOrder);
   if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
   const own=fresh.filter(r=>r.source.repository===baseline.repository);
+  const complete=own.filter(completeRubric),selected=new Map();
+  if(!Array.isArray(currentSources))throw new Error('CURRENT_RESULT_SELECTION_INVALID');
+  for(const source of currentSources){
+    const r=complete.find(r=>json(r.source)===json(source));
+    if(!r||selected.has(r.source.arc))throw new Error('CURRENT_RESULT_SELECTION_INVALID');
+    selected.set(r.source.arc,r);
+  }
+  const completeByArc=Map.groupBy(complete,r=>r.source.arc);
+  for(const [id,pool] of completeByArc)if(pool.length===1&&!selected.has(id))selected.set(id,pool[0]);
   const lines=[
     '# Сравнительная карта возможностей Arc Loop','',
     '🟢 да · 🟡 частично · 🔴 нет · ? не знаю (недостаточно данных или разные сопоставимые ответы) · ○ не наблюдалось (исторически также неприменимо) · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.',
     '',
   ];
   const substantive=new Set(['observed','partial','negative']);
-  const knownOld=new Set(['🟢','🟡','🔴']);
   const conflicts=[];
   const arcNumbers=items=>[...new Set(items.map(r=>Number(r.source.arc.slice(-6))))];
   const header=order=>lines.push('| Проверяемая способность'+order.map(n=>' | '+n).join('')+' |','|---'+order.map(()=> '|---').join('')+'|');
   const freshMatches=(pool,n,a,scope)=>pool.filter(r=>r.source.arc===arc(n)&&(!scope||identity(r)===scope)).flatMap(r=>r.abilities.filter(x=>scope?(x.id===a.id&&x.criterion===a.criterion&&x.actor===a.actor&&x.entity===a.entity):same(x,a)).map(x=>({a:x,r})));
-  const note=(repository,n,a,previous,observations)=>{
+  const note=(repository,n,a,observations)=>{
     const answers=observations.map(({a,r})=>marks[a.verdict]+' (ревизия '+r.source.revision+', снимок '+r.source.snapshotSha256+')');
-    conflicts.push('- '+repository+', арка '+n+', '+escape(a.id)+': '+(previous?'исторически '+previous+'. ':'')+'Свежие ответы: '+answers.join('; ')+'. В таблице — ?; основания сохранены ниже.');
+    conflicts.push('- '+repository+', арка '+n+', '+escape(a.id)+': '+'Свежие ответы: '+answers.join('; ')+'. В таблице — ?; основания сохранены ниже.');
   };
-  function cell(repository,n,a,pool,{previous,scope}={}){
+  function cell(repository,n,a,pool,{scope}={}){
     const matches=freshMatches(pool,n,a,scope);
     const measured=matches.filter(({a})=>substantive.has(a.verdict));
     const actual=[...new Set(measured.map(({a})=>marks[a.verdict]))];
-    if(previous!==undefined){
-      if(actual.length>1||(knownOld.has(previous)&&actual.some(m=>m!==previous))){note(repository,n,a,previous,measured);return '?';}
-      // Preserve the reviewed historical observation; missing fresh data is
-      // not a negative result and historical combined ○ is not reinterpreted.
-      return previous;
-    }
-    if(actual.length>1){note(repository,n,a,null,measured);return '?';}
+    if(actual.length>1){note(repository,n,a,measured);return '?';}
     if(actual.length===1)return actual[0];
     const other=[...new Set(matches.filter(({a})=>a.verdict!=='unknown').map(({a})=>marks[a.verdict]))];
     if(other.length===1)return other[0];
@@ -160,11 +162,20 @@ export function renderComparison(results,{includeBaseline=true}={}){
     for(const a of baseline.rows){
       const q=display(a,baseline.repository);
       const values=order.map(n=>{
-        const i=baseline.order.indexOf(n);return cell(baseline.repository,n,a,own,i>=0?{previous:a.marks[i]}:{});
+        const id=arc(n),current=selected.get(id),i=baseline.order.indexOf(n);
+        if(current)return marks[current.abilities.find(x=>same(x,a)).verdict];
+        if(completeByArc.has(id))return '?'; // Multiple current candidates; no inferred chronology.
+        if(i>=0)return a.marks[i]; // No complete same-scope audit; retain inherited column only.
+        return cell(baseline.repository,n,a,own);
       });
       lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
     }
-    lines.push('','Исторические ответы сохраняются. Новые совпадающие свидетельства остаются в основаниях; при разных сопоставимых ответах показано «?».');
+    lines.push('','Столбец арки с полным новым аудитом берётся только из выбранного актуального результата. Остальные столбцы остаются историческими до нового аудита. Неполные результаты другого объёма не дополняют актуальный столбец.');
+    for(const [id,pool] of completeByArc){
+      const current=selected.get(id),n=Number(id.slice(-6));
+      if(current)lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`.');
+      else lines.push('- Арка '+n+': '+pool.length+' полных результатов без явного выбора актуального; показано «?», хронология не угадана.');
+    }
     if(order.length>baseline.order.length)lines.push('Дополнительные арки приведены по номеру; исходная последовательность шести арок сохранена.');
     lines.push('','[Исходная проверенная матрица]('+historicalUrl(1)+') · [Границы наблюдений]('+historicalUrl(baseline.limitations.boundariesLine)+').');
   }else if(!includeBaseline){
@@ -209,7 +220,7 @@ export function renderComparison(results,{includeBaseline=true}={}){
 }
 // Caller supplies an authorized output directory. No source path discovery, no network.
 // A small directory lock prevents concurrent renders from omitting a just-persisted result.
-export function persistResult({directory,result}){
+export function persistResult({directory,result,currentSources=[]}){
   const incoming=validateResult(result);if(typeof directory!=='string'||directory.length===0)throw new Error('INVALID_OUTPUT_DIRECTORY');
   mkdirSync(directory,{recursive:true,mode:0o700});if(!lstatSync(directory).isDirectory())throw new Error('INVALID_OUTPUT_DIRECTORY');
   const lock=join(directory,'.comparison.lock');try{mkdirSync(lock,{mode:0o700});}catch{throw new Error('RESULT_DIRECTORY_BUSY');}
@@ -223,7 +234,7 @@ export function persistResult({directory,result}){
     }
     const existing=prior.find(r=>identity(r)===identity(incoming));
     if(existing&&json(existing)!==json(incoming))throw new Error('RESULT_IDENTITY_CONFLICT');
-    const md=renderComparison(existing?prior:[...prior,incoming]);
+    const md=renderComparison(existing?prior:[...prior,incoming],{currentSources});
     if(!existing){const pendingResult=join(lock,'result.json');writeFileSync(pendingResult,json(incoming),{flag:'wx',mode:0o600});linkSync(pendingResult,resultPath);}
     const pending=join(lock,'comparison.md');writeFileSync(pending,md,{flag:'wx',mode:0o600});renameSync(pending,comparisonPath);
     return {resultPath,comparisonPath};

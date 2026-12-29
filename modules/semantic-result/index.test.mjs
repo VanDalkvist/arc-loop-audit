@@ -223,11 +223,11 @@ test('same Arc has one column; same predicate and verdict retain the mark; unkno
   }
   assert.throws(()=>renderComparison([exact,exact]),/DUPLICATE_RESULT_IDENTITY/);
 });
-test('conflicting exact source marks become unknown with separate evidence and no extra columns',()=>{
+test('incomplete scoped inputs cannot recolor historical column; new scoped arc conflicts stay unknown',()=>{
   const a=result('arc-000048'),b=result('arc-000048');b.source.snapshotSha256='c'.repeat(64);b.abilities[0].verdict='negative';b.abilities[0].negative=[{locator:'session:123:457',summary:'Условие проверено с обратным исходом.'}];
   const md=renderComparison([b,a]);
-  assert.equal(rowMarks(renderedHistoricalRows(md)[0])[5],'?');
-  assert.match(md,/исторически 🟢\. Свежие ответы: 🟢[^\n]*🔴/u);
+  assert.equal(rowMarks(renderedHistoricalRows(md)[0])[5],'🟢');
+  assert.doesNotMatch(md,/исторически 🟢\. Свежие ответы:/u);
   assert.equal(renderComparison([a,b]),md);assert.equal(rowMarks(renderedHistoricalRows(md)[0]).length,6);
   a.source.arc=b.source.arc='arc-000051';
   const single=renderComparison([a]),conflict=renderComparison([a,b]);
@@ -249,4 +249,18 @@ test('persist operation writes immutable JSON and only one comparative report',a
     assert.equal(readFileSync(p.comparisonPath,'utf8'),renderComparison([r,next]));
     assert.deepEqual(old,readFileSync(p.resultPath));
   }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('current complete independently admitted Arc48 exclusively supplies all 26 cells including partial chronology and unknown, other five untouched',()=>{
+  const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
+  const current=JSON.parse(readFileSync(p));const values={observed:'🟢',partial:'🟡',negative:'🔴',unknown:'?', 'not-observed':'○','not-applicable':'н/п',unsupported:'не подд.'};
+  const old=baseline.rows.find(r=>r.id==='capability-12');assert.equal(old.marks[5],'🟢');assert.equal(current.abilities.find(a=>a.id===old.id).verdict,'partial');
+  const md=renderComparison([current]);
+  assert.deepEqual(renderedHistoricalRows(md).map(rowMarks),baseline.rows.map(r=>[...r.marks.slice(0,5),values[current.abilities.find(a=>a.id===r.id).verdict]]));
+  assert.doesNotMatch(md,/исторически 🟢\. Свежие ответы:/u);
+  const newer=structuredClone(current);newer.source.snapshotSha256='f'.repeat(64);const changed=newer.abilities.find(a=>a.id===old.id);changed.verdict='unknown';changed.artifactEvidence=[];changed.sessionEvidence=[];changed.reason='Недостаточно данных.';
+  const selected=renderComparison([current,newer],{currentSources:[current.source]});assert.equal(rowMarks(renderedHistoricalRows(selected)[baseline.rows.indexOf(old)])[5],'🟡');
+  const selectedNew=renderComparison([newer,current],{currentSources:[newer.source]});assert.equal(rowMarks(renderedHistoricalRows(selectedNew)[baseline.rows.indexOf(old)])[5],'?');
+  assert.equal(renderComparison([newer,current]),renderComparison([current,newer]));assert.equal(rowMarks(renderedHistoricalRows(renderComparison([newer,current]))[baseline.rows.indexOf(old)])[5],'?');
+  assert.throws(()=>renderComparison([current],{currentSources:[newer.source]}),/CURRENT_RESULT_SELECTION_INVALID/);
 });
