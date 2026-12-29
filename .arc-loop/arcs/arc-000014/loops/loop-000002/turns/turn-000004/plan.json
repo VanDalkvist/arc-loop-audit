@@ -1,0 +1,27 @@
+{
+  "alternative": "Identity ambiguous/missing, code joins by order/name or flattens child error into wrapper, normalizes raw data/introduces new collector; separate captured log misclassified as direct response; reader may still omit main evidence. No claim identity check proves semantic meaning/coverage.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Producer deterministic exact call/result identity index: real Arc49 307 unique matches/4 wrong reject, synthetic true cross-page plus duplicates, ambiguity, wrong entry/thread, reordered and nested/outer cases; source unchanged, no raw payloads or deps.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Skill consumes exact existing producer helper automatically before persisted tool occurrence evidence; separates direct wrapper from actual captured log follow-up and native child result; unknown on missing, no hardcoding/manual owner action. Actual targeted regression and independent review.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Fresh ordinary ArcN+SQLite independent content and reverse coverage review; no false pairing or omitted material prepare/MCP/negative/correction, persisted output and baseline 156 exact, rejected prior trial immutable. Deterministic identity success alone not semantic acceptance.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any wrong/cross-conversation/ambiguous pair accepted; correct across-page pair omitted; missing treated as successful, nested false green; raw data leakage or new owner step/collector; direct follow-up misclassified; actual meaningful source coverage still fails independently.",
+  "goal": "Механически исключить неверное склеивание вызова и ответа в финальной семантической карте; доверять exact native identities, не догадке читателя.",
+  "hypothesis": "Existing producer composition metadata already contains deterministic exact toolCalls.id/result.toolCallId and entry/session identity; a tiny pure index in existing compose module, consumed automatically by skill once per scoped source, prevents cross-occurrence mixing while leaving semantic interpretation to source reader/reviewer.",
+  "intervention": "Companion producer in VanDalkvist/pi-durable-audit (own AGENTS, current main), implement pure indexToolPairs(audit) in existing exported pi-durable-audit/compose over validated single/composed metadata. Return minimal session/thread identity, exact call/result entry IDs + native call ID, tool name/observed status, explicit unmatched/ambiguous/orphan; reject wrong ID or entry, duplicates fail closed, scope logical conversation; no raw payload, extra dependency, schema/transport/collector/CLI. Existing native SDK for payload and semantic effect; later captured log/read is separate follow-up, direct response not invented; wrapper vs child independent. Add actual >page same pair test, same command repeated, reversed result order, multicall, duplicate/missing/orphan/wrong entry/thread and nested error controls. Integrate exact producer helper in existing audit skill once per normal owner Arc N+SQLite; all occurrence citations checked against index before persistence, no user/manual index. Preserve direct reading and reverse reviewer, unresolved coverage unknown, no hardcoded arc IDs in production. Check frozen real Arc49 exact regression all four wrong pair rejections and actual 307 correct matches; Arc48 real and novel/falsifier as available, independent review no raw publication. No retirement or release until separate gate.",
+  "loopId": "loop-000002",
+  "loopSha256": "c9d4f610f8e4e652a2c43d0f250ed572e8ceddb598529410973d40b8bbd931a3",
+  "observation": "Blind Arc49 negative 384d052c5a09364cd7fbfa75b5645d3d01e7fd07, correction da6cc707, native results 24c3804: 88/88 addressed SDK locators and 8/8 Git pointers exist, yet four tool occurrence pairings cite result of different calls and important prepare/MCP parity omitted. Author private read-only source probe on composed producer 0.3.3: 307 exact unique pairs, all four erroneous pointer pairs mechanically reject by call ID; 6/6 synthetic cases cover same command, order, multiple tools, duplicates, missing and wrong entry. Native SDK identity equality, nested child error vs wrapper OK observed. This is diagnostic evidence, not implementation acceptance or blind pass.",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

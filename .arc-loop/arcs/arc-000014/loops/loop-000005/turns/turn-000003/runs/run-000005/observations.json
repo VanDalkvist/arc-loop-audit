@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "72a36eb0e44a5af72f681da9798fe980aad19d4bad17250122f935a07e0fa02d",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "id": "check-0001",
+      "observed": "Arc49 supplementary blind sample, not the Arc48 criterion. Independent final review exact 997c8d2. Inventory FAIL: actual prepare availability and independent MCP parity, distinct verification stages and command occurrences omitted; exact identity mismatched despite invocation wrappers existing.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "id": "check-0002",
+      "observed": "Arc49 supplementary blind sample, not the Arc48 criterion. Independent final review exact 997c8d2. Cross-occurrence result pointers, actual known availability not preserved; no causal claim, useful unknown distinctions preserved but strict evidence FAIL.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "id": "check-0003",
+      "observed": "Arc49 supplementary blind sample, not the Arc48 criterion. Independent final review exact 997c8d2. Persisted DDD/schema/compare 156 exact, no raw publication or owner prep; independent candidate admission FAIL, no public final.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

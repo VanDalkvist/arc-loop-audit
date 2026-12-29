@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "b72d324708a3e4e7ea1e7a6845e1d8b74fb067bbffd4bd5838c0c264d22f0970",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "id": "check-0001",
+      "observed": "Arc49 supplementary blind sample, not the Arc48 criterion. Independent final review exact 997c8d2. Scope discovery PASS, 68 catalog conversations and bounded coordinator, 88/88 session and 8/8 Git locators; material reverse coverage FAIL despite source breadth (prepare discovery and independent MCP parity omitted).",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "id": "check-0002",
+      "observed": "Arc49 supplementary blind sample, not the Arc48 criterion. Independent final review exact 997c8d2. Four separate result pointers refer to different native calls, other material correction/availability stages not reconciled; primary product facts broadly grounded but source claim fidelity FAIL.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "id": "check-0003",
+      "observed": "Arc49 supplementary blind sample, not the Arc48 criterion. Independent final review exact 997c8d2. Private output runtime/schema/render and old 156 marks PASS, no extra owner prep; independent admission FAIL, candidate kept private.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
