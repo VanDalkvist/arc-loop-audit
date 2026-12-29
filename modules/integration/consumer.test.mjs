@@ -94,6 +94,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
       "modules/report/metrics.mjs",
       "modules/report/render.mjs",
       "modules/semantic-result/baseline.json",
+      "modules/semantic-result/domain-map.json",
       "modules/semantic-result/index.mjs",
       "modules/semantics/index.mjs",
       "modules/semantics/schema.mjs",
@@ -126,9 +127,9 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.equal(semanticsImport.status, 0, semanticsImport.stderr);
   assert.match(semanticsImport.stdout, /arc-loop-audit\.semantic-input arc-loop-audit\.semantic-facts function/);
   assert.equal(installedPkg.exports["./semantic-result"], "./modules/semantic-result/index.mjs");
-  const semanticResultImport = run("node", ["--input-type=module", "-e", 'import {baselineResults,validateResult,persistResult,renderComparison} from "@arc-loop/audit/semantic-result"; console.log(typeof validateResult,typeof persistResult,typeof renderComparison,Array.isArray(baselineResults));']);
+  const semanticResultImport = run("node", ["--input-type=module", "-e", 'import {baselineResults,domainMap,validateResult,persistResult,renderComparison} from "@arc-loop/audit/semantic-result"; console.log(typeof validateResult,typeof persistResult,typeof renderComparison,Array.isArray(baselineResults),Object.isFrozen(domainMap));']);
   assert.equal(semanticResultImport.status, 0, semanticResultImport.stderr);
-  assert.match(semanticResultImport.stdout, /function function function true/);
+  assert.match(semanticResultImport.stdout, /function function function true true/);
   const reportImport = run("node", ["--input-type=module", "-e", 'import {SCHEMA,buildComparisonMap} from "@arc-loop/audit/report"; console.log(SCHEMA.reportInput,typeof buildComparisonMap);']);
   assert.equal(reportImport.status, 0, reportImport.stderr);
   assert.match(reportImport.stdout, /arc-loop-audit\.report-input function/);

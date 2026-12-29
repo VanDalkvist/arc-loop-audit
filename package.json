@@ -24,7 +24,8 @@
     "modules/semantics/index.mjs",
     "modules/semantics/schema.mjs",
     "modules/semantic-result/index.mjs",
-    "modules/semantic-result/baseline.json"
+    "modules/semantic-result/baseline.json",
+    "modules/semantic-result/domain-map.json"
   ],
   "scripts": {
     "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs"
