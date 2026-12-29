@@ -88,19 +88,20 @@ test("check/update/latest/restore delegate to the shared helper with the anchore
   }
 });
 
-test("new work checks first and installs before running when stale or absent", (t) => {
+test("new work fails closed without installing when the CLI is stale, absent, or mismatched", (t) => {
   const { root, env } = fixture(t);
   for (const staleCode of [3, 4, 5]) {
     const calls = [];
     const run = (command, args) => {
       if (command === "git") return { status: 0, stdout: root, stderr: "" };
       calls.push(args.slice(1));
-      if (args[1] === "check") return { status: staleCode, stdout: "stale\n", stderr: "" };
-      return { status: 0, stdout: "", stderr: "" };
+      return { status: staleCode, stdout: "stale\n", stderr: "" };
     };
-    const code = main(["arc", "show", "arc-000015"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
-    assert.equal(code, 0);
-    assert.deepEqual(calls, [["check", root], ["install", root], ["run", root, "--require-latest", "--", "arc", "show", "arc-000015"]]);
+    const stderr = stream();
+    const code = main(["arc", "show", "arc-000015"], { cwd: root, root, env, stdout: stream(), stderr, run });
+    assert.equal(code, staleCode);
+    assert.deepEqual(calls, [["check", root]]);
+    assert.match(stderr.text, /npm run arc-loop -- update/);
   }
 });
 

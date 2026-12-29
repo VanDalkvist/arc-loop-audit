@@ -95,16 +95,15 @@ export function main(argv, { cwd = process.cwd(), env = process.env, stdout = pr
     }
     const cliArgs = command === "run" ? argv.slice(1) : argv;
     // New work start: check freshness and build identity through the shared helper.
-    // Between works, install the latest stable tag (or repair a mismatched build).
+    // Never replace the CLI silently inside a call; updating is an explicit between-works action.
     const check = shared(["check", rootPath]);
-    if (check.status === 3 || check.status === 4 || check.status === 5) {
-      write(stdout, "arc-loop: updating latest stable CLI via the shared helper (" + (check.stdout.trim() || check.stderr.trim() || "status " + check.status) + ")");
-      const installed = shared(["install", rootPath], { stdio: "inherit" });
-      if (installed.status !== 0) return installed.status;
-    } else if (check.status !== 0) {
+    if (check.status !== 0) {
       if (check.stdout) stderr.write(check.stdout);
       if (check.stderr) stderr.write(check.stderr);
-      write(stderr, "arc-loop: refusing to run without a verified current stable CLI");
+      if (check.status === 3 || check.status === 4 || check.status === 5)
+        write(stderr, "arc-loop: refusing to run: the installed CLI is not the verified latest stable build. Between works run: npm run arc-loop -- update");
+      else
+        write(stderr, "arc-loop: refusing to run without a verified current stable CLI");
       return check.status || 1;
     }
     // shared run re-checks freshness/identity and anchors cwd to the project root; diagnostics go to stderr.
