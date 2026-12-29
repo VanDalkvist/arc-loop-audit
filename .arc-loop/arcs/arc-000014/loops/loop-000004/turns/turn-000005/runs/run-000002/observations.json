@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "29a1e747bebd17adf0e659e92e1bd06dc548c3f3ba9f8875dd974c5438976b90",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/00c0fa9213f9969ea310387c2b1d96d296bc3dc7/docs/research/2026-12-29/session-audit-real-flow-review/combined-arc48-49-question-view-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent 19/20 new Arc49 predicates equivalent and all three previous Arc48 corrections fixed. One exact arc49-native-plan question still conflates future returned result with the prior assignment. Bounded correction required.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/00c0fa9213f9969ea310387c2b1d96d296bc3dc7/docs/research/2026-12-29/session-audit-real-flow-review/combined-arc48-49-question-view-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent technical preservation 65 exact IDs, 520/520 expected cells and 18/18 targeted tests; all legacy and admitted status values unchanged, deterministic view.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/00c0fa9213f9969ea310387c2b1d96d296bc3dc7/docs/research/2026-12-29/session-audit-real-flow-review/combined-arc48-49-question-view-independent-review.md",
+      "id": "check-0003",
+      "observed": "Independent review found one bounded presentation predicate pending; no public derived admission until exact delta rereview.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

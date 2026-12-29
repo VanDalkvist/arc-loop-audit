@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "All 20 admitted Arc49 visible questions independently checked exact criterion/actor/action/object/polarity/qualifiers, no invented source or changed identity; old Arc48 and baseline preserved.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Combined exact input JSON 48+49 render deterministic, all cell marks and evidence unchanged including 156 historical marks; no schema/semantic comparator change or fuzzy match.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact derived view admission, old files immutable, no raw publication or extra owner steps.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "bec1075effed917941b8f891da44f119a3f72c906dd0fd1f65e4c6657dd76c4a",
+  "revision": "a50004689b1ee8611ed71a551beea48d68a5c2c3",
+  "runId": "run-000003",
+  "sample": "correct-one-arc49-native-plan-question-predicate-without-changing-cells",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000005"
+}
