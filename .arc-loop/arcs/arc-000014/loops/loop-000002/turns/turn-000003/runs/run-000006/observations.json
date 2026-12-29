@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "d552bd03ff1b4f2275fa52444762cae9faed00e36a417ee5a24232da8d78ea8a",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/97d14ed168331ac8724fc07b111a15c2d48c3405 ; https://github.com/VanDalkvist/arc-loop-audit/tree/89a269375139795bd7f2b4f4cb26f41d24823a37/docs/research/2026-12-29/session-audit-real-flow-review/arc49-admitted-semantic-audit",
+      "id": "check-0001",
+      "observed": "Retrospective scoped coached Arc49 repair, exact baseline skill 997c8d2; not blind or a new generalization trial. Independent admission PASS scoped corrected Arc49 only: 176/176 distinct SDK locators, 75/75 unique native pair-proof identity, 140/140 stage groups matched. Actual prepare availability and MCP parity and corrected stage/recipient identity retained. Fresh Arc48 requirement not measured by this record; previous blind failure unchanged.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/97d14ed168331ac8724fc07b111a15c2d48c3405 ; https://github.com/VanDalkvist/arc-loop-audit/tree/89a269375139795bd7f2b4f4cb26f41d24823a37/docs/research/2026-12-29/session-audit-real-flow-review/arc49-admitted-semantic-audit",
+      "id": "check-0002",
+      "observed": "Retrospective scoped coached Arc49 repair, exact baseline skill 997c8d2; not blind or a new generalization trial. Actual corrected artifact: separate initial/corrected invocations, explicit later captured logs/reads, exact wrapper IDs, direct Vision confirmations, actual prepare listed-only no invented Guide/Sensor/Gate invocation; actual mandate/selection bounded, no universal effect. Prior failure preserved.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/97d14ed168331ac8724fc07b111a15c2d48c3405 ; https://github.com/VanDalkvist/arc-loop-audit/tree/89a269375139795bd7f2b4f4cb26f41d24823a37/docs/research/2026-12-29/session-audit-real-flow-review/arc49-admitted-semantic-audit",
+      "id": "check-0003",
+      "observed": "Retrospective scoped coached Arc49 repair, exact baseline skill 997c8d2; not blind or a new generalization trial. Exact admitted sanitized JSON/Markdown/pair-proof hashes independently approved; runtime and independent schema and deterministic rerender PASS, 26×6 historical marks unchanged, no extra owner step. Additional provenance file not approved; only authorized public files published.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000006",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "34408791fac80f3bf68c09ad59bdeb512a20dabb05911fbdb13eefa66e275d93",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "id": "check-0001",
+      "observed": "Actual instrument inventory FAIL: B reader four named actual sensors and successor issue04/05 actual sensors absent despite seven complete windows and exact native verification. Catalog/discovery separate from use.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "id": "check-0002",
+      "observed": "Wrong arc verify occurrence, claimed later sensor effect occurred earlier, all 51 mandates unknown despite operative sources; concrete result/action mapping FAIL. Not a claim every broad range is wrong.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "id": "check-0003",
+      "observed": "Persisted runtime/schema/compare 156 old marks PASS; independently rejected on material semantic inventory, no fresh comparable baseline row, no raw publication or owner manual prep.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "9cc3f9c1f6fbec348e873e6f5e87661999428ca223c544edff3b11cadbc9873a",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "id": "check-0001",
+      "observed": "Expanded blind Arc48 reverse review FAIL material completeness; seven actor windows 1352 entries/734 exact matches, 262/262 SDK endpoints, 3/3 Git pointers, 12/12 native PASS links. Direct Guide regressions/correction and A5/6→B6/6 preserved bounded but B and successor ordinary sensors omitted.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "id": "check-0002",
+      "observed": "Misidentified arc verify occurrence (diagnostic read vs actual calls), impossible effect attributed to earlier independent probe, broad pair ranges ambiguous; all 51 mandates unknown despite direct operative sources. Semantic fidelity FAIL.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "id": "check-0003",
+      "observed": "Runtime/schema/deterministic comparison and 156 old marks PASS, 26 abilities, no genuine same established criterion compared; privacy bounded PASS. Independent admission FAIL, private rejected output; previous admitted coached case distinct.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
