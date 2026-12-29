@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,6 +59,49 @@ export function assignmentInsideProject(root, inputPath) {
   return resolved;
 }
 
+// Native Arc Loop resolves providers through explicit project node_modules before
+// resolving package exports (including this checkout's self-reference). Only
+// connect this checkout's selected own provider; never install or repin it here.
+export function ensureOwnProviderLink(root) {
+  const rootPath = realpathSync(root);
+  const fail = message => { throw new ToolchainError("OWN_PROVIDER_LINK", message); };
+  const stat = path => {
+    try { return lstatSync(path); }
+    catch (error) { if (error.code === "ENOENT") return null; throw error; }
+  };
+  const json = (path, label) => {
+    if (!stat(path)?.isFile()) fail(label + " must be a regular project file");
+    try { return JSON.parse(readFileSync(path, "utf8")); }
+    catch { return fail("invalid " + label); }
+  };
+  const configPath = join(rootPath, "arc-loop.tools.json");
+  if (!stat(configPath)) return false;
+  const config = json(configPath, "arc-loop.tools.json");
+  if (!Array.isArray(config?.connections)) fail("invalid project tool connections");
+  if (!config.connections.some(row => row?.package === "@arc-loop/audit" && row.id === "audit-evidence-binding" && row.state === "active")) return false;
+  if (json(join(rootPath, "package.json"), "package.json")?.name !== "@arc-loop/audit") fail("own provider package name does not match");
+
+  const modules = join(rootPath, "node_modules");
+  const scope = join(modules, "@arc-loop");
+  for (const dir of [modules, scope]) {
+    if (!stat(dir)) {
+      try { mkdirSync(dir); }
+      catch (error) { if (error.code !== "EEXIST") throw error; }
+    }
+    // Refuse even a symlink into the checkout: the fixed relative link relies
+    // on these two exact physical parent directories, not a redirected path.
+    if (!stat(dir)?.isDirectory() || realpathSync(dir) !== dir) fail("provider parent is not its expected project directory");
+  }
+  const link = join(scope, "audit");
+  if (!stat(link)) {
+    try { symlinkSync("../..", link, "dir"); }
+    catch (error) { if (error.code !== "EEXIST") throw error; }
+  }
+  if (!stat(link)?.isSymbolicLink() || readlinkSync(link) !== "../.." || realpathSync(link) !== rootPath)
+    fail("existing own provider entry is not the expected checkout link; refusing replacement");
+  return true;
+}
+
 const forward = (result, stdout, stderr) => {
   if (result.stdout) stdout.write(result.stdout);
   if (result.stderr) stderr.write(result.stderr);
@@ -79,8 +122,11 @@ export function main(argv, { cwd = process.cwd(), env = process.env, stdout = pr
       return forward(shared(["check", rootPath, ...argv.slice(1)], { stdio: "inherit" }), stdout, stderr);
     if (command === "latest")
       return forward(shared(["latest"], { stdio: "inherit" }), stdout, stderr);
-    if (command === "update")
-      return forward(shared(["install", rootPath], { stdio: "inherit" }), stdout, stderr);
+    if (command === "update") {
+      const status = forward(shared(["install", rootPath], { stdio: "inherit" }), stdout, stderr);
+      if (status === 0) ensureOwnProviderLink(rootPath);
+      return status;
+    }
     if (command === "restore")
       return forward(shared(["restore", rootPath, ...argv.slice(1)], { stdio: "inherit" }), stdout, stderr);
     if (command === "assigned") {
@@ -106,6 +152,7 @@ export function main(argv, { cwd = process.cwd(), env = process.env, stdout = pr
         write(stderr, "arc-loop: refusing to run without a verified current stable CLI");
       return check.status || 1;
     }
+    ensureOwnProviderLink(rootPath);
     // shared run re-checks freshness/identity and anchors cwd to the project root; diagnostics go to stderr.
     return forward(shared(["run", rootPath, "--require-latest", "--", ...cliArgs], { stdio: "inherit" }), stdout, stderr);
   } catch (error) {

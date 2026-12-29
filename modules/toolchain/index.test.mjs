@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, mkdirSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assignmentInsideProject, main, sharedScriptPath, ToolchainError } from "./index.mjs";
+import { assignmentInsideProject, ensureOwnProviderLink, main, sharedScriptPath, ToolchainError } from "./index.mjs";
 
 const stream = () => { let text = ""; return { write: (chunk) => { text += chunk; }, get text() { return text; } }; };
 
@@ -152,4 +152,78 @@ test("assigned mode passes the exact assignment file to shared run --assigned", 
   const outside = main(["assigned", "../assignment.json", "--", "--version"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
   assert.equal(outside, 1);
   assert.equal(calls.length, 1);
+});
+
+
+const ownProvider = (root, state = "active", name = "@arc-loop/audit") => {
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name }));
+  writeFileSync(join(root, "arc-loop.tools.json"), JSON.stringify({ schemaVersion: 1, connections: [
+    { package: "@arc-loop/audit", id: "audit-evidence-binding", state },
+    { package: "@arc-loop/other", id: "another", state: "active" },
+  ] }));
+  return join(root, "node_modules", "@arc-loop", "audit");
+};
+
+test("active own provider creates its exact local link on fresh run and explicit update, idempotently", t => {
+  for (const argv of [["tools", "list"], ["update"]]) {
+    const {root,env} = fixture(t);
+    const link = ownProvider(root);
+    const other = join(root, "node_modules", "@arc-loop", "other");
+    mkdirSync(other, { recursive: true });
+    writeFileSync(join(other, "marker"), "preserve");
+    const otherInode = lstatSync(other).ino;
+    const calls = [];
+    const run = (command,args) => {
+      if (command === "git") return { status: 0, stdout: root, stderr: "" };
+      calls.push(args.slice(1));
+      if (args.includes("run")) assert.equal(realpathSync(link), root);
+      return {status:0,stdout:"",stderr:""};
+    };
+    assert.equal(main(argv,{cwd:root,root,env,stdout:stream(),stderr:stream(),run}),0);
+    assert.equal(readlinkSync(link), "../..");
+    assert.equal(realpathSync(link),root);
+    const inode=lstatSync(link).ino;
+    ensureOwnProviderLink(root);
+    assert.equal(lstatSync(link).ino,inode);
+    assert.equal(lstatSync(other).ino,otherInode);
+    assert.ok(existsSync(join(other,"marker")));
+    assert.equal(calls.filter(c=>c[0]==="install").length,argv[0]==="update"?1:0);
+  }
+});
+
+test("inactive or absent own provider and assigned/check/restore do not create or alter links", t => {
+  const {root,env}=fixture(t);const link=ownProvider(root,"disabled");
+  ensureOwnProviderLink(root);assert.equal(existsSync(link),false);
+  ownProvider(root,"active");
+  const run=(command,args)=>({status:0,stdout:command==="git"?root:"",stderr:""});
+  for(const argv of [["check"],["restore","--list"],["assigned",".arc-loop/assignment.json","--","--version"]]) {
+    assert.equal(main(argv,{cwd:root,root,env,stdout:stream(),stderr:stream(),run}),0);
+    assert.equal(existsSync(link),false);
+  }
+  rmSync(join(root,"arc-loop.tools.json"));ensureOwnProviderLink(root);assert.equal(existsSync(link),false);
+});
+
+test("wrong provider, foreign link, directory or external parent fail closed without replacement", t => {
+  const code=e=>e instanceof ToolchainError&&e.code==="OWN_PROVIDER_LINK";
+  { const {root}=fixture(t); const link=ownProvider(root,"active","@arc-loop/other");
+    assert.throws(()=>ensureOwnProviderLink(root),code);assert.equal(existsSync(link),false); }
+  for(const kind of ["foreign-link","wrong-directory","outside-parent","dangling-link"]) {
+    const {root}=fixture(t);const link=ownProvider(root);const foreign=mkdtempSync(join(tmpdir(),"toolchain-foreign-"));t.after(()=>rmSync(foreign,{recursive:true,force:true}));
+    if(kind==="outside-parent")symlinkSync(foreign,join(root,"node_modules"),"dir");
+    else {mkdirSync(join(root,"node_modules","@arc-loop"),{recursive:true});if(kind==="wrong-directory")mkdirSync(link);else symlinkSync(kind==="dangling-link"?join(foreign,"missing"):foreign,link,"dir");}
+    assert.throws(()=>ensureOwnProviderLink(root),code);
+    if(kind==="outside-parent")assert.equal(readlinkSync(join(root,"node_modules")),foreign);
+    else if(kind==="wrong-directory")assert.equal(lstatSync(link).isDirectory(),true);
+    else assert.equal(readlinkSync(link),kind==="dangling-link"?join(foreign,"missing"):foreign);
+  }
+});
+
+
+test("unsuccessful shared install or stale check does not create active own provider link", t => {
+  const {root,env}=fixture(t);const link=ownProvider(root);
+  for(const [argv,status] of [[["tools","list"],3],[["update"],1]]) {
+    const run=(command,args)=>({status:command==="git"?0:status,stdout:command==="git"?root:"",stderr:""});
+    assert.equal(main(argv,{cwd:root,root,env,stdout:stream(),stderr:stream(),run}),status);
+    assert.equal(existsSync(link),false);
+  }
 });
