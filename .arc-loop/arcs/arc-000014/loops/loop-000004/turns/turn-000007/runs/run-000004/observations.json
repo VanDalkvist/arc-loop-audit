@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "e05275bf4bb55b26dc65897bd8da9eea2d06102a6c81f80eaebded3b37083879",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/24931303643da7f1bea361bec16114ff04505f7f/docs/research/2026-12-29/session-audit-real-flow-review/single-report-final-independent-admission.md",
+      "id": "check-0001",
+      "observed": "Independent final exactf975469 two prior wording findings corrected 05 ready instead of own,26 same task; one26x6 stable neutral/agent table, columns41→43→47→44→49→48, no actor badge/hash/extra/✓. Same predicates and marks.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/24931303643da7f1bea361bec16114ff04505f7f/docs/research/2026-12-29/session-audit-real-flow-review/single-report-final-independent-admission.md",
+      "id": "check-0002",
+      "observed": "Independent exact re-render/reversed input bytes,156/156 old facts,48 abilities,101 tool occurrences,393 evidence refs same report unchanged; only two question lines differ, old admitted JSON/history untouched, conflict unknown and no new schema.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/24931303643da7f1bea361bec16114ff04505f7f/docs/research/2026-12-29/session-audit-real-flow-review/single-report-final-independent-admission.md ; https://github.com/VanDalkvist/arc-loop-audit/blob/5ef8b0f161777e4a91c794019c7ab7dc74180d50/docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+      "id": "check-0003",
+      "observed": "Independent21/21 focused actual, earlier pack/skill review valid, approved exact SHA a8c53f863fb54658bdaee6061868ca2b3d70de9dcb2b6437af3dd348d8c64d2d; published create-only exact5ef8b0f remote byte readback. One map only, no semantic blind admission or release claim.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}

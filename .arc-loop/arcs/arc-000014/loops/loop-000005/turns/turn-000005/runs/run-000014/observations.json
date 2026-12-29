@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "057801e9018ff41d138bb8f105c12f85a06c146af6f19d7dde67e60521d5aeb2",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Actual native guide/sensor observations separate Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/296a35c94b77c8243828850d11132aaf3f15bc72/docs/research/2026-12-29/session-audit-real-flow-review/official-helper-adoption-native-probe.json ; https://github.com/VanDalkvist/arc-loop-audit/commit/b192e8cd37779e3084bed01cda76e6b9ff42b614",
+      "id": "check-0002",
+      "observed": "Official updated Projects Home helper exact e9fee922, source c5df..., tree52969b..., stable0.41.1. Actual normal npm wrapper current0.6.0 strict native MCP initialize/list/call 3 frames, diagnostics stderr only, auto own link, revision8bf29ad7, matched1/0/0; producer actual fresh installation PASS. Old direct-bin workaround removed from retained recipe exact b192e8c byte readback1/1; ordinary native wrapper only. Earlier actual framing failure preserved; no new install/fallback.",
+      "outcome": "PASS"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "New blind ordinary semantic admission not run after cleanup/helper adoption; prior exact deterministic actual probe only."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000014",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

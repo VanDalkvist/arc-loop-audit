@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "d1de2ef228e82a18f4735dbeb955688af8eee3560e4f56c0ecaa83f61c2ba07c",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/cd80a9f88f139904266de2c5e33bae7669cb66cb/docs/research/2026-12-29/session-audit-real-flow-review/arc14-cleanup-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent exact7989dae scoped active-tree inventory consumer/core99829d16/producer648da2b no known active outside caller; obsolete modules/semantics leaf/schema/tests/fixtures and separate progress skill/symlink removed. Actual diff28 files +39/-4246 textual lines plus binary fixture, no alias or historical rewrite. Global inventory not claimed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/cd80a9f88f139904266de2c5e33bae7669cb66cb/docs/research/2026-12-29/session-audit-real-flow-review/arc14-cleanup-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent exact active imports pass, retired import ERR_PACKAGE_PATH_NOT_EXPORTED, actual0.6.0 tar16 safe files, manifest/lock0.6.0, native own binding8bf29ad7 and other9 unchanged, actual MCP receipt read-only verified. Author full105/105 no skipped checked in TAP receipt, independent9/9 targeted actual; archive host version derived0.41.1, baseline156/schema/unsafe controls retained. No release claim.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/cd80a9f88f139904266de2c5e33bae7669cb66cb/docs/research/2026-12-29/session-audit-real-flow-review/arc14-cleanup-independent-review.md",
+      "id": "check-0003",
+      "observed": "Independent semantic obligation inspection: one active English source-first skill with stable criteria-only catalog, actual artifact and session inputs, exact mandate/action/signal/result/recipient, negative/correction/unknown, tools and independent review, immutable JSON and single full map. No extra owner prep, SQL/collector, alias or old history rewrite. Scoped cleanup PASS, not semantic generalization.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
