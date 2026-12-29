@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Cold auditor на Arc47 и Arc48 получает repo+target+source scope, запускает нужные native routes из одного запроса без owner preparation; actual mapping/ambiguity evidence.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Native SDK readonly snapshot integrity, explicit relevant IDs/provenance; public portable metadata export / no raw publish verified with safe-output negatives.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Novel target and lookalike or ambiguous session mapping not hardcoded; reports fail honestly instead of guessing.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "495d799dd2096e28412aea9516f4288de7ca42a5bfab03ca2f43e370fa23a1f2",
+  "revision": "7f45596d78c21b694512fb4793709acf29ac4058",
+  "runId": "run-000004",
+  "sample": "cold-preliminary-novel-and-falsifier",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000001"
+}

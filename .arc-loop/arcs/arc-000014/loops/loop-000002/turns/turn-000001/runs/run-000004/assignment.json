@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent semantic evaluation verifies all six primary observations incl A5/6 vs B6/6 distinction, early FAIL vs corrected, mandate/direct orders, concrete outcome, scope; no invented locators.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Novel/falsifier validates admission without predefined row/ID catalogue; unknown and negative explicit; one coherent readable report with actual product and session evidence separated.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Raw local evidence not published; public sanitized excerpts/source IDs/claims/maps only. No human UX or general causal/ROI claims without measurement.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "64443dc108ec26e2bf5da8074e7eee922bff58c0a729c3c1ed64867e47a19acd",
+  "revision": "7f45596d78c21b694512fb4793709acf29ac4058",
+  "runId": "run-000004",
+  "sample": "cold-preliminary-novel-and-falsifier",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000001"
+}
