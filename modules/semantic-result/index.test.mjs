@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
 import { baselineResults, criterionCatalog, validateResult, renderComparison, persistResult } from './index.mjs';
 
-const report = readFileSync(new URL('../../'+baseline.reportPath, import.meta.url), 'utf8').split('\n');
+const report = readFileSync(new URL('./fixtures/historical-baseline.md', import.meta.url), 'utf8').split('\n');
 const historicalRows = report.filter(line => /^\| \d+\. /.test(line));
 const validMark=/^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u;
 const renderedHistoricalRows=md=>md.split('\n').filter(line=>line.startsWith('| ')&&rowMarks(line).every(x=>validMark.test(x)));
