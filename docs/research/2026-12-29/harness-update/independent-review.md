@@ -21,3 +21,17 @@ Candidate reviewed: `VanDalkvist/arc-loop-audit@fd0b07747e83a7dca45850d8893ba026
 - Shared helper finalized/committed/pushed in projects-home `9feaccf` (sha256 `96e894b5979efced67df1781b92ec000e0e8eb3ec3d2ad92e4cf3e6bcec6d804`): tree identity + `.bin` target checks, relative top-level and nested `.bin` links, verified restore, launch via verified dist entry; `assigned` adds tree verification. Final clean-checkout probe ran on this helper: absent/stale/tamper all fail closed with no CLI output; explicit `update` installs/repairs; zero absolute symlinks; all 4 tools and tests pass (see `verification.md §4`).
 - Project wrapper changed in `4dabbf3`: default fails closed on 3/4/5 with the explicit between-works `npm run arc-loop -- update` instruction and never silently replaces the CLI; tests updated (9 pass).
 - Residual accepted limit: a direct binary call or ignoring the fail-closed message cannot be prevented by the project alone; documented in `verification.md §7`.
+
+## Bounded re-review of fixes (candidate `9fd63a56fb5fe8f74b77ea5dde87e197bc57642a`)
+
+The same independent reviewer rechecked the fixes read-only with a temp clone and separate cache:
+
+| Negative | Status | Verification |
+|---|---|---|
+| Uncommitted helper / transient tree mismatch | **PASS closed** | projects-home `9feaccf` committed and pushed, clean; `check` for arc-loop-audit, arc-loop, pi-durable-audit exits 0 with sourceSha256/treeSha256; helper sha256 `96e894b5...` matches origin. |
+| Auto-switch of CLI mid-call | **PASS closed** | Tampered install → default `--version` exits 5 with empty stdout and no file change; stale preserved 0.32.0 → exit 3, empty stdout, same instruction; explicit `update` installs/repairs 0.41.1, `check` 0. |
+| Dangling absolute nested `.bin/semver` | **PASS closed** | Fresh install under `9feaccf`: `arc-loop/node_modules/.bin/semver -> ../semver/bin/semver.js`; no absolute links to stage. |
+| Package tree/bin coverage | **PASS for package** | Editing packaged dist or semver inside the package, or retargeting `.bin/arc-loop`, gives check/run exit 5; `run` launches verified `dist/composition/arc-loop.js` via node; restore validates snapshots before copying. |
+| Regressions | **none** | `4dabbf3` touches only AGENTS/README/toolchain; `npm test` 105/104/0/1; tools list 9 active; `--version` 0.41.1; remote `ls-remote` = `9fd63a5`. |
+
+Residual limits acknowledged by the reviewer: sibling dependencies (`incur`, `effect`, `zod`, `@scalar`, ...) beside `arc-loop` in `.agent-tools/node_modules` are outside the helper's package digest; the "always" rule depends on wrapper/check discipline and network for freshness; `assigned` tree reference requires a cached release record for that version; the reviewer did not re-run the full clean-consumer smoke (bounded unknown). The helper's `restore --list` empty-backups exit was fixed upstream in projects-home `4e8eeb9`.
