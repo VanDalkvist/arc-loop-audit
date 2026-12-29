@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "e150328d1d0c38432ca700618e687c797960727e0ed169b7a0290b92990bc746",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/89fc15d4ff41ba55157011f33877a3ca9f05065c/docs/research/2026-12-29/session-audit-real-flow-review/self-harness-probe-receipts.json ; https://github.com/VanDalkvist/arc-loop-audit/blob/2790d32fccb07edb635f806eecbf99b1b21f50d6/docs/research/2026-12-29/session-audit-real-flow-review/self-harness-review.md",
+      "id": "check-0001",
+      "observed": "Live native harness-repetition-sensor new_independent_case twice, cause/frequency unknown; harness-change-guide late-delivery and move-moment consistent, create not indicated; repeated-work-guide use-ready consistent and cost incomplete; nine active and handover none. Exact receipt and independent report. Scope only actual signals, not product fix or proven cause.",
+      "outcome": "PASS"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Prospective sensor not implemented or independently attached."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh actual sensor use and independent review not performed."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "79cfb255edbebeef252404dd3b79a6cdb9a25fcf4a744509e4689bf78f8f8e4f",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Producer exact independent proof separately recorded in Run3."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/e4f1fcdc590b3f3a87a3eb97e95078373f1b8cc3/docs/research/2026-12-29/session-audit-real-flow-review/producer-pair-index-skill-wiring-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent exact 971476f skill wiring static and literal synthetic recipe PASS; 3-page source yields 2 correct matches, exact producer648da2b, no manual fallback. Bounded static/synthetic integration only, actual cold usage not proved.",
+      "outcome": "PASS"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh independent blind reader/reviewer not yet run on integrated source and pre-handoff check."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
