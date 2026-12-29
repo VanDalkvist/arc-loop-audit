@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Corrected real Arc48 report/JSON exact direct primary source pairs support missing-cost and ready-command before/after, independent A/B quality result distinct from actor self-report/time; all materially changed claims and negative history source-checked, no new unsupported attribution, no hardcoded known case in reusable skill.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Actual pre-persistence locator/payload check and independent semantic review performed by another reader before final public admission; no extra owner tasks, primary source locally authorized, public safe selected output. Candidate regeneration in clean directory, rejected old trial remains immutable and separate.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Re-render corrected saved result with integrated package, independently compare old baseline 156/156 and safe public output; no change to earlier semantic trial conclusion or rollout claim. Distinguish correction evaluation from fresh independent generalization.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "8454f62a92a302e1b768277dc18341890f64040bc48eeb9e28a19e75a21ed0bd",
+  "revision": "95eebeffed9746fbf3204151e04935cdb5f46f77",
+  "runId": "run-000004",
+  "sample": "cold-integrated-arc48-source-grounded-ddd-and-harness-use-local-candidate",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000002"
+}

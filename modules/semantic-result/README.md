@@ -35,7 +35,7 @@ A fresh auditing agent should include `toolUsage:{scope,completeness,scopeEviden
 
 Each `tools` record names an actual observed dynamic tool/command using `id`, `name`, `kind` (`Guide`, `Sensor`, `Gate`, `Tool`, `external-command`, `unknown`), `actor`, optional `release`/`descriptor` and nonempty `identityEvidence` (evidence items with exact primary locators). `kind`, actor, identity and release/descriptor must follow those sources. No catalog of every possible external tool is needed. A concrete negative occurrence and later correction may be separate records with the same tool ID but distinct evidence, not overwritten; exact duplicate records are rejected.
 
-Each record has five independent `{state,evidence}` objects. Any non-unknown state requires exact evidence. `result` other than unknown additionally requires actual invocation. Each evidence item is the existing `{locator,summary}` shape; summarize original findings, do not paste raw arguments/results or commands with arguments.
+Each record has five independent `{state,evidence}` objects. Any non-unknown state requires exact evidence. `result` other than unknown, and `effect` equal to `verified` or `unnecessary-duplicate`, additionally require actual invocation. Explicit ignored/non-use may be recorded without invocation when its own direct evidence supports it. Each evidence item is the existing `{locator,summary}` shape; summarize original findings, do not paste raw arguments/results or commands with arguments.
 
 | Field | Allowed states |
 |---|---|
@@ -46,3 +46,16 @@ Each record has five independent `{state,evidence}` objects. Any non-unknown sta
 | `effect` | `verified`, `not-verified`, `ignored`, `unnecessary-duplicate`, `unknown` |
 
 `listed` does not mean executable; `invoked` requires primary matching call/result or an actual execution receipt, and does not mean a recipient got a useful result. A negative/positive signal, wrapper green, or return message is not sufficient evidence for subsequent action/decision or verified effect. `ignored`, `unnecessary-duplicate`, `not-invoked` and `self-selected` must be justified by concrete evidence, never assumed from a missing trace. `effect` describes an admitted later observed action/outcome with its own source, not a causal estimate. Unsupported/truncated/incomplete source windows remain unknown. The reader independently checks locator fidelity and meaning; validation only enforces shape, basic safety and stage separation. Markdown renders an independent concise inventory per fresh audit, with no tool-wide scoreboard and no changes to historical cells.
+
+## Versioned schema contracts
+
+The version 1 structural contract lives in `schema-v1.mjs`, shared by runtime strict Effect decoding and generated Draft 2020-12 JSON Schemas:
+
+| Contract | Versioned schema file | Stable `$id` |
+|---|---|---|
+| Persisted audit | `result-v1.schema.json` | `urn:arc-loop-audit:semantic-result:v1` |
+| Shared role/entity dictionary | `domain-map-v1.schema.json` | `urn:arc-loop-audit:domain-map:v1` |
+
+Both still use `schemaVersion: 1`; additive optional `domainDefinitions`/`toolUsage` fields do not force old v1 results to be rewritten. Use `semanticResultV1Schema`, `domainMapV1Schema`, `semanticResultV1JsonSchema()` and `domainMapV1JsonSchema()` through `@arc-loop/audit/semantic-result`. Regenerate the tracked JSON artifacts from the owning repository with `node modules/semantic-result/generate-schemas.mjs` (Effect 4.2.2); tests compare exact emitted bytes against the files, enforce version and excess-field refusal, and verify the actual bundled dictionary through the same shape. Machine consumers can import or resolve the packaged versioned artifacts `@arc-loop/audit/semantic-result/result-v1.schema.json` and `@arc-loop/audit/semantic-result/domain-map-v1.schema.json` directly. The generator is developer-only and is not included in the package. Never hand-edit the generated JSON schemas. A future incompatible structural change needs an explicit new version; retain the historical evidence.
+
+JSON Schema validates shape, not whether an evidence locator resolves or the claim follows from the referenced source. `validateResult` also applies semantic stage consistency, identity, data minimization and locator safety checks; independent primary-source review is still required for admission. The versioned schema does not introduce raw session capture or another transport format.

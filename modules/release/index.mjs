@@ -4,6 +4,8 @@ export const REQUIRED_EXPORTS = Object.freeze({
   "./report": "./modules/report/index.mjs",
   "./semantics": "./modules/semantics/index.mjs",
   "./semantic-result": "./modules/semantic-result/index.mjs",
+  "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
+  "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json",
 });
 
 const ALLOWED_DEPENDENCIES = new Set(["effect"]);

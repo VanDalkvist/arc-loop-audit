@@ -129,3 +129,26 @@ test('tool result cannot be inferred from listing and coverage needs its own pro
   const md=renderComparison([a]);assert.match(md,/Отрицательный сигнал/);assert.match(md,/Исправленный вызов вернул ответ/);assert.match(md,/Получатель подтвердил результат/);
   const dir=mkdtempSync(join(tmpdir(),'semantic-tool-'));try{const paths=persistResult({directory:dir,result:a});assert.equal(JSON.parse(readFileSync(paths.resultPath)).toolUsage.tools.length,2);assert.equal(readFileSync(paths.comparisonPath,'utf8'),md);}finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('listed or non-invoked tool cannot have a verified use effect or unnecessary duplicate',()=>{
+  const a=result();a.toolUsage=toolInventory();const t=a.toolUsage.tools[0],ev=t.identityEvidence;
+  for(const invocation of ['not-invoked','unknown'])for(const state of ['verified','unnecessary-duplicate']){
+    t.invocation={state:invocation,evidence:invocation==='unknown'?[]:ev};t.result={state:'unknown',evidence:[]};t.effect={state,evidence:ev};assert.throws(()=>validateResult(a),/INVALID_SEMANTIC_RESULT/);
+  }
+  t.invocation={state:'not-invoked',evidence:ev};t.effect={state:'ignored',evidence:ev};assert.doesNotThrow(()=>validateResult(a));
+  t.invocation={state:'invoked',evidence:ev};t.effect={state:'unnecessary-duplicate',evidence:ev};assert.doesNotThrow(()=>validateResult(a));
+});
+
+test('versioned schema artifacts are generated exactly from runtime Effect schemas',async()=>{
+  const {Schema}=await import('effect'); const {semanticResultV1Schema,domainMapV1Schema,semanticResultV1JsonSchema,domainMapV1JsonSchema,domainMap}=await import('./index.mjs');
+  for(const [name,id,generate] of [['result-v1.schema.json','urn:arc-loop-audit:semantic-result:v1',semanticResultV1JsonSchema],['domain-map-v1.schema.json','urn:arc-loop-audit:domain-map:v1',domainMapV1JsonSchema]]){
+    const source=readFileSync(new URL(name,import.meta.url),'utf8'),generated=JSON.stringify(generate(),null,2)+'\n';assert.equal(source,generated);assert.equal(generated,JSON.stringify(generate(),null,2)+'\n');const schema=JSON.parse(source);assert.equal(schema.$id,id);assert.equal(schema.$schema,'https://json-schema.org/draft/2020-12/schema');assert.equal(schema.additionalProperties,false);
+    if(name.startsWith('result-'))assert.equal(schema.$defs.EvidenceV1.additionalProperties,false);else assert.equal(schema.properties.actors.additionalProperties,false);
+  }
+  const decode=(schema,value)=>Schema.decodeUnknownSync(schema,{onExcessProperty:'error'})(value);
+  assert.doesNotThrow(()=>decode(semanticResultV1Schema,result()));assert.doesNotThrow(()=>decode(domainMapV1Schema,domainMap));
+  assert.throws(()=>decode(semanticResultV1Schema,{...result(),schemaVersion:2}));assert.throws(()=>decode(domainMapV1Schema,{...domainMap,schemaVersion:2}));
+  const bad=result();bad.abilities[0].raw='raw';assert.throws(()=>decode(semanticResultV1Schema,bad));
+  const wrong=structuredClone(domainMap);wrong.actors['bad_key']=wrong.actors.executor;assert.throws(()=>decode(domainMapV1Schema,wrong));
+  const extras=structuredClone(domainMap);extras.entities.Arc.raw='not allowed';assert.throws(()=>decode(domainMapV1Schema,extras));
+});

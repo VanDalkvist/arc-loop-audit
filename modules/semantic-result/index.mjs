@@ -4,26 +4,15 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, linkSync, rmSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
-import dictionary from './domain-map.json' with { type: 'json' };
+import dictionaryJson from './domain-map.json' with { type: 'json' };
+import { semanticResultV1Schema, domainMapV1Schema } from './schema-v1.mjs';
+export { semanticResultV1Schema, domainMapV1Schema, semanticResultV1JsonSchema, domainMapV1JsonSchema } from './schema-v1.mjs';
+const dictionary=Schema.decodeUnknownSync(domainMapV1Schema,{onExcessProperty:'error'})(dictionaryJson);
 
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const sha256=s=>createHash('sha256').update(s).digest('hex');
 const canonical=v=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort(compare).map(k=>[k,canonical(v[k])])):v;
 const json=v=>JSON.stringify(canonical(v),null,2)+'\n';
-const token=Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9-]{0,79}$/u));
-const text=(max)=>Schema.String.check(Schema.isMinLength(1),Schema.isMaxLength(max));
-const repoPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
-const revision=Schema.String.check(Schema.isPattern(/^[a-f0-9]{40}$/u));
-const digest=Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/u));
-const list=(schema,max)=>Schema.Array(schema).check(Schema.isMaxLength(max));
-const evidence=Schema.Struct({locator:text(500),summary:text(750)});
-const verdicts=['observed','partial','negative','not-observed','unknown','not-applicable','unsupported'];
-const ability=Schema.Struct({id:token,criterion:text(600),label:text(400),stage:text(150),actor:text(100),entity:text(100),verdict:Schema.Literals(verdicts),reason:text(900),artifactEvidence:list(evidence,32),sessionEvidence:list(evidence,32),negative:list(evidence,32),correction:list(evidence,32)});
-const definition=Schema.Struct({id:token,label:text(100),icon:Schema.optionalKey(text(20)),definition:text(400),source:text(500)});
-const usageStage=states=>Schema.Struct({state:Schema.Literals(states),evidence:list(evidence,32)});
-const toolRecord=Schema.Struct({id:text(150),name:text(150),kind:Schema.Literals(['Guide','Sensor','Gate','Tool','external-command','unknown']),actor:text(100),release:Schema.optionalKey(text(100)),descriptor:Schema.optionalKey(text(400)),identityEvidence:list(evidence,32),mandate:usageStage(['directed','self-selected','unknown']),availability:usageStage(['listed','configured','available','discovered','unavailable','unknown']),invocation:usageStage(['invoked','not-invoked','unknown']),result:usageStage(['signal','ok','negative','unknown']),effect:usageStage(['verified','not-verified','ignored','unnecessary-duplicate','unknown'])});
-const toolUsageSchema=Schema.Struct({scope:text(600),completeness:Schema.Literals(['complete','partial','unknown']),scopeEvidence:Schema.optionalKey(list(evidence,32)),tools:list(toolRecord,250)});
-const resultSchema=Schema.Struct({toolUsage:Schema.optionalKey(toolUsageSchema),domainDefinitions:Schema.optionalKey(Schema.Struct({actors:list(definition,30),entities:list(definition,30)})),schemaVersion:Schema.Literal(1),source:Schema.Struct({repository:Schema.String.check(Schema.isPattern(repoPattern)),arc:Schema.String.check(Schema.isPattern(/^arc-\d{6}$/u)),revision,snapshotSha256:digest}),abilities:list(ability,250),limitations:list(text(600),40)});
 const invalid=()=>new Error('INVALID_SEMANTIC_RESULT');
 // Closed shape rejects raw fields. Original human-written conclusions are expected; the
 // boundary screens common secret/local-path markers, not semantic transcript detection.
@@ -45,7 +34,7 @@ function validateUsage(usage){
   for(const t of usage.tools){
     if(![t.id,t.name,t.actor,...(t.release?[t.release]:[]),...(t.descriptor?[t.descriptor]:[])].every(safeProse)||!t.identityEvidence.length||!safeEvidence(t.identityEvidence))throw invalid();
     for(const key of usageFields){const stage=t[key];if(!safeEvidence(stage.evidence)||(stage.state!=='unknown'&&!stage.evidence.length))throw invalid();}
-    if(t.invocation.state!=='invoked'&&t.result.state!=='unknown')throw invalid();
+    if(t.invocation.state!=='invoked'&&(t.result.state!=='unknown'||['verified','unnecessary-duplicate'].includes(t.effect.state)))throw invalid();
   }
   const tools=usage.tools.map(t=>({...t,identityEvidence:sortEvidence(t.identityEvidence),...Object.fromEntries(usageFields.map(k=>[k,{...t[k],evidence:sortEvidence(t[k].evidence)}]))})).sort((a,b)=>compare(a.id,b.id)||compare(a.actor,b.actor)||compare(json(a),json(b)));
   if(new Set(tools.map(json)).size!==tools.length)throw invalid();
@@ -53,7 +42,7 @@ function validateUsage(usage){
 }
 
 export function validateResult(value){
-  let r;try{r=Schema.decodeUnknownSync(resultSchema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
+  let r;try{r=Schema.decodeUnknownSync(semanticResultV1Schema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
   if(r.abilities.length===0||new Set(r.abilities.map(a=>a.id)).size!==r.abilities.length||!r.limitations.every(safeProse))throw invalid();
   for(const [kind,defs] of Object.entries(r.domainDefinitions??{})){
     if(new Set(defs.map(d=>d.id)).size!==defs.length||defs.some(d=>Object.hasOwn(dictionary[kind],d.id)||![d.label,d.definition,...(d.icon?[d.icon]:[])].every(safeProse)||!locatorType(d.source)||!r.abilities.some(a=>(kind==='actors'?a.actor:a.entity)===d.id)))throw invalid();
@@ -72,6 +61,8 @@ const historicalUrl=(line)=>`https://github.com/${baseline.reportRepository}/blo
 const legacyVerdict={'🟢':'observed','🟡':'partial','🔴':'negative','○':'historical-not-observed-or-not-applicable','?':'unknown'};
 const arc=n=>'arc-'+String(n).padStart(6,'0');
 const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+// The bundled dictionary must follow source-locator and plain-language safety rules too.
+for(const entry of [...Object.values(dictionary.actors),...Object.values(dictionary.entities)])if(!locatorType(entry.source)||![entry.label,entry.definition,...(entry.icon?[entry.icon]:[])].every(safeProse))throw invalid();
 export const domainMap=freeze(dictionary);
 const mapped=(kind,id)=>Object.hasOwn(domainMap[kind],id)?domainMap[kind][id]:null;
 const comparable=a=>!!mapped('actors',a.actor)&&a.actor!=='unknown'&&!!mapped('entities',a.entity)&&a.entity!=='unknown';

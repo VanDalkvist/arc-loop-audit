@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arc-loop-audit:domain-map:v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "enum": [
+        1
+      ]
+    },
+    "actors": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9-]{0,79}$": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "icon": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "icon",
+            "definition",
+            "source",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "entities": {
+      "type": "object",
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9-]{0,79}$": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "icon": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "domain",
+                "harness-role",
+                "agent-skill",
+                "harness-tool",
+                "none",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "icon",
+            "definition",
+            "source",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "actors",
+    "entities"
+  ],
+  "additionalProperties": false
+}

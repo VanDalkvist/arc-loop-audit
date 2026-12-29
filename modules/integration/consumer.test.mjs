@@ -94,7 +94,11 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
       "modules/report/metrics.mjs",
       "modules/report/render.mjs",
       "modules/semantic-result/baseline.json",
+      "modules/semantic-result/domain-map-v1.schema.json",
+      "modules/semantic-result/domain-map.json",
       "modules/semantic-result/index.mjs",
+      "modules/semantic-result/result-v1.schema.json",
+      "modules/semantic-result/schema-v1.mjs",
       "modules/semantics/index.mjs",
       "modules/semantics/schema.mjs",
       "tools.json",
@@ -126,9 +130,11 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.equal(semanticsImport.status, 0, semanticsImport.stderr);
   assert.match(semanticsImport.stdout, /arc-loop-audit\.semantic-input arc-loop-audit\.semantic-facts function/);
   assert.equal(installedPkg.exports["./semantic-result"], "./modules/semantic-result/index.mjs");
-  const semanticResultImport = run("node", ["--input-type=module", "-e", 'import {baselineResults,validateResult,persistResult,renderComparison} from "@arc-loop/audit/semantic-result"; console.log(typeof validateResult,typeof persistResult,typeof renderComparison,Array.isArray(baselineResults));']);
+  const semanticResultImport = run("node", ["--input-type=module", "-e", 'import {baselineResults,domainMap,validateResult,persistResult,renderComparison} from "@arc-loop/audit/semantic-result"; console.log(typeof validateResult,typeof persistResult,typeof renderComparison,Array.isArray(baselineResults),Object.isFrozen(domainMap));']);
   assert.equal(semanticResultImport.status, 0, semanticResultImport.stderr);
-  assert.match(semanticResultImport.stdout, /function function function true/);
+  assert.match(semanticResultImport.stdout, /function function function true true/);
+  const schemasImport = run("node", ["--input-type=module", "-e", 'import assert from "node:assert/strict"; import result from "@arc-loop/audit/semantic-result/result-v1.schema.json" with {type:"json"}; import dict from "@arc-loop/audit/semantic-result/domain-map-v1.schema.json" with {type:"json"}; import {semanticResultV1Schema,domainMapV1Schema,semanticResultV1JsonSchema,domainMapV1JsonSchema} from "@arc-loop/audit/semantic-result"; assert.ok(semanticResultV1Schema && domainMapV1Schema); assert.deepEqual(result,semanticResultV1JsonSchema()); assert.deepEqual(dict,domainMapV1JsonSchema()); assert.equal(result.$id,"urn:arc-loop-audit:semantic-result:v1"); assert.equal(dict.$id,"urn:arc-loop-audit:domain-map:v1");']);
+  assert.equal(schemasImport.status, 0, schemasImport.stderr);
   const reportImport = run("node", ["--input-type=module", "-e", 'import {SCHEMA,buildComparisonMap} from "@arc-loop/audit/report"; console.log(SCHEMA.reportInput,typeof buildComparisonMap);']);
   assert.equal(reportImport.status, 0, reportImport.stderr);
   assert.match(reportImport.stdout, /arc-loop-audit\.report-input function/);

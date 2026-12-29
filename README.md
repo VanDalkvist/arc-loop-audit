@@ -23,7 +23,7 @@ Only synthetic inputs and public sources belong in this repository. Raw session 
 | `modules/project-tool/index.mjs` | Strict read-only Arc Loop adapter sensor over inline metadata-only ATIF | `auditAtif`, `TOOL_INPUT_SCHEMA`, `TOOL_ID = "audit-atif"`, `AtifSensorError` |
 | `modules/report/` | Compact comparison axes + separate exact details/drill-down + source-addressed overlays over producer ATIF facts/phases/tasks/ledger, including producer-composed paged chains as one logical column per chain; no Pi/DB/analytics | `buildComparisonMap`, `renderMarkdown`, `renderDetailsMarkdown`, `renderReport`, `defaultFrozenInput`, `emptyFrozenInput`, `FROZEN_SOURCE`, `defaultHistoricalOverlay`, `HISTORICAL_OVERLAY_SOURCE`, `SCHEMA`, `OVERLAY_SCHEMA`, `ReportInputError`, `STATE`, `BASIS`, `canonicalJson`, `sha256Hex` |
 | `modules/semantics/` | Limited local deterministic semantic projection over explicitly supplied safe metadata (Input A decoded producer audit + optional Input B normalized pairs); no SQL/fs/network/DB/raw fields/new log | `buildSemanticFacts`, `decodeSemanticInput`, `validateSemanticInput`, `validateSemanticFacts`, `semanticInputJsonSchema`, `semanticFactsJsonSchema`, `SemanticInputError`, schema/version/enums `SEMANTIC_*` |
-| `modules/semantic-result/` | Validates admitted conclusions, persists immutable local result JSON and regenerates a deterministic comparative Markdown view | `baselineResults`, `validateResult`, `persistResult`, `renderComparison` |
+| `modules/semantic-result/` | Validates admitted conclusions, persists immutable local result JSON and regenerates a deterministic comparative Markdown view | `baselineResults`, `domainMap`, `validateResult`, `persistResult`, `renderComparison` |
 | `modules/release/` | Package allowlist, dependency, pack and privacy-canary checks | tests only; not in package |
 | `modules/integration/` | Portable route and clean-consumer acceptance tests | tests only; not in package |
 
@@ -33,9 +33,9 @@ Root package `@arc-loop/audit` 0.5.4 is ESM (`"type": "module"`), private, with 
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
 - `@arc-loop/audit/report` → `modules/report/index.mjs`
 - `@arc-loop/audit/semantics` → `modules/semantics/index.mjs`
-- `@arc-loop/audit/semantic-result` → `modules/semantic-result/index.mjs` (additive development candidate; release pending)
+- `@arc-loop/audit/semantic-result` → `modules/semantic-result/index.mjs` (additive development candidate; release pending). Version 1 Effect schemas and generated Draft 2020-12 contracts: `@arc-loop/audit/semantic-result/result-v1.schema.json` and `@arc-loop/audit/semantic-result/domain-map-v1.schema.json`; [schema source and regeneration](modules/semantic-result/README.md).
 
-Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`, `modules/semantics/{index,schema}.mjs`, `modules/semantic-result/{index.mjs,baseline.json}`. Tests, other fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
+Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`, `modules/semantics/{index,schema}.mjs`, `modules/semantic-result/{index.mjs,baseline.json,domain-map.json,schema-v1.mjs,result-v1.schema.json,domain-map-v1.schema.json}`. Tests, other fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
 
 ## Strict adapter sensor (`audit-atif`)
 

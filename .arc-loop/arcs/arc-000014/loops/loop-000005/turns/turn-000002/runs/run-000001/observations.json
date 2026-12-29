@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "61e5eef73e016cd1959d821fe3fadd5db91324ec0f929b56436bf0794330d8c0",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-domain-tool-guard-rereview.md; 263b2e2e4c98062f877ed33a461dfd7652fd727c",
+      "id": "check-0001",
+      "observed": "Independent exact cb555af rereview 13/13 module tests, four original contradictory probes reject explicit not-invoked/unknown paired with verified/unnecessary-duplicate effect, explicit evidenced refusal accepted, ignored with no evidence rejected, unknown remains unknown, invocation with separately supported recipient confirmation accepted. Shape guard does not authenticate actual evidence.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-domain-tool-guard-rereview.md",
+      "id": "check-0002",
+      "observed": "Neutral next-executor definition does not imply successful reuse; Gate role factual sufficiency not authorization. Exact pinned anchors and immutable baseline blob b83341c, all 26 rows/156 marks and criterion/evidence line addresses unchanged; historical unknown unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-domain-tool-guard-rereview.md",
+      "id": "check-0003",
+      "observed": "Scoped exact source reconstruction independent tests and public semantic-result import passed, no raw source used. Full schema extraction/generation/package exact-tip and actual source-admitted reader inventory are separate; no claim of fresh real append or final acceptance.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

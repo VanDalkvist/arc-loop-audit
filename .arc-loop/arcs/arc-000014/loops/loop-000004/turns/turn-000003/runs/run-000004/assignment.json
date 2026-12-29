@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Separate exported Effect Schema source and deterministic generated JSON Schema with stable $id/version; same source for runtime decode, freshness check rejects stale generated artifact, actual old/new v1 shapes accepted by intended schema and runtime. Domain-map actual JSON has version1 and source-owned validation.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Runtime-only logical/evidence/privacy constraints explicitly differentiated from structural shape, no manual mirror/no unsupported semantic truth claim; historic baseline 26×6 exact, old compatible v1 source and optional fields preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact candidate pack/import/read and generation rerun, negative malformed/additional fields and version/freshness checks, compatibility/old baseline controls; no new dependencies/transport/collector/owner tasks.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "79e362fa09818923063b7aaf615c13948414322da03f3b8bb1ed05f880c7c8cf",
+  "revision": "d845bc9af794449bd5977786245b15aa0cbc14d1",
+  "runId": "run-000004",
+  "sample": "cold-final-arc48-source-grounded-schema-validated-ddd-and-harness-use-local",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000003"
+}
