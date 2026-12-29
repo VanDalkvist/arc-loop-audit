@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000018",
+  "arcSha256": "4efed820546a89bdc5e199bc2e52282164a98d4b9896d6c090508c29382421cb",
+  "loopId": "loop-000001",
+  "question": "Does the current origin/main comparison report faithfully preserve admitted Arc 48 evidence, scope and limits after compilation?",
+  "schemaVersion": 2
+}

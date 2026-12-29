@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000018",
+  "criteria": [
+    {
+      "criterion": "Current origin/main report bytes and provenance are pinned; the report is checked for deterministic reproducibility from the admitted result and generator, and prior report versions and Arc records are compared without rewriting them.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Material report claims, marks, locators, coverage, metrics and limitations are independently checked against public Git sources of arc-loop-audit and arc-loop; losses, distortions, unsupported claims and gaps are classified and cited with exact addresses; unknown remains unknown.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "A separate review document is saved under docs/research with exact links and research index entry, committed and pushed on main, and read back byte-unchanged without modifying the original report, product code, history or private data.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "Independent audit of the current Arc 48 comparison report at origin/main pins provenance, separates source, tool, compilation and interpretation defects, preserves unknown as unknown, and leaves an indexed review artifact without editing the original report, code or history.",
+  "schemaVersion": 4
+}

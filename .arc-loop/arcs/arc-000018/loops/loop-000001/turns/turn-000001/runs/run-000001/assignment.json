@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000018",
+  "checks": [
+    {
+      "criterion": "Current origin/main report bytes and provenance are pinned; the report is checked for deterministic reproducibility from the admitted result and generator, and prior report versions and Arc records are compared without rewriting them.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Material report claims, marks, locators, coverage, metrics and limitations are independently checked against public Git sources of arc-loop-audit and arc-loop; losses, distortions, unsupported claims and gaps are classified and cited with exact addresses; unknown remains unknown.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "A separate review document is saved under docs/research with exact links and research index entry, committed and pushed on main, and read back byte-unchanged without modifying the original report, product code, history or private data.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "2dc804285f8c60e1b94cf01a9b9c6eb9ce70722455c72fffb7925a02cd959af2",
+  "revision": "1b7668ee068eda229386557e30947160d6fb16fe",
+  "runId": "run-000001",
+  "sample": "independent-report-audit",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+  "turnId": "turn-000001"
+}

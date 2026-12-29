@@ -4,6 +4,7 @@
 
 - [Current comparison](2026-12-29/session-audit-real-flow-review/comparison.md) — the single owner-facing map. Its current accepted JSON results and provenance are kept alongside it. Older audit candidates and presentation experiments are not inputs to a new blind audit.
 - [Arc48 pilot: actual scope and admission](2026-12-29/session-audit-real-flow-review/arc48-pilot-v061-provenance.md).
+- [Independent review of the current Arc48 comparison report](2026-12-30/arc48-comparison-report-independent-review.md) — audit of the origin/main report at `1b7668ee`; no product, report or history edit.
 - [Source episode research](2026-12-29/source-episode-triz.md) — current work on evidence coverage.
 
 ## Reusable methods and controls

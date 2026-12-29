@@ -1,0 +1,31 @@
+{
+  "alternative": "Every current claim, mark and limitation is supported by public primary evidence and differences from earlier reports are transparent and justified.",
+  "arcId": "arc-000018",
+  "checks": [
+    {
+      "criterion": "Current origin/main report bytes and provenance are pinned; the report is checked for deterministic reproducibility from the admitted result and generator, and prior report versions and Arc records are compared without rewriting them.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Material report claims, marks, locators, coverage, metrics and limitations are independently checked against public Git sources of arc-loop-audit and arc-loop; losses, distortions, unsupported claims and gaps are classified and cited with exact addresses; unknown remains unknown.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "A separate review document is saved under docs/research with exact links and research index entry, committed and pushed on main, and read back byte-unchanged without modifying the original report, product code, history or private data.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "At least one material unsupported or distorted claim, hidden provenance or scope boundary, unjustified mark change, displayed assertion without traceable source, or non-reproducible report bytes; if all checked claims hold, the audit finds no blocking defect.",
+  "goal": "Independently verify the current Arc 48 comparative report and trace facts through admitted result, generator versions and assembly without changing the report, code or history.",
+  "hypothesis": "The report bytes reproduce deterministically from admitted JSON, but selection and compilation changes may omit prior admitted findings, change historical Arc48 marks without showing deltas, and overstate completeness or provenance.",
+  "intervention": "Read-only comparison of report versions, result JSON, renderer, Arc Loop Arc 48 public Git artifacts and research documents; save a separate independent review under docs/research; commit only own audit materials.",
+  "lessonRefs": [
+    "lesson-000001",
+    "lesson-000002"
+  ],
+  "loopId": "loop-000001",
+  "loopSha256": "875258e3b507e4f4ce31e03d4215557fc07f504a86e5081417c3e322ce98ded4",
+  "observation": "Current comparison.md at origin/main 1b7668ee is generated from result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json (26 abilities, 94 tool records, six new rubric rows unknown); earlier admitted Arc48/Arc49 results and seven report versions exist.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
