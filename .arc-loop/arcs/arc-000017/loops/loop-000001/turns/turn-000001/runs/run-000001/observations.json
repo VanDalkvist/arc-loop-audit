@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000017",
+  "assignmentSha256": "8cd65d52ee9eec478eb032d84fc0716d6676dd50a3bc435c7e4bface214cb931",
+  "checks": [
+    {
+      "evidence": "Git 9cf1ee8c58e2d013e1c9807b8b290d7e48909842; docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+      "id": "check-0001",
+      "observed": "Stage one preserved current result and map; native renderer exact comparison digest df74b58f9e2186a7687ee28c38b0386b48b32431ad3e5e4ff5bc93b6142c0779. 22/22 targeted tests passed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "Git compare a466128df5a5ec7f4d9d270755d742edf2f2013c...9cf1ee8c58e2d013e1c9807b8b290d7e48909842",
+      "id": "check-0002",
+      "observed": "133→119 research files; Git compare 14 removes, five byte-identical renames, no active code/data/fixtures changed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/README.md at 9cf1ee8c58e2d013e1c9807b8b290d7e48909842",
+      "id": "check-0003",
+      "observed": "16 index links checked; no unresolved local links. Pinned exact historical tree retained.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

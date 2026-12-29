@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000017",
+  "assignmentSha256": "48e62cb2a915c04ebf4895f1fb8938195e2d45383d4223e2e6fcbb8c6ee9037d",
+  "checks": [
+    {
+      "evidence": "Git 6260c1a3129b24eeeddf9b5a50737fcfc6e22444; modules/semantic-result/index.test.mjs; docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+      "id": "check-0001",
+      "observed": "One current accepted JSON and one comparison. Exact final regeneration digest e1ef88194d36f575d5cda1fd09528600da23a9fb6306f905b4227a7afbfa8d5d matches published grouped map byte for byte. Historical regression inputs relocated in module fixtures with SHA checks; 23/23 targeted tests passed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "Git 9cf1ee8c58e2d013e1c9807b8b290d7e48909842, cf1427add9e3e1b727a157086e298398d5cf99a9, 6f8e4d64f0a6d74996e420b3b2588aefd4dce693, 6260c1a3129b24eeeddf9b5a50737fcfc6e22444",
+      "id": "check-0002",
+      "observed": "133→91 research files; 42 fewer, including obsolete generated audit maps and retired trial material. Five reusable methods moved unchanged, three exact test fixtures separated. Current active native receipts kept; complete historical paths and bytes recoverable from pinned pre-cleanup 3f10180 tree and explicit original Git sources.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/README.md at 6260c1a3129b24eeeddf9b5a50737fcfc6e22444; .arc-loop/arcs/arc-000017/loops/loop-000001/turns/turn-000001/plan.json",
+      "id": "check-0003",
+      "observed": "Research index groups current audit, reusable methods/controls and historical evidence, 19 references verified with zero unresolved local links. Remaining historical evidence explicitly not current inputs; actual current report regenerated and regression suite passed.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

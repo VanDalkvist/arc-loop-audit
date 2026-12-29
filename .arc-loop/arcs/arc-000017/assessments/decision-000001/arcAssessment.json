@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000017",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000017",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "63a5e90a2eaca665e90dd4aebdc292612c457dd92324e9776e442a9de10cf94d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000017",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "63a5e90a2eaca665e90dd4aebdc292612c457dd92324e9776e442a9de10cf94d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000017",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "63a5e90a2eaca665e90dd4aebdc292612c457dd92324e9776e442a9de10cf94d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Research cleanup completed at 6260c1a: 133→91 files, one current generated comparison and one current accepted result. Historical test fixtures isolated; native references retained or recoverable through exact pinned Git source. Actual final targeted suite 23/23 and byte-exact current map; no runtime or current artifact change by cleanup.",
+  "verdict": "reached"
+}

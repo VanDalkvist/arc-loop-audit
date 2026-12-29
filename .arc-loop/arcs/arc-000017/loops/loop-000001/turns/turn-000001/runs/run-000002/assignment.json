@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000017",
+  "checks": [
+    {
+      "criterion": "Current map and data/fixtures unchanged",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Obsolete artifacts removed without breaking current consumers; immutable evidence recoverable",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Concise research index and links verified",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "c36fa8fda0dde48a81df0b646974c953d9e4d1b534cb16abded932f20c7464f6",
+  "revision": "6260c1a3129b24eeeddf9b5a50737fcfc6e22444",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "target": "docs/research",
+  "turnId": "turn-000001"
+}
