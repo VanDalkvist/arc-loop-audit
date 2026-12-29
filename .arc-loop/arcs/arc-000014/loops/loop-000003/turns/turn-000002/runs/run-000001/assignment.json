@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Confirmed scoped callsites and dependency inventory; only owned obsolete leaf removed; before/after counts and documented exact removed export, preserved historical records, root gate from blind outcomes prior to edits.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "npm full remaining tests, clean pack/install, removed import rejected, active sensor/report/schema/semantic-result/CLI/MCP behavior and privacy controls retained; large valid composed metadata handled by current route, compare 156/156 exact; no new dependencies.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact revision review of runtime diff, package contents, actual contracts and meaningful negative controls; one-entry source-first audit capability proven separately or explicitly unresolved, no release without full evidence.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000003",
+  "planSha256": "b2880e56f558f1b74de653c469abd86b1f1cc4f7173587eda5ec46f3eb6a05a8",
+  "revision": "84721003e86fe1ab3e63f8f88046b784b5d579b8",
+  "runId": "run-000001",
+  "sample": "gated-retire-obsolete-semantic-leaf-after-root-acceptance",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000002"
+}
