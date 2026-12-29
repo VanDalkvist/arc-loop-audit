@@ -196,7 +196,7 @@ test('admitted Arc48+49: one 26-row primary table, original 156 cells and all so
   // The earlier admitted 65-row question view is not rewritten or regenerated.
   assert.equal(createHash('sha256').update(readFileSync(new URL('combined-comparison-questions.md',base))).digest('hex'),'cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd');
   const md=renderComparison([a,b]);assert.equal(md,renderComparison([b,a]));
-  assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,1);
+  assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,6);
   assert.match(md,/\| Проверяемая способность \| 41 \| 43 \| 47 \| 44 \| 49 \| 48 \|/u);
   const rows=renderedHistoricalRows(md);
   assert.equal(rows.length,26);
@@ -263,4 +263,15 @@ test('current complete independently admitted Arc48 exclusively supplies all 26 
   const selectedNew=renderComparison([newer,current],{currentSources:[newer.source]});assert.equal(rowMarks(renderedHistoricalRows(selectedNew)[baseline.rows.indexOf(old)])[5],'?');
   assert.equal(renderComparison([newer,current]),renderComparison([current,newer]));assert.equal(rowMarks(renderedHistoricalRows(renderComparison([newer,current]))[baseline.rows.indexOf(old)])[5],'?');
   assert.throws(()=>renderComparison([current],{currentSources:[newer.source]}),/CURRENT_RESULT_SELECTION_INVALID/);
+});
+
+test('current map groups the exact 26 stable rows into six original DDD sections without actor badges',()=>{
+  const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
+  const r=JSON.parse(readFileSync(p));const md=renderComparison([r]);
+  const body=md.split('Столбец арки с полным новым аудитом')[0];const sections=body.split(/\n### [1-6]\. /u).slice(1);
+  assert.deepEqual(sections.map(s=>renderedHistoricalRows(s).length),[3,7,3,6,3,4]);
+  assert.deepEqual(sections.map(s=>s.split('\n')[0]),[...Map.groupBy(baseline.rows,x=>x.stage.order)].map(([,rows])=>rows[0].stage.title));
+  assert.ok(sections.every(s=>s.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 |')));
+  assert.match(sections[1],/\*\*Guide\*\* \/ \*\*Sensor\*\*/u);assert.match(sections[1],/\*\*Skill\*\*/u);assert.match(sections[3],/\*\*Run\*\*/u);assert.match(sections[5],/\*\*Arc\*\*[^\n]*\*\*Vision\*\*/u);
+  assert.doesNotMatch(body,/\*Исполнитель\*|\*Проверяющий\*|🛠 \*/u);
 });

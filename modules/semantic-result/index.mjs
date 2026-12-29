@@ -158,17 +158,20 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   // Detail episodes never become automatic rows.
   if(includeBaseline&&(!fresh.length||own.length)){
     const order=[...new Set([...baseline.order,...arcNumbers(own)])];
-    header(order);
-    for(const a of baseline.rows){
-      const q=display(a,baseline.repository);
-      const values=order.map(n=>{
-        const id=arc(n),current=selected.get(id),i=baseline.order.indexOf(n);
-        if(current)return marks[current.abilities.find(x=>same(x,a)).verdict];
-        if(completeByArc.has(id))return '?'; // Multiple current candidates; no inferred chronology.
-        if(i>=0)return a.marks[i]; // No complete same-scope audit; retain inherited column only.
-        return cell(baseline.repository,n,a,own);
-      });
-      lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
+    for(const [stage,rows] of Map.groupBy(baseline.rows,a=>a.stage.order)){
+      lines.push('',`### ${stage}. ${rows[0].stage.title}`,'');
+      header(order);
+      for(const a of rows){
+        const q=display(a,baseline.repository);
+        const values=order.map(n=>{
+          const id=arc(n),current=selected.get(id),i=baseline.order.indexOf(n);
+          if(current)return marks[current.abilities.find(x=>same(x,a)).verdict];
+          if(completeByArc.has(id))return '?'; // Multiple current candidates; no inferred chronology.
+          if(i>=0)return a.marks[i]; // No complete same-scope audit; retain inherited column only.
+          return cell(baseline.repository,n,a,own);
+        });
+        lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
+      }
     }
     lines.push('','Столбец арки с полным новым аудитом берётся только из выбранного актуального результата. Остальные столбцы остаются историческими до нового аудита. Неполные результаты другого объёма не дополняют актуальный столбец.');
     for(const [id,pool] of completeByArc){
@@ -177,6 +180,9 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       else lines.push('- Арка '+n+': '+pool.length+' полных результатов без явного выбора актуального; показано «?», хронология не угадана.');
     }
     if(order.length>baseline.order.length)lines.push('Дополнительные арки приведены по номеру; исходная последовательность шести арок сохранена.');
+    const terms=new Set(['Arc','Turn','Run','Guide','Sensor','Skill','Vision']);
+    for(const r of selected.values())for(const t of r.toolUsage?.tools??[])if(mapped('entities',t.kind))terms.add(t.kind);
+    lines.push('','**Термины Arc Loop:** '+[...terms].map(id=>{const d=domainMap.entities[id];return (d.icon?d.icon+' ':'')+'**'+d.label+'** — '+d.definition;}).join(' · '));
     lines.push('','[Исходная проверенная матрица]('+historicalUrl(1)+') · [Границы наблюдений]('+historicalUrl(baseline.limitations.boundariesLine)+').');
   }else if(!includeBaseline){
     // Explicit no-baseline use remains a scoped comparison of supplied
