@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000008",
+  "decisionId": "decision-000003",
+  "evidence": [
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000003",
+      "resultSha256": "57d35368ba42f6e42a01ba2fbe8ed16175b126b10f17616086038d5c8d622526",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000003",
+      "resultSha256": "57d35368ba42f6e42a01ba2fbe8ed16175b126b10f17616086038d5c8d622526",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000003",
+      "resultSha256": "57d35368ba42f6e42a01ba2fbe8ed16175b126b10f17616086038d5c8d622526",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "arc-000008 v0.5.4 remediation PASS: candidate ddb57be57c76b6b8fc9d9385033069aa8cbbec0a (remote main and tag v0.5.4 exact; tar sha256 21f2560cc86e9a5e90354a01defdae300b97b7b9876317121cb72435275fc85d) composes producer-validated paged chains into 29 logical columns via exact producer 0.3.3 pure pi-durable-audit/compose composePagedAudit (commit ddb6b4d/tag v0.3.3/tar sha 2cf8eea4...; mergePagedInputs + computeMetrics once, no fs/Pi/second engine/reencode over caps). Main-designated frozen-base real replay on report 8037b9e + exact producer 0.3.3 passed: 50 pages/29 chains => 29 columns, 13207 unique entries, 16793 tasks, 6480 matched pairs including 8 cross-window, 4 truly unmatched calls/0 orphan results, 29 ledger facts once, 278/148 phase facts (recorded 148 phase facts), 27351 unique details facts, 0 unreachable; frozen/overlay hashes/cells/negatives unchanged; continuation token absent. Synthetic controls cover 29 chains/58 pages within unchanged 32-session cap (33 rejected), 510-entry/522-task in-memory >caps without re-encode, cross-window pair, ledger once, duplicate/overlap/source/ledger/thread/multi-thread/non-paged/65-page safe rejection no echo, privacy no echo, missing compose fail closed; old single atif unchanged. Negative baseline preserved: 50 pages combined map previously INVALID_INPUT max32, 9 windows -> 9 columns, first-page loses 4250 entries (VanDalkvist/arc-loop@8f1e645 issues.md item2/public consumer-results/producer-page-check; plan/assignments a8cac87 before edits; baseline run-000001 FAILED d2560fb). Separate exact producer runs: 0.3.3 82/82 pass 0 skip incl clean consumer with host tar sha ee61dc21...; 0.3.2 78/0/4 conditional skips; 0.3.1 78/0/4; 0.2.3 75/0/7 all exit0; old 0.2.3/0.3.1/0.3.2 docs decode under 0.3.3 with phase outputs valid, no mixing. audit-guard-max independent PASS exact local candidate/tar/clean install/archive; old tags v0.5.0/v0.5.1/v0.5.2/v0.5.3 untouched and immutable, remote main/tag v0.5.4=ddb57be verified; package/docs/version 0.5.4 synchronized; no npm publish/deploy/real DB opened by repo/guard. Arc-000009 Input A explicitly documented as not proof of real-world means usage and no new area opened. Prior reached decision-000001 remains intact and was superseded by open decision-000002 for this remediation.",
+  "verdict": "reached"
+}
