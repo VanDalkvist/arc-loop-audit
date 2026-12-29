@@ -1,0 +1,35 @@
+{
+  "alternative": "Keep warning at the end; hand-edit comparison.md; overwrite old JSON; fabricate session closure; or hardcode Arc48 in renderer.",
+  "arcId": "arc-000020",
+  "checks": [
+    {
+      "criterion": "Новый публичный Git-результат добавлен общим механизмом semantic-result без хардкода 48 и без правки старого JSON/истории: evidenceScope различает источник, currentSources явно выбирает исправленный результат, а отчёт показывает выбранную колонку и исключённые admitted-результаты 48/49 с причинами.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Все 26 базовых критериев переоценены по публичным первичным Git-локаторам: ложная причина Run006 удалена, негативы и разные меры (Guide residual, 774>565, 14 vs 11, lint-content, редактор) восстановлены, 20/21/24 пересмотрены, изменения относительно baseline обоснованы, шесть новых критериев не покрашены без оснований.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "В отчёте видны допуск и происхождение (manual-assisted первый FAIL, assisted PASS, раздельные SHA архива/SQLite/WAL/копии); независимый содержательный ревьюер сверил итоговую карту по публичным источникам, свежий независимый читатель проверил её без ключей, контроль различает ошибочный и исправленный отчёты.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "SemVer/CHANGELOG/README/contract/tests/arc-loop.tools обновлены и проходят; старые входы, result и история сохранены; приватные сессии не открывались; Vision review записывает только подтверждённое и оставляет неизвестное.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Any old JSON/history edited; active report still contains known false Run006/benefit claims or warning-only workaround; six new criteria painted without basis; renderer hardcodes Arc48 or legacy path; excluded fresh 48/49 not shown; no independent substantive check or reader; tests/regressions fail; private data accessed.",
+  "goal": "Produce a corrected active Arc48 report from a new public-Git semantic audit through the shared result/renderer mechanism, with substantive independent verification and no edits to old results/history.",
+  "hypothesis": "Adding optional source.evidenceScope plus explicit current selection and excluded-result rendering, then publishing a public-Git result built solely from pinned public Git locators (restoring 20/21/24, keeping 11/12/18 and unknown 23/new six), fixes the active map while preserving old results and allowing independent source verification.",
+  "intervention": "Extend semantic-result schema/renderer generically, create corrected public-Git result from public arc-loop evidence with old results preserved and excluded section, run mutation/control check distinguishing wrong vs corrected report, independent substantive review and fresh blind reader, record Arc20 and Vision review.",
+  "lessonRefs": [
+    "lesson-000001",
+    "lesson-000002"
+  ],
+  "loopId": "loop-000001",
+  "loopSha256": "9a60fcbe2cfc6a93055831bf357b79575ed03c637c6b1104d6abd2dc6fdc9518",
+  "observation": "Active Arc48 column comes from immutable session result 0b4d3b9c with wrong Run006 cause, distorted A/B/Guide negatives, hidden manual-assisted provenance, 6 unassessed new criteria; public product Git docs natively document corrected facts and old admitted 48/49 results exist.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
