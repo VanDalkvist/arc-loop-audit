@@ -148,15 +148,14 @@ const canonicalCandidate = validateResult(result);
 const payload = prepareEvidenceBindingInput(composedAudits, canonicalCandidate);
 ~~~
 
-Invoke the discovered native MCP `tools_call_audit-evidence-binding` with `{payload}`. If the agent is already connected to this checkout's MCP, use it directly. Otherwise run the same verified project-local CLI in MCP mode over stdin/stdout after successful ordinary `prepare` in this checkout. Use its installed executable directly: the common wrapper prints a version check line to stdout that breaks MCP framing. Below is a minimal agent-side recipe to avoid passing a large metadata-only payload as one shell argument. Do not reinstall the CLI or bypass the freshness check. Do not ask the owner to connect MCP, write a payload or run these commands; the agent performs them in its own authorized temporary environment.
+Invoke the discovered native MCP `tools_call_audit-evidence-binding` with `{payload}`. If the agent is already connected to this checkout's MCP, use it directly. Otherwise run the ordinary verified project wrapper (`npm --silent run arc-loop -- --mcp`) over stdin/stdout after successful `prepare` in this checkout. The current shared Projects Home helper emits freshness diagnostics to stderr and keeps stdout for native JSON-RPC. Below is a minimal agent-side recipe to avoid passing a large metadata-only payload as one shell argument. Do not reinstall the CLI or bypass the freshness check. Do not ask the owner to connect MCP, write a payload or run these commands; the agent performs them in its own authorized temporary environment.
 
 ~~~js
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { join } from "node:path";
 import assert from "node:assert/strict";
 
-const child = spawn(join(auditCheckout, ".agent-tools", "node_modules", ".bin", "arc-loop"), ["--mcp"], {
+const child = spawn("npm", ["--silent", "run", "arc-loop", "--", "--mcp"], {
   cwd: auditCheckout, stdio: ["pipe", "pipe", "inherit"]
 });
 const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
