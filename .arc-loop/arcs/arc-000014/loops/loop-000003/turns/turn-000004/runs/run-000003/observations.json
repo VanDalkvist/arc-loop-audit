@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "93cdb7889cdcb13143c073710371578106cd29b38c27c780cf56b853fcfd1157",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Producer release separately recorded Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.1 ; https://github.com/VanDalkvist/arc-loop-audit/commit/e52e35df5a1b3d4a4555d0b27dfcc7b3d54af9c1 ; https://github.com/VanDalkvist/arc-loop-audit/commit/42c86f7a3969d26faf26ea244ebc0270351df8b5 ; https://github.com/VanDalkvist/pi-durable-audit/tree/v0.4.0",
+      "id": "check-0002",
+      "observed": "Author actual immutable consumer v0.6.1 tag e52e35d, previous0.6.0 b80f873 not moved; 11/11 source readbacks, package twice exact SHA f9f8530650a96d83a6d844b90c23e176fcd467157fda2130452ae7ca9a95ce9e. Actual released producer0.4.0 tag89cb73e6 and native stable0.41.1, clean full105/105 no skipped/fail77.5s, CLI/MCP positive+wrong-pair identical receipts, native momentTools discovery, old export absent, ordinary official helper active current0.6.1 binding8da94a53 other9 unchanged. Test-only42c86f7 corrected assertion, runtime tag unchanged. No npm/deploy, no semantic admission.",
+      "outcome": "PASS"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent actual tag/archive/package release pair verification pending."
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

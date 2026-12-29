@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "70975a8c67462069f0347bc5ca2f7514a3b0013cb3d1d8a7a7eafbfcfab5d44f",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Producer release separately recorded Run1, independent exact release pair verification pending."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.0 ; https://github.com/VanDalkvist/arc-loop-audit/commit/42c86f7a3969d26faf26ea244ebc0270351df8b5",
+      "id": "check-0002",
+      "observed": "Original consumer v0.6.0 tag already immutable earlier cleanup b80f873, insufficient for updated actual producer normal recipe and final one-map current runtime. Separate0.6.1 patch assigned Run3; initial clean test fixture on native handover looked at wrong tools.items rather than momentTools.items although actual Sensor selected. Test-only correction42c86f7, no old tag move. This preserves first failed check, not a runtime failure.",
+      "outcome": "FAIL"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact current release pair verification pending."
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

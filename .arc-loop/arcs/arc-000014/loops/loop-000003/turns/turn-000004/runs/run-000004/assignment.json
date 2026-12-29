@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Producer actual exact version bump/manifest/lock/changelog and active known consumer closure, clean pack/install actual indexToolPairs public export and tests; immutable new Git tag verified to exact main commit/archive, old refs untouched.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Consumer current0.6.0 uses verified actual released producer through normal dependency/recipe (no candidate workaround), exact clean pack/import, relevant full tests and native CLI/MCP/current binding and one report; version consistency, immutable Git tag verified, old refs preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent actual tag/archive/package readback and active normal install proof across producer and consumer, no npm/deploy/core changes or manual owner setup. Explicitly no blind semantic generalization or Arc14 reached.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000003",
+  "planSha256": "33934101812ccf2eb14825841e3c1a5f4528e92c7845fe7b67801b1fa6d064c0",
+  "revision": "42c86f7a3969d26faf26ea244ebc0270351df8b5",
+  "runId": "run-000004",
+  "sample": "independent-exact-release-pair-consumer0-6-1-tag-e52e35d-producer0-4-0-tag89cb73e-test-only42c86f7",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000004"
+}
