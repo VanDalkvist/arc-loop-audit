@@ -1,0 +1,51 @@
+{
+  "arcId": "arc-000020",
+  "conditionSha256": "5ce680aef9f191b16c7e3e97f87e7edfccdf5fd47f4b52eea1dc2062fc52e515",
+  "continuation": "Keep the frozen 12+2 corpus; move oracle key out of the reader accessible tree or use an encrypted/precommitted key with independent evaluator, run a second blind reader/calibration incl forced Unknown cases, and verify zero false pass/alarm before confirm.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "comparison.md; modules/semantic-result/public-git-report-control.test.mjs; docs/research/2026-12-29/session-audit-real-flow-review/result-b5ed6f5f...; trust-review PASS 5e676bb; trust-reader-next PASS 89b0586.",
+        "id": "check-0003",
+        "observed": "Происхождение и допуск видны в limitations: старый session result 0b4d3b9c — manual-assisted (первый независимый FAIL кандидата d87f02ca..., assisted PASS b2dc9689...), SHA архива 08ac75d3..., SQLite snapshot 59f0dc6f..., WAL 67e433e6..., консолидированной копии addb5c16... раздельны; пояснено, что snapshotSha256 исключённой Арки 49 = SHA архива 08ac... (историческая идентичность). Содержательный независимый ревьюер trust-review: PASS на e87dfd7, затем после исправлений PASS на 89b0586 и финальном 5e676bb. Свежий независимый читатель trust-reader-next (без наших обзоров/ключей): первый FAIL нашёл ложный тезис об отсутствии lesson.json и смешение SHA; после исправления PASS на 89b0586, финальные правки локатора/времени подтверждены trust-review. Контроль public-git-report-control.test.mjs различает старый ошибочный отчёт (>=6 issue codes: false-run006-cause, overstated-ab-quality, missing-full-cost-and-use, missing-admission-provenance, missing-excluded-results, missing-public-git-scope) и исправленный (0 issues).",
+        "outcome": "PASS"
+      },
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-loop-audit@5e676bbb32f1bd4fb7f2b05560ec97a5afdd02a0: package.json 0.8.0, arc-loop.tools.json, CHANGELOG.md, docs/contract.md, modules/semantic-result/README.md, skills/arc-loop-session-audit/SKILL.md; npm test 158/157/0/1; git log e87dfd7..5e676bb.",
+        "id": "check-0004",
+        "observed": "SemVer 0.8.0, CHANGELOG/README/contract/README semantic-result/SKILL обновлены; arc-loop.tools.json пере-привязан native tools remove/add к @arc-loop/audit 0.8.0 revision 4cc3b03c...; npm test: 158 tests, 157 pass, 0 fail, 1 pre-existing env-gated skip. Старые JSON/история не изменены (immutable session result 0b4d3b9c сохранён, старые fresh 48/49 перенесены R100 без дублей), приватные сессии/БД/ATIF не открывались. Все проверки и ограничения записаны в result/comparison; неизвестное (6 новых критериев, приватная перепроверка, ISC-8 калибровка) остаётся явным.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "9cd8f8b32a485a5745712147b0319e69378fb693e21705f4cedb970d196c98db",
+  "missing": "Independent proof that the semantic reader could not access the oracle key, plus judge/reader calibration beyond the two good controls (false-pass/false-alarm agreement).",
+  "outcome": "open",
+  "reason": "Arc 20 добавил детерминированный контроль, который реально различает старый ошибочный session-отчёт (минимум 6 конкретных issue codes) и исправленный public-Git отчёт (0 issues), и свежий независимый читатель trust-reader-next прошёл цикл FAIL→исправление→PASS по публичным источникам. Но это не закрывает исходную нехватку ISC-8: oracle-ключ по-прежнему лежит в том же публичном Git, изоляция читателя протокольная и независимо не проверена, а калибровка судьи/читателя за пределами 2 хороших контролей не измерена.",
+  "reviewId": "review-198342",
+  "schemaVersion": 1,
+  "seenResults": [
+    "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af"
+  ],
+  "sequence": 4,
+  "visionBase": {
+    "sha256": "85303cd9e50b897cfc8714413014264b5e1135f7dbc9657d8ef8b0336798e06e",
+    "version": "vision-000003"
+  },
+  "visionCriterionId": "ISC-8"
+}

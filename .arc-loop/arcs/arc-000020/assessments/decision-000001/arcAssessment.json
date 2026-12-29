@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000020",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000020",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000020",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000020",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000020",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Active Arc48 comparison.md (sha bd48f1b5…) is now rendered byte-identically from new public-Git result result-b5ed6f5f… (sha b8015b4a…, revision 94ed980a…, evidenceScope public-git): 26 baseline abilities, 162 verified public-Git locators (82 unique, 29 files, 0 errors), Run006 corrected to INCOMPLETE 6 NOT_RUN without tool error and INSTRUMENT_MISMATCH separated, A/B measures and negatives restored, 20/21/24 and 11 re-evaluated against historical baseline (3 justified deltas: 12,18,23), six new criteria remain unassessed '?'. Old session result 0b4d3b9c and other-scope 48/49 results are preserved unchanged and shown excluded with reasons. Shared mechanism adds optional evidenceScope, explicit currentSources and generic excluded section; control test flags the old erroneous report (>=6 concrete issue codes) and passes the corrected report. Independent substantive reviewer PASS at final HEAD; fresh independent reader first found a real false lesson.json claim, it was corrected and re-read PASS; npm test 158/157/0/1 and provider binding @arc-loop/audit 0.8.0 verified. Limits: no private session/DB/ATIF re-verification, no new-session truth, 22 named tool rows not carried into public-Git column (limitation recorded), ISC-8 calibration/blind oracle remains open, report improvement is not agent evolution.",
+  "verdict": "reached"
+}

@@ -1,0 +1,50 @@
+{
+  "arcId": "arc-000020",
+  "conditionSha256": "51f75ac0c357646663f076832e88f86a96c583ed2074ff66887c36c8bb8c623d",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-loop-audit@5e676bbb32f1bd4fb7f2b05560ec97a5afdd02a0: modules/semantic-result/schema-v1.mjs, index.mjs, result-v1.schema.json; docs/research/2026-12-29/session-audit-real-flow-review/result-b5ed6f5f7dccdd6e99658e497b729a0a34c188a2ed7aba5afd1fbcedf7ed7378.json; comparison.md; independent trust-review PASS at 5e676bb confirming renderComparison byte-identical and no hardcode.",
+        "id": "check-0001",
+        "observed": "Общий механизм semantic-result: optional source.evidenceScope (public-git/authorized-session/mixed) входит в canonical source identity; currentSources явно выбирает исправленный результат, невыбранные admitted результаты показываются в «Исключённые admitted-результаты» с причиной; no hardcode 48/Run006. Активная карта: comparison.md sha bd48f1b5141b02ea7afd5b78b2869ce126281d247eb6b7b4e6a9d8aa0e3af21b побайтово из result-b5ed6f5f... sha b8015b4a968bdec144736ca4b93ae4b6f21f328527d34b1ba542637d3552aa57 (source rev 94ed980a..., snapshot 59f0dc6f..., evidenceScope public-git). Три старых результата не изменены (0b4d3b9c..., d387fc1a..., ca8c84a6...) и показаны excluded; 6 новых критериев во всех колонках '?'.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "comparison.md sha bd48f1b5...; result-b5ed6f5f... sha b8015b4a...; docs/research/2026-12-30/arc48-public-git-audit/evidence-matrix.md sha b2a62852...; проверка 82/82 локаторов и публичных источников VanDalkvist/arc-loop@94ed980a, independent trust-review PASS.",
+        "id": "check-0002",
+        "observed": "Все 26 базовых способностей переоценены по публичным первичным Git-локаторам: 162 evidence-записи (120 artifact, 31 negative, 11 correction), 82 уникальных локатора, 29 файлов VanDalkvist/arc-loop@94ed980a, strict range/pointer check 0 ошибок. Ложная причина Run006 удалена: INCOMPLETE 6 NOT_RUN/0 PASS без ошибки инструмента, INSTRUMENT_MISMATCH отдельно; Guide residual, A/B 565/234 и 79/43 self против 606112/264260 и 85/46 wait, 774>565, 14 vs 11, 818/432.3, lint-content, редактор/Q2 равноценны и формальны — восстановлены. Вердикты: observed 15, partial 4 (04,12,18,24), negative 4 (13,17,20,21), not-observed 2 (06,25), unknown 1 (23); относительно исторической матрицы 3 изменения (12,18,23) обоснованы, 11/19/20/21/24 восстановлены; шесть новых критериев (всего 32) честно '?'.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "d391bbff0a27120564f19fb063bc3314b375f2eab4aa1092d0f60832c1111f22",
+  "outcome": "retain",
+  "previousVerification": "Commit 9603b7d/1d81a2c: comparison.md sha256 74c84d56... from result 0b4d3b9c...; report states 26/32 with six named unassessed criteria, all 8 changed historical cells, hidden Pi transport 21/81/54; 5+ mutation injections caught and synthetic 32/32 good control has zero false warnings; npm test 154/153 pass/0 fail/1 skip; independent trust-review PASS; old report a3e30fa in history and result unchanged.",
+  "reason": "Существующее подтверждение ISC-7 остаётся в силе: активный public-Git отчёт 48 (sha bd48f1b5...) побайтово генерируется из result b5ed6f5f... (sha b8015b4a..., evidenceScope public-git) и честно показывает 26/32 с шестью названными неоценёнными критериями, 3 обоснованных изменения относительно проверенной исторической матрицы (12,18,23), все 3 исключённых старых результата с причинами и сохранённые 156 исторических отметок; неизменяемый session result 0b4d3b9c... и его 8 изменений/21 скрытая Pi transport-запись (81 адрес/54 вне видимого) сохранены в JSON и истории, а ограничение отображения явно указано. Проба с '8 изменённых ячеек' относится к старому неизменяемому session-результату; новый публичный результат имеет 3 исправленных изменения, и оба не смешиваются. Независимый содержательный ревьюер PASS на 5e676bb; шесть новых критериев не покрашены.",
+  "reviewId": "review-430901",
+  "schemaVersion": 1,
+  "seenResults": [
+    "912147a144bcf31b866fa1eff866959538e3e898bcc554ac7b8a9ca933dd37af"
+  ],
+  "sequence": 3,
+  "visionBase": {
+    "sha256": "85303cd9e50b897cfc8714413014264b5e1135f7dbc9657d8ef8b0336798e06e",
+    "version": "vision-000003"
+  },
+  "visionCriterionId": "ISC-7"
+}

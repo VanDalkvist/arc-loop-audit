@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000020",
+  "assignmentSha256": "ffda9ce5ee0df7092fa543793b9e76d3a9f8ac15228e5e8f62c2d791549d753e",
+  "checks": [
+    {
+      "evidence": "arc-loop-audit@5e676bbb32f1bd4fb7f2b05560ec97a5afdd02a0: modules/semantic-result/schema-v1.mjs, index.mjs, result-v1.schema.json; docs/research/2026-12-29/session-audit-real-flow-review/result-b5ed6f5f7dccdd6e99658e497b729a0a34c188a2ed7aba5afd1fbcedf7ed7378.json; comparison.md; independent trust-review PASS at 5e676bb confirming renderComparison byte-identical and no hardcode.",
+      "id": "check-0001",
+      "observed": "Общий механизм semantic-result: optional source.evidenceScope (public-git/authorized-session/mixed) входит в canonical source identity; currentSources явно выбирает исправленный результат, невыбранные admitted результаты показываются в «Исключённые admitted-результаты» с причиной; no hardcode 48/Run006. Активная карта: comparison.md sha bd48f1b5141b02ea7afd5b78b2869ce126281d247eb6b7b4e6a9d8aa0e3af21b побайтово из result-b5ed6f5f... sha b8015b4a968bdec144736ca4b93ae4b6f21f328527d34b1ba542637d3552aa57 (source rev 94ed980a..., snapshot 59f0dc6f..., evidenceScope public-git). Три старых результата не изменены (0b4d3b9c..., d387fc1a..., ca8c84a6...) и показаны excluded; 6 новых критериев во всех колонках '?'.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "comparison.md sha bd48f1b5...; result-b5ed6f5f... sha b8015b4a...; docs/research/2026-12-30/arc48-public-git-audit/evidence-matrix.md sha b2a62852...; проверка 82/82 локаторов и публичных источников VanDalkvist/arc-loop@94ed980a, independent trust-review PASS.",
+      "id": "check-0002",
+      "observed": "Все 26 базовых способностей переоценены по публичным первичным Git-локаторам: 162 evidence-записи (120 artifact, 31 negative, 11 correction), 82 уникальных локатора, 29 файлов VanDalkvist/arc-loop@94ed980a, strict range/pointer check 0 ошибок. Ложная причина Run006 удалена: INCOMPLETE 6 NOT_RUN/0 PASS без ошибки инструмента, INSTRUMENT_MISMATCH отдельно; Guide residual, A/B 565/234 и 79/43 self против 606112/264260 и 85/46 wait, 774>565, 14 vs 11, 818/432.3, lint-content, редактор/Q2 равноценны и формальны — восстановлены. Вердикты: observed 15, partial 4 (04,12,18,24), negative 4 (13,17,20,21), not-observed 2 (06,25), unknown 1 (23); относительно исторической матрицы 3 изменения (12,18,23) обоснованы, 11/19/20/21/24 восстановлены; шесть новых критериев (всего 32) честно '?'.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "comparison.md; modules/semantic-result/public-git-report-control.test.mjs; docs/research/2026-12-29/session-audit-real-flow-review/result-b5ed6f5f...; trust-review PASS 5e676bb; trust-reader-next PASS 89b0586.",
+      "id": "check-0003",
+      "observed": "Происхождение и допуск видны в limitations: старый session result 0b4d3b9c — manual-assisted (первый независимый FAIL кандидата d87f02ca..., assisted PASS b2dc9689...), SHA архива 08ac75d3..., SQLite snapshot 59f0dc6f..., WAL 67e433e6..., консолидированной копии addb5c16... раздельны; пояснено, что snapshotSha256 исключённой Арки 49 = SHA архива 08ac... (историческая идентичность). Содержательный независимый ревьюер trust-review: PASS на e87dfd7, затем после исправлений PASS на 89b0586 и финальном 5e676bb. Свежий независимый читатель trust-reader-next (без наших обзоров/ключей): первый FAIL нашёл ложный тезис об отсутствии lesson.json и смешение SHA; после исправления PASS на 89b0586, финальные правки локатора/времени подтверждены trust-review. Контроль public-git-report-control.test.mjs различает старый ошибочный отчёт (>=6 issue codes: false-run006-cause, overstated-ab-quality, missing-full-cost-and-use, missing-admission-provenance, missing-excluded-results, missing-public-git-scope) и исправленный (0 issues).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "arc-loop-audit@5e676bbb32f1bd4fb7f2b05560ec97a5afdd02a0: package.json 0.8.0, arc-loop.tools.json, CHANGELOG.md, docs/contract.md, modules/semantic-result/README.md, skills/arc-loop-session-audit/SKILL.md; npm test 158/157/0/1; git log e87dfd7..5e676bb.",
+      "id": "check-0004",
+      "observed": "SemVer 0.8.0, CHANGELOG/README/contract/README semantic-result/SKILL обновлены; arc-loop.tools.json пере-привязан native tools remove/add к @arc-loop/audit 0.8.0 revision 4cc3b03c...; npm test: 158 tests, 157 pass, 0 fail, 1 pre-existing env-gated skip. Старые JSON/история не изменены (immutable session result 0b4d3b9c сохранён, старые fresh 48/49 перенесены R100 без дублей), приватные сессии/БД/ATIF не открывались. Все проверки и ограничения записаны в result/comparison; неизвестное (6 новых критериев, приватная перепроверка, ISC-8 калибровка) остаётся явным.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
