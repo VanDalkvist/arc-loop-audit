@@ -1,0 +1,40 @@
+{
+  "arcId": "arc-000015",
+  "assignmentSha256": "27935a5012a0ddc872e29aa5fd44259152504673950cd91ab0dfbf1e52af79ff",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §2-3; AGENTS.md; commits 7380dd8, e3dd46a, 452665b, fd0b077; bash tools/setup/arc-loop-cli.sh latest/check",
+      "id": "check-0001",
+      "observed": "Latest stable Arc Loop tag v0.41.1 = tag object = commit 946bac9f505ee7c0d9f06c649d82a656cc9e19dd (origin/main of VanDalkvist/arc-loop 41e035d/96645d5 not a release despite same 0.41.1 in package.json). Shared project-local install via tools/setup/arc-loop-cli.sh into arc-loop-audit/.agent-tools only; actual binary /Users/vanya/Projects/arc-loop-audit/.agent-tools/node_modules/.bin/arc-loop -> --version 0.41.1; release record archive sha256 97f7a30da82456d0ffe7d2abb05954ac3038c3bfc7c590eb15a0304727f164d7; check exit 0 with build sourceSha256 c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3 matching tag archive. No global arc-loop (command -v empty, npm ls -g clean); previous project CLI absent (nothing lost); shared cache preserves backups/preserved and restore; other projects' defaults untouched.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §3-4; AGENTS.md; modules/toolchain/index.mjs; modules/toolchain/index.test.mjs; scripts/arc-loop.mjs; commit 452665b; projects-home d7436be",
+      "id": "check-0002",
+      "observed": "AGENTS.md + README document latest-stable-only rule, freshness check before new work, update/repair only between works, assigned runs keep exact instrument, no fallback, no runtime network. scripts/arc-loop.mjs + modules/toolchain/index.mjs are a thin adapter under shared helper d7436be (no own installer/identity algorithm); cwd must have git top-level equal to project root and CLI runs with cwd=project root; check distinguishes stale 3 / absent 4 / identity mismatch 5 / error 1 (tampered build test exit 5; main-HEAD same-version build would fail identity; offline check exit 1); default run auto-installs/repairs via shared helper between works; assigned <assignment.json> delegates to shared run --assigned verifying assignment.instrument.sourceSha256 without network (wrong sha exit 5, no CLI output; no --pinned bypass); 9 wrapper unit tests pass; toolchain module not in package files/exports and no network added to sensor/report/semantics/semantic-result (import boundary tests pass). Shared helper defects found and fixed by lead in b980e5f/d7436be; final clean-checkout run on fixed helper passed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §5; tool-calls/*.json; arc-loop.tools.json; commit 073815e",
+      "id": "check-0003",
+      "observed": "arc-loop.tools.json written by native tools add contains 9 active connections: the 4 requested ready tools experience-guide (@arc-loop/experience-guide 0.1.1 rev 363eabbad00a...), repeated-work-guide, harness-change-guide, harness-repetition-sensor (@arc-loop/harness-improvement 0.2.1 rev ad9d7c472058...) plus 5 inherited distribution defaults; no third-party packages. All 4 really called with safe synthetic payloads through npm run arc-loop -- tools call; outputs archived: experience-guide total 1 matched lesson-000001; harness-change-guide absence=consistent, others contradicted; repeated-work-guide use-ready=consistent, others not-indicated; harness-repetition-sensor comparison-input-not-judgement with suppliedPast 1 arcRuns 1. Clean checkout clone reproduced 9 active tools and 4 real calls. .agents/skills/arc-loop/SKILL.md sha256 43989c53... identical to installed CLI skill; symlinks arc-loop-session-audit and arc-loop-semantic-progress resolve to skills/.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §4, §6; test outputs 2026-12-29; commits fd0b077",
+      "id": "check-0004",
+      "observed": "After ff-only sync b0ac4ce->722177bb (83 commits) and merges of concurrent upstream work (fd0b077), npm test = 105 tests, 104 pass, 0 fail, 1 skipped (historical clean-consumer pinned to v0.40.1 archive); npm pack --dry-run 16 allowlisted files, no private data; clean-consumer smoke with latest stable host archive v0.41.1 (sha 97f7a30d...) and producer 0.3.3 (sha 2cf8eea45bc046f62d0bf1d6d6e7534d6504d86a8b3b30a4c210d1d78692a7ba): host 0.41.1, tools add/list/prepare include audit-atif, call on synthetic producer-narrow.atif.jsonl returns schema arc-loop-audit.atif-sensor-result status ok audit.status ok with metrics/thread, disable makes call exit 2; historical acceptance test/fixtures/producer tarball hashes/old arc records unchanged; clean checkout verified with npm ci + npm install --no-save --save-peer producer tgz (plain --no-save no-op under npm 12.2.3 found and documented), tests pass, pack 16, wrapper/freshness/stale/tamper/repair/assigned/cwd probes pass; no network/dependency added to runtime/offline pipeline.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md; .arc-loop/arcs/arc-000015; git log/push readback fd0b077",
+      "id": "check-0005",
+      "observed": "Arc promise/criteria/plan and assignment committed before edits (7380dd8 at 722177bb); changes committed main-first with push/readback (073815e, 8b9a10b, e3dd46a, c9d3b78, c83f9df, 48689ec, fd0b077) preserving concurrent remote commits via merge; no foreign repo edits, deploy, npm publish, global install or private data; addressable evidence recorded in verification.md/tool-calls. Independent review requested from arc-current-review-high (pending at observation time); final review outcome to be recorded separately.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
