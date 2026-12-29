@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Minimal versioned per-arc stored semantic JSON with exact identity/lineage, ability ID/actor, observed verdict/reason/source, negative/correction and unknown/not-applicable, artifact/session layers separate. Fresh unified workflow automatically saves result from ordinary Arc+SQLite request; privacy/invalid data fail honestly.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact conversion/reference of 26 historical rows × 6 columns, 156 cells preserved, original report immutable, original limitations/criterion/evidence preserved or precisely referenced; deterministic JSON→Markdown output; append real new audit or separate old-known scope with honest comparison/no fabricated mapping and no rewrite of prior columns, unknown never zero.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent roundtrip/compare review confirms stable format, meaningful semantic presentation (groups, actor/DDD formatting), no raw publication, no new collector/ontology, no manual owner JSON. Targeted valid/invalid/non-comparable tests and minimal file/command/dependency inventory.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "13626c3cb56d6710138b6244b5f5bc00a5047275db41f891c7bffd1355c214a1",
+  "revision": "7909fba3c91112621b763e44ee489d1593bcd335",
+  "runId": "run-000004",
+  "sample": "record-already-published-corrected-independent-rereview",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000001"
+}
