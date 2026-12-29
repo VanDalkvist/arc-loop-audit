@@ -1,0 +1,27 @@
+{
+  "alternative": "README becomes another changelog, history lost or inferred, roadmap manually drifts or declares unearned status, old skill semantics changed or parallel catalog patch overwritten, runtime/package behavior altered unnecessarily.",
+  "arcId": "arc-000016",
+  "checks": [
+    {
+      "criterion": "README evergreen concise and linkable, CHANGELOG accurately preserves original version facts and historical extent, no false release claim; independent content readback.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "ROADMAP current real native arc statuses and reproducible deterministic generation/check, existing compatible generator reused or explicit evidence absent, no invented Vision/status; independent exact review.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Production skills and normative references English after current catalog implementation, exact commands/pins/criteria and user workflow semantics preserved, tests/readback, historical research and core untouched.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any lost/changed release fact, incorrect native status or fake Vision, nondeterministic roadmap, skill contract change or collision, historical rewrite, new runtime dependency or release.",
+  "goal": "Provide evergreen README, separate release history and current native roadmap, and English active skills and normative references.",
+  "hypothesis": "Separate evergreen entry, history and deterministic native roadmap while translating active skills/normative files in place; preserve exact factual/operational contracts and coordination, no new framework.",
+  "intervention": "Read current AGENTS and project contract; extract actual release history/version facts into separate CHANGELOG.md with exact provenance and no invented releases; concise README current workflow/install/API and links to canonical details. Inspect existing native official roadmap generator/commands and reuse as appropriate; produce ROADMAP.md deterministically from real native records/current assessments including current open Arc14 and new docs arc, no fictitious Vision; add minimal reproducibility check only if needed. Translate all active skills and normative references to English preserving exact commands/paths/pins/meaning/negative limitations; wait for stable catalog author skill commit, coordinate CAS exact diff. Do not rewrite historical research/record artifacts, edit core or unrelated product logic; independent review readback, verify all active normative text English, exact command/pin parity and factual roadmap/history. No release.",
+  "loopId": "loop-000001",
+  "loopSha256": "617d6eaae758aac7784db73c1b5975a13c4428f19ee3a630543de0aee01e40a2",
+  "observation": "Owner explicit 29 Dec 22:31: skills English, README not a changelist, separate ROADMAP.md. Exact current repo main38289f2 has release history/tags and historical compatibility narrative in README; no current CHANGELOG.md or ROADMAP.md. Native prepare/list actual project no Vision (NO_VISION), 14 native arcs through15; Arc14 independently active, no status inferred from source changes. Existing core roadmap generator should be inspected/reused if it supports native consumer records; no invented statuses.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000016",
+  "criteria": [
+    {
+      "criterion": "README explains current user workflow and links separate CHANGELOG and ROADMAP; prior documented version history/release facts preserved accurately, no changelist or obsolete duplicated current contract in README.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "ROADMAP is generated deterministically from the actual native arc records/current assessments using existing compatible tooling where available; open/planned/reached remain factual, no invented Vision or status, stable ordering and check/readback reproducible.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "All active production skills and normative references are in English, with exact commands, pins, evidence limits and semantics preserved; historical research/records unchanged and ongoing Arc14 skill edits coordinated.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "A new auditor or maintainer can orient from a concise evergreen English product README, find release history and current native roadmap separately, and use English production skills without losing the exact operational contracts or historical evidence.",
+  "schemaVersion": 4
+}

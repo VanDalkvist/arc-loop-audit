@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000016",
+  "checks": [
+    {
+      "criterion": "README evergreen concise and linkable, CHANGELOG accurately preserves original version facts and historical extent, no false release claim; independent content readback.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "ROADMAP current real native arc statuses and reproducible deterministic generation/check, existing compatible generator reused or explicit evidence absent, no invented Vision/status; independent exact review.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Production skills and normative references English after current catalog implementation, exact commands/pins/criteria and user workflow semantics preserved, tests/readback, historical research and core untouched.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "b92c2cd8fdaccff9f87ce64685678d7d13aa093ca1e93968f98874f11ba9f777",
+  "revision": "38289f2f6d09ef90e284d2a9d1f588bf150fa3fa",
+  "runId": "run-000002",
+  "sample": "english-active-skills-and-normative-references-after-catalog-owner-commit",
+  "schemaVersion": 2,
+  "target": "skills",
+  "turnId": "turn-000001"
+}
