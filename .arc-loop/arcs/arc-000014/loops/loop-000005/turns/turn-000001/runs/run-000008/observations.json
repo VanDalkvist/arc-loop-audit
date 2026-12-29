@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "922f405c649e994bf40af0edf264db6400e231ef27739ad18b3d9ea9ac7c6e0e",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/7fd58906ce8f595de7db8413f8e1e773171c8356/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate4-final-independent-admission.md ; exact published artifacts https://github.com/VanDalkvist/arc-loop-audit/tree/84721003e86fe1ab3e63f8f88046b784b5d579b8/docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+      "id": "check-0001",
+      "observed": "Retrospective scoped record; coached repair of d845bc9, not blind independent generalization. Arc48 scoped PASS: 44 selected actual tool occurrences, exact Guide negatives/correction, actual ordinary commands, direct B/A; current Arc47/49 separately NOT_RUN in this admission, cannot satisfy full criterion.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/7fd58906ce8f595de7db8413f8e1e773171c8356/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate4-final-independent-admission.md ; exact published artifacts https://github.com/VanDalkvist/arc-loop-audit/tree/84721003e86fe1ab3e63f8f88046b784b5d579b8/docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+      "id": "check-0002",
+      "observed": "Retrospective scoped record; coached repair of d845bc9, not blind independent generalization. Actual Arc48 selected signals, 13 measured effects grounded in exact Git observations/result/assessment hashes; 2 ordinary command effects direct output; distinguish prior productive cost, explicit partial coverage and unknown/unobserved, no Gate/causal claim.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/7fd58906ce8f595de7db8413f8e1e773171c8356/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate4-final-independent-admission.md ; exact published artifacts https://github.com/VanDalkvist/arc-loop-audit/tree/84721003e86fe1ab3e63f8f88046b784b5d579b8/docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+      "id": "check-0003",
+      "observed": "Retrospective scoped record; coached repair of d845bc9, not blind independent generalization. Actual persisted map/report independently admitted, runtime and schema pass, exact JSON and rerender; 156 baseline unchanged, no raw publication or owner prep.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000008",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "87bcbfc54bb02a04627f24db826db6c5ba6e2df7c39badd6c6f50034dffa1b44",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/7fd58906ce8f595de7db8413f8e1e773171c8356/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate4-final-independent-admission.md ; exact published artifacts https://github.com/VanDalkvist/arc-loop-audit/tree/84721003e86fe1ab3e63f8f88046b784b5d579b8/docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+      "id": "check-0001",
+      "observed": "Retrospective scoped record; coached repair of d845bc9, not blind independent generalization. Shared map references and scoped real DDD identity accepted by independent reviewer, dictionary unchanged; earlier exact technical role/entity controls independently reviewed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/7fd58906ce8f595de7db8413f8e1e773171c8356/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate4-final-independent-admission.md ; exact published artifacts https://github.com/VanDalkvist/arc-loop-audit/tree/84721003e86fe1ab3e63f8f88046b784b5d579b8/docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+      "id": "check-0002",
+      "observed": "Retrospective scoped record; coached repair of d845bc9, not blind independent generalization. Deterministic rerendered exact comparison; historical 26x6/156 unchanged, dictionary compatibility and rejected historical trial preserved.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/7fd58906ce8f595de7db8413f8e1e773171c8356/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate4-final-independent-admission.md ; exact published artifacts https://github.com/VanDalkvist/arc-loop-audit/tree/84721003e86fe1ab3e63f8f88046b784b5d579b8/docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+      "id": "check-0003",
+      "observed": "Retrospective scoped record; coached repair of d845bc9, not blind independent generalization. Independent runtime/schema, actual admitted persisted output and safe marker review; source admission separate; no registration or new owner task.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000007",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

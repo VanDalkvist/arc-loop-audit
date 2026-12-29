@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "On sourced real Arc48 plus current 47/49, compact map independently verifies exact observed Guide negative/correction and at least one actual ordinary/external tool, actor/mandate, tool identity/release/descriptor where evidenced, listed/available/invoked distinction and real signal/outcome; exact local payload/source locator, no fabricated exhaustive inventory.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Map distinguishes no observed use vs insufficient coverage, separate subsequent action/recipient effect from tool invocation and wrapper success, concrete negative/ignored/duplicate cases with evidence, no unjustified causality/autonomy. Nested codemode/CLI children exact when available, explicit unknown otherwise.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Persisted per-arc JSON and Markdown include useful compact tool inventory linked to real shared DDD role/entity keys, dynamic exact tool identifier, no pre-register every tool; existing baseline 26×6 unchanged, comparison only genuine matching capabilities; no raw output or manual owner prep; independent review and no new collector.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000005",
+  "planSha256": "fbf895f53997e24e228cd4a3deec57f57856133a87eb0bdcafbfc9071a2115d9",
+  "revision": "84721003e86fe1ab3e63f8f88046b784b5d579b8",
+  "runId": "run-000008",
+  "sample": "retrospective-coached-arc48-exact-independent-admission-not-fresh",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+  "turnId": "turn-000001"
+}

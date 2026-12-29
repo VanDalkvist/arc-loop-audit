@@ -1,0 +1,27 @@
+{
+  "alternative": "A real external active caller is found or cold behavior still fails, retirement would break user capability; retain pending migration and report, no deletion/release. Merely fewer LOC with missing safe output or changed current contracts fails.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Confirmed scoped callsites and dependency inventory; only owned obsolete leaf removed; before/after counts and documented exact removed export, preserved historical records, root gate from blind outcomes prior to edits.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "npm full remaining tests, clean pack/install, removed import rejected, active sensor/report/schema/semantic-result/CLI/MCP behavior and privacy controls retained; large valid composed metadata handled by current route, compare 156/156 exact; no new dependencies.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact revision review of runtime diff, package contents, actual contracts and meaningful negative controls; one-entry source-first audit capability proven separately or explicitly unresolved, no release without full evidence.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any live caller or cold admission unresolved without explicit gate, active API/CLI/MCP regression, raw leakage, changed baseline, hidden alias/new collector or historical mutation; stale package exports or docs, incorrect schema/compare behavior, absent independent package verification.",
+  "goal": "Убрать из действующего потребителя доказанно лишний старый semantic projection после подтверждения замены; сохранить независимые deterministic metadata APIs и единственный пользовательский audit flow.",
+  "hypothesis": "After independent cold replacement acceptance, removing obsolete isolated semantic projection and its owned tests/fixtures/export/docs simplifies without changing active source-first pipeline, deterministic metadata/report APIs or safe transport. Existing APIs remain reusable; no replacement alias or auxiliary collector.",
+  "intervention": "Prospective blocked-until-gate cleanup assignment: confirm current tracked and known cross-project calls, package manifests/lock/docs and actual public entry paths; before product edits/push root confirms both blind audit reviews or explicitly accepts alternative gate. Then delete only obsolete leaf and owned tests/fixtures, update package export and packed files, release/integration tests and current README/contract/description to actual current unified workflow; preserve historical research/replay/arc records untouched. No compatibility alias, new collector, extra format, new dependency or change to producer/core. Retain all active metadata sensor/report, SDK local read recipe, semantic-result Effect schema and generated v1 JSON schemas, DDD mapping, historic 156/156 compare and toolchains. Independent clean pack/install and tests, explicit removed-export rejection and unchanged current CLI/MCP/API shape, privacy malformed input/edge controls and large composed metadata. Measure exact before/after production files physical LOC/dependencies/commands and package inventory, identify actual callsites or limits. No release without root approval and evidence.",
+  "loopId": "loop-000003",
+  "loopSha256": "3d097122af730d47529bb056ca41f88af2bbc3dae7b510eb57f438e3363af376",
+  "observation": "Current main 84721003e86fe1ab3e63f8f88046b784b5d579b8: leaf modules/semantics/index.mjs 1497 + schema.mjs 732 = 2229 physical LOC, tests 817 LOC, no imports from current sensor/report/semantic-result runtime. Tracked current references only explicit package export/allowlist/test/docs and release/integration tests; historical frozen replay scripts outside current runtime remain immutable, independently located prior scout. Producer companion verified separate 7dc69b9f; exact coached Arc48 candidate admitted 7fd5890 and published 8472100, fresh blind Arc48/49 997c8d2 separately pending, no generalization claim.",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}
