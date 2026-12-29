@@ -5,6 +5,7 @@ import { readFileSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
+import questionView from './question-view.json' with { type: 'json' };
 import { baselineResults, criterionCatalog, validateResult, renderComparison, persistResult } from './index.mjs';
 
 const report = readFileSync(new URL('./fixtures/historical-baseline.md', import.meta.url), 'utf8').split('\n');
@@ -12,6 +13,8 @@ const historicalRows = report.filter(line => /^\| \d+\. /.test(line));
 const validMark=/^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u;
 const renderedHistoricalRows=md=>md.split('\n').filter(line=>line.startsWith('| ')&&rowMarks(line).every(x=>validMark.test(x)));
 const rowMarks=line=>line.split(' | ').slice(1).map(s=>s.replace(/ \|$/u,'')).map(s=>s.trim());
+const legacyRows=md=>renderedHistoricalRows(md).filter(l=>baseline.rows.some(r=>l.startsWith('| '+questionView.rows.find(q=>q.id===r.id).question+' |')));
+const namedRow=(md,id)=>renderedHistoricalRows(md).find(l=>l.startsWith('| '+questionView.rows.find(q=>q.id===id).question+' |'));
 function result(arc = 'arc-000051') {
   const old = baselineResults[0].abilities[0];
   return { schemaVersion: 1, source: {repository: 'VanDalkvist/arc-loop', arc, revision: 'a'.repeat(40), snapshotSha256: 'b'.repeat(64)}, abilities:[{
@@ -160,10 +163,11 @@ test('versioned schema artifacts are generated exactly from runtime Effect schem
 });
 
 
-test('blind criterion catalog contains all 26 exact stable predicates without historical verdicts or evidence',()=>{
-  assert.equal(criterionCatalog.length,26);
+test('blind criterion catalog preserves 26 exact predicates and six concrete new product predicates without old answers',()=>{
+  assert.equal(criterionCatalog.length,32);
   assert.ok(Object.isFrozen(criterionCatalog)&&criterionCatalog.every(Object.isFrozen));
-  assert.deepEqual(criterionCatalog,baseline.rows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
+  assert.deepEqual(criterionCatalog.slice(0,26),baseline.rows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
+  assert.deepEqual(criterionCatalog.slice(26).map(x=>x.id),['native-tool-availability','repeated-work-guide-fit','sensor-criterion-discrimination','sensor-native-run-measurement','disabled-tool-interface-denial','historical-run-reverification']);
   assert.ok(criterionCatalog.every(r=>Object.keys(r).every(k=>['id','criterion','stage','actor','entity'].includes(k))));
 });
 test('question mapping is exact: different role, entity, criterion or repository does not reuse stable question',()=>{
@@ -231,7 +235,8 @@ test('incomplete scoped inputs cannot recolor historical column; new scoped arc 
   assert.match(single,/\| 49 \| 48 \| 51 \|/u);
   assert.equal(rowMarks(renderedHistoricalRows(single)[0])[6],'🟢');
   assert.equal(rowMarks(renderedHistoricalRows(conflict)[0])[6],'?');
-  assert.match(conflict,/арка 51[^\n]*Свежие ответы: 🟢[^\n]*🔴/u);
+  assert.match(conflict,/Арка 51: 2 неполных результатов без единого актуального источника/u);
+  assert.match(conflict,/### 🔴/u);assert.match(conflict,/### 🟢/u);
   assert.ok(renderedHistoricalRows(conflict).every(l=>rowMarks(l).length===7));
 });
 test('persist operation writes immutable JSON and only one comparative report',async()=>{
@@ -253,12 +258,14 @@ test('current complete independently admitted Arc48 exclusively supplies all 26 
   const current=JSON.parse(readFileSync(p));const values={observed:'🟢',partial:'🟡',negative:'🔴',unknown:'?', 'not-observed':'○','not-applicable':'н/п',unsupported:'не подд.'};
   const old=baseline.rows.find(r=>r.id==='capability-12');assert.equal(old.marks[5],'🟢');assert.equal(current.abilities.find(a=>a.id===old.id).verdict,'partial');
   const md=renderComparison([current]);
-  assert.deepEqual(renderedHistoricalRows(md).map(rowMarks),baseline.rows.map(r=>[...r.marks.slice(0,5),values[current.abilities.find(a=>a.id===r.id).verdict]]));
+  assert.deepEqual(legacyRows(md).map(rowMarks),baseline.rows.map(r=>[...r.marks.slice(0,5),values[current.abilities.find(a=>a.id===r.id).verdict]]));
+  assert.equal(renderedHistoricalRows(md).length,32);
+  for(const a of criterionCatalog.slice(26))assert.deepEqual(rowMarks(namedRow(md,a.id)),Array(6).fill('?'));
   assert.doesNotMatch(md,/исторически 🟢\. Свежие ответы:/u);
   const newer=structuredClone(current);newer.source.snapshotSha256='f'.repeat(64);const changed=newer.abilities.find(a=>a.id===old.id);changed.verdict='unknown';changed.artifactEvidence=[];changed.sessionEvidence=[];changed.reason='Недостаточно данных.';
-  const selected=renderComparison([current,newer],{currentSources:[current.source]});assert.equal(rowMarks(renderedHistoricalRows(selected)[baseline.rows.indexOf(old)])[5],'🟡');
-  const selectedNew=renderComparison([newer,current],{currentSources:[newer.source]});assert.equal(rowMarks(renderedHistoricalRows(selectedNew)[baseline.rows.indexOf(old)])[5],'?');
-  assert.equal(renderComparison([newer,current]),renderComparison([current,newer]));assert.equal(rowMarks(renderedHistoricalRows(renderComparison([newer,current]))[baseline.rows.indexOf(old)])[5],'?');
+  const selected=renderComparison([current,newer],{currentSources:[current.source]});assert.equal(rowMarks(namedRow(selected,old.id))[5],'🟡');
+  const selectedNew=renderComparison([newer,current],{currentSources:[newer.source]});assert.equal(rowMarks(namedRow(selectedNew,old.id))[5],'?');
+  assert.equal(renderComparison([newer,current]),renderComparison([current,newer]));assert.equal(rowMarks(namedRow(renderComparison([newer,current]),old.id))[5],'?');
   assert.throws(()=>renderComparison([current],{currentSources:[newer.source]}),/CURRENT_RESULT_SELECTION_INVALID/);
 });
 
@@ -266,9 +273,27 @@ test('current map groups the exact 26 stable rows into six original DDD sections
   const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
   const r=JSON.parse(readFileSync(p));const md=renderComparison([r]);
   const body=md.split('Столбец арки с полным новым аудитом')[0];const sections=body.split(/\n### [1-6]\. /u).slice(1);
-  assert.deepEqual(sections.map(s=>renderedHistoricalRows(s).length),[3,7,3,6,3,4]);
+  assert.deepEqual(sections.map(s=>renderedHistoricalRows(s).length),[4,9,4,8,3,4]);
   assert.deepEqual(sections.map(s=>s.split('\n')[0]),[...Map.groupBy(baseline.rows,x=>x.stage.order)].map(([,rows])=>rows[0].stage.title));
   assert.ok(sections.every(s=>s.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 |')));
   assert.match(sections[1],/\*\*Guide\*\* \/ \*\*Sensor\*\*/u);assert.match(sections[1],/\*\*Skill\*\*/u);assert.match(sections[3],/\*\*Run\*\*/u);assert.match(sections[5],/\*\*Arc\*\*[^\n]*\*\*Vision\*\*/u);
   assert.doesNotMatch(body,/\*Исполнитель\*|\*Проверяющий\*|🛠 \*/u);
+});
+
+
+test('new real semantic predicates and named tool facts are first-class rows, only current assessed sources provide values',()=>{
+  const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
+  const current=JSON.parse(readFileSync(p));
+  const newCriterion=criterionCatalog.find(r=>r.id==='sensor-native-run-measurement');
+  const v={...newCriterion,label:'Выбранный Sensor даёт наблюдение Run?',verdict:'observed',reason:'Synthetic isolated measurement.',artifactEvidence:[],sessionEvidence:[{locator:'session:123:456',summary:'Synthetic exact source.'}],negative:[],correction:[]};
+  current.abilities.push(v,{...v,id:'notice-draft-keeps-required-form',criterion:'Сохранить требуемую форму черновика notice-draft.',label:'**Guide** notice-draft сохраняет требуемую форму?',entity:'Guide',stage:criterionCatalog.find(x=>x.id==='repeated-work-guide-fit').stage});
+  const md=renderComparison([current]);
+  assert.deepEqual(rowMarks(namedRow(md,newCriterion.id)),['?','?','?','?','?','🟢']);
+  assert.match(md,/\| \*\*Guide\*\* notice-draft сохраняет требуемую форму\? \| \? \| \? \| \? \| \? \| \? \| 🟢 \|/u);
+  const named=md.split('\n').filter(l=>l.includes('— факты применения'));assert.ok(named.length>10&&named.length<current.toolUsage.tools.length);
+  assert.ok(named.every(l=>l.includes('| ? | ? | ? | ? | ? |')&&l.includes('мандат:')&&l.includes('доступ:')&&l.includes('вызов:')&&l.includes('ответ:')&&l.includes('далее:')));
+  assert.ok(named.some(l=>l.includes('**Guide** repeated-work-guide')&&l.includes('отрицательный сигнал')));
+  assert.ok(named.some(l=>l.includes('**Sensor** comparison-sheet-check')));
+  assert.ok(!named.some(l=>l.includes('**Gate**')));
+  assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,6);
 });

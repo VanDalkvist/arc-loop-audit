@@ -70,8 +70,6 @@ const comparable=a=>!!mapped('actors',a.actor)&&a.actor!=='unknown'&&!!mapped('e
 // Old cells explicitly carry inherited evidence; no invented snapshot SHA or split into
 // artifact/session observations when the reviewed report did not establish that split.
 export const baselineResults=freeze(baseline.order.map((n,col)=>({schemaVersion:1,source:{repository:baseline.repository,arc:arc(n),revision:baseline.revision,snapshotSha256:null,kind:'historical-reviewed-report',reportRevision:baseline.reportRevision},abilities:baseline.rows.map(r=>({id:r.id,criterion:r.criterion,label:r.label,stage:r.stage.title,actor:r.actor,entity:r.entity,verdict:legacyVerdict[r.marks[col]],historicalMark:r.marks[col],reason:'Основания исходного критерия в проверенном отчёте; повторного измерения нет.',artifactEvidence:[],sessionEvidence:[],negative:[],correction:[],historicalEvidence:{matrix:historicalUrl(r.matrixLine),criterion:historicalUrl(r.criterionLine),basis:historicalUrl(r.evidenceLine)}})),limitations:['Исторические Git-отчёты, без новой сессии SQLite.','Знак ○ объединяет ненаблюдаемое и неприменимое; разделять задним числом нельзя.']})));
-// Blind audit rubric: omit all historical verdicts, reasons and evidence.
-export const criterionCatalog=freeze(baseline.rows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
 const identity=r=>sha256(json(r.source));
 const same=(a,b)=>comparable(a)&&comparable(b)&&a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor&&a.entity===b.entity;
 const marks={observed:'🟢',partial:'🟡',negative:'🔴','not-observed':'○',unknown:'?','not-applicable':'н/п',unsupported:'не подд.'};
@@ -82,9 +80,17 @@ const resolved=(kind,id,defs)=>mapped(kind,id)??defs?.[kind]?.find(d=>d.id===id)
 const questionKey=(repository,a)=>JSON.stringify([repository,a.id,a.criterion,a.actor,a.entity]);
 const isQuestion=s=>s.endsWith('?');
 const questions=new Map(questionView.rows.map(a=>[questionKey(questionView.repository,a),a.question]));
-if(questions.size!==baseline.rows.length||questionView.rows.length!==baseline.rows.length||
+const stages=new Map(baseline.rows.map(r=>[r.stage.order,r.stage]));
+const historicalKeys=new Set(baseline.rows.map(r=>questionKey(baseline.repository,r)));
+const addedRubric=questionView.rows.filter(r=>!historicalKeys.has(questionKey(baseline.repository,r))).map(r=>({...r,stage:stages.get(r.stageOrder)}));
+if(questions.size!==questionView.rows.length||new Set(questionView.rows.map(r=>r.id)).size!==questionView.rows.length||
   baseline.rows.some(r=>!questions.has(questionKey(baseline.repository,r)))||
+  addedRubric.some(r=>!r.stage||!comparable(r)||!safeProse(r.criterion))||
   ![...questions.values()].every(s=>safeProse(s)&&isQuestion(s)))throw invalid();
+const catalogRows=[...baseline.rows,...addedRubric];
+// Blind audit rubric: historic identities plus concrete new product predicates,
+// never previous marks, reasons, source examples or expected answers.
+export const criterionCatalog=freeze(catalogRows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
 // Only simple bold domain terms survive; escape other Markdown syntax.
 // Single-star emphasis is not a visible actor badge.
 function questionMarkup(s){
@@ -109,6 +115,22 @@ function renderToolUsage(lines,r){
   if(u.scopeEvidence?.length)lines.push(`- Основания покрытия: ${evidenceText(u.scopeEvidence)}`);
   if(!u.tools.length)lines.push('Записей об инструментах нет; интерпретировать только в границах указанного покрытия.');
   for(const t of u.tools){const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const k of usageFields)lines.push(`  - ${usageLabels[k]}: ${usageStates[t[k].state]}${t[k].evidence.length?' — '+evidenceText(t[k].evidence):''}`);}
+}
+// These are factual observations from the admitted inventory, not additional
+// semantic verdicts or one color inferred from a wrapper. Keep all occurrence
+// evidence in the detailed grounds, and compare only the exact named identity.
+const primaryKinds=new Set(['Guide','Sensor','Gate','Tool']);
+const toolIdentity=t=>JSON.stringify([t.kind,t.id,t.name]);
+const stageShort={directed:'поручено','self-selected':'самостоятельно',listed:'перечислено',configured:'настроено',available:'доступно',discovered:'найдено',unavailable:'недоступно',invoked:'да','not-invoked':'нет данных о вызове',signal:'сигнал',ok:'получен',negative:'отрицательный сигнал',verified:'подтверждено','not-verified':'не подтверждено',ignored:'игнорировано','unnecessary-duplicate':'лишний повтор',unknown:'?'};
+function toolStateCell(records){
+  if(!records?.length)return '?';
+  const state=k=>[...new Set(records.map(t=>stageShort[t[k].state]))].join('/');
+  // One short exact locator for a material observed positive/negative result
+  // and a downstream action, while the full occurrence source chain is below.
+  const refs=k=>records.flatMap(t=>t[k].evidence.filter(()=>t[k].state!=='unknown')).map(e=>e.locator).filter(x=>x.startsWith('session:'));
+  const resultRef=refs('result')[0],effectRef=refs('effect')[0];
+  const at=x=>x?' ('+escape(x.slice(8))+')':'';
+  return 'мандат: '+state('mandate')+' · доступ: '+state('availability')+' · вызов: '+state('invocation')+' · ответ: '+state('result')+at(resultRef)+' · далее: '+state('effect')+at(effectRef);
 }
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
 // One current complete audit per Arc. The inherited matrix is only a fallback
@@ -154,25 +176,51 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
     if(pool.some(r=>r.source.arc===arc(n)&&r.abilities.some(x=>x.id===a.id)))return '—';
     return '?';
   }
-  // The ordinary Arc Loop view is exactly its reviewed stable catalog.
-  // Detail episodes never become automatic rows.
+  // One sectional product map combines stable predicates, newly admitted semantic
+  // capabilities, and exact named tool observation stages (not composite scores).
   if(includeBaseline&&(!fresh.length||own.length)){
     const order=[...new Set([...baseline.order,...arcNumbers(own)])];
-    for(const [stage,rows] of Map.groupBy(baseline.rows,a=>a.stage.order)){
+    // A selected complete audit can contribute additional semantic capabilities,
+    // not just the old matrix. New exact predicates never inherit old marks.
+    const primary=[...baseline.rows];
+    if(selected.size)primary.push(...addedRubric);
+    const known=new Set(catalogRows.map(r=>questionKey(baseline.repository,r)));
+    const byId=new Set(catalogRows.map(r=>r.id));
+    for(const r of selected.values())for(const a of r.abilities){
+      const k=questionKey(baseline.repository,a);
+      if(known.has(k)||byId.has(a.id)||!comparable(a)||!isQuestion(a.label))continue;
+      const stage=[...stages.values()].find(s=>s.title===a.stage)??{order:7,title:'Другие проверенные продуктовые возможности'};
+      primary.push({...a,stage});known.add(k);
+    }
+    const toolsByArc=new Map(),namedTools=new Map();
+    for(const [id,r] of selected){
+      const records=(r.toolUsage?.tools??[]).filter(t=>primaryKinds.has(t.kind));
+      const tools=Map.groupBy(records,toolIdentity);toolsByArc.set(id,tools);
+      for(const [k,items] of tools)namedTools.set(k,items[0]);
+    }
+    for(const [stage,rows] of [...Map.groupBy(primary,a=>a.stage.order)].sort(([a],[b])=>a-b)){
       lines.push('',`### ${stage}. ${rows[0].stage.title}`,'');
       header(order);
       for(const a of rows){
         const q=display(a,baseline.repository);
         const values=order.map(n=>{
           const id=arc(n),current=selected.get(id),i=baseline.order.indexOf(n);
-          if(current)return marks[current.abilities.find(x=>same(x,a)).verdict];
+          if(current){const found=current.abilities.find(x=>same(x,a));return found?marks[found.verdict]:'?';}
           if(completeByArc.has(id))return '?'; // Multiple current candidates; no inferred chronology.
+          if(!a.marks)return '?'; // New predicate never inherits historical values.
           if(i>=0)return a.marks[i]; // No complete same-scope audit; retain inherited column only.
-          return cell(baseline.repository,n,a,own);
+          const provisional=own.filter(r=>r.source.arc===id);
+          return provisional.length===1?cell(baseline.repository,n,a,provisional):'?'; // No coalescing independent partial results.
         });
         lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
       }
+      if(stage===2)for(const [k,t] of [...namedTools].sort((a,b)=>compare(a[1].kind,b[1].kind)||compare(a[1].name,b[1].name)||compare(a[0],b[0]))){
+        const label='**'+escape(t.kind)+'** '+escape(t.id)+(t.id===t.name?'':' ('+escape(t.name)+')')+' — факты применения';
+        lines.push('| '+label+order.map(n=>' | '+toolStateCell(toolsByArc.get(arc(n))?.get(k))).join('')+' |');
+      }
     }
+    if(namedTools.size)lines.push('','Именованные строки средств содержат наблюдавшиеся стадии (не сводный балл): разные состояния через / относятся к отдельным эпизодам; точные ответы, отрицания и последующие действия раскрыты ниже. «?» не означает, что средства не было. Отдельный Gate показан только при подтверждённой идентичности в принятом аудите.');
+    for(const [id,r] of selected)if(!(r.toolUsage?.tools??[]).some(t=>t.kind==='Gate'&&t.invocation.state==='invoked'))lines.push('- Арка '+Number(id.slice(-6))+': фактический вызов **Gate** — ?; в принятом покрытии нет подтверждённой идентичности вызова, отсутствие Gate не доказано.');
     lines.push('','Столбец арки с полным новым аудитом берётся только из выбранного актуального результата. Остальные столбцы остаются историческими до нового аудита. Неполные результаты другого объёма не дополняют актуальный столбец.');
     for(const [id,pool] of completeByArc){
       const current=selected.get(id),n=Number(id.slice(-6));
@@ -180,6 +228,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       else lines.push('- Арка '+n+': '+pool.length+' полных результатов без явного выбора актуального; показано «?», хронология не угадана.');
     }
     if(order.length>baseline.order.length)lines.push('Дополнительные арки приведены по номеру; исходная последовательность шести арок сохранена.');
+    for(const n of order)if(!baseline.order.includes(n)&&!completeByArc.has(arc(n))){const count=own.filter(r=>r.source.arc===arc(n)).length;lines.push(count===1?'Арка '+n+': неполный текущий материал; показаны только его установленные ответы.':'Арка '+n+': '+count+' неполных результатов без единого актуального источника; показано «?».');}
     const terms=new Set(['Arc','Turn','Run','Guide','Sensor','Skill','Vision']);
     for(const r of selected.values())for(const t of r.toolUsage?.tools??[])if(mapped('entities',t.kind))terms.add(t.kind);
     lines.push('','**Термины Arc Loop:** '+[...terms].map(id=>{const d=domainMap.entities[id];return (d.icon?d.icon+' ':'')+'**'+d.label+'** — '+d.definition;}).join(' · '));

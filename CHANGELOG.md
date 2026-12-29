@@ -4,6 +4,10 @@ Release tags are immutable. Rejected or premature tags are historical evidence o
 
 ## Released versions
 
+### v0.6.2 — candidate pending exact Git release verification
+
+Current admitted audit exclusively supplies its column, preserving other historic columns; one six-section product map extends the old 26 predicates with concrete source-backed product questions and primary factual Tool/Guide/Sensor/Gate rows. Local source-episode aid reuses producer 0.4.0 pair index and injected authorized native Pi SDK; no database reader or raw capture in package runtime. Mechanical correctness and map presentation are separate from a fresh semantic audit's independent acceptance. No npm publication or deploy.
+
 ### [v0.6.1](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.1)
 
 Unified session audit on the current stable producer [v0.4.0](https://github.com/VanDalkvist/pi-durable-audit/tree/v0.4.0), exact outer tool-pair indexing, current native evidence binding and single comparison report. Peer range follows development policy (0.*); the active audit requires the released index capability. No npm publication or deploy.

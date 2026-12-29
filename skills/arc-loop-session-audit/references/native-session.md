@@ -1,6 +1,6 @@
 # Native session route — operator reference
 
-This is a recipe for the reader agent, not an operator form for the owner. The application remains read-only. Work from the **explicitly authorized** frozen snapshot, not a live server store or automatic filesystem search. Determine versions from the available installed tools and their public help/types. The concrete tested interfaces below are Pi Durable 1.12.0, pi-durable-audit 0.4.0 and Arc Loop Audit 0.6.1. If a capability is unavailable, acquire the verified official/pinned tool in a disposable authorized environment under the project's existing install contract; do not silently substitute a provider, issue raw SQL or skip the known limitation. No new dependencies in the audited project are required for an offline read.
+This is a recipe for the reader agent, not an operator form for the owner. The application remains read-only. Work from the **explicitly authorized** frozen snapshot, not a live server store or automatic filesystem search. Determine versions from the available installed tools and their public help/types. The concrete tested interfaces below are Pi Durable 1.12.0, pi-durable-audit 0.4.0 and Arc Loop Audit 0.6.2. If a capability is unavailable, acquire the verified official/pinned tool in a disposable authorized environment under the project's existing install contract; do not silently substitute a provider, issue raw SQL or skip the known limitation. No new dependencies in the audited project are required for an offline read.
 
 ## 1. Identity and access
 

@@ -48,3 +48,8 @@ test('same-thread native order uses exact scoped metadata addresses; cross-threa
   const {review}=fixture({scope:[{threadId,ranges:[['1','4']]}]});const at=entryId=>({threadId,entryId});
   assert.equal(review.order(at('2'),at('4')),'before');assert.equal(review.order(at('4'),at('2')),'after');assert.equal(review.order(at('4'),at('4')),'same');assert.equal(review.order(at('4'),at('5')),'unknown');assert.equal(review.order(at('4'),{threadId:'99',entryId:'3'}),'unknown');
 });
+
+test('native numeric metadata contradiction is not admitted from array position alone',async()=>{
+  const reversed={...audit,threads:[{id:threadId,entries:[entries[0],{...entries[1],id:'3'},{...entries[2],id:'2'},entries[3],entries[4]]}]};
+  const {review}=fixture({audits:[reversed]});assert.equal(review.order({threadId,entryId:'3'},{threadId,entryId:'2'}),'unknown');assert.deepEqual(review.pairs(),[]);await assert.rejects(review.readPair(select('one')),/SOURCE_SCOPE/);
+});

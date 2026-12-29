@@ -48,7 +48,7 @@ export function createSourceReview({audits,scope,readEntry}){
       }
     }
   }
-  const pairs=index.filter(p=>p.state==='matched'&&allowed.has(key(p.threadId,p.callEntryId))&&allowed.has(key(p.threadId,p.resultEntryId))&&positions.get(key(p.threadId,p.callEntryId))<positions.get(key(p.threadId,p.resultEntryId)));
+  const pairs=index.filter(p=>p.state==='matched'&&orderedThreads.has(p.threadId)&&allowed.has(key(p.threadId,p.callEntryId))&&allowed.has(key(p.threadId,p.resultEntryId))&&positions.get(key(p.threadId,p.callEntryId))<positions.get(key(p.threadId,p.resultEntryId)));
   const byPair=new Map(pairs.map(p=>[key(p.threadId,p.toolCallId),p]));
   const cache=new Map();let sourceReads=0,reusedReads=0;
   async function exact(threadId,entryId,kind){
