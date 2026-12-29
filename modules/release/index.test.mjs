@@ -31,7 +31,11 @@ test("release 0.5.4 is synchronized across root, ATIF adapter, report, semantics
   assert.match(report, /pi-durable-audit\/schema/);
   assert.match(report, /pi-durable-audit\/compose/);
   assert.match(report, /composePagedAudit/);
-  assert.match(read("README.md"), /0\.5\.4/);
+  const readme = read("README.md");
+  assert.match(readme, /\]\(CHANGELOG\.md\)/);
+  assert.match(readme, /\]\(ROADMAP\.md\)/);
+  assert.doesNotMatch(readme, /^#{1,6}\s+(?:v?\d+\.\d+\.\d+|Released versions|Rejected or premature tags)\b/m);
+  assert.match(read("CHANGELOG.md"), /v0\.5\.4/);
   assert.match(read("docs/contract.md"), /0\.5\.4/);
   assert.equal(pkg.exports["./sensor"], "./modules/project-tool/index.mjs");
   assert.equal(pkg.exports["./report"], "./modules/report/index.mjs");
