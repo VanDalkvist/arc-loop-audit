@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "0e3d32ba09db751ab3c37df459e55fb286bff1fef525a2b48bc16b0fb0d0765f",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-schema-independent-review.md#contract; docs/research/2026-12-29/session-audit-real-flow-review/semantic-schema-independent-review.md#executed-independent-tests; b951be145b3ca6e428991d709b753bb24660447e",
+      "id": "check-0001",
+      "observed": "Independent exact d845bc9 review: schema-v1.mjs single Effect source imported by runtime, separate deterministic JSON Schema draft2020-12 stable distinct URN identity, developer-only generator rerun byte-identical hashes (domain d6a2f2..., result 8422d5...), actual dictionary v1 and valid nested result accepted by independent Python Draft202012Validator. All 13 result and 5 dictionary object nodes closed; 13 refs resolve. Existing v1 optional fields and current schema compatibility preserved, no manual mirror.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-schema-independent-review.md#contract",
+      "id": "check-0002",
+      "observed": "JSON Schema deliberately shape-only; validateResult/reader retain semantic source admission, safe summary and cross-field contradiction checks. Exact original dictionary 59b9f751 and baseline b83341c unchanged, all 26 original row labels/criteria/evidence addresses and 156 marks tested, prior tool guard separation remains. No aggregate or new raw property.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-schema-independent-review.md#executed-independent-tests",
+      "id": "check-0003",
+      "observed": "Independent exact-candidate focused 14/14, full 95 PASS/1 configured archive test SKIP/0 FAIL; independent Draft202012Validator 14/14 nested negative cases rejected; generator bytes identical. Actual packed/unpacked 16-file tarball in separate consumer, public imports both versioned JSON schemas and Effect/runtime exports resolve, no generator/tests/research/raw materials shipped. Author full 96/96 separate; independent review did not use private source or run real automatic append. This PASS is scoped schema/distribution, not integrated semantic acceptance.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
