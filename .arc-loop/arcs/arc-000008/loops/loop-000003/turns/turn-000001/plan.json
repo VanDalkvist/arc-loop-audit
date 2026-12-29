@@ -1,0 +1,27 @@
+{
+  "alternative": "If composition requires duplicating producer metrics/decoder, re-encoding above caps, blind page-metric summing, cap removal or loses cross-window pairs/ledger/unknowns, reject and report blocker instead of shipping.",
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "Compact comparison supports producer-validated paged chains as 29 logical columns (one per logical thread chain, bounded sessions unchanged), using producer native composition (merge/compute single source, no SQL/second decoder/analytics engine, no re-encode over caps, no blind summing page metrics): 13207 unique entries, 16793 unique task ids, 6480 matched pairs including 8 cross-window pairs, 4 truly unmatched calls, 0 unmatched results, ledger once per thread, preserved coverage/completeness/unknown/basis/state, exact compact details/drill-down and duplicate/mismatched-chain rejection.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Negative baseline is preserved and regression-covered: current v0.5.3 50-page combined map fails INVALID_INPUT max32, 9 windows of one parent become 9 columns, first-page report loses 4250 entries/limited coverage; source VanDalkvist/arc-loop@8f1e645 issues.md item 2 and replay aggregates documented; synthetic chain tests cover multi-window cross-boundary pair, ledger once, duplicate/overlap/mismatch rejection, cap preservation; no real DB/private values and arc-000009 Input A is not treated as proof of real means usage/no new scope.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Native composition interface is agreed with durable-owner-max (producer patch/review/tar if changed); consumer integration/root/docs/version candidate is independently rechecked by audit-guard-max and main frozen-base replay before reached; old tags never moved; no npm publish/deploy/real DB.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any page-node duplication or 9-windows-as-9-columns/50-session cap failure, loss of entries/tasks/pairs/coverage/unknown, cross-window pairs missed, blind summing, cap removal, re-encode over caps, second analytics engine/SQL, duplicate/mismatch accepted, private data/DB exposed, unreviewed candidate/tag or moved tag.",
+  "goal": "Make the compact comparison map represent each logical thread chain as one column using native producer paged-chain composition, preserving full coverage, cross-window pairs, ledger-once and unknown semantics without blind sums or cap removal.",
+  "hypothesis": "A producer-native composition API (validated mergePagedInputs + computeMetrics on merged input, returning safe composed audit facts without re-encoding over ATIF caps) plus consumer report input for explicit ordered page chains per logical session yields 29 logical columns with full coverage and exact details while preserving old single-document behavior, caps, privacy, and deterministic/unknown guarantees.",
+  "intervention": "Publish remediation plan/assignments before edits; agree native composition API with durable-owner-max (producer patch/review/tar if needed); audit-map-impl-max updates report/** to accept chains via producer API; lead updates shared contract/integration/root/docs/version; tests synthetic paged chains incl 9 windows/288 results/cross-window pair/ledger once/duplicate mismatch; independent guard + main frozen-base replay; preserve negative baseline and update reached assessment without rewriting history; no publish/deploy/real DB.",
+  "loopId": "loop-000003",
+  "loopSha256": "054a266ee1dd08ca36fe15b8453a5b4a9f2a77e526db7388dd8744da50ce9338",
+  "observation": "Main real-archive replay with exact producer 0.3.1 + consumer 0.5.3: 50 pages individually decode/sensor/map/semantic Input A PASS; 29 logical threads; 50 pages in one combined map fail INVALID_INPUT max32; 9 parent windows become 9 columns; first-page report loses 4250 entries. External source VanDalkvist/arc-loop@8f1e645 issues.md item 2 requires 29 logical columns, 13207 unique entries, 16793 tasks, 6480 matched pairs incl 8 cross-window, 4 unmatched calls/0 unmatched results, ledger once, compact map/details, no blind sum/cap removal.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

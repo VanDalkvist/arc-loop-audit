@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "Compact comparison supports producer-validated paged chains as 29 logical columns (one per logical thread chain, bounded sessions unchanged), using producer native composition (merge/compute single source, no SQL/second decoder/analytics engine, no re-encode over caps, no blind summing page metrics): 13207 unique entries, 16793 unique task ids, 6480 matched pairs including 8 cross-window pairs, 4 truly unmatched calls, 0 unmatched results, ledger once per thread, preserved coverage/completeness/unknown/basis/state, exact compact details/drill-down and duplicate/mismatched-chain rejection.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Negative baseline is preserved and regression-covered: current v0.5.3 50-page combined map fails INVALID_INPUT max32, 9 windows of one parent become 9 columns, first-page report loses 4250 entries/limited coverage; source VanDalkvist/arc-loop@8f1e645 issues.md item 2 and replay aggregates documented; synthetic chain tests cover multi-window cross-boundary pair, ledger once, duplicate/overlap/mismatch rejection, cap preservation; no real DB/private values and arc-000009 Input A is not treated as proof of real means usage/no new scope.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Native composition interface is agreed with durable-owner-max (producer patch/review/tar if changed); consumer integration/root/docs/version candidate is independently rechecked by audit-guard-max and main frozen-base replay before reached; old tags never moved; no npm publish/deploy/real DB.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000003",
+  "planSha256": "fedace23a9349b8779595a667df18795d99055fc68f2911395ac9d4ff1f2dd01",
+  "revision": "fd5ccf9b72ca63a6d7a1cf25d44f31536e144224aaaa486eaa9b151a3e954bf1",
+  "runId": "run-000002",
+  "sample": "paged-chain-logical-columns",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000001"
+}

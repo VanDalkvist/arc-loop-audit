@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000008",
+  "arcSha256": "6571bcf3e4a76b4fc040205cfc248072964640b4e619a850d059e8b9f6066156",
+  "loopId": "loop-000003",
+  "question": "Can the compact comparison map compose producer paged chains into 29 logical columns with full entries/tasks/pairs/ledger once without blind sums or cap removal?",
+  "schemaVersion": 2
+}
