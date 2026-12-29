@@ -9,10 +9,11 @@ import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const auditManifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
 const arcTgz = process.env.ARC_TGZ ? resolve(process.env.ARC_TGZ) : "";
 const durableTgz = process.env.PI_DURABLE_AUDIT_TGZ ? resolve(process.env.PI_DURABLE_AUDIT_TGZ) : "";
 const skip = !arcTgz || !durableTgz
-  ? "Set ARC_TGZ to a reviewed stable Arc Loop archive and PI_DURABLE_AUDIT_TGZ to an exact packed pi-durable-audit archive (0.2.3 or 0.3.3; separate runs)"
+  ? "Set ARC_TGZ to a reviewed stable Arc Loop archive and PI_DURABLE_AUDIT_TGZ to a verified stable pi-durable-audit archive exposing indexToolPairs"
   : false;
 
 const positive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
@@ -127,8 +128,8 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   ).stdout.trim().split("\n").filter(Boolean);
   assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
   const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
-  assert.equal(installedPkg.version, "0.6.0");
-  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.3 <1");
+  assert.equal(installedPkg.version, auditManifest.version);
+  assert.equal(installedPkg.peerDependencies["pi-durable-audit"], auditManifest.peerDependencies["pi-durable-audit"]);
   assert.equal(installedPkg.exports["./semantics"], undefined);
   assert.equal(existsSync(join(consumer, "node_modules/@arc-loop/audit/modules/semantics")), false);
   const obsoleteImport = run("node", ["--input-type=module", "-e", 'await import("@arc-loop/audit/semantics")']);
@@ -144,11 +145,12 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.equal(reportImport.status, 0, reportImport.stderr);
   assert.match(reportImport.stdout, /arc-loop-audit\.report-input function/);
   const installedProducer = JSON.parse(readFileSync(join(consumer, "node_modules/pi-durable-audit/package.json"), "utf8"));
-  const producerParts = installedProducer.version.split(".").map((part) => Number.parseInt(part, 10));
-  const composeExpected = producerParts[0] > 0 || (producerParts[0] === 0 && (producerParts[1] > 3 || (producerParts[1] === 3 && producerParts[2] >= 3)));
-  const composeProbe = run("node", ["--input-type=module", "-e", 'const loaded = await import("pi-durable-audit/compose").catch(() => null); console.log(loaded && typeof loaded.composePagedAudit === "function" ? "available" : "missing");']);
+  const producerManifest = spawnSync("tar", ["-xOzf", durableTgz, "package/package.json"], { encoding: "utf8" });
+  assert.equal(producerManifest.status, 0, producerManifest.stderr);
+  assert.equal(installedProducer.version, JSON.parse(producerManifest.stdout).version);
+  const composeProbe = run("node", ["--input-type=module", "-e", 'import {composePagedAudit,indexToolPairs} from "pi-durable-audit/compose"; console.log(typeof composePagedAudit,typeof indexToolPairs)']);
   assert.equal(composeProbe.status, 0, composeProbe.stderr);
-  assert.equal(composeProbe.stdout.trim(), composeExpected ? "available" : "missing");
+  assert.equal(composeProbe.stdout.trim(), "function function");
   const producerContract = join(consumer, "node_modules/pi-durable-audit/modules/contract");
   for (const file of ["index.mjs", "extension-schema.mjs", "encode.mjs", "atif-schema-embedded.mjs"]) {
     const source = readFileSync(join(producerContract, file), "utf8");
@@ -201,7 +203,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const addedRow = added[0];
   assert.equal(addedRow.id, "audit-atif");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.6.0");
+  assert.equal(addedRow.version, auditManifest.version);
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);
@@ -258,6 +260,26 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   }
   assert.equal(sha256(readFileSync(fakeDb)), fakeDbSha, "sensor call did not touch the local fake DB file");
 
+  // Test installed evidence binding through both native interfaces and the released producer.
+  const evidenceTool = cliJson("tools", "add", "@arc-loop/audit", "--tool", "audit-evidence-binding", "--json")[0];
+  assert.equal(evidenceTool.version, auditManifest.version);
+  assert.ok(byId(cliJson("prepare", "--moment", "handover", "--json").tools.items, "audit-evidence-binding"));
+  const projected = run("node", ["--input-type=module", "-e", `
+    import {prepareEvidenceBindingInput} from "@arc-loop/audit/evidence-binding";
+    const digest = "a".repeat(64), ref = id => ({locator:"session:1:"+id});
+    const call = (id,x) => ({id,kind:"pi.assistant",toolCalls:[{id:x,name:"codemode"}]});
+    const result = (id,x) => ({id,kind:"pi.tool-result",toolCallId:x,toolName:"codemode",isError:false});
+    const audit = {formatVersion:1,source:{inputSha256:digest},threads:[{id:"1",entries:[call("11","x"),result("12","x"),call("13","y"),result("14","y"),{id:"15",kind:"pi.user"}]}]};
+    const candidate = id => ({source:{snapshotSha256:digest},toolUsage:{tools:[{invocation:{state:"invoked",evidence:[ref("11")]},result:{state:"ok",evidence:[ref(id)]},effect:{state:"verified",evidence:[ref("15")]}}]}});
+    console.log(JSON.stringify(["12","14"].map(id=>prepareEvidenceBindingInput([audit],candidate(id)))));
+  `]);
+  assert.equal(projected.status, 0, projected.stderr);
+  const bindingPayloads = JSON.parse(projected.stdout);
+  const bindingReplies = bindingPayloads.map(p => cliJson("tools", "call", "audit-evidence-binding", "--payload", JSON.stringify(p), "--json"));
+  assert.deepEqual(bindingReplies.map(r=>r.result.status), ["ok","mismatch"]);
+  assert.ok(bindingReplies.every(r=>r.tool.revision===evidenceTool.revision));
+  assert.ok(bindingReplies[1].result.rows[0].codes.includes("DIRECT_RESULT_MISMATCH"));
+
   // MCP: discover and call the same selected sensor; keep the live connection for the disable check.
   const mcpChild = spawn(join(consumer, "node_modules/.bin/arc-loop"), ["--mcp"], { cwd: consumer, env, stdio: ["pipe", "pipe", "pipe"] });
   t.after(() => { mcpChild.stdin.destroy(); mcpChild.kill(); });
@@ -268,6 +290,12 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const mcpList = await rpc("tools/list", {});
   const mcpNames = mcpList.result.tools.map((tool) => tool.name);
   assert.ok(mcpNames.includes("tools_call_audit-atif"));
+  assert.ok(mcpNames.includes("tools_call_audit-evidence-binding"));
+  for (let i=0;i<bindingPayloads.length;i++) {
+    const bound = await rpc("tools/call", {name:"tools_call_audit-evidence-binding",arguments:{payload:bindingPayloads[i]}});
+    assert.equal(bound.result?.isError ?? false,false);
+    assert.deepEqual(JSON.parse(bound.result.content[0].text),bindingReplies[i]);
+  }
   const mcpCall = await rpc("tools/call", { name: "tools_call_audit-atif", arguments: { payload: { atif: positive } } });
   assert.equal(mcpCall.result?.isError ?? false, false, JSON.stringify(mcpCall));
   const mcpReply = JSON.parse(mcpCall.result.content[0].text);

@@ -1,6 +1,6 @@
 # Native session route — operator reference
 
-This is a recipe for the reader agent, not an operator form for the owner. The application remains read-only. Work from the **explicitly authorized** frozen snapshot, not a live server store or automatic filesystem search. Determine versions from the available installed tools and their public help/types. The concrete tested interfaces below are Pi Durable 1.12.0, pi-durable-audit 0.3.3 and the consumer with 0.3.3 paged-chain composition. If a capability is unavailable, acquire the verified official/pinned tool in a disposable authorized environment under the project's existing install contract; do not silently substitute a provider, issue raw SQL or skip the known limitation. No new dependencies in the audited project are required for an offline read.
+This is a recipe for the reader agent, not an operator form for the owner. The application remains read-only. Work from the **explicitly authorized** frozen snapshot, not a live server store or automatic filesystem search. Determine versions from the available installed tools and their public help/types. The concrete tested interfaces below are Pi Durable 1.12.0, pi-durable-audit 0.4.0 and Arc Loop Audit 0.6.1. If a capability is unavailable, acquire the verified official/pinned tool in a disposable authorized environment under the project's existing install contract; do not silently substitute a provider, issue raw SQL or skip the known limitation. No new dependencies in the audited project are required for an offline read.
 
 ## 1. Identity and access
 
@@ -77,7 +77,7 @@ pi-durable-audit audit --continuation "$RETURNED_TOKEN" --snapshot "$AUTHORIZED_
 pi-durable-audit validate "$PRIVATE_PAGE"
 ~~~
 
-If using explicit ranges for a mixed coordinator, declare the restricted window as partial and never treat it as a complete-thread result. The exact identity index is available in the tested producer development commit [648da2b2c91bf2b5de3e4e7f4ea0a408c2118393](https://github.com/VanDalkvist/pi-durable-audit/tree/648da2b2c91bf2b5de3e4e7f4ea0a408c2118393); the old released 0.3.3 tag is unchanged and does not have this export. The reader agent resolves and installs the exact reviewed candidate package from a verified checkout of that commit (or a subsequently accepted release containing it) in the disposable scope, recording source revision and archive SHA-256. Do not silently substitute an old package or write a parallel index. If installation is impossible, report the exact missing capability and do not admit an unverified direct pair.
+If using explicit ranges for a mixed coordinator, declare the restricted window as partial and never treat it as a complete-thread result. The exact identity index is available in the public producer stable release [v0.4.0](https://github.com/VanDalkvist/pi-durable-audit/tree/v0.4.0) and subsequent verified stable releases containing the export. Resolve and install the latest stable producer package exposing `indexToolPairs` in the disposable scope, recording source revision and archive SHA-256. Do not silently substitute an old package or write a parallel index. If installation is impossible, report the exact missing capability and do not admit an unverified direct pair.
 
 Decode/compose the already obtained ordered pages and execute the existing producer helper once per logical thread. Keep this identity index local:
 
@@ -199,7 +199,7 @@ Once the reader has grounded the individual findings, use the published `@arc-lo
 
 ### Sources for the API, not expected audit answers
 
-- [Producer 0.3.3 README and CLI](https://github.com/VanDalkvist/pi-durable-audit/blob/v0.3.3/README.md) (explicit frozen offline reader; public API and package ownership).
-- [Producer 0.3.3 reader implementation](https://github.com/VanDalkvist/pi-durable-audit/blob/v0.3.3/modules/reader/src/reading.mjs) (actual cursor, own-entry filter, read-only host use).
+- [Producer 0.4.0 README and CLI](https://github.com/VanDalkvist/pi-durable-audit/blob/v0.4.0/README.md) (explicit frozen offline reader; public API and package ownership).
+- [Producer 0.4.0 reader implementation](https://github.com/VanDalkvist/pi-durable-audit/blob/v0.4.0/modules/reader/src/reading.mjs) (actual cursor, own-entry filter, read-only host use).
 - Installed Pi Durable 1.12.0 public SDK type declarations for `StoreStorage.scanConversations`, `Harness.open`, `Harness.conversation` and `Conversation.entries`; verified with the native API in the development probe. Use current declarations/help if versions differ.
 - Consumer repository root [README](../../../README.md) and actual installed exports. Research findings/expected answers are not required inputs to any fresh audit.

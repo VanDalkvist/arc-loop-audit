@@ -15,15 +15,15 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
-test("development 0.6.0 is synchronized across root, ATIF adapter, report, semantic-result, docs and schema", () => {
+test("package version is synchronized across root, ATIF adapter, report, semantic-result, docs and schema", () => {
   const pkg = JSON.parse(read("package.json"));
   const rootLock = JSON.parse(read("package-lock.json"));
   const report = read("modules/report/index.mjs");
   const adapter = read("modules/project-tool/index.mjs");
   const tools = JSON.parse(read("tools.json"));
-  assert.equal(pkg.version, "0.6.0");
-  assert.equal(rootLock.version, "0.6.0");
-  assert.equal(rootLock.packages[""].version, "0.6.0");
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(rootLock.version, pkg.version);
+  assert.equal(rootLock.packages[""].version, pkg.version);
   assert.equal(tools.tools[0].id, "audit-atif");
   assert.equal(tools.tools[0].entry, "./sensor");
   assert.equal(tools.tools[0].export, "auditAtif");
@@ -35,8 +35,8 @@ test("development 0.6.0 is synchronized across root, ATIF adapter, report, seman
   assert.match(readme, /\]\(CHANGELOG\.md\)/);
   assert.match(readme, /\]\(ROADMAP\.md\)/);
   assert.doesNotMatch(readme, /^#{1,6}\s+(?:v?\d+\.\d+\.\d+|Released versions|Rejected or premature tags)\b/m);
-  assert.match(read("CHANGELOG.md"), /0\.6\.0/);
-  assert.match(read("docs/contract.md"), /0\.6\.0/);
+  assert.ok(read("CHANGELOG.md").includes(pkg.version));
+  assert.ok(read("docs/contract.md").includes(pkg.version));
   assert.equal(pkg.exports["./sensor"], "./modules/project-tool/index.mjs");
   assert.equal(pkg.exports["./report"], "./modules/report/index.mjs");
   assert.equal(pkg.exports["./semantics"], undefined);
@@ -55,7 +55,7 @@ test("development 0.6.0 is synchronized across root, ATIF adapter, report, seman
   assert.equal(pkg.exports["./pi-reader"], undefined);
   assert.equal(pkg.exports["./projection"], undefined);
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["effect"]);
-  assert.equal(pkg.peerDependencies["pi-durable-audit"], ">=0.2.3 <1");
+  assert.equal(pkg.peerDependencies["pi-durable-audit"], "0.*");
   assert.equal(Object.keys(pkg.dependencies).some((name) => name.startsWith("@earendil-works/")), false);
 });
 
@@ -87,7 +87,7 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   const result = Array.isArray(parsed) ? parsed : [parsed[pkg.name]];
   assert.equal(result.length, 1);
   assert.ok(result[0]);
-  assert.equal(result[0].filename, "arc-loop-audit-0.6.0.tgz");
+  assert.equal(result[0].filename, `arc-loop-audit-${pkg.version}.tgz`);
   assert.equal(result[0].version, pkg.version);
   assert.deepEqual(validatePackedFileList(result[0].files, pkg), []);
 
@@ -109,7 +109,7 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   }
   const packedPkg = JSON.parse(entries.find((file) => file.path === "package.json").bytes.toString("utf8"));
   assert.equal(packedPkg.name, "@arc-loop/audit");
-  assert.equal(packedPkg.version, "0.6.0");
+  assert.equal(packedPkg.version, pkg.version);
   assert.deepEqual(Object.keys(packedPkg.dependencies).sort(), ["effect"]);
   assert.deepEqual(Object.keys(packedPkg.peerDependencies).sort(), ["pi-durable-audit"]);
   assert.equal(packedPkg.exports["./arc-loop-tools"], "./tools.json");
