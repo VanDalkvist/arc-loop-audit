@@ -20,7 +20,10 @@ const evidence=Schema.Struct({locator:text(500),summary:text(750)});
 const verdicts=['observed','partial','negative','not-observed','unknown','not-applicable','unsupported'];
 const ability=Schema.Struct({id:token,criterion:text(600),label:text(400),stage:text(150),actor:text(100),entity:text(100),verdict:Schema.Literals(verdicts),reason:text(900),artifactEvidence:list(evidence,32),sessionEvidence:list(evidence,32),negative:list(evidence,32),correction:list(evidence,32)});
 const definition=Schema.Struct({id:token,label:text(100),icon:Schema.optionalKey(text(20)),definition:text(400),source:text(500)});
-const resultSchema=Schema.Struct({domainDefinitions:Schema.optionalKey(Schema.Struct({actors:list(definition,30),entities:list(definition,30)})),schemaVersion:Schema.Literal(1),source:Schema.Struct({repository:Schema.String.check(Schema.isPattern(repoPattern)),arc:Schema.String.check(Schema.isPattern(/^arc-\d{6}$/u)),revision,snapshotSha256:digest}),abilities:list(ability,250),limitations:list(text(600),40)});
+const usageStage=states=>Schema.Struct({state:Schema.Literals(states),evidence:list(evidence,32)});
+const toolRecord=Schema.Struct({id:text(150),name:text(150),kind:Schema.Literals(['Guide','Sensor','Gate','Tool','external-command','unknown']),actor:text(100),release:Schema.optionalKey(text(100)),descriptor:Schema.optionalKey(text(400)),identityEvidence:list(evidence,32),mandate:usageStage(['directed','self-selected','unknown']),availability:usageStage(['listed','configured','available','discovered','unavailable','unknown']),invocation:usageStage(['invoked','not-invoked','unknown']),result:usageStage(['signal','ok','negative','unknown']),effect:usageStage(['verified','not-verified','ignored','unnecessary-duplicate','unknown'])});
+const toolUsageSchema=Schema.Struct({scope:text(600),completeness:Schema.Literals(['complete','partial','unknown']),scopeEvidence:Schema.optionalKey(list(evidence,32)),tools:list(toolRecord,250)});
+const resultSchema=Schema.Struct({toolUsage:Schema.optionalKey(toolUsageSchema),domainDefinitions:Schema.optionalKey(Schema.Struct({actors:list(definition,30),entities:list(definition,30)})),schemaVersion:Schema.Literal(1),source:Schema.Struct({repository:Schema.String.check(Schema.isPattern(repoPattern)),arc:Schema.String.check(Schema.isPattern(/^arc-\d{6}$/u)),revision,snapshotSha256:digest}),abilities:list(ability,250),limitations:list(text(600),40)});
 const invalid=()=>new Error('INVALID_SEMANTIC_RESULT');
 // Closed shape rejects raw fields. Original human-written conclusions are expected; the
 // boundary screens common secret/local-path markers, not semantic transcript detection.
@@ -35,6 +38,20 @@ function locatorType(s){
   return 'artifact';
 }
 function sortEvidence(a){return [...a].sort((a,b)=>compare(json(a),json(b)));}
+const usageFields=['mandate','availability','invocation','result','effect'];
+const safeEvidence=entries=>entries.every(e=>safeProse(e.summary)&&locatorType(e.locator));
+function validateUsage(usage){
+  if(!safeProse(usage.scope)||!safeEvidence(usage.scopeEvidence??[])||(usage.completeness==='complete'&&!(usage.scopeEvidence?.length)))throw invalid();
+  for(const t of usage.tools){
+    if(![t.id,t.name,t.actor,...(t.release?[t.release]:[]),...(t.descriptor?[t.descriptor]:[])].every(safeProse)||!t.identityEvidence.length||!safeEvidence(t.identityEvidence))throw invalid();
+    for(const key of usageFields){const stage=t[key];if(!safeEvidence(stage.evidence)||(stage.state!=='unknown'&&!stage.evidence.length))throw invalid();}
+    if(t.invocation.state!=='invoked'&&t.result.state!=='unknown')throw invalid();
+  }
+  const tools=usage.tools.map(t=>({...t,identityEvidence:sortEvidence(t.identityEvidence),...Object.fromEntries(usageFields.map(k=>[k,{...t[k],evidence:sortEvidence(t[k].evidence)}]))})).sort((a,b)=>compare(a.id,b.id)||compare(a.actor,b.actor)||compare(json(a),json(b)));
+  if(new Set(tools.map(json)).size!==tools.length)throw invalid();
+  return {...usage,...(usage.scopeEvidence?{scopeEvidence:sortEvidence(usage.scopeEvidence)}:{}),tools};
+}
+
 export function validateResult(value){
   let r;try{r=Schema.decodeUnknownSync(resultSchema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
   if(r.abilities.length===0||new Set(r.abilities.map(a=>a.id)).size!==r.abilities.length||!r.limitations.every(safeProse))throw invalid();
@@ -49,7 +66,7 @@ export function validateResult(value){
     if(['observed','partial','negative','not-observed'].includes(a.verdict)&&a.artifactEvidence.length+a.sessionEvidence.length===0)throw invalid();
     if(a.verdict==='negative'&&a.negative.length===0)throw invalid();
   }
-  return canonical({...r,...(r.domainDefinitions?{domainDefinitions:Object.fromEntries(Object.entries(r.domainDefinitions).map(([k,v])=>[k,[...v].sort((a,b)=>compare(a.id,b.id))]))}:{}),abilities:[...r.abilities].sort((a,b)=>compare(a.id,b.id)).map(a=>({...a,artifactEvidence:sortEvidence(a.artifactEvidence),sessionEvidence:sortEvidence(a.sessionEvidence),negative:sortEvidence(a.negative),correction:sortEvidence(a.correction)})),limitations:[...r.limitations].sort(compare)});
+  return canonical({...r,...(r.toolUsage?{toolUsage:validateUsage(r.toolUsage)}:{}),...(r.domainDefinitions?{domainDefinitions:Object.fromEntries(Object.entries(r.domainDefinitions).map(([k,v])=>[k,[...v].sort((a,b)=>compare(a.id,b.id))]))}:{}),abilities:[...r.abilities].sort((a,b)=>compare(a.id,b.id)).map(a=>({...a,artifactEvidence:sortEvidence(a.artifactEvidence),sessionEvidence:sortEvidence(a.sessionEvidence),negative:sortEvidence(a.negative),correction:sortEvidence(a.correction)})),limitations:[...r.limitations].sort(compare)});
 }
 const historicalUrl=(line)=>`https://github.com/${baseline.reportRepository}/blob/${baseline.reportRevision}/${baseline.reportPath}#L${line}`;
 const legacyVerdict={'🟢':'observed','🟡':'partial','🔴':'negative','○':'historical-not-observed-or-not-applicable','?':'unknown'};
@@ -68,6 +85,17 @@ const escape=s=>s.replace(/[\\|*_`\[\]<>]/gu,'\\$&');
 const badge=(entry, fallback, emphasis)=>`${entry?.icon?entry.icon+' ':''}${emphasis}${escape(entry?.label??fallback)}${emphasis}`;
 const resolved=(kind,id,defs)=>mapped(kind,id)??defs?.[kind]?.find(d=>d.id===id);
 const display=(a,defs)=>`${badge(resolved('actors',a.actor,defs),a.actor,'*')} ${escape(a.label)}${a.entity==='none'?'':` ${badge(resolved('entities',a.entity,defs),a.entity,'**')}`}`;
+const usageLabels={mandate:'Мандат',availability:'Доступность',invocation:'Вызов',result:'Ответ/сигнал',effect:'Последующее действие / результат получателя'};
+const usageStates={directed:'По поручению','self-selected':'Самостоятельный выбор',listed:'Перечислен',configured:'Настроен',available:'Доступен',discovered:'Обнаружен',unavailable:'Недоступен',invoked:'Вызван','not-invoked':'Не наблюдался вызов',signal:'Сигнал получен',ok:'Ответ получен',negative:'Отрицательный сигнал / отказ',verified:'Подтверждено','not-verified':'Не подтверждено',ignored:'Проигнорировано','unnecessary-duplicate':'Ненужный повтор доказан',unknown:'Неизвестно'};
+const evidenceText=entries=>entries.map(e=>`${escape(e.summary)} (\`${e.locator}\`)`).join('; ');
+function renderToolUsage(lines,r){
+  lines.push('','**Использование инструментов**','');
+  const u=r.toolUsage;if(!u){lines.push('Сведения об использовании инструментов не сохранены; отсутствие данных не означает отсутствия вызовов.');return;}
+  lines.push(`Область: ${escape(u.scope)}. Покрытие: ${{partial:'частичное',complete:'полное в указанной области',unknown:'неизвестно'}[u.completeness]}.`);
+  if(u.scopeEvidence?.length)lines.push(`- Основания покрытия: ${evidenceText(u.scopeEvidence)}`);
+  if(!u.tools.length)lines.push('Записей об инструментах нет; интерпретировать только в границах указанного покрытия.');
+  for(const t of u.tools){const actor=badge(resolved('actors',t.actor,r.domainDefinitions),t.actor,'*');lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const k of usageFields)lines.push(`  - ${usageLabels[k]}: ${usageStates[t[k].state]}${t[k].evidence.length?' — '+evidenceText(t[k].evidence):''}`);}
+}
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
 export function renderComparison(results,{includeBaseline=true}={}){
   if(!Array.isArray(results))throw invalid();
@@ -98,6 +126,7 @@ export function renderComparison(results,{includeBaseline=true}={}){
     const offset=includeBaseline?baselineResults.length:0;
     lines.push('','## '+labels[offset+i]+': основания свежего аудита','',`Проект: ${r.source.repository}; арка: ${r.source.arc}; ревизия: \`${r.source.revision}\`; SHA-256 снимка: \`${r.source.snapshotSha256}\`.`, '');
     for(const a of r.abilities){lines.push(`### ${marks[a.verdict]} ${display(a,r.domainDefinitions)}`,'',`Критерий (${a.id}): ${escape(a.criterion)}.`,escape(a.reason),'');for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]]){if(entries.length)for(const e of entries)lines.push(`- ${title}: ${escape(e.summary)} (\`${e.locator}\`)`);}lines.push('');}
+    renderToolUsage(lines,r);
     if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push(`- ${escape(d.id)}: ${escape(d.label)} — ${escape(d.definition)} (\`${d.source}\`)`);}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}
   }

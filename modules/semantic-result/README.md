@@ -28,3 +28,21 @@ Each fresh result has `schemaVersion: 1`, `source: {repository, arc, revision, s
 ## Shared actors and domain terms
 
 `domainMap` exports the same frozen JSON dictionary as `domain-map.json`. Stable IDs, safe definitions and pinned source references are independent of human labels/icons. Arc/Loop/Turn/Run and related actual domain vocabulary are distinct from Guide/Sensor/Gate harness roles and Skill; no new Arc Loop entity classes are claimed. `unknown` is not a known role/entity, `none` is explicit absence of a named entity. Known IDs and literal criterion only compare when the exact role/entity also agrees. A legacy unmapped label or unknown role/entity is supported as a local observation but cannot match another audit. A genuinely new scoped term may be named through optional `domainDefinitions:{actors:[{id,label,icon?,definition,source}],entities:[...]}`; `source` is an exact artifact/session locator for the actual definition, not an arbitrary label. Shared IDs cannot be overridden. These scoped definitions label only the admitting audit and never automatically unify with another audit, even if names coincide. The historical report labels/marks stay unchanged.
+
+## Observed tool-use inventory
+
+A fresh auditing agent should include `toolUsage:{scope,completeness,scopeEvidence?,tools}` in the final result. Legacy omissions remain readable and explicitly report missing inventory, not zero uses. `scope` describes the inspected source window; `completeness` is `complete`, `partial` or `unknown`. A `complete` claim requires direct `scopeEvidence` (evidence item array). Completeness pertains only to that window, not the whole database or all possible tools.
+
+Each `tools` record names an actual observed dynamic tool/command using `id`, `name`, `kind` (`Guide`, `Sensor`, `Gate`, `Tool`, `external-command`, `unknown`), `actor`, optional `release`/`descriptor` and nonempty `identityEvidence` (evidence items with exact primary locators). `kind`, actor, identity and release/descriptor must follow those sources. No catalog of every possible external tool is needed. A concrete negative occurrence and later correction may be separate records with the same tool ID but distinct evidence, not overwritten; exact duplicate records are rejected.
+
+Each record has five independent `{state,evidence}` objects. Any non-unknown state requires exact evidence. `result` other than unknown additionally requires actual invocation. Each evidence item is the existing `{locator,summary}` shape; summarize original findings, do not paste raw arguments/results or commands with arguments.
+
+| Field | Allowed states |
+|---|---|
+| `mandate` | `directed`, `self-selected`, `unknown` |
+| `availability` | `listed`, `configured`, `available`, `discovered`, `unavailable`, `unknown` |
+| `invocation` | `invoked`, `not-invoked`, `unknown` |
+| `result` | `signal`, `ok`, `negative`, `unknown` |
+| `effect` | `verified`, `not-verified`, `ignored`, `unnecessary-duplicate`, `unknown` |
+
+`listed` does not mean executable; `invoked` requires primary matching call/result or an actual execution receipt, and does not mean a recipient got a useful result. A negative/positive signal, wrapper green, or return message is not sufficient evidence for subsequent action/decision or verified effect. `ignored`, `unnecessary-duplicate`, `not-invoked` and `self-selected` must be justified by concrete evidence, never assumed from a missing trace. `effect` describes an admitted later observed action/outcome with its own source, not a causal estimate. Unsupported/truncated/incomplete source windows remain unknown. The reader independently checks locator fidelity and meaning; validation only enforces shape, basic safety and stage separation. Markdown renders an independent concise inventory per fresh audit, with no tool-wide scoreboard and no changes to historical cells.
