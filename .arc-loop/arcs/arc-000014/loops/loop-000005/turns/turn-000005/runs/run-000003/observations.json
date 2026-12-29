@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "52cde5d237fd37841cc99d8438f5b9bcfcf2b8a0d157557304f3891a6eafaf3a",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Actual existing guide/sensor records separate Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3cc2eef0975d479af76d16f2edb49cd885ab5901/docs/research/2026-12-29/session-audit-real-flow-review/evidence-binding-sensor-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent exact Sensor 5bd3: 9/9 focused,116 PASS+1 archive SKIP; actual13 expected controls,7 match6 mismatch including four Arc49 bad pairs; native installed result identical,55/55 invoked auto-extracted. Two independent false-boundary defects: supplemental invocation locator absent/unrelated silently green; null native result identity/orphan mismatch instead of unknown. Correct comparable competing result mismatch, unbound/ambiguous/missing unknown; no semantic label or child meaning claim.",
+      "outcome": "FAIL"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Actual fresh pre-handoff candidate sensor usage and independent semantic review pending."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
