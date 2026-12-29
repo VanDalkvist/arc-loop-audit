@@ -1,0 +1,60 @@
+# Changelog
+
+Release tags are immutable. Rejected or premature tags are historical evidence only and must never be used or moved. Development changes on main are not a release. This history was separated from the [previous README](https://github.com/VanDalkvist/arc-loop-audit/blob/38289f2f6d09ef90e284d2a9d1f588bf150fa3fa/README.md); the detailed exact-archive acceptance and compatibility records remain traceable in that revision, [the consumer contract](docs/contract.md), and [native roadmap](ROADMAP.md).
+
+## Released versions
+
+### [v0.5.4](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.5.4)
+
+Producer-owned paged-chain composition for the compact comparison map; preserves the 0.5.3 compact map, corrected producer integration and limited semantic projection leaf. Supersedes premature v0.5.0/v0.5.1/v0.5.2 tags. Not published to npm and not installed on a live project in the recorded release.
+
+- **Paged chains / issue 2 remediation:** one `pages` chain maps to one logical column/session (29 chains -> 29 columns; the logical sessions cap 32 is unchanged; pages per chain max 64, one thread per page). Each page is decoded and privacy-scanned; `composePagedAudit` validates source/chain/order/duplicate/overlap/thread/continuation/ledger-once/coverage and computes metrics/phases once on the merged timeline, including cross-window tool call/result pairs. Report maps the composed audit once via `buildSessionRecords`, so pages are never columns and page metrics are never blindly summed; merged entries/tasks may exceed 500/512 in memory without ATIF re-encoding (no cap removal), and ledger facts occur once per thread. Map session metadata adds `mode:"paged-chain"`, `pageCount`, sanitized `paging:{version,sourceId,complete,ledgerPolicy}` (continuation tokens are never stored/rendered) and composed thread window/truncation summaries; safe rejection is `INVALID_PAGED_CHAIN` with whitelisted producer finding codes, or `PRODUCER_COMPOSE_UNAVAILABLE` if the installed producer lacks `./compose`, with no echo. Negative baseline preserved: `VanDalkvist/arc-loop@8f1e645` `docs/research/2026-12-29/plugin-audit-replay/issues.md` item 2 showed 50 individual pages passing but all 50 in one map failing `INVALID_INPUT` (max 32), a parent's 9 windows becoming 9 columns, and first-page report losing 4250 entries. Current v0.5.4 + exact producer 0.3.3 external/main-reported frozen-base replay passed 29 logical columns from 50 pages: 13207 unique entries, 16793 tasks, 6480 matched pairs including 8 cross-window pairs, 4 truly unmatched calls / 0 orphan results, 29 ledger facts once, and exact details; synthetic tests cover 29 chains/58 pages within the 32 cap (33 rejected), 510-entry/522-task merged caps, duplicate/overlap/source/ledger/thread/multi-thread rejection and privacy.
+
+### [v0.5.3](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.5.3)
+
+Accepted `42f87ac`: limited semantic projection and schema-maximum fixes. Explicit unknown results and corrected output bounds; original negative trials preserved.
+
+### [v0.4.2](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.4.2)
+
+Corrected-producer integration; exact producer compatibility controls verified separately.
+
+### [v0.4.1](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.4.1)
+
+Compact comparison map with separate details and source-addressed historical overlays.
+
+### [v0.3.3](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.3.3)
+
+- **Schema-bound compatibility (Wave 1 external audit P0):** valid metadata-only producer 0.2.3 documents with schema-defined `entries[].usage.reasoning: null` (and its sibling nullable `usage.output`) pass both the sensor and comparison map. Only direct fields of schema-validated `usage` objects (entry and ledger usage records) may carry `reasoning`/`output` as number or null; `reasoning`/`output` or arbitrary forbidden keys anywhere else are rejected, as are reasoning text, private paths, canaries and forged decoded inputs, with no echo. Null/unknown remains null/unknown, never zero; the fix does not use a null→0 substitution. The audit source is `VanDalkvist/arc-loop@9e0c954` `docs/research/2026-12-28/first-plugin-audit/issues.md` P0 and `coverage.json` (29/29 validator+sensor, 21/29 map before patch). Operational limits: the producer `pi-durable-audit/schema` decoder owns all field/schema validity; the privacy scan is a policy layer rather than a second validator; source coverage caps/limits remain producer-owned; the compatibility control set is run separately against exact producer 0.2.3 and any new producer without mixing results.
+
+### [v0.3.2](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.3.2)
+
+Privacy-preserving producer sectionCount compatibility and neutral test paths, Unicode parity, independently rechecked release patch.
+
+### [v0.2.0](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.2.0)
+
+Corrected offline Pi Roam reader package, read-only and version-gated metadata fallback acceptance at that historical stage. Pi reader ownership moved to the producer afterwards.
+
+### [v0.1.0](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.1.0)
+
+Initial immutable historical release.
+
+## Rejected or premature tags (not usable)
+
+| Tag | Exact recorded candidate | Reason |
+|---|---|---|
+| v0.5.2 | `d1693d9` | Rejected on main frozen-base schema-max thread with >253 tool results due issues cap 256. |
+| v0.5.1 | `971bcc9` | Premature/unaccepted, rejected before printable toolCallId/head fix. |
+| v0.5.0 | `852d615` | Premature/unaccepted release candidate. |
+| v0.4.0 | `a9ec523` | Premature/unaccepted release candidate. |
+| v0.3.1 | `d4aad9b` | Premature/unaccepted patch. |
+| v0.3.0 | `5fc65e6` | Rejected release candidate. |
+
+All accepted and rejected tags are retained intact. Do not use or retag rejected candidates.
+
+## Recorded producer compatibility baselines
+
+- Producer compatibility baselines (separate public repo/package): exact `pi-durable-audit` 0.2.3 (reviewed `0dc7ac7`, tar SHA-256 `6e98aa834423186559d1b4cf9298ec97b7dd789bddfe4561117e767c7fc42edc`), corrected 0.3.1 (commit `922557a5086a30d3661612f44612fc0e54aeeef3`, tar `dist/pi-durable-audit-0.3.1.tgz` SHA-256 `b0d2652b7a57925256ef2bf294c26f741b4dcd0bd958c9d808016811b45b74a9`), intermediate phase-fix 0.3.2 (commit `5d77f259c35373895355ee9b8127fced5ab07429`, tar SHA-256 `59c205c7ecdeefeac805dcb4cd6a04973f34cdf23e3def96a1a1e2237e52e677`) and current corrected 0.3.3 (commit `ddb6b4d03e907dc95f9e73caa170f72d20678ade`, tag `v0.3.3`, tar `dist/pi-durable-audit-0.3.3.tgz` SHA-256 `2cf8eea45bc046f62d0bf1d6d6e7534d6504d86a8b3b30a4c210d1d78692a7ba`; 31 files including `modules/compose/index.mjs`). Producer 0.3.0 candidate is rejected and its immutable tag is not used or moved. 0.3.1 is additive/optional: old 0.2.3-shaped documents still validate/decode; it adds safe `NestedFact` coverage fields/nested.* metric ids (absence != zero), optional harness-input author/owner-lineage fields, phase method `task-input-to-first-final-stop-v1`/`inputPhases`, optional `window`/`paging` metadata and packaged metrics modules; 0.3.2/0.3.3 keep old 0.2.3/0.3.1 documents decodable while fixing phase reopening (0.3.2) and adding native paged-chain composition (0.3.3). No raw args/results/paths are added and privacy filters are unchanged. System entry metadata in the 0.2.3+ line carries numeric `sectionCount` (0..64), not arbitrary `sectionKeys` strings. The transfer document remains a consolidated metadata-only ATIF v2.0 `trajectories` NDJSON document; Pi-specific facts/provenance live in the producer-owned audit extension namespace. The compatibility control set is verified separately against exact 0.2.3, 0.3.1, 0.3.2 and 0.3.3 without mixing results.
+
+## Reproduction references
+
+The historical exact host/producer archives, control sets, command sequence and acceptance limits are preserved in the [previous README at its original revision](https://github.com/VanDalkvist/arc-loop-audit/blob/38289f2f6d09ef90e284d2a9d1f588bf150fa3fa/README.md#arc-loop-clean-consumer-integration); see also [the contract](docs/contract.md) and [control examples](docs/research/2026-12-28/control-examples/). These are reproducibility pins, not instructions to use an obsolete release for new work.
