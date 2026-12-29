@@ -10,6 +10,7 @@ const productFiles = ["index.mjs", "render.mjs", "frozen.mjs", "metrics.mjs"];
 test("report product modules have no Pi, SQLite, shell, fs, network or Arc Loop core imports", () => {
   const allowedSpecifiers = new Set([
     "node:crypto",
+    "node:module",
     "effect",
     "pi-durable-audit/schema",
     "./frozen.mjs",

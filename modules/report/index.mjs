@@ -8,6 +8,7 @@
 // randomness, Pi or Arc Loop core imports.
 
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { Schema } from "effect";
 import {
   ATIF_AUDIT_EXTENSION_NAMESPACE,
@@ -85,6 +86,38 @@ export { sha256Hex };
 
 const isObject = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+const MAX_PAGED_PAGES = 64;
+const PRODUCER_COMPOSE_ERROR_CODES = new Set([
+  "INVALID_PAGED_INPUT",
+  "PAGE_CHAIN_MISMATCH",
+  "SOURCE_MISMATCH",
+  "DUPLICATE_ID",
+  "LEDGER_DUPLICATE",
+  "LEDGER_MISSING",
+  "PAGE_LIMIT_EXCEEDED",
+  "THREAD_MISMATCH",
+]);
+const requireFromReport = createRequire(import.meta.url);
+let composePagedAuditLoaderDone = false;
+let composePagedAuditFunction = null;
+
+function getComposePagedAudit() {
+  if (!composePagedAuditLoaderDone) {
+    composePagedAuditLoaderDone = true;
+    try {
+      const loaded = requireFromReport("pi-durable-audit/compose");
+      if (typeof loaded?.composePagedAudit === "function") {
+        composePagedAuditFunction = loaded.composePagedAudit;
+      } else if (typeof loaded?.default?.composePagedAudit === "function") {
+        composePagedAuditFunction = loaded.default.composePagedAudit;
+      }
+    } catch {
+      composePagedAuditFunction = null;
+    }
+  }
+  return composePagedAuditFunction;
+}
 
 const HEX64_RE = /^[0-9a-f]{64}$/u;
 const SAFE_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._:#-]{0,127}$/u;
@@ -718,10 +751,34 @@ function precheckReportInput(raw) {
     if (!Array.isArray(raw.sessions)) fail("INVALID_INPUT", "input.sessions: expected array");
     for (let index = 0; index < raw.sessions.length; index += 1) {
       const session = raw.sessions[index];
+      const sessionPath = `input.sessions[${index}]`;
       if (isObject(session)) {
-        precheckKeys(session, `input.sessions[${index}]`, new Set(["atif"]));
+        const hasAtif = Object.hasOwn(session, "atif");
+        const hasPages = Object.hasOwn(session, "pages");
+        if (hasAtif === hasPages) {
+          fail("INVALID_INPUT", `${sessionPath}: exactly one of atif or pages is required`);
+        }
+        if (hasPages) {
+          const pages = session.pages;
+          if (!Array.isArray(pages) || pages.length < 1 || pages.length > MAX_PAGED_PAGES) {
+            fail(
+              "INVALID_PAGED_CHAIN",
+              `${sessionPath}.pages: expected 1..${MAX_PAGED_PAGES} ordered ATIF page documents`,
+            );
+          }
+          for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+            const page = pages[pageIndex];
+            if (typeof page !== "string" && !Array.isArray(page)) {
+              fail(
+                "INVALID_ATIF_DOCUMENT",
+                `${sessionPath}.pages[${pageIndex}]: expected ATIF NDJSON string or record array`,
+              );
+            }
+          }
+        }
+        precheckKeys(session, sessionPath, new Set(["atif", "pages"]));
       } else {
-        precheckValue(session, `input.sessions[${index}]`, 1);
+        precheckValue(session, sessionPath, 1);
       }
     }
   }
@@ -845,7 +902,8 @@ const SessionInputSchema = Schema.Struct({
   rowId: tokenSchema(SAFE_ROW_TOKEN_RE, 48),
   label: Schema.optionalKey(textSchema(60)),
   role: Schema.optionalKey(tokenSchema(SAFE_ROLE_TOKEN_RE, 32)),
-  atif: Schema.Unknown,
+  atif: Schema.optionalKey(Schema.Unknown),
+  pages: Schema.optionalKey(Schema.Unknown),
 });
 const SourceRefSchema = Schema.Struct({
   repo: textSchema(120),
@@ -989,6 +1047,76 @@ function decodeSessionAtif(atif, path) {
   if (!result.ok) failAtif(path, result.findings);
   privacyScanAtif(atif, result.document, path);
   return result.document;
+}
+
+function sanitizeComposedPaging(paging) {
+  if (!isObject(paging)) return null;
+  return {
+    version: typeof paging.version === "number" ? paging.version : null,
+    sourceId: typeof paging.sourceId === "string" ? paging.sourceId : null,
+    complete: paging.complete === true,
+    ledgerPolicy: typeof paging.ledgerPolicy === "string" ? paging.ledgerPolicy : null,
+  };
+}
+
+function composeSessionPages(pages, path) {
+  if (!Array.isArray(pages) || pages.length < 1 || pages.length > MAX_PAGED_PAGES) {
+    fail("INVALID_PAGED_CHAIN", `${path}: expected 1..${MAX_PAGED_PAGES} ordered page documents`);
+  }
+  const pageAudits = [];
+  for (let index = 0; index < pages.length; index += 1) {
+    const pagePath = `${path}[${index}]`;
+    const document = decodeSessionAtif(pages[index], pagePath);
+    if (!isObject(document.audit?.paging)) {
+      fail("INVALID_PAGED_CHAIN", `${pagePath}: producer paging metadata is required`);
+    }
+    if (!Array.isArray(document.audit.threads) || document.audit.threads.length !== 1) {
+      fail("INVALID_PAGED_CHAIN", `${pagePath}: exactly one logical thread is required per page`);
+    }
+    pageAudits.push(document.audit);
+  }
+  const composePagedAudit = getComposePagedAudit();
+  if (composePagedAudit === null) {
+    fail("PRODUCER_COMPOSE_UNAVAILABLE", `${path}: producer composePagedAudit API is unavailable`);
+  }
+  let result;
+  try {
+    result = composePagedAudit(pageAudits);
+  } catch (error) {
+    const rawCode = isObject(error) && typeof error.code === "string"
+      ? error.code
+      : "PAGED_CHAIN_REJECTED";
+    const findingCode = PRODUCER_COMPOSE_ERROR_CODES.has(rawCode)
+      ? rawCode
+      : "PAGED_CHAIN_REJECTED";
+    fail("INVALID_PAGED_CHAIN", `${path}: producer rejected paged chain`, {
+      findings: [{ code: findingCode }],
+    });
+  }
+  if (!isObject(result) || result.ok !== true || !isObject(result.audit)) {
+    fail("INVALID_PAGED_CHAIN", `${path}: producer compose result is malformed`);
+  }
+  const audit = result.audit;
+  const thread = Array.isArray(audit.threads) && audit.threads.length === 1
+    ? audit.threads[0]
+    : null;
+  if (
+    thread === null ||
+    !isObject(audit.source) ||
+    !Array.isArray(audit.issues) ||
+    !Array.isArray(audit.metrics) ||
+    !Array.isArray(thread.phases) ||
+    !Array.isArray(thread.metrics) ||
+    !Array.isArray(thread.entries) ||
+    !Array.isArray(thread.tasks)
+  ) {
+    fail("INVALID_PAGED_CHAIN", `${path}: composed producer audit is malformed`);
+  }
+  return {
+    audit,
+    pageCount: pages.length,
+    paging: sanitizeComposedPaging(audit.paging),
+  };
 }
 
 function cloneValue(value) {
@@ -1609,8 +1737,16 @@ export function buildComparisonMap(input, options = {}) {
   for (let index = 0; index < sessionsInput.length; index += 1) {
     const session = sessionsInput[index];
     const path = `input.sessions[${index}]`;
-    if (!Object.hasOwn(session, "atif")) fail("INVALID_ATIF_DOCUMENT", `${path}.atif: required`);
-    const document = decodeSessionAtif(session.atif, `${path}.atif`);
+    let document;
+    let chainInfo = null;
+    if (Object.hasOwn(session, "pages")) {
+      const composed = composeSessionPages(session.pages, `${path}.pages`);
+      document = { audit: composed.audit };
+      chainInfo = { pageCount: composed.pageCount, paging: composed.paging };
+    } else {
+      if (!Object.hasOwn(session, "atif")) fail("INVALID_ATIF_DOCUMENT", `${path}.atif: required`);
+      document = decodeSessionAtif(session.atif, `${path}.atif`);
+    }
     const suffix =
       typeof session.label === "string" && SAFE_LABEL_TOKEN_RE.test(session.label)
         ? session.label
@@ -1624,6 +1760,7 @@ export function buildComparisonMap(input, options = {}) {
       role: session.role ?? null,
       columnId,
       document,
+      chainInfo,
     });
   }
 
@@ -1650,7 +1787,12 @@ export function buildComparisonMap(input, options = {}) {
       kind: "session",
       role: session.role,
       status: audit.status,
-      source: { kind: "atif", ref: session.rowId, sha256: auditSha256 },
+      ...(session.chainInfo === null ? {} : { pageCount: session.chainInfo.pageCount }),
+      source: {
+        kind: session.chainInfo === null ? "atif" : "atif-paged-chain",
+        ref: session.rowId,
+        sha256: auditSha256,
+      },
     });
     const ordered = buildSessionRecords(
       session,
@@ -1664,6 +1806,13 @@ export function buildComparisonMap(input, options = {}) {
       label: session.label,
       role: session.role,
       column: columnId,
+      ...(session.chainInfo === null
+        ? {}
+        : {
+            mode: "paged-chain",
+            pageCount: session.chainInfo.pageCount,
+            paging: cloneValue(session.chainInfo.paging),
+          }),
       status: audit.status,
       schemaVersion: ATIF_SCHEMA_VERSION,
       auditSha256,
@@ -1683,6 +1832,15 @@ export function buildComparisonMap(input, options = {}) {
         parentId: thread.parentId,
         present: thread.present,
         completeness: thread.completeness,
+        ...(session.chainInfo === null
+          ? {}
+          : {
+              truncation: cloneValue(thread.truncation),
+              window: cloneValue(thread.window),
+              ...(Array.isArray(thread.inputPhases)
+                ? { inputPhases: thread.inputPhases.length }
+                : {}),
+            }),
         phases: thread.phases.length,
         metrics: thread.metrics.length,
         tasks: thread.tasks.length,

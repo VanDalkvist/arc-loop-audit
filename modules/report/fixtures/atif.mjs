@@ -409,6 +409,376 @@ export function positiveAtifRecordsWithManyTasks(count = 60) {
   return records;
 }
 
+function pagedWindow({
+  after = null,
+  count,
+  hasMore,
+  observed,
+  firstId,
+  lastId,
+  threadComplete,
+}) {
+  return {
+    after,
+    upTo: null,
+    firstId: count === 0 ? null : firstId,
+    lastId: count === 0 ? null : lastId,
+    count,
+    hasMore,
+    complete: !hasMore,
+    nextAfter: hasMore ? lastId : null,
+    observed,
+    rangeComplete: !hasMore,
+    threadComplete,
+    total: hasMore ? null : observed,
+    missing: hasMore ? null : (threadComplete ? 0 : null),
+    missingReason: hasMore ? "more-pages" : (threadComplete ? "none" : "unknown"),
+  };
+}
+
+function pagedContinuationToken({ entriesAfter, entriesObserved, tasksAfter, tasksObserved }) {
+  return Buffer.from(
+    canonicalJson({
+      v: 1,
+      sourceId: null,
+      threads: [
+        {
+          id: "1",
+          entries: {
+            after: entriesAfter,
+            upTo: null,
+            observed: entriesObserved,
+            startedAtBeginning: true,
+            complete: false,
+          },
+          tasks: {
+            after: tasksAfter,
+            upTo: null,
+            observed: tasksObserved,
+            startedAtBeginning: true,
+            complete: false,
+          },
+        },
+      ],
+    }),
+    "utf8",
+  ).toString("base64url");
+}
+
+function pagedEntryTimestamp(index) {
+  return 1000 + index * 100;
+}
+
+function pagedEntry(id, index, kind) {
+  const timestamp = pagedEntryTimestamp(index);
+  if (kind === "pi.assistant") {
+    return {
+      id,
+      kind,
+      timestamp,
+      durationMs: 50,
+      stopReason: "toolUse",
+      usage: {
+        input: 10,
+        output: 5,
+        cacheRead: 1,
+        cacheWrite: 0,
+        reasoning: 1,
+        totalTokens: 16,
+        costTotal: 0.01,
+        totalFromProvider: false,
+      },
+      toolCalls: [],
+      error: false,
+    };
+  }
+  if (kind === "pi.tool-result") {
+    return {
+      id,
+      kind,
+      timestamp,
+      durationMs: 20,
+      toolCallId: "call-cross",
+      toolName: "bash",
+      isError: false,
+      nested: null,
+    };
+  }
+  if (kind === "pi.harness.input") {
+    return { id, kind, timestamp, durationMs: null };
+  }
+  return { id, kind, timestamp, durationMs: null };
+}
+
+function pagedStep(index, entry) {
+  const timestamp = pagedEntryTimestamp(index);
+  const io = new Date(timestamp).toISOString().replace(".000Z", "Z");
+  return {
+    type: "step",
+    trajectory_id: "1",
+    step: {
+      step_id: index + 1,
+      source: entry.kind === "pi.harness.input" ? "user" : "agent",
+      start_time: io,
+      end_time: io,
+      extensions: {
+        [NS]: {
+          entryId: entry.id,
+          kind: entry.kind,
+          phaseId: null,
+        },
+      },
+    },
+  };
+}
+
+function pagedPageRecords({
+  entries,
+  tasks,
+  windowEntries,
+  windowTasks,
+  ledgerIncluded,
+  ledger,
+  continuation,
+  complete,
+  status,
+  truncation,
+  threadCompleteness,
+}) {
+  const documentExtension = {
+    formatVersion: 1,
+    status,
+    issues: [],
+    source: {
+      kind: "synthetic-fixture",
+      inputFormatVersion: "pi-roam-1.12.0",
+      storeSchemaVersion: "unknown",
+      completeness: status === "ok" ? "complete" : "partial",
+      inputSha256: null,
+    },
+    bounds: {
+      maxThreads: 16,
+      maxEntriesPerThread: 500,
+      maxTasksPerThread: 512,
+      maxPhasesPerThread: 32,
+    },
+    metrics: [],
+    paging: {
+      version: 1,
+      sourceId: null,
+      continuation,
+      complete,
+      ledgerPolicy: "once-first-page",
+    },
+  };
+  const threadExtension = {
+    thread: {
+      id: "1",
+      role: "main",
+      parentId: null,
+      ownerConversationId: null,
+      present: true,
+      completeness: threadCompleteness,
+    },
+    truncation,
+    window: {
+      entries: windowEntries,
+      tasks: windowTasks,
+      ledger: { included: ledgerIncluded },
+    },
+    phases: [],
+    metrics: [],
+    entries,
+    tasks,
+    ledger,
+  };
+  const startIo = new Date(pagedEntryTimestamp(0)).toISOString().replace(".000Z", "Z");
+  const endIndex = Math.max(entries.length - 1, 0);
+  const endIo = new Date(pagedEntryTimestamp(endIndex)).toISOString().replace(".000Z", "Z");
+  const meta = {
+    type: "meta",
+    meta: {
+      schema_version: "ATIF-v2.0",
+      document_type: "trajectories",
+      extensions: { [NS]: documentExtension },
+    },
+  };
+  const trajectory = {
+    type: "trajectory",
+    session_id: "synthetic-paged-chain-session",
+    trajectory_id: "1",
+    trajectory: {
+      agent: { name: "pi-durable-audit-synthetic", role: "main" },
+      status: "completed",
+      start_time: startIo,
+      end_time: endIo,
+      step_count: entries.length,
+      first_step_id: 1,
+      extensions: { [NS]: threadExtension },
+    },
+  };
+  const steps = entries.map((entry, index) => pagedStep(index, entry));
+  return [meta, trajectory, ...steps];
+}
+
+export function positivePagedChainPages({
+  firstEntries = 2,
+  secondEntries = 2,
+  firstTasks = 1,
+  secondTasks = 1,
+} = {}) {
+  if (
+    !Number.isInteger(firstEntries) || firstEntries < 1 || firstEntries > 500 ||
+    !Number.isInteger(secondEntries) || secondEntries < 1 || secondEntries > 500 ||
+    !Number.isInteger(firstTasks) || firstTasks < 1 || firstTasks > 512 ||
+    !Number.isInteger(secondTasks) || secondTasks < 1 || secondTasks > 512
+  ) {
+    throw new RangeError("positivePagedChainPages: page sizes out of schema bounds");
+  }
+  const totalEntries = firstEntries + secondEntries;
+  const totalTasks = firstTasks + secondTasks;
+  const firstPageEntries = [];
+  for (let index = 0; index < firstEntries; index += 1) {
+    const id = String(index + 1);
+    if (index === firstEntries - 1) {
+      const entry = pagedEntry(id, index, "pi.assistant");
+      entry.toolCalls = [{ id: "call-cross", name: "bash" }];
+      entry.stopReason = "toolUse";
+      firstPageEntries.push(entry);
+    } else {
+      firstPageEntries.push(pagedEntry(id, index, "pi.harness.input"));
+    }
+  }
+  const secondPageEntries = [];
+  for (let index = 0; index < secondEntries; index += 1) {
+    const id = String(firstEntries + index + 1);
+    const globalIndex = firstEntries + index;
+    if (index === 0) {
+      secondPageEntries.push(pagedEntry(id, globalIndex, "pi.tool-result"));
+    } else if (index === secondEntries - 1) {
+      const entry = pagedEntry(id, globalIndex, "pi.assistant");
+      entry.stopReason = "stop";
+      secondPageEntries.push(entry);
+    } else {
+      secondPageEntries.push(pagedEntry(id, globalIndex, "pi.user"));
+    }
+  }
+  const firstPageTasks = Array.from({ length: firstTasks }, (_, index) => ({
+    id: String(9001 + index),
+    status: "completed",
+    startedAt: pagedEntryTimestamp(Math.min(index, firstEntries - 1)),
+    endedAt: pagedEntryTimestamp(Math.min(index, firstEntries - 1)) + 10,
+    abortRequested: false,
+    background: false,
+  }));
+  const secondPageTasks = Array.from({ length: secondTasks }, (_, index) => ({
+    id: String(9001 + firstTasks + index),
+    status: "completed",
+    startedAt: pagedEntryTimestamp(firstEntries + Math.min(index, secondEntries - 1)),
+    endedAt: pagedEntryTimestamp(firstEntries + Math.min(index, secondEntries - 1)) + 10,
+    abortRequested: false,
+    background: false,
+  }));
+  const ledger = {
+    present: true,
+    timeKnown: false,
+    comparableToEntries: false,
+    modelUsages: [
+      {
+        input: 10,
+        output: 5,
+        cacheRead: 1,
+        cacheWrite: 0,
+        reasoning: 1,
+        totalTokens: 16,
+        costTotal: 0.01,
+        totalFromProvider: false,
+      },
+    ],
+    toolUsages: [],
+  };
+  const firstEntriesWindow = pagedWindow({
+    after: null,
+    count: firstEntries,
+    hasMore: true,
+    observed: firstEntries,
+    firstId: "1",
+    lastId: String(firstEntries),
+    threadComplete: false,
+  });
+  const secondEntriesWindow = pagedWindow({
+    after: String(firstEntries),
+    count: secondEntries,
+    hasMore: false,
+    observed: totalEntries,
+    firstId: String(firstEntries + 1),
+    lastId: String(totalEntries),
+    threadComplete: true,
+  });
+  const firstTasksWindow = pagedWindow({
+    after: null,
+    count: firstTasks,
+    hasMore: true,
+    observed: firstTasks,
+    firstId: "9001",
+    lastId: String(9000 + firstTasks),
+    threadComplete: false,
+  });
+  const secondTasksWindow = pagedWindow({
+    after: String(9000 + firstTasks),
+    count: secondTasks,
+    hasMore: false,
+    observed: totalTasks,
+    firstId: String(9001 + firstTasks),
+    lastId: String(9000 + totalTasks),
+    threadComplete: true,
+  });
+  const page1 = pagedPageRecords({
+    entries: firstPageEntries,
+    tasks: firstPageTasks,
+    windowEntries: firstEntriesWindow,
+    windowTasks: firstTasksWindow,
+    ledgerIncluded: true,
+    ledger,
+    continuation: pagedContinuationToken({
+      entriesAfter: String(firstEntries),
+      entriesObserved: firstEntries,
+      tasksAfter: String(9000 + firstTasks),
+      tasksObserved: firstTasks,
+    }),
+    complete: false,
+    status: "partial",
+    truncation: {
+      entries: true,
+      entriesFields: false,
+      unknownKind: false,
+      tasks: true,
+      ledger: false,
+    },
+    threadCompleteness: "partial",
+  });
+  const page2 = pagedPageRecords({
+    entries: secondPageEntries,
+    tasks: secondPageTasks,
+    windowEntries: secondEntriesWindow,
+    windowTasks: secondTasksWindow,
+    ledgerIncluded: false,
+    ledger: null,
+    continuation: null,
+    complete: true,
+    status: "partial",
+    truncation: {
+      entries: false,
+      entriesFields: false,
+      unknownKind: false,
+      tasks: false,
+      ledger: false,
+    },
+    threadCompleteness: "complete",
+  });
+  return [page1, page2];
+}
+
 export const NEGATIVE_ATIF_CANARY = "CANARY_ATIF_NEGATIVE_001";
 
 export function negativeAtifNdjson() {

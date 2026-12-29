@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 
 import {
   ATIF_AUDIT_EXTENSION_NAMESPACE,
@@ -34,6 +35,7 @@ import {
   positiveAtifRecordsWithManyTasks,
   positiveAtifRecordsWithPaging,
   positivePagingContinuation,
+  positivePagedChainPages,
 } from "./fixtures/atif.mjs";
 
 const FROZEN_SHA256 =
@@ -71,6 +73,31 @@ function versionAtLeast(version, minimum) {
 }
 
 const PAGING_DECODER_AVAILABLE = versionAtLeast(installedProducerVersion(), [0, 3, 0]);
+const reportRequire = createRequire(import.meta.url);
+let HAS_COMPOSE_API = false;
+try {
+  const loaded = reportRequire("pi-durable-audit/compose");
+  HAS_COMPOSE_API =
+    typeof loaded?.composePagedAudit === "function" ||
+    typeof loaded?.default?.composePagedAudit === "function";
+} catch {
+  HAS_COMPOSE_API = false;
+}
+
+function pagedPageExt(pageRecords, kind) {
+  if (kind === "meta") return pageRecords[0].meta.extensions[NS];
+  return pageRecords[1].trajectory.extensions[NS];
+}
+
+function clonePagedChain(options) {
+  return structuredClone(positivePagedChainPages(options));
+}
+
+function mutatePagedChain(mutator) {
+  const pages = clonePagedChain();
+  mutator(pages);
+  return pages;
+}
 
 function detailIdFor(column, row) {
   return `d:${column.length}:${column}:${row.length}:${row}`;
@@ -2305,6 +2332,262 @@ test(
       assert.equal(serialized.includes("CANARY_OUTSIDE_PAGING"), false);
       assert.equal(serialized.includes(outsideToken), false);
       assert.equal(serialized.includes("bad!"), false);
+    }
+  },
+);
+
+test(
+  "paged chain composes one logical column with cross-window pair, ledger once and preserved coverage",
+  { skip: HAS_COMPOSE_API ? false : "installed producer lacks pi-durable-audit/compose" },
+  () => {
+    const pages = positivePagedChainPages();
+    const input = {
+      schema: SCHEMA.reportInput,
+      schemaVersion: SCHEMA.reportInputVersion,
+      sessions: [{ rowId: "chain-1", label: "chain", role: "main", pages }],
+    };
+    const map = buildComparisonMap(input);
+    assert.equal(map.view, "compact");
+    assert.equal(map.columns.length, 1);
+    assert.equal(map.columns[0].id, "session:chain");
+    assert.equal(map.columns[0].source.kind, "atif-paged-chain");
+    assert.equal(map.columns[0].pageCount, 2);
+    assert.equal(map.rows.some((row) => row.axis?.kind === "frozen"), false);
+    assert.equal(map.sessions.length, 1);
+    const session = map.sessions[0];
+    assert.equal(session.mode, "paged-chain");
+    assert.equal(session.pageCount, 2);
+    assert.equal(session.paging.complete, true);
+    assert.equal(session.paging.sourceId, null);
+    assert.equal(session.paging.ledgerPolicy, "once-first-page");
+    assert.equal(Object.hasOwn(session.paging, "continuation"), false);
+    assert.equal(JSON.stringify(session).includes("call-cross"), false);
+    assert.equal(session.entryCount, 4);
+    assert.equal(session.taskCount, 2);
+    assert.equal(session.threadCount, 1);
+    assert.equal(session.threads[0].entries, 4);
+    assert.equal(session.threads[0].tasks, 2);
+    assert.equal(session.threads[0].window.entries.observed, 4);
+    assert.equal(session.threads[0].window.entries.threadComplete, true);
+    assert.equal(session.threads[0].window.tasks.observed, 2);
+    assert.equal(session.threads[0].truncation.entries, false);
+    assert.equal(session.status, "ok");
+
+    const facts = map.details.facts;
+    const factIds = facts.map((fact) => fact.detailId);
+    assert.equal(new Set(factIds).size, factIds.length);
+    const totalPairs = facts.find((fact) => fact.sourceRowId === "fact:toolPairs.matched");
+    assert.ok(totalPairs);
+    assert.equal(totalPairs.state, "observed");
+    assert.equal(totalPairs.value, 1);
+    assert.deepEqual(totalPairs.coverage, { observed: 1, total: 1 });
+    const taskFacts = facts.filter((fact) => fact.sourceRowId.startsWith("task:1:"));
+    assert.equal(taskFacts.length, 2);
+    const ledgerFacts = facts.filter((fact) => fact.sourceRowId === "ledger:1");
+    assert.equal(ledgerFacts.length, 1);
+    assert.equal(ledgerFacts[0].value.modelUsages.length, 1);
+
+    for (const cell of map.cells) {
+      if (cell.kind === "fact") assert.ok(factIds.includes(cell.detailId));
+      if (cell.kind === "group") {
+        for (const id of cell.detailIds) assert.ok(factIds.includes(id));
+      }
+    }
+    const markdown = renderMarkdown(map);
+    assert.ok(markdown.includes("producer-paged pages"));
+    assert.ok(markdown.includes("composePagedAudit"));
+    assert.equal(/continuation/i.test(session.paging ? JSON.stringify(session.paging) : ""), false);
+    const chainContinuation = pagedPageExt(pages[0], "meta").paging.continuation;
+    assert.equal(typeof chainContinuation, "string");
+    assert.equal(JSON.stringify(map).includes(chainContinuation), false);
+    assert.equal(markdown.includes(chainContinuation), false);
+    const detailsMd = renderDetailsMarkdown(map);
+    assert.ok(detailsMd.includes("## Sessions"));
+    assert.equal(detailsMd.includes(chainContinuation), false);
+
+    const repeat = buildComparisonMap(input);
+    assert.equal(canonicalJson(repeat), canonicalJson(map));
+    assert.equal(renderMarkdown(repeat), markdown);
+    assert.equal(renderDetailsMarkdown(repeat), detailsMd);
+
+    const frozen = defaultFrozenInput();
+    const overlay = defaultHistoricalOverlay();
+    const withFrozen = buildComparisonMap({ ...input, frozen, overlays: [overlay] });
+    assert.equal(withFrozen.columns.length, 10);
+    assert.equal(withFrozen.columns.filter((column) => column.frozen === true).length, 9);
+    assert.equal(withFrozen.columns[9].id, "session:chain");
+    assert.equal(withFrozen.frozenSha256, FROZEN_SHA256);
+    assert.equal(canonicalJson(withFrozen.negatives), canonicalJson(frozen.negatives));
+    assert.equal(canonicalJson(withFrozen.cells.slice(0, frozen.cells.length)), canonicalJson(frozen.cells));
+    assert.equal(withFrozen.overlays.length, 1);
+    assert.equal(withFrozen.overlays[0].entries.length, 3);
+    assert.equal(withFrozen.overlaySha256.length, 64);
+    assert.equal(withFrozen.details.facts.length, facts.length + frozen.cells.length);
+
+    const singlePage = buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: SCHEMA.reportInputVersion,
+      sessions: [{ rowId: "single-page", label: "single", role: "main", atif: pages[0] }],
+    });
+    assert.equal(singlePage.columns[0].source.kind, "atif");
+    assert.equal(Object.hasOwn(singlePage.columns[0], "pageCount"), false);
+    assert.equal(singlePage.sessions[0].mode, undefined);
+    assert.equal(singlePage.sessions[0].entryCount, 2);
+  },
+);
+
+test(
+  "paged chain preserves merged entries/tasks beyond single-document 500/512 caps without re-encoding",
+  { skip: HAS_COMPOSE_API ? false : "installed producer lacks pi-durable-audit/compose" },
+  () => {
+    const pages = positivePagedChainPages({
+      firstEntries: 500,
+      secondEntries: 10,
+      firstTasks: 512,
+      secondTasks: 10,
+    });
+    const map = buildComparisonMap({
+      schema: SCHEMA.reportInput,
+      schemaVersion: SCHEMA.reportInputVersion,
+      sessions: [{ rowId: "chain-big", label: "big", role: "main", pages }],
+    });
+    assert.equal(map.columns.length, 1);
+    assert.equal(map.columns[0].pageCount, 2);
+    assert.equal(map.sessions[0].entryCount, 510);
+    assert.equal(map.sessions[0].taskCount, 522);
+    assert.equal(map.sessions[0].threads[0].entries, 510);
+    assert.equal(map.sessions[0].threads[0].tasks, 522);
+    assert.equal(map.sessions[0].threads[0].window.entries.total, 510);
+    const facts = map.details.facts;
+    assert.equal(facts.filter((fact) => fact.sourceRowId.startsWith("task:1:")).length, 522);
+    assert.equal(new Set(facts.map((fact) => fact.detailId)).size, facts.length);
+    assert.equal(facts.find((fact) => fact.sourceRowId === "fact:toolPairs.matched").value, 1);
+  },
+);
+
+test(
+  "paged chains reject duplicate, overlap, mismatch, ledger and malformed pages safely without echo",
+  { skip: HAS_COMPOSE_API ? false : "installed producer lacks pi-durable-audit/compose" },
+  () => {
+    const build = (sessions) =>
+      buildComparisonMap({
+        schema: SCHEMA.reportInput,
+        schemaVersion: SCHEMA.reportInputVersion,
+        sessions,
+      });
+    const chain = (pages, extra = {}) => ({
+      rowId: "chain-bad",
+      label: "bad",
+      role: "main",
+      pages,
+      ...extra,
+    });
+    expectCode(() => build([chain(clonePagedChain(), { atif: positiveAtifNdjson() })]), "INVALID_INPUT");
+    expectCode(() => build([chain([])]), "INVALID_PAGED_CHAIN");
+    const tooMany = Array.from({ length: 65 }, () => structuredClone(positivePagedChainPages()[0]));
+    expectCode(() => build([chain(tooMany)]), "INVALID_PAGED_CHAIN");
+
+    const nonPaged = mutatePagedChain((pages) => {
+      delete pagedPageExt(pages[1], "meta").paging;
+    });
+    expectCode(() => build([chain(nonPaged)]), "INVALID_PAGED_CHAIN");
+
+    const checkProducerRejection = (pages, expectedCode) => {
+      let caught;
+      try {
+        build([chain(pages)]);
+      } catch (error) {
+        caught = error;
+      }
+      assert.ok(caught instanceof ReportInputError);
+      assert.equal(caught.code, "INVALID_PAGED_CHAIN");
+      assert.deepEqual(caught.findings, [{ code: expectedCode }]);
+      assert.equal(JSON.stringify(caught).includes("call-cross"), false);
+    };
+    checkProducerRejection(
+      mutatePagedChain((pages) => {
+        pagedPageExt(pages[1], "thread").entries[0].id = "2";
+      }),
+      "DUPLICATE_ID",
+    );
+    checkProducerRejection(
+      mutatePagedChain((pages) => {
+        pagedPageExt(pages[1], "thread").window.entries.after = "1";
+      }),
+      "PAGE_CHAIN_MISMATCH",
+    );
+    checkProducerRejection(
+      mutatePagedChain((pages) => {
+        pagedPageExt(pages[1], "meta").source.inputSha256 = "a".repeat(64);
+      }),
+      "SOURCE_MISMATCH",
+    );
+    checkProducerRejection(
+      mutatePagedChain((pages) => {
+        pagedPageExt(pages[1], "thread").window.ledger.included = true;
+      }),
+      "LEDGER_DUPLICATE",
+    );
+    checkProducerRejection(
+      mutatePagedChain((pages) => {
+        pagedPageExt(pages[0], "thread").window.ledger.included = false;
+      }),
+      "LEDGER_MISSING",
+    );
+    checkProducerRejection(
+      mutatePagedChain((pages) => {
+        pagedPageExt(pages[1], "thread").thread.role = "worker";
+      }),
+      "THREAD_MISMATCH",
+    );
+
+    // Multi-thread page must be rejected before composition.
+    const multiThread = clonePagedChain();
+    const secondTrajectory = structuredClone(multiThread[1][1]);
+    secondTrajectory.trajectory_id = "2";
+    secondTrajectory.trajectory.extensions[NS].thread.id = "2";
+    const secondSteps = multiThread[1].slice(2).map((record) => {
+      const copy = structuredClone(record);
+      copy.trajectory_id = "2";
+      return copy;
+    });
+    multiThread[1] = [...multiThread[1], secondTrajectory, ...secondSteps];
+    expectCode(() => build([chain(multiThread)]), "INVALID_PAGED_CHAIN");
+  },
+);
+
+test(
+  "paged chain pages pass the same privacy policy and fail closed without producer compose API",
+  () => {
+    const pages = mutatePagedChain((chainPages) => {
+      chainPages[1][2].step.content = [{ type: "text", text: "CANARY_PAGED_CHAIN_STEP" }];
+    });
+    let caught;
+    try {
+      buildComparisonMap({
+        schema: SCHEMA.reportInput,
+        schemaVersion: SCHEMA.reportInputVersion,
+        sessions: [{ rowId: "chain-privacy", pages }],
+      });
+    } catch (error) {
+      caught = error;
+    }
+    assert.ok(caught instanceof ReportInputError);
+    assert.ok(["PRIVACY_VIOLATION", "INVALID_ATIF_DOCUMENT"].includes(caught.code));
+    assert.equal(JSON.stringify(caught).includes("CANARY_PAGED_CHAIN_STEP"), false);
+    if (!HAS_COMPOSE_API) {
+      let unavailable;
+      try {
+        buildComparisonMap({
+          schema: SCHEMA.reportInput,
+          schemaVersion: SCHEMA.reportInputVersion,
+          sessions: [{ rowId: "chain-no-compose", pages: positivePagedChainPages() }],
+        });
+      } catch (error) {
+        unavailable = error;
+      }
+      assert.ok(unavailable instanceof ReportInputError);
+      assert.equal(unavailable.code, "PRODUCER_COMPOSE_UNAVAILABLE");
     }
   },
 );

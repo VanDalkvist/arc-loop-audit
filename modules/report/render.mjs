@@ -501,6 +501,21 @@ function sessionsSectionLines(sessions) {
       ]),
     ),
   );
+  const chains = sessions.filter((session) => session.mode === "paged-chain");
+  if (chains.length > 0) {
+    lines.push("");
+    lines.push(
+      "Paged chains are composed once by the producer native composePagedAudit API; pages are not separate columns and page facts are never summed.",
+    );
+    for (const session of chains) {
+      lines.push(
+        `- ${escapeMarkdown(session.column)}: ${escapeMarkdown(session.pageCount ?? 0)} producer-paged pages; ` +
+          `sourceId=${escapeMarkdown(session.paging?.sourceId ?? "n/a")}; ` +
+          `complete=${escapeMarkdown(session.paging?.complete === true)}; ` +
+          `ledgerPolicy=${escapeMarkdown(session.paging?.ledgerPolicy ?? "n/a")}`,
+      );
+    }
+  }
   return lines;
 }
 
