@@ -1,0 +1,32 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Exact native pair and bounded scope: wrong call ID, conversation and adjacent result rejected, input/result separated; no raw export, one existing result contract and stable metadata sensor preserved.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Real source episode counterprobes (semantic negatives on wrapper green, exact subcases, chronology and mandate/recipient distinction) reconstructed from native SDK with measured repeated address reads and no generic classifier.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent cold auditee from ordinary authorized snapshot task and no expected source IDs; independent admission checks semantic fidelity, missed material negative, chronology, mandate and recipient effect vs original first pass, without owner interventions or new output format.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Focused and full tests, independent integration/readback, concrete change in workflow vs 0.6.1 and boundaries; stable release only after exact public activation/verification.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "5dcf2a6f0f944e5f7648d0b2bd7456052545b511fdc78eab4da419e34cc13fb1",
+  "revision": "a0211d095a2dbe0fc8688fabad758950c69c8eed",
+  "runId": "run-000002",
+  "sample": "blind-expanded-arc48",
+  "schemaVersion": 2,
+  "target": "Independent cold audit of Arc48 using unified product map and source-episode aid; ordinary authorized snapshot, no prior assessments",
+  "turnId": "turn-000008"
+}
