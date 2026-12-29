@@ -1,8 +1,22 @@
 # Research
 
-- Arc 1: [Plugin contract](2026-12-28/plugin-contract.md)
-- Arc 3: [Extraction controls](2026-12-28/control-examples/)
-- Arc 6: [Archive-to-archive field check](2026-12-28/release-check.md)
+## Current audit
 
-- Arc 8: [Independent final archive check](2026-12-29/release-check.md)
-- Arc 15: [Latest stable CLI harness, project tools and audit artifact verification](2026-12-29/harness-update/verification.md)
+- [Current comparison](2026-12-29/session-audit-real-flow-review/comparison.md) — the single owner-facing map. Its current accepted JSON results and provenance are kept alongside it. Older audit candidates and presentation experiments are not inputs to a new blind audit.
+- [Arc48 pilot: actual scope and admission](2026-12-29/session-audit-real-flow-review/arc48-pilot-v061-provenance.md).
+- [Source episode research](2026-12-29/source-episode-triz.md) — current work on evidence coverage.
+
+## Reusable methods and controls
+
+- [Native product history vs session metadata](methods/two-tool-boundaries.md) — historical source review, not the current runtime contract.
+- [Why structural metadata alone is insufficient](methods/real-session-tool-experiment.md) · [original experiment plan](methods/real-session-tool-plan.md) · [reuse of bounded native source inspection](methods/source-inspection-reuse.md).
+- [Origin of the metadata-only decision](methods/metadata-only-decision-origin.md).
+- [Extraction and privacy control examples](2026-12-28/control-examples/) — test fixtures; do not treat as audit answers.
+- [Plugin contract research](2026-12-28/plugin-contract.md) · [current consumer contract](../contract.md).
+- [Native harness verification](2026-12-29/harness-update/verification.md) · [release history](../../CHANGELOG.md).
+
+## Evidence and history
+
+- [Native project roadmap](../../ROADMAP.md) links each Arc to its recorded decision. The dated research folders retain primary evidence linked by existing native records and tests; they are not competing current maps.
+- [Original reviewed historical baseline](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md) is immutable historical evidence, not a fresh audit.
+- [Exact pre-cleanup research tree](https://github.com/VanDalkvist/arc-loop-audit/tree/3f10180f230b89e7c4c009a0a4e71e5203c38b66/docs/research) retains superseded experiment notes, rejected presentation proposals and intermediate review records with their original paths and bytes. Use this pinned revision for older provenance when an obsolete working-tree copy is absent. Do not copy it back into the current audit inputs.
