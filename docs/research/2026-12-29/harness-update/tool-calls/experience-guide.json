@@ -1,0 +1,49 @@
+{
+  "tool": {
+    "id": "experience-guide",
+    "package": "@arc-loop/experience-guide",
+    "version": "0.1.1",
+    "revision": "363eabbad00a1e0d4699fcbf88fe0fb2526e13a76abd1d8b69db194843de63c4",
+    "role": "guide",
+    "execution": "inferential"
+  },
+  "result": {
+    "scope": "candidate-lessons-not-transfer-decision",
+    "moment": "planning",
+    "situation": "latest stable Arc Loop CLI freshness check and project lesson guidance",
+    "total": 1,
+    "matched": 1,
+    "matchedByLiteralTerms": [
+      "lesson-000001"
+    ],
+    "candidates": [
+      {
+        "id": "lesson-000001",
+        "heading": "Смысловой прогресс: навык читателя + pinned sourceRoot manifest, без готовых синтезов в sources",
+        "headingSource": "title",
+        "appliesWhen": "Планирование или передача смыслового чтения по уже выполненному детерминированному аудиту Arc Loop или подготовка входа для агента-читателя.",
+        "moments": [
+          "planning",
+          "handover"
+        ],
+        "momentMatch": "declared",
+        "matchedTerms": [
+          "arc",
+          "loop"
+        ]
+      }
+    ],
+    "omissions": {
+      "otherArchiveScope": 0,
+      "moment": 0,
+      "query": 0
+    },
+    "reading": "memory show <lesson-id> reveals the original statement, source and reconsideration condition; memory list --archived reads retired lessons; memory list --full returns full records with the same scope and omissions.",
+    "questions": [
+      "Which concrete decision in the current work would this lesson change, or which condition of appliesWhen fails here and forbids transfer?",
+      "A similar symptom does not prove the same mechanism: compare the source and reconsideration condition before repeating the earlier choice.",
+      "If a lesson informs the turn, cite its id in the plan's lessonRefs; if you reject it, name the condition that forbids transfer. Reference alone proves no transfer."
+    ],
+    "boundary": "Candidate selection uses only declared moments and literal word overlap with headings and conditions; it is not a semantic verdict, does not apply or edit lessons, cannot certify ISC-5 transfer and grants no authority. Open a candidate with memory show <id> for its statement, source and reconsideration condition."
+  }
+}

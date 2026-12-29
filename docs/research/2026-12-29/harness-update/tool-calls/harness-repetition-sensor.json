@@ -1,0 +1,106 @@
+{
+  "tool": {
+    "id": "harness-repetition-sensor",
+    "package": "@arc-loop/harness-improvement",
+    "version": "0.2.1",
+    "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4",
+    "role": "sensor",
+    "execution": "inferential"
+  },
+  "result": {
+    "scope": "comparison-input-not-judgement",
+    "case": {
+      "symptom": "Local development CLI was 0.32.0 while product source was newer",
+      "subject": "arc-loop-audit development harness",
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md",
+      "signal": {
+        "timing": "after-decision",
+        "clarity": "clear",
+        "accuracy": "true-warning"
+      }
+    },
+    "compared": {
+      "suppliedPast": 1,
+      "arcRuns": 1,
+      "total": 2
+    },
+    "comparisons": [
+      {
+        "id": "past-1",
+        "origin": "input",
+        "relation": "similar_symptom",
+        "reasons": [
+          "symptom wording overlaps but subject differs: a merely similar symptom does not establish the same mechanism."
+        ],
+        "facts": {
+          "sameEvidence": false,
+          "sameAddress": null,
+          "sameIdentity": null,
+          "sameSubject": false,
+          "sameRevision": null,
+          "sameSymptom": false,
+          "sharedSymptomTerms": [
+            "cli"
+          ],
+          "signalDifferences": []
+        },
+        "unknown": [
+          "current case revision not supplied",
+          "past case revision not supplied",
+          "past signal.timing unknown",
+          "past signal.clarity unknown",
+          "past signal.accuracy unknown"
+        ]
+      },
+      {
+        "id": "arc-000015/loop-000001/turn-000001/run-000001",
+        "origin": "arc",
+        "source": "arc:arc-000015",
+        "relation": "similar_symptom",
+        "reasons": [
+          "symptom wording overlaps but subject differs: a merely similar symptom does not establish the same mechanism."
+        ],
+        "facts": {
+          "sameEvidence": false,
+          "sameAddress": null,
+          "sameIdentity": null,
+          "sameSubject": false,
+          "sameRevision": null,
+          "sameSymptom": false,
+          "sharedSymptomTerms": [
+            "cli"
+          ],
+          "signalDifferences": []
+        },
+        "unknown": [
+          "current case revision not supplied",
+          "past signal.timing unknown",
+          "past signal.clarity unknown",
+          "past signal.accuracy unknown"
+        ],
+        "outcome": "AWAITING_RETURN"
+      }
+    ],
+    "summary": {
+      "repeatDeliveries": [],
+      "newIndependentCases": [],
+      "similarSymptoms": [
+        "past-1",
+        "arc-000015/loop-000001/turn-000001/run-000001"
+      ],
+      "undetermined": []
+    },
+    "unknowns": [
+      "Current case revision is not supplied; independence of the subject state is unverified.",
+      "The cause of the loss is not established by this comparison.",
+      "Frequency and whether the loss is a system-wide constraint are not established by a local case, a repeat delivery or a similar symptom."
+    ],
+    "questions": [
+      "Is the current case the same recorded return (same evidence, address or identity), or a distinct occurrence?",
+      "If only symptom wording matches, which fact about subject, revision or signal timing would establish the same mechanism?",
+      "What remains unknown about the cause, frequency and whether this is a project-wide constraint?",
+      "Which bad and good examples will you check separately from the recipient result before changing the harness?"
+    ],
+    "boundary": "Returns literal comparisons only; it does not decide cause, frequency, a system-wide constraint, a transfer or a verdict, runs no model, writes nothing and grants no authority. A repeat delivery is the same recorded return, not a new case; a similar symptom with a different subject, revision or signal timing is not the same mechanism. Unknown facts stay unknown."
+  }
+}
