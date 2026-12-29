@@ -20,7 +20,7 @@ The skill is distributed through Git, not packed with the runtime package. Use i
 
 ## Development and installation
 
-This is a private npm package built from the Git source/reviewed archives. Use the current accepted release for new installs, not historical rejected tags; see [Changelog](CHANGELOG.md) for precise release history. New development requires the latest stable Arc Loop Git tag (not branch main), resolved and installed by the existing workspace helper.
+This is a private npm package built from the Git source/reviewed archives. For current development, pack the exact main checkout (0.6.0); historical tags are reproducibility references, not the current audit workflow. See [Changelog](CHANGELOG.md) for release history. New development requires the latest stable Arc Loop Git tag (not branch main), resolved and installed by the existing workspace helper.
 
 From the project checkout:
 
