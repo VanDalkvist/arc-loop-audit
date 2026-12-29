@@ -2587,7 +2587,14 @@ test(
         unavailable = error;
       }
       assert.ok(unavailable instanceof ReportInputError);
-      assert.equal(unavailable.code, "PRODUCER_COMPOSE_UNAVAILABLE");
+      if (PAGING_DECODER_AVAILABLE) {
+        assert.equal(unavailable.code, "PRODUCER_COMPOSE_UNAVAILABLE");
+      } else {
+        assert.ok(
+          ["INVALID_ATIF_DOCUMENT", "INVALID_PAGED_CHAIN"].includes(unavailable.code),
+        );
+      }
+      assert.equal(JSON.stringify(unavailable).includes("CANARY_PAGED_CHAIN_STEP"), false);
     }
   },
 );
