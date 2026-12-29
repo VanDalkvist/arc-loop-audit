@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "1b97e161e047d2fe6a4ead3bc9f9a4f7843dc5af8753771170a8727cf57e283e",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/d82b20212921aef580c583b0edd235c77c550ba4",
+      "id": "check-0001",
+      "observed": "Author exact d82b202 one full26x6 stable Russian table, neutral/agent questions, no duplicate arc/visible actor badge/checkmark/hash, no automatic extra episode rows. Independent wording review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/d82b20212921aef580c583b0edd235c77c550ba4",
+      "id": "check-0002",
+      "observed": "Author all156 original marks retained and both48/49 source details in same report including all48 fresh ability detail.21/21 targeted,126 PASS1 configured archive SKIP; clean installed package only comparison.md plus JSON, no overview API/path. Private derived SHA f63e8aeb0863fc63492bb613d425858c7c1a67316aee3b5501a3b4561b0f94c1; independent exact review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact renderer and English skill review pending."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}

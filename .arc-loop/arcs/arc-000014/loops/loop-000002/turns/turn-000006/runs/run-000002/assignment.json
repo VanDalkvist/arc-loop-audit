@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "English skill preserves full stable26 criteria-only catalog, exact internal actor/entity/mandate/source evidence and current Sensor; no historic verdict oracle or extra overview default. Neutral/agent Russian visible question and novel actual evidence vs stable capability distinction.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact independent paired renderer/skill review shows one output, preserved immutable old source marks and evidence, no false compare or hidden owner step; existing workflow technical checks remain.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Fresh actual semantic comparison acceptance separate after independent exact correction; no new trial or admission inference from presentation fix alone.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "e92420e089be2953f7f154b27db022fd0f577939f7efae835a4626135817731c",
+  "revision": "8785092f4b202b1b8b87f07b28f5febc6a7b478b",
+  "runId": "run-000002",
+  "sample": "independent-exact-one-report-skill-and-renderer-d82b202",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000006"
+}

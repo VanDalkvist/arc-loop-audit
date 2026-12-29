@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "b1be84dfb788886b6bfcd521561a6ec0aabc1edf2f64dc05d31bf65060f6a237",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/8785092f4b202b1b8b87f07b28f5febc6a7b478b",
+      "id": "check-0001",
+      "observed": "Author exact English skill8785092 one full stable26 source-first report, no compact overview, no visible actor badge, internal exact identity/mandate/source and Sensor preserved. Independent exact review pending; subsequent cleanup merged into same skill separately.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact paired renderer/skill review pending."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh semantic trial pending final cleanup and owner-facing correction."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000006"
+}
