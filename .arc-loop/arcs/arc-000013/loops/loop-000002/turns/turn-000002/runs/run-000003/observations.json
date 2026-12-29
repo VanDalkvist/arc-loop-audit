@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "64d1b93d985980ed79a34440ba80bb829476ab7696544bc281833d3aa69de423",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#проверка-сохранения; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#читаемость; ref 050866f5dd3dfdff473fbc323cab4247fb7d60d3",
+      "id": "check-0001",
+      "observed": "Independent programmatic preservation PASS: 26 unique rows, 156/156 identical cells, same column order, 26 exact original criteria and 11982 identical evidence characters. However native condition also requires grounded actor/object and no new facts: visible labels 18 actively blocking Run and 26 necessarily successor go beyond original, plus several conditions disappear. Compound criterion is not fully satisfied.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#читаемость; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#вердикт-и-границы",
+      "id": "check-0002",
+      "observed": "Independent reviewer finds grouped presentation easier to scan but visible semantic orientation needs correction: 8/22 autonomous, 13 independent handoff not review, 17 available before handoff not publication alone, 18 reject wrong instrument when revision mismatches not active block; 7/11/12/15/26 also lose qualifiers or actor precision. Move legend ahead of first block and define terms in place. No human UX or fresh-reader test in this presentation review.",
+      "outcome": "FAIL"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "This independent review was presentation-only of fixed reviewed matrix, not a fresh-reader assessment. Separate fresh-reader report and independent semantic review will be recorded under their own assignment(s), without conflating them with this replay."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}
