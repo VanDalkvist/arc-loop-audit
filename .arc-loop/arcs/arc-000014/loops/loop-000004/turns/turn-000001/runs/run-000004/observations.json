@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "ac006cd28a1b773764fa60676c16a7fa81be9ecf80387920ba20f016c2e302e7",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-rereview.md#reproduction-and-limits; 03d348dd1840fe4fb075be041d5833cad28aea38",
+      "id": "check-0001",
+      "observed": "Corrected exact 7909fba package and semantic result accepted in bounded synthetic/pack review: import from separate consumer succeeds, four exports, baseline renders, module 7/7 and suite 88 PASS/1 expected SKIP. Real source-derived automatic persistence on owner input still NOT_RUN; old published rereview bound retrospectively.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-rereview.md; docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#historical-source--pass",
+      "id": "check-0002",
+      "observed": "Bounded correction PASS: incompatible Vision entity now does not color historical Turn row; matching Turn control green; row and column identities unique, reversed-order bytes equal; baseline JSON unchanged exact blob b83341c and 26×6 marks, historical criteria/evidence preserved. Real appended audit not run, so full criterion remains open.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-rereview.md#reproduction-and-limits; docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-rereview.md; 7909fba3c91112621b763e44ee489d1593bcd335",
+      "id": "check-0003",
+      "observed": "Independent targeted correction/roundtrip/pack verification: all three former comparator/display problems resolved, deterministic reversed-order and matched controls, immutable baseline, actual locally packed/imported public module, negative tests preserved and no raw session in package. This is bounded synthetic/package evidence, not real source-derived publication/admission or owner experience; final integrated acceptance assigned separately.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

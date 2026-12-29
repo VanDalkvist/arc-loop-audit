@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "e809afd2aaa60e8a3489eef8c1085e9d2d2cc922cdb47adff3000915bfe42f77",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#runtime-observations; docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#plan-checks; af53f4b8495a39df7f6add74f2bf99fa649933a6",
+      "id": "check-0001",
+      "observed": "Independent already-published review of exact d94ca059: structural leaf/JSON/persistence implemented, 5/5 module tests; actual ordinary owner workflow source-derived automatic persistence and package import not executed. This native binding records preexisting evidence, not a prospective review assignment.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#historical-source--pass; docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#runtime-observations",
+      "id": "check-0002",
+      "observed": "26/26 historical rows and 156/156 marks exact, deterministic synthetic append, no historical rewrite. But a structurally valid incompatible entity Vision under historical Turn ID/criterion/actor falsely colors original row green; strict comparable mapping fails. Real append NOT_RUN.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#runtime-observations; docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#ownership-and-complexity; docs/research/2026-12-29/session-audit-real-flow-review/semantic-result-review.md#plan-checks",
+      "id": "check-0003",
+      "observed": "Independent reviewer found equal visible row labels for distinct ability IDs and equal short digest column headers for distinct lineages. Initial package export/files absent; real privacy/source admission not tested. No new collector or aggregate. 81 PASS/1 expected SKIP plus 5/5 explicit module checks.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
