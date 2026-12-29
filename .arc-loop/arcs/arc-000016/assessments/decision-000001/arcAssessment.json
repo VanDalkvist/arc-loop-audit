@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000016",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000016",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "9d214efcaa0462a1818a17982936f4dcf9c303c69299bcea37a211b8c4513e5b",
+      "runId": "run-000004",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000016",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "9d214efcaa0462a1818a17982936f4dcf9c303c69299bcea37a211b8c4513e5b",
+      "runId": "run-000004",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000016",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "9d214efcaa0462a1818a17982936f4dcf9c303c69299bcea37a211b8c4513e5b",
+      "runId": "run-000004",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Independent exact documentation evidence confirms all three Arc16 local criteria: evergreen README and release history, native deterministic roadmap snapshot, English active instructions preserving commands/pins/meaning. No new release or unrelated Arc14 admission; post-assessment roadmap refresh follows.",
+  "verdict": "reached"
+}
