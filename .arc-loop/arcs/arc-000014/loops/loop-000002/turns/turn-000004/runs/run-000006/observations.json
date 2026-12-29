@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "1e628be8f72707f0e8630368982f8265b14eaaa670f34211edd660307a1e0a1e",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Independent earlier guide/producer technical baseline separately recorded; this is fresh integrated Arc48 sample."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/a31a65ad442cb7be51224529fb476189a4e13713/docs/research/2026-12-29/session-audit-real-flow-review/arc48-sensor-blind-v5-independent-content-review.md",
+      "id": "check-0002",
+      "observed": "Independent actual Arc48 v5: 70/70 claimed direct native outer pairs matched,0 mismatch/unknown. Actual independent MCP reexecution exact stored native receipt, persisted digest and source unchanged; 174 SDK,18 Git,12 native links, schema/regen/156 exact. B and successor ordinary sensors and mandate better covered; introductory continuation had no content hints. Technical mechanism PASS, not semantic proof. Named contract-verify remains wrong for a valid diagnostic wrapper: actual calls separate; direct command attribution criterion not fully satisfied.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/a31a65ad442cb7be51224529fb476189a4e13713/docs/research/2026-12-29/session-audit-real-flow-review/arc48-sensor-blind-v5-independent-content-review.md",
+      "id": "check-0003",
+      "observed": "Semantic independent reverse coverage FAIL: direct strict A5/6→B6/6 omitted versus separate editor judgment, residual Guide boundary/cost omission, independent reviewer mutation and B verification probes absent, valid wrapper incorrectly named actual arc verify rather than diagnostic read. Prior negative/correction, chronology, native integrity and technical persistence bounded PASS; no fresh exact historical capability comparison, rejected candidate remains private. Do not equate green Sensor with semantic admission or reopen historical reached.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000006",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

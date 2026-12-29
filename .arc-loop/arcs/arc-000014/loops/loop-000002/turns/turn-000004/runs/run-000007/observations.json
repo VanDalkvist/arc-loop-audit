@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "c571120698a3f20e1a20619caf2bc8324b2a3b202707c8b5bc7db6a0deb6fc66",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Existing guide/producer technical baseline separately recorded; this is fresh integrated Arc49 sample."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6efaa736ecf2fe0c3ccd4c2d4890c0d3ec731d95/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-sensor-independent-content-review.md",
+      "id": "check-0002",
+      "observed": "Independent actual Arc49 fresh candidate mechanical proof: 40/40 direct pairs matched exact native toolCallId, 3/3 later same-thread effect orders, actual live native MCP rerun equals persisted receipt and exact canonical digest. 103/103 session locators,10/10 Git,20/20 native historical result links. Executor/reviewer307 matched outer pairs; scoped coordinator53 matched +1 orphan, not 54 full pairs. Previous four wrong bindings absent in presented rows. This proves mechanical identity/order only.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6efaa736ecf2fe0c3ccd4c2d4890c0d3ec731d95/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-sensor-independent-content-review.md",
+      "id": "check-0003",
+      "observed": "Independent semantic reverse coverage FAIL: concrete historical absolute temporary-path privacy limitation missing (do not publish paths), actual Run assignments and independent Run3 delivery, author MCP/parity, shared-slot actual return, directed mandate omitted/blanket unknown. Mechanical PASS and schema/regen/156 preservation bounded PASS; candidate remains private. Reader continued after initial partial reminder without content hints; no new coached repair needed, separate prior admitted Arc49 unchanged. No generalization or retirement.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000007",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
