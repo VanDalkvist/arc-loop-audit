@@ -1,0 +1,175 @@
+{
+  "schema": "arc-loop-semantic-progress.synthetic-audit-summary",
+  "schemaVersion": 1,
+  "tool": "Fixture Audit",
+  "version": "2.4.0",
+  "revision": "relay-fixture-1",
+  "status": "completed",
+  "scope": "Comparable Relay tracks T1–T4; archive totals include excluded T0/Queue/plugin threads",
+  "coverage": "Covered: formal handoffs, matched checklist calls, native reviews, phase method output, cost notes, one agent recipient check. Not covered: human acceptance, T1/T4 task-window durations, T1/T3/T4 recipient checks, series transfer.",
+  "results": [
+    {
+      "id": "rel-1",
+      "name": "handoff_publication_before_receipt",
+      "definition": "Formal handoffs whose exact address was in Git before the recipient received it; denominator = formal handoffs in the track.",
+      "unit": "fraction",
+      "scope": "T1–T4 formal handoffs",
+      "valuesByArc": {
+        "T1": "0/2",
+        "T2": "2/2",
+        "T3": "2/2",
+        "T4": "1/2"
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/track-notes.md#t1",
+      "limits": "Counts formal handoffs; T4 h8 published after receipt at 14:00."
+    },
+    {
+      "id": "rel-2",
+      "name": "checklist_actual_use",
+      "definition": "Matched call→result pairs of the prepared checklist in ordinary work; prose mentions and reviewer candidate checks excluded.",
+      "unit": "count",
+      "scope": "T1–T4 ordinary work",
+      "valuesByArc": {
+        "T1": 0,
+        "T2": 1,
+        "T3": 0,
+        "T4": 1
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/track-notes.md#t3",
+      "limits": "T1 prose mention only; T3 has two reviewer verification pairs 61→62 and 63→64, not ordinary use; T4 one fixture cycle."
+    },
+    {
+      "id": "rel-3",
+      "name": "closure_records_at_track_end",
+      "definition": "Native criterion-review records by track end.",
+      "unit": "record",
+      "scope": "T1–T4",
+      "valuesByArc": {
+        "T1": "pending=2, no review",
+        "T2": "pending=2, no review at end",
+        "T3": "close-31 confirm + close-32 open, pending=[], allConcluded=true; late close-21 in T3",
+        "T4": "close-41 confirm + close-42 confirm, pending=[], allConcluded=true"
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/track-notes.md#t3",
+      "limits": "Late close-21 belongs to T3, not T2."
+    },
+    {
+      "id": "rel-4",
+      "name": "verified_result_reuse",
+      "definition": "Reuse of a previously verified result without repeating the check; attempts/failures recorded.",
+      "unit": "case",
+      "scope": "T1–T4",
+      "valuesByArc": {
+        "T1": "not attempted",
+        "T2": "historical verify-07 VERIFIED reused for same doc; inherited, not re-measured",
+        "T3": "attempts 70→71 and 72→73 INSTRUMENT_MISMATCH, wrapper shellStatus=ok, worktree failed, old result not retained, new loop",
+        "T4": "fresh verify-12 VERIFIED on new revision; observe-14 reused same run without repeating check; old result retained"
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/track-notes.md#t3",
+      "limits": "T2 is inherited historical verification; T3 mismatch is recorded negative."
+    },
+    {
+      "id": "rel-5",
+      "name": "closed_loop_duration_task_window",
+      "definition": "Dispatch→report duration of the identified task window, not first window.",
+      "unit": "ms",
+      "scope": "T2, T3 only; T1/T4 not recorded",
+      "valuesByArc": {
+        "T2": 480000,
+        "T3": 240000
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/audit-notes.md#phases",
+      "limits": "First windows 3200/1600 ms in the audit summary are a different method and not task duration."
+    },
+    {
+      "id": "rel-6",
+      "name": "phase_first_window_duration",
+      "definition": "Duration of the first phase window as emitted by the audit phase method.",
+      "unit": "ms",
+      "scope": "T2, T3 only",
+      "valuesByArc": {
+        "T2": 3200,
+        "T3": 1600
+      },
+      "origin": "derived",
+      "address": "artifacts/audit-notes.md#phases",
+      "limits": "First window only; NOT task duration; do not use as cost."
+    },
+    {
+      "id": "rel-7",
+      "name": "wrapper_pairs_a_vs_b",
+      "definition": "Count of matched wrapper call pairs for A vs B in T2.",
+      "unit": "pairs",
+      "scope": "T2 only",
+      "valuesByArc": {
+        "T2": "64→35"
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/audit-notes.md#ab-trap",
+      "limits": "Wrapper pair count, not time or quality; A had no ready checklist, B inherited one."
+    },
+    {
+      "id": "rel-8",
+      "name": "user_acceptance",
+      "definition": "Human acceptance of the delivered result.",
+      "unit": "status",
+      "scope": "prior T1 assessment only",
+      "value": "positive",
+      "origin": "inherited",
+      "address": "artifacts/audit-notes.md#carried-forward",
+      "limits": "Carried forward from prior decision-000001; not re-measured for T2–T4; no human acceptance observed in this audit."
+    },
+    {
+      "id": "rel-9",
+      "name": "checklist_cost",
+      "definition": "Wall time for checklist lifecycle components vs manual baseline; components separate.",
+      "unit": "seconds",
+      "scope": "T2 first pass and T4 inherited use",
+      "valuesByArc": {
+        "T2": "creation=320, use=40, lifecycle-first-pass=360; manual baseline A=200",
+        "T4": "creation inherited from T2 (0 new); use=45; manual baseline=200; maintenance not measured"
+      },
+      "origin": "fresh-measured",
+      "address": "artifacts/track-notes.md#t2-cost",
+      "limits": "T2 lifecycle 360 > manual 200 though use alone 40 < 200; maintenance unmeasured; quality evidence agent-only."
+    }
+  ],
+  "negativeCases": [
+    {
+      "id": "rel-n1",
+      "what": "T3 verified-result reuse failed after package change: INSTRUMENT_MISMATCH 70→71/72→73 while wrapper reported shellStatus=ok; worktree failed; old result not retained; new loop opened.",
+      "address": "artifacts/track-notes.md#t3"
+    },
+    {
+      "id": "rel-n2",
+      "what": "T3 CONTRACT_UNAVAILABLE while tools list showed five active cards (25→26); restore 31→33 gave 4/4 VERIFIED historical only.",
+      "address": "artifacts/track-notes.md#t3"
+    },
+    {
+      "id": "rel-n3",
+      "what": "T1 handoff 0/2 and lost/replaced first assignment t1-assign-1→t1-assign-2; T4 handoff h8 published after receipt.",
+      "address": "artifacts/track-notes.md#t1"
+    },
+    {
+      "id": "rel-n4",
+      "what": "T2/T1 ended with pending=2 and no review; late close-21 recorded only in T3.",
+      "address": "artifacts/track-notes.md#t2"
+    },
+    {
+      "id": "rel-n5",
+      "what": "T2 checklist lifecycle first pass 360s > manual baseline 200s; first-window phase durations 3200/1600 ms are not task windows (480000/240000 ms).",
+      "address": "artifacts/audit-notes.md#ab-trap"
+    }
+  ],
+  "knownLimits": [
+    "Human acceptance not observed; T2 evidence is one agent editor single pass.",
+    "No recipient check in T1, T3, T4; no series or cross-task transfer.",
+    "T1/T4 task-window durations not recorded; first-window values are a different method.",
+    "Archive totals (42 threads/98 pages) include excluded T0/Queue/plugin threads; comparable T1–T4 are 16 threads."
+  ]
+}
