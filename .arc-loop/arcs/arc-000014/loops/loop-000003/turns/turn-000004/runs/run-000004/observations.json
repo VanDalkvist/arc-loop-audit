@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "f3e0672d504207b6d206b0571256ad3d8d65d2350f3ed0d6d355c5db95faa4ba",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6928d25d988725c48644a704afdb60c15ee39a29/docs/research/2026-12-29/session-audit-real-flow-review/git-only-061-release-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent exact producer v0.4.0 resolves89cb73e6 and retained actual archive866828a8...; public pair index actual archive import passes, compose blob same independently reviewed648da2b. Author complete107/107 pass separate, no old tags moved.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6928d25d988725c48644a704afdb60c15ee39a29/docs/research/2026-12-29/session-audit-real-flow-review/git-only-061-release-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent exact consumer0.6.1 tag e52e35d, old0.6.0 immutable b80f873,16/16 packed Git blobs, both archive SHA f9f8530650a96d83a6d844b90c23e176fcd467157fda2130452ae7ca9a95ce9e. Actual archive import/catalog26/one report/old export rejection/matched synthetic Sensor; native active0.6.1 binding8da94a53 and declared handover/assessment. Author full105/105 no skipped retained TAP, test-only42c86f7 no runtime change.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6928d25d988725c48644a704afdb60c15ee39a29/docs/research/2026-12-29/session-audit-real-flow-review/git-only-061-release-independent-review.md",
+      "id": "check-0003",
+      "observed": "Independent resolved exact immutable tags and actual extracted-archive smoke using retained dependencies. Independent fresh offline dependency resolve blocked uncached Effect registry metadata, not claimed; actual clean install/full tests author evidence independently inspected. One active English skill normal released producer, no npm/deploy/core or semantic admission claim.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
