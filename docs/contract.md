@@ -36,7 +36,13 @@ Exports: `buildComparisonMap`, `renderMarkdown`, `renderDetailsMarkdown`, `rende
 - External audit P1 source: `VanDalkvist/arc-loop@9e0c954` `docs/research/2026-12-28/first-plugin-audit/issues.md` compact-view item and `coverage.json`, plus `audit-method-arc/questions.md`/`first-candidate-check.md` and `arc-48-session-comparative-audit.md`. Operational limits: compact view is a comparison surface, not a composite score or coverage claim; missing/unknown/unavailable/not-applicable remain distinct; exact facts/details remain the evidence surface; source coverage caps and underlying real data remain producer/main-owned.
 - `renderMarkdown`/`renderDetailsMarkdown` are deterministic, escape data, distinguish `observed/partial/not-observed/unavailable/unknown/not-applicable/unsupported`, and never print unknown as zero. Errors are sanitized to codes/indices without raw values or key names; local path-like inputs are rejected.
 
-## 4. Limited semantic projection (`@arc-loop/audit/semantics`)
+## 4. Unified audit result persistence (additive development candidate)
+
+The Git-distributed [`arc-loop-session-audit` skill](../skills/arc-loop-session-audit/SKILL.md) owns the source-first reading and semantic judgment, not the package validator. The agent resolves the arc, reads authorized source events locally through the native SDK and admits source-addressed conclusions, then invokes `persistResult({directory, result})` without requesting a user-authored intermediate file. The packaged [`@arc-loop/audit/semantic-result` contract](../modules/semantic-result/README.md) defines `baselineResults`, `validateResult`, `persistResult`, `renderComparison`; these validate an admitted output (not a session input), save immutable local JSON and regenerate a deterministic historical comparison. No raw session, transcript, prompt, tool payload or SQLite is permitted in the result. The explicit local output path is confined to this persistence role; the sensor/report remain pure read-only projections. Historical results cannot be promoted into fresh measurements.
+
+The development package now adds `./semantic-result` and exactly `modules/semantic-result/index.mjs` and `baseline.json` to the runtime allowlist. It remains at the prior version during integration verification; the immutable 0.5.4 tag and its historical contract remain unchanged.
+
+## 4a. Limited semantic projection (`@arc-loop/audit/semantics`)
 
 Separate pure deterministic leaf module `modules/semantics/{index,schema}.mjs`, exported as `@arc-loop/audit/semantics`, over explicitly supplied scoped safe metadata only: no SQL, Pi, filesystem, network, database, path discovery, raw arguments/results/text/private identifiers, persistent log or collector. It does not alter sensor `tools.json`/ATIF or report defaults. Optional report/details appendix consumption is deferred and not part of 0.5.0 report input.
 
