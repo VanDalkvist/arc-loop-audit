@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000008",
+  "assignmentSha256": "9afdaf7fdfa1fc12cdedd3ef8f002d6c60d80dc7ed9f187548c048a5eccbda69",
+  "checks": [
+    {
+      "evidence": "Main-designated frozen-base real replay report (50 pages/29 threads/13207 entries/16793 tasks/6480 pairs incl 8 cross-window/4 unmatched calls/0 orphan/29 ledger; report commit 8037b9e + producer 0.3.3 tar sha 2cf8eea45bc046f62d0bf1d6d6e7534d6504d86a8b3b30a4c210d1d78692a7ba); exact producer 0.3.3 full suite with host tar 82/82 pass 0 fail 0 skip; report 31/31; release ddb57be / tag v0.5.4 / tar sha 21f2560cc86e9a5e90354a01defdae300b97b7b9876317121cb72435275fc85d; guard PASS.",
+      "id": "check-0001",
+      "observed": "Consumer v0.5.4 ddb57be57c76b6b8fc9d9385033069aa8cbbec0a + exact producer 0.3.3 native composePagedAudit composes ordered producer-paged chains into one logical column/session per chain: main-designated frozen-base real replay on report 8037b9e + exact producer 0.3.3 (50 pages, 29 chains) gives 29 columns/sessions, 13207 unique entries, 16793 unique tasks, 6480 matched pairs including 8 cross-window pairs, 4 truly unmatched calls, 0 orphan results, 29 ledger facts once (one per thread), 148 phase facts, 27351 unique details facts, 0 unreachable cells, deterministic canonical output; frozen+overlay columns/frozenSha/negatives/overlay unchanged, continuation token absent. Synthetic tests cover 29 chains/58 pages within unchanged 32-session cap (33 rejected), 510 entries/522 tasks merged in memory beyond 500/512 caps without ATIF reencode, cross-window call/result pair, ledger once, duplicate/overlap/source/ledger/thread/multi-thread/non-paged/65-page safe rejection without echo, page privacy and missing compose fail-closed. No blind page-metric sums, cap removal, re-encoding, SQL or second decoder/metrics engine; one composed audit feeds buildSessionRecords once with exact compact/detail addresses; old single atif behavior unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "VanDalkvist/arc-loop@8f1e645 docs/research/2026-12-29/plugin-audit-replay/issues.md item2, toolchain-retest.md, consumer-results.json, producer-page-check.json; a8cac87 plan/assignments; d2560fb baseline observation/result FAILED; README/contract Input A limit; guard PASS.",
+      "id": "check-0002",
+      "observed": "Negative baseline preserved before edits: v0.5.3 combined 50-page map fails INVALID_INPUT max32, parent 9 windows become 9 dynamic columns, first-page report loses 4250 entries; 50 pages individually passed decode/sensor/map/semantic Input A. Public source VanDalkvist/arc-loop@8f1e645 issues.md item2 and consumer-results.json confirm 50 pages/29 unique threads/13207 entries/first-page 8957; producer-page-check confirms 50 valid pages/16793 tasks/6480 pairs; page-level sums show 6472 pairs/11 unmatched calls/8 orphan results, resolved by merged producer view (6480 incl 8 cross-window/4 unmatched/0 orphan) without blind page sums. Pre-edit plan/assignments a8cac87; baseline run-000001 FAILED d2560fb preserved; synthetic chain tests cover multi-window cross-boundary pair, ledger once, duplicate/overlap/mismatch rejection, cap preservation, unknown/coverage/state/basis; no real DB opened by this repository/guard; arc-000009 Input A explicitly documented as not proof of real-world means usage and no new arc9 scope opened.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "Producer 0.3.3 tar/commit/tag readback; protocol/test logs; guard PASS exact candidate; remote main/tag v0.5.4=ddb57be; old tag readbacks; main-designated frozen-base replay report (producer arc-000004 run-000009, consumer arc-000005 check-0003 / arc-000008); commit ddb57be, a3161bb, 8037b9e.",
+      "id": "check-0003",
+      "observed": "Native composition interface agreed with durable-owner-max: exact producer 0.3.3 commit ddb6b4d03e907dc95f9e73caa170f72d20678ade tag v0.3.3 tar sha256 2cf8eea45bc046f62d0bf1d6d6e7534d6504d86a8b3b30a4c210d1d78692a7ba pure pi-durable-audit/compose composePagedAudit(pages) via mergePagedInputs+computeMetrics once, max64, no fs/Pi/Pi peers/second engine, no ATIF reencode, safe PagingMergeError codes. Separate producer verification without mixing: 0.3.3 82 pass/0 fail/0 skip including clean consumer with host tar sha ee61dc21...; 0.3.2 78 pass/4 conditional skips; 0.3.1 78/4; 0.2.3 75/7 all exit0; old 0.2.3/0.3.1/0.3.2 docs decode under 0.3.3 with sensor/map ok and phase outputs valid (control fixtures positive/reasoning-null/narrow/system/narrow-031/paged-031; 0.2.3 172 facts/44 metrics/2 phases; 0.3.1 controls 212 facts/54 metrics/2 phases). Independent audit-guard-max PASS exact local candidate ddb57be/tar 21f2560c/clean install/archive; after PASS remote main and tag v0.5.4=ddb57be readback verified; historical tags v0.5.0=852d615/v0.5.1=971bcc9/v0.5.2=d1693d9/v0.5.3=42f87ac untouched; v0.4.x/v0.3.x/v0.2.x/v0.1.0 untouched; package/docs/version 0.5.4 synchronized; no npm publish/deploy/real DB opened by repo/guard; main frozen-base replay on report 8037b9e + producer 0.3.3 recorded PASS before reaching (product report code unchanged by release ddb57be; a3161bb test-only compatibility).",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
