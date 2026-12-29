@@ -84,15 +84,15 @@ Decode/compose the already obtained ordered pages and execute the existing produ
 ~~~js
 import { decodeAtifAuditDocument } from "pi-durable-audit/schema";
 import { composePagedAudit, indexToolPairs } from "pi-durable-audit/compose";
-const scopedPairs = confirmedScope.flatMap(({ pages }) => {
+const composedAudits = confirmedScope.map(({ pages }) => {
   const decoded = pages.map(text => {
     const d = decodeAtifAuditDocument(text);
     if (!d.ok) throw new Error("ATIF_INVALID");
     return d.document.audit;
   });
-  const audit = composePagedAudit(decoded).audit;
-  return indexToolPairs(audit);
+  return composePagedAudit(decoded).audit;
 });
+const scopedPairs = composedAudits.flatMap(indexToolPairs);
 const directPair = (threadId, callEntryId, toolCallId, resultEntryId) =>
   scopedPairs.find(p => p.state === "matched" &&
     p.threadId === String(threadId) && p.callEntryId === String(callEntryId) &&
@@ -136,9 +136,66 @@ const entry = p.items.find(e => String(e.id) === String(entryId) && String(e.con
 
 For each indexed matched direct pair, reopen the exact native assistant entry and result entry using the verified native SDK ID type (Pi Durable 1.12.0 can return numeric entry/conversation IDs; compare the returned identities as above). On those records check the actual assistant `model[0].content` toolCall of the indexed ID and `pi.tool-result.model[0].toolCallId` for equality; if absent or inconsistent, the direct pair is unknown. A later captured-log reader is its own indexed call/result pair, not the previous invocation's direct output; establish the actual relationship before citing it as a follow-up. For nested codemode, inspect the matching wrapper result's native `nestedCalls.calls` or `details.calls` identities/statuses where present; the child ID convention in Pi 1.12.0 is `<outerCallId>/c<id>` for codemode detail rows. The metadata-only export carries child aggregates, and some sessions lack the native child records or full child output. A wrapper OK or a child status is not proof of semantic result. If the child output cannot be attributed to that exact child, use unknown. Read enough context to match the assignment and sender, exact candidate, actual output status, then inspect only the specific text/tool fields needed in the authorized local environment. A metadata entry or a current-availability field alone cannot show semantics. Before admission, reopen every cited call/result pair, inspect the actual condition and relevant parameter/result fields (including absence of fields), exact candidate and subcase; a neighboring valid entry ID is insufficient. Verify actual independently authored reviewer/recipient receipts directly, separate from the actor's account. For means-use inventory inspect the actual observed tool identity and release/descriptor if stated, listing/configuration, matched invocation/return (including native nested child evidence where available), actual signal and separately confirmed next action or unknown. Do not equate nested wrapper success, tool availability or a mention with execution or recipient effect. Select source IDs and original safe paraphrases before publication; exclude private payloads, original prompts, raw arguments/results, personal paths and secrets. Verify exact IDs and source digest after closing. If parts are lost/truncated/unavailable, retain explicit unknown. This is native source reuse; neither metadata navigation nor interpretation is a new schema or collector.
 
-## 5. Persist and compare
+## 5. Native проверка перед передачей
 
-Once the reader has grounded the individual findings, use the published `@arc-loop/audit/semantic-result` contract and existing result files in the authorized destination. Follow the [renderer contract](../../../modules/semantic-result/README.md); the agent produces the result, does not ask the owner for a form. For any proposed historical match, verify both the same criterion and the same meaning/condition; keep new abilities distinct. Do not read historical answers as a substitute for new source evidence. Before final admission, use the same persist API in a clean local staging directory, have another independent reader verify the claim-to-payload relationship (not just the locator format/presence), then persist the admitted result in the authorized final destination. A rejected or superseded immutable result stays intact; regenerate corrected candidate in a clean directory, with source identity unchanged if the same source is used. Do not publish a candidate as final if independent review is missing. Report actual admission, persistence and deterministic Markdown regeneration separately.
+В собственном checkout Arc Loop Audit, не в проверяемом продукте, обычный подготовленный toolchain обнаруживает средство `npm run arc-loop -- prepare --moment handover --json` (то же средство доступно для `assessment`). Проверь, что `momentTools` действительно содержит `audit-evidence-binding`, и что активная ревизия соответствует локальной проверенной сборке. Используй уже составленные `composedAudits` (для одной страницы — декодированный audit) и материализованный итоговый объект, а не новый reader или ручную карту пар:
+
+~~~js
+import { validateResult } from "@arc-loop/audit/semantic-result";
+import { prepareEvidenceBindingInput } from "@arc-loop/audit/evidence-binding";
+
+const canonicalCandidate = validateResult(result);
+const payload = prepareEvidenceBindingInput(composedAudits, canonicalCandidate);
+~~~
+
+Вызови обнаруженный native MCP `tools_call_audit-evidence-binding` с `{payload}`. Если агент уже подключён к MCP этого checkout, используй его непосредственно. Иначе тот же штатный CLI поддерживает MCP через stdin/stdout: ниже минимальный agent-side рецепт, чтобы большой metadata-only payload не передавался одним аргументом shell. Не требуй от владельца подключать MCP, писать payload или выполнять эти команды; агент выполняет их в собственной разрешённой временной среде.
+
+~~~js
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import assert from "node:assert/strict";
+
+const child = spawn("npm", ["--silent", "run", "arc-loop", "--", "--mcp"], {
+  cwd: auditCheckout, stdio: ["pipe", "pipe", "inherit"]
+});
+const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+let sequence = 0;
+const send = message => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
+const rpc = async (method, params) => {
+  const id = ++sequence;
+  send({ id, method, params });
+  for (;;) {
+    const next = await lines.next();
+    assert.equal(next.done, false);
+    const reply = JSON.parse(next.value);
+    if (reply.id === id) { assert.ok(!reply.error); return reply.result; }
+  }
+};
+let receipt;
+try {
+  const init = await rpc("initialize", {
+    protocolVersion: "2025-11-25", capabilities: {},
+    clientInfo: { name: "arc-loop-session-audit", version: "1" }
+  });
+  assert.equal(init.serverInfo.name, "arc-loop");
+  send({ method: "notifications/initialized" });
+  const list = await rpc("tools/list", {});
+  assert.ok(list.tools.some(t => t.name === "tools_call_audit-evidence-binding"));
+  const answer = await rpc("tools/call", {
+    name: "tools_call_audit-evidence-binding", arguments: { payload }
+  });
+  assert.ok(!answer.isError);
+  receipt = JSON.parse(answer.content[0].text);
+  assert.equal(receipt.tool.id, "audit-evidence-binding");
+  assert.equal(receipt.result.candidateSha256, payload.candidateSha256);
+} finally { child.stdin.destroy(); child.kill(); }
+~~~
+
+Коды несоответствий и row относятся к канонически сортированной карте `canonicalCandidate.toolUsage.tools`. Исправь каждую `mismatch` по реальному источнику, пересобери канонический объект и повтори средство до передачи. `unknown` остаётся неизвестным механическим фактом; не повышай его до verified. При неизвестной идентичности/неполноте источника укажи ограничение и не утверждай связь. Перед допуском проверь, что SHA-256 фактического `resultPath` из `persistResult` равен `receipt.result.candidateSha256`. Передавай проверяющему тот же кандидат и доступ к разрешённым источникам. В существующих основаниях/receipt допуска сохраняй только безопасный revision, candidate/source/metadata digest, статус, counts и коды с номерами строк; не публикуй `payload`, проекции отдельных записей, оригинальные аргументы или ответы. `sourceSha256` идентифицирует вход владельца, `metadataSourceSha256` — реально обработанную копию (например, WAL-консолидированную); не смешивай разные источники и не выдумывай их равенство. Если native средство не найдено/не сработало, отсутствует producer API или digest изменился, кандидат не допущен. Прямая pure функция не заменяет native receipt. Положительный механический результат ограничен внешней identity и наблюдаемым порядком; истинный вложенный child, смысл payload, причинность, полнота и оценка собственного решения проверяются независимым читателем по §4 и обратному покрытию.
+
+## 6. Persist and compare
+
+Once the reader has grounded the individual findings, use the published `@arc-loop/audit/semantic-result` contract and existing result files in the authorized destination. Follow the [renderer contract](../../../modules/semantic-result/README.md); the agent produces the result, does not ask the owner for a form. For any proposed historical match, verify both the same criterion and the same meaning/condition; keep new abilities distinct. Do not read historical answers as a substitute for new source evidence. Before final admission, execute the native prehandoff check above against the exact canonical candidate and use the same persist API in a clean local staging directory, have another independent reader verify the claim-to-payload relationship (not just the locator format/presence), then persist the admitted result in the authorized final destination. A rejected or superseded immutable result stays intact; regenerate corrected candidate in a clean directory, with source identity unchanged if the same source is used. Do not publish a candidate as final if independent review is missing. Report actual admission, persistence and deterministic Markdown regeneration separately.
 
 ### Sources for the API, not expected audit answers
 
