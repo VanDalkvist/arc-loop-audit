@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "af9d8f0fda63a6806a525c6b1e312bb8fec1d869b913603b00b5915c18e02f7b",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0001",
+      "observed": "Exact d845bc9 runtime validateResult and independent Draft202012Validator against actual persisted candidate both PASS; earlier independent exact schema generation/package check separate Run3.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0002",
+      "observed": "Versioned schema shape does not establish evidence semantics; baseline unchanged and runtime semantic boundary preserved; independent content admission correctly rejects actual omitted evidence.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0003",
+      "observed": "Previously exact independent package controls and actual persisted JSON/runtime/schema validation pass; no collector/manual owner registration. No evidence quality implication.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

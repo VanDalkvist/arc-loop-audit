@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Fresh blind reader on ordinary user request Arc48+authorized frozen SQLite resolves scope and source-driven coverage without known IDs, covers all material discovered actor windows or explicit bounded exclusions; independent reviewer performs reverse source→report check of high-value actual events; no substantive omissions from original direct Guide defects/correction, independent result and lead delivery/change evidence.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Claim-specific source validation and material early-negative→corrected→effect evidence reconcile in actual candidate, actual mandate/independence and tool identity; no fabricated exhaustive coverage. Correct known gaps in evaluator's criteria only, no hardcoded known arc/ID/expected result in reusable skill.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Coherent report and valid per-arc result/inventory from ordinary request, one independent pre-publication admission and zero owner manual prep, rejected previous trial preserved, deterministic comparison and old 156 marks unchanged; coached output separately from fresh cold run.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "2c73467dc4dfd9e90bcd720b3a438083db903b526c2492641b8d90fb966e2ba3",
+  "revision": "c9d3b78bf58edc3b6b39b59a04ed532d6588fa18",
+  "runId": "run-000001",
+  "sample": "implement-source-first-coverage-reconciliation-skill",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000003"
+}
