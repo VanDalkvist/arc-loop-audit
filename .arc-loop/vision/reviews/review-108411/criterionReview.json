@@ -1,0 +1,51 @@
+{
+  "arcId": "arc-000019",
+  "conditionSha256": "5ce680aef9f191b16c7e3e97f87e7edfccdf5fd47f4b52eea1dc2062fc52e515",
+  "continuation": "Keep the frozen 12+2 corpus; move oracle key out of the reader accessible tree or use an encrypted/precommitted key with independent evaluator, run a second blind reader/calibration incl forced Unknown cases, and verify zero false pass/alarm before confirm.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/audit-controls/*; modules/audit-controls/index.mjs; modules/semantic-result/mutation-controls.test.mjs; plugin-default no private data",
+        "id": "check-0002",
+        "observed": "Frozen audit control corpus has 12 traps + 2 good-controls with separate oracle key and reader packet; pure validateControlCorpus/scoreControlAnswers (12/12 tests) preserves Unknown, counts missing/extra; all 50 public locators checked; mutation controls (8 tests, 5+ injections incl missing criterion, verdict change, hidden transport change, invalid locators, duplicate identity, corpus mutations) caught and synthetic 32/32 good control has zero false warnings.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "review PASS reports (trust-review conversation 84282) on commits 1d81a2c/9603b7d; trust-reader conversation 84290 JSON answers scored by modules/audit-controls",
+        "id": "check-0003",
+        "observed": "Independent read-only trust-review returned PASS on 1d81a2c and PASS on delta 9603b7d after fixing frozen reportIntegrity and contract allowlist; fresh blind trust-reader read only reader-packet.md/public sources, returned 14 verdicts scored 14/14 matched, 0 missed/falsePass/falseAlarm/unknown/unanswered/extra; limitation: oracle key is public in same Git, blindness protocol-only, sources include public audit reviews; no agent-evolution claim.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "758f6557beea34e388c88b2461e4eebbc0264e123ac693a02cabd7a11e8727e5",
+  "missing": "Independent proof that the semantic reader could not access the oracle key, plus judge/reader calibration beyond the two good controls (false-pass/false-alarm agreement).",
+  "outcome": "open",
+  "reason": "Deterministic mutations and good controls passed and a fresh blind reader scored 14/14 with no false pass/alarm, but oracle key is public in the same Git so reader isolation is protocol-only and not independently verifiable; calibration beyond two good controls is not measured.",
+  "reviewId": "review-108411",
+  "schemaVersion": 1,
+  "seenResults": [
+    "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8"
+  ],
+  "sequence": 2,
+  "visionBase": {
+    "sha256": "85303cd9e50b897cfc8714413014264b5e1135f7dbc9657d8ef8b0336798e06e",
+    "version": "vision-000003"
+  },
+  "visionCriterionId": "ISC-8"
+}

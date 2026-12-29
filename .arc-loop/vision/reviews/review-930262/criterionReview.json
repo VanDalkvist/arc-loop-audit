@@ -1,0 +1,50 @@
+{
+  "arcId": "arc-000019",
+  "conditionSha256": "51f75ac0c357646663f076832e88f86a96c583ed2074ff66887c36c8bb8c623d",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "Git 1d81a2cc5ff8f85373ec863506824110c53bbb85 and 9603b7dd94e78be871dd4b6ddcb036413191a267; comparison.md sha256 74c84d56c507bc1b82fa83ed62cdc818623fbcafb4539879ee52002098e4ce40; result-220b...json sha256 0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb",
+        "id": "check-0001",
+        "observed": "comparison.md regenerated from immutable Arc48 result sha256 0b4d3b9c... via persistResult: new sha256 74c84d56c507bc1b82fa83ed62cdc818623fbcafb4539879ee52002098e4ce40 (1004 lines), old sha a3e30fa... in Git 86ef14c; report states 26/32 catalog coverage, six named unassessed criteria, all 8 historical cell changes (capability-11,12,18,19,20,21,23,24), hidden Pi transport 21 records/81 unique locators/54 not visible, removes false full/transport claims, fixes double period; all 156 historical and 26 current marks unchanged; byte-identical renderComparison/persistResult; targeted semantic-result tests pass.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "Git 9603b7dd... and f82324fb15b5734f0dd837a04fc370937cb03c4b; npm test result; arc-loop.tools.json; docs/research/2026-12-30/arc48-audit-trust-slice-result.md",
+        "id": "check-0004",
+        "observed": "SemVer 0.7.0 synced package/lock/docs/CHANGELOG/README/skill; arc-loop.tools.json active selected @arc-loop/audit 0.7.0 revision 236b187b... and prepare --moment handover discovers it; npm test 154 tests/153 pass/0 fail/1 pre-existing env-gated skip; historical inputs/results/old comparison preserved in Git, no new dependency/export/package file, audit-controls operator-only; Vision review will after assessment record only supported ISC-7/8 and keep semantic negatives open (no report improvement as agent evolution).",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "2cc307269d194a2d196851dbf9d0d83b4b6e92ecd3dc752cbfcca9bfb0da0312",
+  "outcome": "confirm",
+  "reason": "Independent read-only review PASS and regenerated Arc48 report verify deterministic coverage/delta/transport accounting without changing immutable result or 156 historical marks.",
+  "reviewId": "review-930262",
+  "schemaVersion": 1,
+  "seenResults": [
+    "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8"
+  ],
+  "sequence": 1,
+  "verification": "Commit 9603b7d/1d81a2c: comparison.md sha256 74c84d56... from result 0b4d3b9c...; report states 26/32 with six named unassessed criteria, all 8 changed historical cells, hidden Pi transport 21/81/54; 5+ mutation injections caught and synthetic 32/32 good control has zero false warnings; npm test 154/153 pass/0 fail/1 skip; independent trust-review PASS; old report a3e30fa in history and result unchanged.",
+  "visionBase": {
+    "sha256": "f2ddd10397fe2aab8d3b710b15e0fea38aeac8b24a94ec1f1c53e8f9c0a74dcf",
+    "version": "vision-000002"
+  },
+  "visionCriterionId": "ISC-7"
+}

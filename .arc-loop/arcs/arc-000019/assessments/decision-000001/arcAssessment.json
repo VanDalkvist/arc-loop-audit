@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000019",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000019",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000019",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000019",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000019",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "6b5154a6ed5f91996210b959785624dc0ae49fe9d5ffb40d58a141861deb9ad8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc48 generated report now states 26/32 coverage with six unassessed criteria, lists all eight historical cell changes and counts hidden Pi transport 21/81/54, while keeping immutable result and 156 historical marks unchanged. Frozen 12+2 control corpus, pure scorer, mutation controls and blind independent reader (14/14 matched, 0 false pass/alarm) plus independent read-only PASS review provide bounded trust evidence; semantic defects of immutable result and agent evolution remain open/unknown.",
+  "verdict": "reached"
+}

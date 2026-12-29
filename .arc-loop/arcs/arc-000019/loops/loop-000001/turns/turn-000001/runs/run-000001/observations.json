@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000019",
+  "assignmentSha256": "21a9b36f923ba4bfe26cd2531528337019e1e739ff29b15008f5406a93f96e42",
+  "checks": [
+    {
+      "evidence": "Git 1d81a2cc5ff8f85373ec863506824110c53bbb85 and 9603b7dd94e78be871dd4b6ddcb036413191a267; comparison.md sha256 74c84d56c507bc1b82fa83ed62cdc818623fbcafb4539879ee52002098e4ce40; result-220b...json sha256 0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb",
+      "id": "check-0001",
+      "observed": "comparison.md regenerated from immutable Arc48 result sha256 0b4d3b9c... via persistResult: new sha256 74c84d56c507bc1b82fa83ed62cdc818623fbcafb4539879ee52002098e4ce40 (1004 lines), old sha a3e30fa... in Git 86ef14c; report states 26/32 catalog coverage, six named unassessed criteria, all 8 historical cell changes (capability-11,12,18,19,20,21,23,24), hidden Pi transport 21 records/81 unique locators/54 not visible, removes false full/transport claims, fixes double period; all 156 historical and 26 current marks unchanged; byte-identical renderComparison/persistResult; targeted semantic-result tests pass.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/audit-controls/*; modules/audit-controls/index.mjs; modules/semantic-result/mutation-controls.test.mjs; plugin-default no private data",
+      "id": "check-0002",
+      "observed": "Frozen audit control corpus has 12 traps + 2 good-controls with separate oracle key and reader packet; pure validateControlCorpus/scoreControlAnswers (12/12 tests) preserves Unknown, counts missing/extra; all 50 public locators checked; mutation controls (8 tests, 5+ injections incl missing criterion, verdict change, hidden transport change, invalid locators, duplicate identity, corpus mutations) caught and synthetic 32/32 good control has zero false warnings.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "review PASS reports (trust-review conversation 84282) on commits 1d81a2c/9603b7d; trust-reader conversation 84290 JSON answers scored by modules/audit-controls",
+      "id": "check-0003",
+      "observed": "Independent read-only trust-review returned PASS on 1d81a2c and PASS on delta 9603b7d after fixing frozen reportIntegrity and contract allowlist; fresh blind trust-reader read only reader-packet.md/public sources, returned 14 verdicts scored 14/14 matched, 0 missed/falsePass/falseAlarm/unknown/unanswered/extra; limitation: oracle key is public in same Git, blindness protocol-only, sources include public audit reviews; no agent-evolution claim.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "Git 9603b7dd... and f82324fb15b5734f0dd837a04fc370937cb03c4b; npm test result; arc-loop.tools.json; docs/research/2026-12-30/arc48-audit-trust-slice-result.md",
+      "id": "check-0004",
+      "observed": "SemVer 0.7.0 synced package/lock/docs/CHANGELOG/README/skill; arc-loop.tools.json active selected @arc-loop/audit 0.7.0 revision 236b187b... and prepare --moment handover discovers it; npm test 154 tests/153 pass/0 fail/1 pre-existing env-gated skip; historical inputs/results/old comparison preserved in Git, no new dependency/export/package file, audit-controls operator-only; Vision review will after assessment record only supported ISC-7/8 and keep semantic negatives open (no report improvement as agent evolution).",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
