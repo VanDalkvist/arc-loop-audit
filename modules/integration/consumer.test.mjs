@@ -12,7 +12,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const arcTgz = process.env.ARC_TGZ ? resolve(process.env.ARC_TGZ) : "";
 const durableTgz = process.env.PI_DURABLE_AUDIT_TGZ ? resolve(process.env.PI_DURABLE_AUDIT_TGZ) : "";
 const skip = !arcTgz || !durableTgz
-  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to an exact packed pi-durable-audit archive (0.2.3 or 0.3.3; separate runs)"
+  ? "Set ARC_TGZ to a reviewed stable Arc Loop archive and PI_DURABLE_AUDIT_TGZ to an exact packed pi-durable-audit archive (0.2.3 or 0.3.3; separate runs)"
   : false;
 
 const positive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
@@ -108,9 +108,13 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.ok(!packedPaths.some((path) => /.test.mjs$/.test(path) || path.includes("/fixtures/")));
   assert.ok(!packedPaths.some((path) => path.startsWith("modules/pi-reader/") || path.startsWith("modules/projection/")));
 
-  // Reviewed Arc Loop 0.40.1 archive, producer package, and packed audit package in a clean disposable consumer.
+  // Reviewed stable Arc Loop archive, producer package, and packed audit package in a clean disposable consumer.
   npm("install", arcTgz);
-  assert.equal(cli("--version").stdout.trim(), "0.40.1");
+  const arcManifest = spawnSync("tar", ["-xOzf", arcTgz, "package/package.json"], { encoding: "utf8" });
+  assert.equal(arcManifest.status, 0, arcManifest.stderr);
+  const selectedArcVersion = JSON.parse(arcManifest.stdout).version;
+  assert.match(selectedArcVersion, /^\d+\.\d+\.\d+$/);
+  assert.equal(cli("--version").stdout.trim(), selectedArcVersion);
   npm("install", durableTgz);
   npm("install", auditTgz);
   assert.ok(existsSync(join(consumer, "node_modules/@arc-loop/audit/package.json")));
