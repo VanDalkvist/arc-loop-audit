@@ -1,6 +1,262 @@
 {
   "connections": [
     {
+      "execution": "computational",
+      "id": "audit-evidence-binding",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "claims": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "effect": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "entryId": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      },
+                      "threadId": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "threadId",
+                      "entryId"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 32,
+                  "type": "array"
+                },
+                "effectOutsideSession": {
+                  "type": "boolean"
+                },
+                "effectVerified": {
+                  "type": "boolean"
+                },
+                "invocation": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "entryId": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      },
+                      "threadId": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "threadId",
+                      "entryId"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 32,
+                  "type": "array"
+                },
+                "invocationOutsideSession": {
+                  "type": "boolean"
+                },
+                "result": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "entryId": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      },
+                      "threadId": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "threadId",
+                      "entryId"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 32,
+                  "type": "array"
+                },
+                "resultKnown": {
+                  "type": "boolean"
+                },
+                "resultOutsideSession": {
+                  "type": "boolean"
+                },
+                "row": {
+                  "exclusiveMaximum": 250,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "row",
+                "invocation",
+                "result",
+                "effect",
+                "resultKnown",
+                "effectVerified",
+                "invocationOutsideSession",
+                "resultOutsideSession",
+                "effectOutsideSession"
+              ],
+              "type": "object"
+            },
+            "maxItems": 250,
+            "type": "array"
+          },
+          "sourceSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "threads": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "entries": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                        "type": "string"
+                      },
+                      "isError": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "kind": {
+                        "enum": [
+                          "pi.assistant",
+                          "pi.tool-result",
+                          "other"
+                        ],
+                        "type": "string"
+                      },
+                      "toolCallId": {
+                        "anyOf": [
+                          {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "toolCalls": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "name": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 32,
+                        "type": "array"
+                      },
+                      "toolName": {
+                        "anyOf": [
+                          {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "toolCalls",
+                      "toolCallId",
+                      "toolName",
+                      "isError"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 32000,
+                  "type": "array"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                  "type": "string"
+                },
+                "metadataSourceSha256": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "metadataSourceSha256",
+                "entries"
+              ],
+              "type": "object"
+            },
+            "maxItems": 32,
+            "type": "array"
+          }
+        },
+        "required": [
+          "sourceSha256",
+          "candidateSha256",
+          "threads",
+          "claims"
+        ],
+        "type": "object"
+      },
+      "moments": [
+        "handover",
+        "assessment"
+      ],
+      "package": "@arc-loop/audit",
+      "purpose": "Check exact outer invocation and result bindings and observed same-thread effect order for a semantic candidate before handover. Does not read source payload, prove causal effects or admit semantic coverage.",
+      "revision": "e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997",
+      "role": "sensor",
+      "settings": {},
+      "state": "active",
+      "version": "0.5.4"
+    },
+    {
       "execution": "inferential",
       "id": "experience-guide",
       "inputSchema": {
