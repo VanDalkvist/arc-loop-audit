@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
 import questionView from './question-view.json' with { type: 'json' };
-import { baselineResults, criterionCatalog, validateResult, renderComparison, persistResult } from './index.mjs';
+import { baselineResults, criterionCatalog, validateResult, renderComparison, persistResult, reportIntegrity } from './index.mjs';
 
 const report = readFileSync(new URL('./fixtures/historical-baseline.md', import.meta.url), 'utf8').split('\n');
 const historicalRows = report.filter(line => /^\| \d+\. /.test(line));
@@ -275,7 +275,7 @@ test('current complete independently admitted Arc48 exclusively supplies all 26 
 test('current map groups the exact 26 stable rows into six original DDD sections without actor badges',()=>{
   const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
   const r=JSON.parse(readFileSync(p));const md=renderComparison([r]);
-  const body=md.split('Столбец арки с полным новым аудитом')[0];const sections=body.split(/\n### [1-6]\. /u).slice(1);
+  const body=md.split('Столбец арки берётся из выбранного актуального результата')[0];const sections=body.split(/\n### [1-6]\. /u).slice(1);
   assert.deepEqual(sections.map(s=>renderedHistoricalRows(s).length),[4,9,4,8,3,4]);
   assert.deepEqual(sections.map(s=>s.split('\n')[0]),[...Map.groupBy(baseline.rows,x=>x.stage.order)].map(([,rows])=>rows[0].stage.title));
   assert.ok(sections.every(s=>s.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 |')));
@@ -321,6 +321,54 @@ test('infrastructure is preserved in canonical JSON and criterion evidence, not 
  const before=validateResult(a),md=renderComparison([a]);assert.deepEqual(validateResult(a),before);assert.equal(before.toolUsage.tools.length,6);assert.doesNotMatch(md.replaceAll('\\_','_'),/^- \*\*(?:codemode|pi__subagents__tools__)/mu);assert.doesNotMatch(md.replaceAll('\\_','_'),/вызвал \*\*Tool\*\* pi__subagents__tools__/u);assert.match(md,/Независимый получатель ответил после передачи Run/);assert.match(md,/session:123:789/);assert.match(md,/product-codemode-sensor/);assert.match(md,/Отрицательный сигнал/);assert.doesNotMatch(md,/Последующее действие: Неизвестно/);
 });
 
+
+test('integrity counts honest catalog coverage, all changed historical cells and hidden Pi transport locators',()=>{
+ const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
+ const r=JSON.parse(readFileSync(p));
+ const summary=reportIntegrity([r],{currentSources:[r.source]});
+ assert.deepEqual(reportIntegrity([r]),summary);assert.equal(summary.arcs.length,1);
+ const [arc]=summary.arcs;assert.equal(arc.arc,'arc-000048');assert.equal(arc.assessedCount,26);assert.equal(arc.total,32);
+ assert.deepEqual(arc.unassessed,['native-tool-availability','repeated-work-guide-fit','sensor-criterion-discrimination','sensor-native-run-measurement','disabled-tool-interface-denial','historical-run-reverification']);
+ assert.deepEqual([...arc.changed].sort((x,y)=>x.id.localeCompare(y.id)),[
+  {id:'capability-11',before:'🟢',after:'🟡'},{id:'capability-12',before:'🟢',after:'🟡'},
+  {id:'capability-18',before:'🟢',after:'🟡'},{id:'capability-19',before:'🟢',after:'🟡'},
+  {id:'capability-20',before:'🔴',after:'?'},{id:'capability-21',before:'🔴',after:'?'},
+  {id:'capability-23',before:'○',after:'?'},{id:'capability-24',before:'🟡',after:'○'}]);
+ assert.equal(arc.changed.length,8);
+ assert.deepEqual(arc.transport,{records:21,locators:81,notVisible:54});
+ const md=renderComparison([r],{currentSources:[r.source]});
+ assert.match(md,/охват каталога — 26\/32; неполный охват, не оценено \(6\): `native-tool-availability`, `repeated-work-guide-fit`, `sensor-criterion-discrimination`, `sensor-native-run-measurement`, `disabled-tool-interface-denial`, `historical-run-reverification`/u);
+ assert.match(md,/## Изменения относительно исторической колонки/u);
+ for(const c of arc.changed)assert.ok(md.includes(c.id+': '+c.before+' → '+c.after));
+ assert.match(md,/записей — 21, уникальных адресов — 81, из них вне видимых критериев и показанных записей — 54/u);
+ assert.doesNotMatch(md,/полным новым аудитом|относящиеся к передаче Run/u);
+});
+
+test('synthetic 32/32 control has no false coverage warning and incomplete 26/32 warns explicitly with no false deltas',()=>{
+ const reverse={'🟢':'observed','🟡':'partial','🔴':'negative','○':'not-observed'};
+ const make=(arc,includeNew)=>{
+  const column=baseline.order.indexOf(48);
+  return {schemaVersion:1,source:{repository:'VanDalkvist/arc-loop',arc,revision:'a'.repeat(40),snapshotSha256:'c'.repeat(64)},limitations:['Синтетический контрольный пример без сессий.'],abilities:criterionCatalog.filter(row=>includeNew||baseline.rows.some(b=>b.id===row.id)).map(row=>{
+   const base=baseline.rows.find(b=>b.id===row.id&&b.criterion===row.criterion&&b.actor===row.actor&&b.entity===row.entity);
+   const question=questionView.rows.find(q=>q.id===row.id&&q.criterion===row.criterion&&q.actor===row.actor&&q.entity===row.entity).question;
+   const verdict=base?reverse[base.marks[column]]:'unknown';
+   const locator='git:VanDalkvist/arc-loop@'+'a'.repeat(40)+':.arc-loop/arcs/'+arc+'/arc.json#/goal';
+   const evidence=verdict==='unknown'?[]:[{locator,summary:'Синтетическое свидетельство контрольного примера.'}];
+   return {id:row.id,criterion:row.criterion,label:question,stage:row.stage,actor:row.actor,entity:row.entity,verdict,reason:'Синтетический контрольный результат.',artifactEvidence:evidence,sessionEvidence:[],negative:verdict==='negative'?[{locator,summary:'Синтетическое отрицательное наблюдение.'}]:[],correction:[]};
+  })};
+ };
+ const full=make('arc-000048',true);
+ const fullSummary=reportIntegrity([full]);assert.deepEqual(fullSummary,{arcs:[{arc:'arc-000048',assessedCount:32,total:32,unassessed:[],changed:[],transport:{records:0,locators:0,notVisible:0}}]});
+ const fullMd=renderComparison([full]);
+ assert.match(fullMd,/охват каталога — 32\/32; все критерии каталога оценены/u);assert.doesNotMatch(fullMd,/не оценено|неполный охват/u);
+ assert.match(fullMd,/изменений относительно исторической колонки нет/u);assert.doesNotMatch(fullMd,/Системные вызовы Pi/u);
+ const partial=make('arc-000048',false);
+ const partialSummary=reportIntegrity([partial]);assert.equal(partialSummary.arcs[0].assessedCount,26);assert.equal(partialSummary.arcs[0].unassessed.length,6);assert.deepEqual(partialSummary.arcs[0].changed,[]);
+ const partialMd=renderComparison([partial]);
+ assert.match(partialMd,/охват каталога — 26\/32; неполный охват, не оценено \(6\):/u);assert.match(partialMd,/изменений относительно исторической колонки нет/u);
+ const one=structuredClone(partial);one.abilities.find(a=>a.id==='capability-11').verdict='partial';
+ const oneMd=renderComparison([one]);assert.deepEqual(reportIntegrity([one]).arcs[0].changed,[{id:'capability-11',before:'🟢',after:'🟡'}]);assert.match(oneMd,/capability-11: 🟢 → 🟡/u);
+});
 
 test('current accepted Arc48 report is the deterministic presentation of byte-identical admitted JSON',()=>{
  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url),file=new URL('result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',base),bytes=readFileSync(file),r=JSON.parse(bytes);

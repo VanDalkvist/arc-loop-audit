@@ -1,6 +1,6 @@
 {
   "name": "@arc-loop/audit",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "private": true,
   "description": "Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only ATIF v2.0 trajectories produced by pi-durable-audit. No Pi runtime in the schema/sensor route; no live capture, database access or automatic local discovery.",
   "type": "module",
@@ -34,7 +34,7 @@
   ],
   "scripts": {
     "arc-loop": "node scripts/arc-loop.mjs",
-    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs modules/toolchain/*.test.mjs modules/source-episode/*.test.mjs"
+    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs modules/toolchain/*.test.mjs modules/source-episode/*.test.mjs modules/audit-controls/*.test.mjs"
   },
   "dependencies": {
     "effect": "4.*"

@@ -250,11 +250,11 @@
       ],
       "package": "@arc-loop/audit",
       "purpose": "Check exact outer invocation and result bindings and observed same-thread effect order for a semantic candidate before handover. Does not read source payload, prove causal effects or admit semantic coverage.",
-      "revision": "23cf4a1360f8c346c82d0b05f31f805f3ff17366ff079e8cbfdbd51ac8291c35",
+      "revision": "236b187b4b8cbb4ae12508a6a3b0a6fb6ae7c5b233da7743e56e68ddacf19ba5",
       "role": "sensor",
       "settings": {},
       "state": "active",
-      "version": "0.6.3"
+      "version": "0.7.0"
     },
     {
       "execution": "inferential",

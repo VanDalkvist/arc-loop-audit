@@ -4,6 +4,10 @@ Release tags are immutable. Rejected or premature tags are historical evidence o
 
 ## Development on main (not released)
 
+### 0.7.0 — honest report boundaries and frozen audit controls (not released)
+
+Semantic-result reports now state catalog coverage (the accepted Arc48 result shows 26/32 with six unassessed new criteria), list every changed cell against the historical reviewed matrix, and count hidden Pi transport records/locators omitted from the visible report; the exported `reportIntegrity` returns the same deterministic summary. Regenerated Arc48 `comparison.md` from the immutable result (`0b4d3b9c…` unchanged); 156 historical cells and all result bytes preserved. Added operator-only `modules/audit-controls/` with a frozen corpus of 12 traps + 2 good controls, separate oracle key, pure deterministic scorer, and mutation-control tests; no new package export/dependency/engine. SemVer minor 0.6.3 → 0.7.0.
+
 Presentation-only correction: the [current comparison](docs/research/2026-12-29/session-audit-real-flow-review/comparison.md) omits standalone Pi transport/codemode blocks and empty unknown stage fields; canonical admitted JSON and all 54 wall rows are unchanged. Criterion evidence retains recipient and Run sources. Reviewed exact renderer commit `b6e22b1`; 27/27 semantic-result checks passed. No new stable tag or semantic admission claim.
 
 ## Released versions

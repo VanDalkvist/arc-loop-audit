@@ -14,6 +14,7 @@
 - [Why structural metadata alone is insufficient](methods/real-session-tool-experiment.md) · [original experiment plan](methods/real-session-tool-plan.md) · [reuse of bounded native source inspection](methods/source-inspection-reuse.md).
 - [Origin of the metadata-only decision](methods/metadata-only-decision-origin.md).
 - [Extraction and privacy control examples](2026-12-28/control-examples/) — test fixtures; do not treat as audit answers.
+- [Frozen audit control corpus](2026-12-30/audit-controls/README.md) — 12 public traps + 2 good controls, separate oracle key and pure deterministic scorer (`modules/audit-controls/`, operator-only).
 - [Plugin contract research](2026-12-28/plugin-contract.md) · [current consumer contract](../contract.md).
 - [Native harness verification](2026-12-29/harness-update/verification.md) · [release history](../../CHANGELOG.md).
 

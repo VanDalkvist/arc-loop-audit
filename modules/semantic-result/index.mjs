@@ -131,13 +131,13 @@ function namedTool(t){
   return null;
 }
 const namedAnchor=(r,key)=>'tool-'+sha256(identity(r)+key).slice(0,20);
-function renderToolUsage(lines,r){
+function renderToolUsage(lines,r,transport){
   lines.push('','**Использование инструментов**','');
   const u=r.toolUsage;if(!u){lines.push('Сведения об использовании инструментов не сохранены; отсутствие данных не означает отсутствия вызовов.');return;}
-  lines.push(`Область: ${escape(u.scope)}. Покрытие: ${{partial:'частичное',complete:'полное в указанной области',unknown:'неизвестно'}[u.completeness]}.`);
+  const scope=escape(u.scope);lines.push(`Область: ${scope}${scope.endsWith('.')?'':'.'} Покрытие: ${{partial:'частичное',complete:'полное в указанной области',unknown:'неизвестно'}[u.completeness]}.`);
   if(u.scopeEvidence?.length)lines.push(`- Основания покрытия: ${evidenceText(u.scopeEvidence)}`);
   const shown=u.tools.filter(t=>!systemTool(t));
-  if(shown.length!==u.tools.length)lines.push('Системные вызовы Pi сохранены в исходном JSON; относящиеся к передаче Run и результату получателя основания приведены в соответствующих критериях.');
+  if(transport.records>0)lines.push('Системные вызовы Pi скрыты из этого списка и сохранены в исходном JSON: записей — '+transport.records+', уникальных адресов — '+transport.locators+', из них вне видимых критериев и показанных записей — '+transport.notVisible+'.');
   if(!shown.length)lines.push('Предметных записей для показа нет; интерпретировать только в границах указанного покрытия.');
   else lines.push('Поля без установленного состояния и свидетельства опущены; они остаются неизвестными в JSON.');
   const groups=Map.groupBy(shown,t=>namedTool(t)?.key??null);
@@ -169,16 +169,13 @@ function namedToolMark(records,mode,completeness){
   return '?';
 }
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
-// One current complete audit per Arc. The inherited matrix is only a fallback
-// for Arcs without a comparable complete audit; it is not fresh evidence.
+// One current result covering the 26 baseline predicates per Arc. The inherited
+// matrix is only a fallback for Arcs without such a result; it is not fresh evidence.
 const completeRubric=r=>baseline.rows.every(a=>r.abilities.some(x=>same(x,a)));
-export function renderComparison(results,{includeBaseline=true,currentSources=[]}={}){
-  if(!Array.isArray(results))throw invalid();
-  const fresh=results.map(validateResult).sort(freshOrder);
-  if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
+function selectCurrent(fresh,currentSources){
+  if(!Array.isArray(currentSources))throw new Error('CURRENT_RESULT_SELECTION_INVALID');
   const own=fresh.filter(r=>r.source.repository===baseline.repository);
   const complete=own.filter(completeRubric),selected=new Map();
-  if(!Array.isArray(currentSources))throw new Error('CURRENT_RESULT_SELECTION_INVALID');
   for(const source of currentSources){
     const r=complete.find(r=>json(r.source)===json(source));
     if(!r||selected.has(r.source.arc))throw new Error('CURRENT_RESULT_SELECTION_INVALID');
@@ -186,6 +183,77 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   }
   const completeByArc=Map.groupBy(complete,r=>r.source.arc);
   for(const [id,pool] of completeByArc)if(pool.length===1&&!selected.has(id))selected.set(id,pool[0]);
+  return {own,complete,completeByArc,selected};
+}
+const visibleEvidence=entries=>(entries??[]).flatMap(e=>[e.summary,e.locator]);
+// Everything the standalone report may show outside the hidden Pi transport
+// records; used only to count which hidden locators are not visible at all.
+function visibleReportText(fresh){
+  const parts=[];
+  for(const r of fresh){
+    parts.push(r.source.repository,r.source.arc,r.source.revision,r.source.snapshotSha256);
+    for(const a of r.abilities){
+      parts.push(a.id,a.criterion,a.label,a.stage,a.actor,a.entity,a.reason);
+      for(const entries of [a.artifactEvidence,a.sessionEvidence,a.negative,a.correction])parts.push(...visibleEvidence(entries));
+    }
+    if(r.toolUsage){
+      const u=r.toolUsage;parts.push(u.scope,...visibleEvidence(u.scopeEvidence));
+      for(const t of u.tools){
+        if(systemTool(t))continue;
+        parts.push(t.id,t.name,t.kind,t.actor,t.release??'',t.descriptor??'',...visibleEvidence(t.identityEvidence));
+        for(const field of usageFields){const stage=t[field];parts.push(stage.state,...visibleEvidence(stage.evidence));}
+      }
+    }
+    if(r.domainDefinitions)for(const defs of Object.values(r.domainDefinitions))for(const d of defs)parts.push(d.id,d.label,d.definition,d.source);
+    parts.push(...r.limitations);
+  }
+  for(const entry of [...Object.values(domainMap.actors),...Object.values(domainMap.entities)])parts.push(entry.label,entry.definition,entry.source);
+  for(const row of questionView.rows)parts.push(row.question);
+  return parts.filter(s=>typeof s==='string').join('\n');
+}
+function transportSummary(result,visibleText){
+  const hidden=(result.toolUsage?.tools??[]).filter(systemTool),locators=new Set();
+  for(const t of hidden)for(const e of [...t.identityEvidence,...usageFields.flatMap(field=>t[field].evidence)])locators.add(e.locator);
+  const unique=[...locators].sort(compare);
+  return {records:hidden.length,locators:unique.length,notVisible:unique.filter(l=>!visibleText.includes(l)).length};
+}
+const coverageSummary=result=>{
+  const unassessed=catalogRows.filter(a=>!result.abilities.some(x=>same(x,a))).map(a=>a.id);
+  return {assessedCount:catalogRows.length-unassessed.length,total:catalogRows.length,unassessed};
+};
+function changesSummary(result){
+  const column=baseline.order.indexOf(Number(result.source.arc.slice(-6)));
+  if(column<0)return [];
+  const changed=[];
+  for(const row of baseline.rows){
+    const found=result.abilities.find(x=>same(x,row));
+    if(!found)continue;
+    const before=row.marks[column],after=marks[found.verdict];
+    if(before!==after)changed.push({id:row.id,before,after});
+  }
+  return changed;
+}
+function buildIntegrity(fresh,selected,visibleText=visibleReportText(fresh)){
+  const arcs=[...selected.values()].sort((a,b)=>compare(a.source.arc,b.source.arc)||compare(identity(a),identity(b))).map(r=>({arc:r.source.arc,...coverageSummary(r),changed:changesSummary(r),transport:transportSummary(r,visibleText)}));
+  return {arcs};
+}
+// Deterministic trust summary for the selected current results: catalog coverage,
+// changed historical cells and exact hidden transport accounting.
+export function reportIntegrity(results,{currentSources=[]}={}){
+  if(!Array.isArray(results))throw invalid();
+  const fresh=results.map(validateResult).sort(freshOrder);
+  if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
+  const {selected}=selectCurrent(fresh,currentSources);
+  return buildIntegrity(fresh,selected);
+}
+export function renderComparison(results,{includeBaseline=true,currentSources=[]}={}){
+  if(!Array.isArray(results))throw invalid();
+  const fresh=results.map(validateResult).sort(freshOrder);
+  if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
+  const {own,completeByArc,selected}=selectCurrent(fresh,currentSources);
+  const integrity=reportIntegrity(fresh,{currentSources});
+  const visibleText=visibleReportText(fresh);
+  const integrityByArc=new Map(integrity.arcs.map(entry=>[entry.arc,entry]));
   const lines=[
     '# Сравнительная карта возможностей Arc Loop','',
     '🟢 да · 🟡 частично · 🔴 нет · ? не знаю (недостаточно данных или разные сопоставимые ответы) · ○ не наблюдалось (исторически также неприменимо) · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.',
@@ -270,14 +338,27 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
     }
     if(namedRows.length)lines.push('','Именованные вопросы проверяют фактический вызов или отдельно наблюдаемое последующее действие, не объявление, не успешность wrapper и не причинность. Цветные ссылки открывают точные основания: мандат, доступность, вызов, ответ и дальнейшее действие. Неоднозначные групповые названия сохранены в основаниях, не выданы за зарегистрированные средства.');
     for(const [id,r] of selected)if(!(r.toolUsage?.tools??[]).some(t=>t.kind==='Gate'&&t.invocation.state==='invoked'))lines.push('- Арка '+Number(id.slice(-6))+': фактический вызов **Gate** — ?; в принятом покрытии нет подтверждённой идентичности вызова, отсутствие Gate не доказано.');
-    lines.push('','Столбец арки с полным новым аудитом берётся только из выбранного актуального результата. Остальные столбцы остаются историческими до нового аудита. Неполные результаты другого объёма не дополняют актуальный столбец.');
+    lines.push('','Столбец арки берётся из выбранного актуального результата, а не из суммы неполных результатов. Остальные столбцы остаются историческими до нового аудита. Результаты другого объёма не дополняют актуальный столбец.');
     for(const [id,pool] of completeByArc){
       const current=selected.get(id),n=Number(id.slice(-6));
-      if(current)lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`.');
-      else lines.push('- Арка '+n+': '+pool.length+' полных результатов без явного выбора актуального; показано «?», хронология не угадана.');
+      if(current){
+        const entry=integrityByArc.get(id);
+        lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`.');
+        lines.push('- Арка '+n+': охват каталога — '+entry.assessedCount+'/'+entry.total+(entry.unassessed.length?'; неполный охват, не оценено ('+entry.unassessed.length+'): '+entry.unassessed.map(x=>'`'+x+'`').join(', ')+'.':'; все критерии каталога оценены.'));
+      }else lines.push('- Арка '+n+': '+pool.length+' результатов, покрывающих 26 базовых критериев, без явного выбора актуального; показано «?», хронология не угадана.');
     }
     if(order.length>baseline.order.length)lines.push('Дополнительные арки приведены по номеру; исходная последовательность шести арок сохранена.');
     for(const n of order)if(!baseline.order.includes(n)&&!completeByArc.has(arc(n))){const count=own.filter(r=>r.source.arc===arc(n)).length;lines.push(count===1?'Арка '+n+': неполный текущий материал; показаны только его установленные ответы.':'Арка '+n+': '+count+' неполных результатов без единого актуального источника; показано «?».');}
+    if(selected.size){
+      lines.push('','## Изменения относительно исторической колонки','');
+      for(const entry of integrity.arcs){
+        const n=Number(entry.arc.slice(-6));
+        if(!baseline.order.includes(n)){lines.push('- Арка '+n+': исторической колонки в исходной проверенной матрице нет; сравнение невозможно.');continue;}
+        if(!entry.changed.length){lines.push('- Арка '+n+': изменений относительно исторической колонки нет.');continue;}
+        lines.push('- Арка '+n+': изменено '+entry.changed.length+' ячеек относительно исторической колонки исходной проверенной матрицы:');
+        for(const change of entry.changed)lines.push('  - '+escape(change.id)+': '+change.before+' → '+change.after);
+      }
+    }
     const terms=new Set(['Arc','Turn','Run','Guide','Sensor','Skill','Vision']);
     for(const r of selected.values())for(const t of r.toolUsage?.tools??[])if(mapped('entities',t.kind))terms.add(t.kind);
     lines.push('','**Термины Arc Loop:** '+[...terms].map(id=>{const d=domainMap.entities[id];return (d.icon?d.icon+' ':'')+'**'+d.label+'** — '+d.definition;}).join(' · '));
@@ -316,7 +397,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]])if(entries.length)for(const e of entries)lines.push('- '+title+': '+escape(e.summary)+' (`'+e.locator+'`)');
       lines.push('');
     }
-    renderToolUsage(lines,r);
+    renderToolUsage(lines,r,transportSummary(r,visibleText));
     if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push('- '+escape(d.id)+': '+escape(d.label)+' — '+escape(d.definition)+' (`'+d.source+'`).');}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}
   }
