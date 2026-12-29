@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000017",
+  "criteria": [
+    {
+      "criterion": "Current comparison, admitted result data and active consumer fixtures are unchanged by cleanup.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Obsolete research copies are removed and unique current evidence remains discoverable with exact source links.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "One concise research index directs to the current map, reusable controls and ongoing work; active links and tests remain valid.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "Research tree has one discoverable current audit map, reusable controls and clear current research entrypoints; superseded presentation and experiment copies are removed from main while active data, tests and pinned primary evidence remain resolvable.",
+  "schemaVersion": 4
+}

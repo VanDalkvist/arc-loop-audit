@@ -1,0 +1,27 @@
+{
+  "alternative": "Move everything to an archive or keep all historical copies on main.",
+  "arcId": "arc-000017",
+  "checks": [
+    {
+      "criterion": "Current map and data/fixtures unchanged",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Obsolete artifacts removed without breaking current consumers; immutable evidence recoverable",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Concise research index and links verified",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Current accepted bytes lost, active reference broken, or unique evidence not recoverable at a pinned Git commit.",
+  "goal": "One navigable evidence tree",
+  "hypothesis": "Remove obsolete no-longer-consumed research artifacts; keep active primary evidence and link immutable historical receipts by revision.",
+  "intervention": "Inventory exact current Git tree and references, remove only superseded material, retain current result paths and active fixtures, rewrite one index.",
+  "loopId": "loop-000001",
+  "loopSha256": "9441c6b9b21286a4036eda0e55578a20e0ac55c5e1723e94c4707a1a94a6744e",
+  "observation": "Repeated presentation maps and successive review files are colocated with current data and controls.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
