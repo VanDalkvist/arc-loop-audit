@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000012",
+  "checks": [
+    {
+      "criterion": "Ready input map manifest under docs/research/2026-12-29/semantic-progress-skill/real-audit-input/ conforms to arc-loop-semantic-progress.input v1 with optional sourceRoot = VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9; explicit source allowlist of paths from checkout (native arcs 41/43/47/44/49/48, referenced vision versions/reviews, primary 26–28 audits and plugin-audit-replay deterministic artifacts) with kinds/origins; comparableArcs boundary exactly six comparable arcs in order (41→43→47→44→49→48), 39/40/46 context only and 50 plus other products excluded; deterministicAudit status completed with neutral already-completed aggregate facts and addresses/limits, no semantic matrix/verdict/ready answer, no excluded synthesis/answer docs, no per-event owner labeling, no copied archive.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Minimal repeatable preparer recipe (agent steps/commands) verifies pinned checkout revision and every manifest source path via git cat-file, verifies deterministicAudit address pointers resolve, verifies excluded answer documents are absent, validates manifest schema/field invariants and shows how the caller supplies the local checkout path to the reader via sourceRoot; running the recipe reproduces the manifest hash and all checks twice with zero failures; addresses and reproducibility recorded with commands/output/hash.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop promise/criteria/counterexample/lesson, plan and Git-published assignment precede map/recipe edits; SKILL/contract support sourceRoot without breaking existing bundles; no change to main arc-loop checkout, no SQLite/private data, no new collection/engine/LLM, no core change; substantive slice committed and pushed to main with readback; final arc observe/verify/assess cites addresses; reproduce-from-scratch and limits documented.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5f3e2798da2fc4dd3216e9ec07fa5b9e35f509daea2f1ba2891849d00908da4f"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "c465c6728fd5ee1e242d26e69b9b005bef70118f8a13e7fe3ea0bad86ed68942",
+  "revision": "19fd5d62a87050eb5220ae0bcda8f4280b59d691",
+  "runId": "run-000001",
+  "sample": "real-audit-input-map",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/semantic-progress-skill/real-audit-input/manifest.json",
+  "turnId": "turn-000001"
+}

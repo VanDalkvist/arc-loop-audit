@@ -1,0 +1,27 @@
+{
+  "alternative": "If any manifest path is missing at the pinned revision, any address pointer fails, any excluded answer document appears in the allowlist, the manifest depends on local absolute paths or manual per-event labels, or reproduction is not deterministic, reject and report blocker instead of shipping.",
+  "arcId": "arc-000012",
+  "checks": [
+    {
+      "criterion": "Ready input map manifest under docs/research/2026-12-29/semantic-progress-skill/real-audit-input/ conforms to arc-loop-semantic-progress.input v1 with optional sourceRoot = VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9; explicit source allowlist of paths from checkout (native arcs 41/43/47/44/49/48, referenced vision versions/reviews, primary 26–28 audits and plugin-audit-replay deterministic artifacts) with kinds/origins; comparableArcs boundary exactly six comparable arcs in order (41→43→47→44→49→48), 39/40/46 context only and 50 plus other products excluded; deterministicAudit status completed with neutral already-completed aggregate facts and addresses/limits, no semantic matrix/verdict/ready answer, no excluded synthesis/answer docs, no per-event owner labeling, no copied archive.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Minimal repeatable preparer recipe (agent steps/commands) verifies pinned checkout revision and every manifest source path via git cat-file, verifies deterministicAudit address pointers resolve, verifies excluded answer documents are absent, validates manifest schema/field invariants and shows how the caller supplies the local checkout path to the reader via sourceRoot; running the recipe reproduces the manifest hash and all checks twice with zero failures; addresses and reproducibility recorded with commands/output/hash.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop promise/criteria/counterexample/lesson, plan and Git-published assignment precede map/recipe edits; SKILL/contract support sourceRoot without breaking existing bundles; no change to main arc-loop checkout, no SQLite/private data, no new collection/engine/LLM, no core change; substantive slice committed and pushed to main with readback; final arc observe/verify/assess cites addresses; reproduce-from-scratch and limits documented.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any missing source path or unresolved deterministic address at 6821144; ready answer or synthesis doc inside allowlist; absolute/personal paths or copied archive in Git; manual per-event owner labeling; non-deterministic reproduction; changed main arc-loop checkout; new engine/LLM/collection/SQLite; unpublished plan/assignment; unreviewed commit.",
+  "goal": "Provide a ready, source-addressed input manifest and minimal repeatable preparer recipe that lets any reader agent rerun the semantic-progress analysis on the real already-completed six-arc audit 41→43→47→44→49→48 from pinned VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9 without copying the archive, collecting new data, owner per-event labeling or handing over the ready answer.",
+  "hypothesis": "A manifest with optional sourceRoot pinned to the checkout revision and an explicit allowlist of native/vision/primary-audit/deterministic paths, plus a recipe that regenerates and checks the allowlist with git cat-file and JSON-pointer resolution, reproduces the input map deterministically twice and keeps the real reader run possible without copying or ready answers.",
+  "intervention": "Publish plan and assignment before map/recipe edits; generate manifest from git tree at 6821144 with relative checkout paths and pinned sourceRoot; write minimal preparer recipe with verification commands; run recipe twice, compare manifest SHA-256 and check zero failures; record commands/outputs/hashes and limits; commit/push main with readback; observe/verify/assess arc-000012 and report arc-000011.",
+  "loopId": "loop-000001",
+  "loopSha256": "a729364534fea6f9cfd01ccfafd263edd1c574b4e59c2dc6cb043990aefdaf99",
+  "observation": "Probe 1 PASS (arc-000011, result 14/14 & 8/8 at 19fd5d6); skill contract v1 now supports optional sourceRoot for pinned external checkouts (19fd5d6). Pinned checkout the pinned local checkout of VanDalkvist/arc-loop contains commit 68211443aa8c162be7143e63bdedf9f4c06ed3e9. At that revision: six native arc dirs 41(15),43(15),47(27),44(18),49(16),48(41) files; vision versions 27/44 and 15 referenced review records exist; 2026-12-26/27/28 primary audits and 2026-12-29/plugin-audit-replay deterministic artifacts exist. Deterministic aggregates computed: producer 29 threads/50 pages/13207 entries/16793 tasks; validPages 50, metricsPairs 6480; consumer pair:observed 6480, result:unknown 6472; core-inventory 44/49/48 11 threads/2707 entries/1442 paired/472 nested/541 events/39 excluded/108 uncertain; coord-inventory 41/43/47 8 threads incl parent/5748 entries/2771 paired/1409 nested/222 unparseable nested args. Ready answers semantic-audit-core.md, semantic-progress-dot-map.md, product-progress-map.*, semantic-reader-experiment/*, audit-from-metrics-to-product-meaning.md exist in that revision and must be excluded from the input allowlist. Memory lesson index has 0 active entries.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

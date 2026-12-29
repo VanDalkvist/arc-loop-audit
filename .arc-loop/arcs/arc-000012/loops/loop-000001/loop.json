@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000012",
+  "arcSha256": "4d021e441f5f71003a8aac16d5c7abc5c53edf6d659a87e6c84a86c53b15bfe3",
+  "loopId": "loop-000001",
+  "question": "Can a pinned sourceRoot manifest plus a minimal preparer recipe reproducibly supply the real already-completed six-arc deterministic audit 41→43→47→44→49→48 from VanDalkvist/arc-loop@6821144 as a reader-compatible input without copying the archive, new collection, owner per-event labeling or a ready-made answer?",
+  "schemaVersion": 2
+}
