@@ -100,7 +100,7 @@ test("new work checks first and installs before running when stale or absent", (
     };
     const code = main(["arc", "show", "arc-000015"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
     assert.equal(code, 0);
-    assert.deepEqual(calls, [["check", root], ["install", root], ["run", root, "--", "arc", "show", "arc-000015"]]);
+    assert.deepEqual(calls, [["check", root], ["install", root], ["run", root, "--require-latest", "--", "arc", "show", "arc-000015"]]);
   }
 });
 
@@ -131,7 +131,7 @@ test("current CLI runs directly without install", (t) => {
   };
   const code = main(["tools", "list", "--json"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
   assert.equal(code, 0);
-  assert.deepEqual(calls, [["check", root], ["run", root, "--", "tools", "list", "--json"]]);
+  assert.deepEqual(calls, [["check", root], ["run", root, "--require-latest", "--", "tools", "list", "--json"]]);
 });
 
 test("assigned mode passes the exact assignment file to shared run --assigned", (t) => {

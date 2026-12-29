@@ -107,8 +107,8 @@ export function main(argv, { cwd = process.cwd(), env = process.env, stdout = pr
       write(stderr, "arc-loop: refusing to run without a verified current stable CLI");
       return check.status || 1;
     }
-    // The verified check just passed for this same project; shared run anchors cwd to the project root.
-    return forward(shared(["run", rootPath, "--", ...cliArgs], { stdio: "inherit" }), stdout, stderr);
+    // shared run re-checks freshness/identity and anchors cwd to the project root; diagnostics go to stderr.
+    return forward(shared(["run", rootPath, "--require-latest", "--", ...cliArgs], { stdio: "inherit" }), stdout, stderr);
   } catch (error) {
     const message = error instanceof ToolchainError
       ? error.code + ": " + error.message
