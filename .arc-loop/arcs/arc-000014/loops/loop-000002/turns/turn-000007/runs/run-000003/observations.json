@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "a37c4ea23c1ca29cf9496d2cd5ef62ed3dfa11c8061acea5c72d2280d4a41db9",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b3a2ba575ebfa345b2e3f1f644dd9e7739af87c2/docs/research/2026-12-29/arc48-pilot-independent-admission-review.md",
+      "id": "check-0001",
+      "observed": "Early independent inventory delivered before final candidate, ordinary one Arc48+SQLite only. Author initial reconciliation still left material omissions and wrong attribution. No reliable unattended improvement established.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b3a2ba575ebfa345b2e3f1f644dd9e7739af87c2/docs/research/2026-12-29/arc48-pilot-independent-admission-review.md",
+      "id": "check-0002",
+      "observed": "Exact initial candidate d87f02ca... rejected independently: 227 cited SDK locators, 81/81 matched outer invocation/result identities and order, native Sensor81 matched0 mismatch0 unknown, literal all26 catalog exact, strict A5/6→B6/6 preserved. Material wrong Guide correction subcase, issue03 planning chronology, lifecycle timing/CLI/MCP distinction, missing validation and attachment failure/correction, direct send mandate and recipient evidence omissions (76/81 unknown mandate). Mechanical PASS does not prove meaning.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b3a2ba575ebfa345b2e3f1f644dd9e7739af87c2/docs/research/2026-12-29/arc48-pilot-independent-admission-review.md",
+      "id": "check-0003",
+      "observed": "Initial exact immutable artifact rejected for semantic content/coverage despite technical 26-row six-Arc table and old five columns preserved. Rejected private candidate and review remain immutable; corrected later manually assisted artifact separate, no further Arcs launched.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "0360f656f1f09c59dd153c45e1f278907edabfc68fdd273270c0906e8b3a7c8a",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b2dc96897b52dc2535becd0912029e4dce3e5bb4/docs/research/2026-12-29/arc48-pilot-independent-admission-rereview.md",
+      "id": "check-0001",
+      "observed": "SAME independent source-first reviewer final re-review after extended manual reading/corrections. Earlier return did not prevent first semantic FAIL. No repeatable unattended workflow or net manual effort improvement proven.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b2dc96897b52dc2535becd0912029e4dce3e5bb4/docs/research/2026-12-29/arc48-pilot-independent-admission-rereview.md",
+      "id": "check-0002",
+      "observed": "Manual-assisted corrected artifact accepted scoped semantic content: 284 cited native locators independently reread,94/94 outer direct bindings, native receipt76 aggregate matched+18 EFFECT_ORDER_UNKNOWN cross-conversation,0 mismatch, no inferred verified order. Exact guide old/new/residual probes, chronology, disabled/archived/re-enabled states, fail/correction chains and genuine recipient mandate/replies now grounded. Catalog all26 literal identities, no invented domain entity. Corrected artifact PASS but unattended first candidate FAIL remains, so fresh workflow acceptance not established.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b2dc96897b52dc2535becd0912029e4dce3e5bb4/docs/research/2026-12-29/arc48-pilot-independent-admission-rereview.md",
+      "id": "check-0003",
+      "observed": "Independent admission only for exact manually corrected candidate SHA0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb and comparison SHA0f8e770e9f240616330636fe25e761cdc0dd4a53bc3daabbadde806813a3ef86. All four artifact digests match, all26 stable criteria and five older reviewed columns unchanged, safe bounded output; initial rejection retained separately. No remaining five launched; no unattended or Arc14 reached claim.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}

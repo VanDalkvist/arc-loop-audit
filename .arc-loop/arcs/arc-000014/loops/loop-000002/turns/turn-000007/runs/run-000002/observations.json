@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "f20270cc4dff19e36abf70d1001ea5970bf2f095b08803e775339353fdb92b6b",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b3a2ba575ebfa345b2e3f1f644dd9e7739af87c2/docs/research/2026-12-29/arc48-pilot-independent-admission-review.md ; https://github.com/VanDalkvist/arc-loop-audit/blob/b2dc96897b52dc2535becd0912029e4dce3e5bb4/docs/research/2026-12-29/arc48-pilot-independent-admission-rereview.md",
+      "id": "check-0001",
+      "observed": "Actual early independent source-first inventory preceded author final composition. Reviewer independently searched 68-conversation catalog, seven operative actors plus scoped coordinator, uncolored all26 criterion material facts, source digest unchanged, no prior verdict or answer oracle supplied. Early private return delivered to author. Subsequent initial candidate still materially failed admission, so reconciliation/benefit not established; no causal claim.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Early material inventory is not final candidate or independent exact admission."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Final candidate separately reviewed; no early return can confer admission."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}
