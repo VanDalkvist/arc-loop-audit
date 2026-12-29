@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent source-to-inventory review on real cold result: discovered actor windows materially represented or explicit exclusions; actual Guide negatives/correction, ordinary/external tools, independent result and actual B/lead use not lost. Verify exact observed dynamic identity and source role.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Coverage vs no invocation distinguished, separate actual mandate/independent choice, direct/nested tool signal and later effect/recipient, material unobserved evidence unknown. Existing source-only local SDK; no new classifier or exhaustive quota.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Actual persisted compact inventory and DDD/schema validated, prepublication independent admission, old baseline unchanged, no raw publication or owner preparation; coach correction separate from fresh cold test.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000005",
+  "planSha256": "e3beca5a29f4f3c068d3e9ee1cc12d1c221fb79a09e88e65805e861e53b72c29",
+  "revision": "997c8d2273da80e37b77acd8a9119fa8a408684c",
+  "runId": "run-000004",
+  "sample": "fresh-blind-arc49-owner-request",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000003"
+}
