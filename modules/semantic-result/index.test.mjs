@@ -290,10 +290,12 @@ test('new real semantic predicates and named tool facts are first-class rows, on
   const md=renderComparison([current]);
   assert.deepEqual(rowMarks(namedRow(md,newCriterion.id)),['?','?','?','?','?','🟢']);
   assert.match(md,/\| \*\*Guide\*\* notice-draft сохраняет требуемую форму\? \| \? \| \? \| \? \| \? \| \? \| 🟢 \|/u);
-  const named=md.split('\n').filter(l=>l.includes('— факты применения'));assert.ok(named.length>10&&named.length<current.toolUsage.tools.length);
-  assert.ok(named.every(l=>l.includes('| ? | ? | ? | ? | ? |')&&l.includes('мандат:')&&l.includes('доступ:')&&l.includes('вызов:')&&l.includes('ответ:')&&l.includes('далее:')));
-  assert.ok(named.some(l=>l.includes('**Guide** repeated-work-guide')&&l.includes('отрицательный сигнал')));
+  const named=md.split('\n').filter(l=>l.startsWith('| ')&&l.includes('](#tool-'));assert.ok(named.length>10&&named.length<current.toolUsage.tools.length);
+  assert.ok(named.every(l=>l.includes('| ? | ? | ? | ? | ? |')&&l.endsWith(' |')&&l.includes('? |')));
+  assert.ok(named.some(l=>l.includes('Агент реально вызвал **Guide** repeated-work-guide?')));
+  assert.ok(named.some(l=>l.includes('После ответа **Guide** repeated-work-guide подтверждено конкретное последующее действие?')));
   assert.ok(named.some(l=>l.includes('**Sensor** comparison-sheet-check')));
-  assert.ok(!named.some(l=>l.includes('**Gate**')));
+  assert.ok(!named.some(l=>l.includes('**Gate**')||l.includes('comparison sensors')));
+  assert.ok(named.every(l=>{const anchor=/#(tool-[a-f0-9]{20})/u.exec(l)?.[1];return anchor&&md.includes('#### '+anchor)&&!l.includes('мандат:');}));
   assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,6);
 });

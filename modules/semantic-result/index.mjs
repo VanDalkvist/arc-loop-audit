@@ -108,29 +108,49 @@ function display(a,repository){
 const usageLabels={mandate:'Мандат',availability:'Доступность',invocation:'Вызов',result:'Ответ/сигнал',effect:'Последующее действие / результат получателя'};
 const usageStates={directed:'По поручению','self-selected':'Самостоятельный выбор',listed:'Перечислен',configured:'Настроен',available:'Доступен',discovered:'Обнаружен',unavailable:'Недоступен',invoked:'Вызван','not-invoked':'Не наблюдался вызов',signal:'Сигнал получен',ok:'Ответ получен',negative:'Отрицательный сигнал / отказ',verified:'Подтверждено','not-verified':'Не подтверждено',ignored:'Проигнорировано','unnecessary-duplicate':'Ненужный повтор доказан',unknown:'Неизвестно'};
 const evidenceText=entries=>entries.map(e=>`${escape(e.summary)} (\`${e.locator}\`)`).join('; ');
+// A named role can be promoted only if the admitted identity is exact, not
+// an umbrella of several Sensors or a slash-joined CLI transcript. Normalize
+// an arc check prefix only when the exact registered name is present.
+function namedTool(t){
+  if(['Guide','Sensor','Gate'].includes(t.kind)){
+    const exact=t.name===t.id||((t.name.startsWith('arc-loop arc check / ')||t.name.startsWith('arc check / '))&&t.name.split(' / ').at(-1)===t.id);
+    if(exact)return {key:JSON.stringify([t.kind,t.id]),name:t.id,kind:t.kind,stage:2};
+  }
+  if(t.kind==='Tool'&&/^arc-loop [a-z][a-z-]*(?: [a-z][a-z-]*)?$/u.test(t.name)){
+    const stage=t.name==='arc-loop prepare'||t.name==='arc-loop arc create'||t.name==='arc-loop arc plan'?1:t.name.startsWith('arc-loop tools ')?2:t.name.startsWith('arc-loop arc ')?4:t.name.startsWith('arc-loop memory ')?5:t.name.startsWith('arc-loop vision ')?6:null;
+    if(stage)return {key:JSON.stringify(['Tool',t.name]),name:t.name,kind:'Tool',stage};
+  }
+  // A product-owned callable with its own source-backed descriptor can be
+  // named; generic codemode/shell wrappers or composite labels remain detail.
+  if(t.kind==='Tool'&&t.id===t.name&&t.descriptor)return {key:JSON.stringify(['Tool',t.id]),name:t.id,kind:'Tool',stage:2};
+  return null;
+}
+const namedAnchor=(r,key)=>'tool-'+sha256(identity(r)+key).slice(0,20);
 function renderToolUsage(lines,r){
   lines.push('','**Использование инструментов**','');
   const u=r.toolUsage;if(!u){lines.push('Сведения об использовании инструментов не сохранены; отсутствие данных не означает отсутствия вызовов.');return;}
   lines.push(`Область: ${escape(u.scope)}. Покрытие: ${{partial:'частичное',complete:'полное в указанной области',unknown:'неизвестно'}[u.completeness]}.`);
   if(u.scopeEvidence?.length)lines.push(`- Основания покрытия: ${evidenceText(u.scopeEvidence)}`);
   if(!u.tools.length)lines.push('Записей об инструментах нет; интерпретировать только в границах указанного покрытия.');
-  for(const t of u.tools){const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const k of usageFields)lines.push(`  - ${usageLabels[k]}: ${usageStates[t[k].state]}${t[k].evidence.length?' — '+evidenceText(t[k].evidence):''}`);}
+  const groups=Map.groupBy(u.tools,t=>namedTool(t)?.key??null);
+  for(const [k,records] of groups){
+    if(k)lines.push('',`#### ${namedAnchor(r,k)}`,'');
+    for(const t of records){const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const field of usageFields)lines.push(`  - ${usageLabels[field]}: ${usageStates[t[field].state]}${t[field].evidence.length?' — '+evidenceText(t[field].evidence):''}`);}
+  }
 }
-// These are factual observations from the admitted inventory, not additional
-// semantic verdicts or one color inferred from a wrapper. Keep all occurrence
-// evidence in the detailed grounds, and compare only the exact named identity.
-const primaryKinds=new Set(['Guide','Sensor','Gate','Tool']);
-const toolIdentity=t=>JSON.stringify([t.kind,t.id,t.name]);
-const stageShort={directed:'поручено','self-selected':'самостоятельно',listed:'перечислено',configured:'настроено',available:'доступно',discovered:'найдено',unavailable:'недоступно',invoked:'да','not-invoked':'нет данных о вызове',signal:'сигнал',ok:'получен',negative:'отрицательный сигнал',verified:'подтверждено','not-verified':'не подтверждено',ignored:'игнорировано','unnecessary-duplicate':'лишний повтор',unknown:'?'};
-function toolStateCell(records){
+// Existential, independently evidenced observations only. A negative tool
+// response can still be a successful invocation. Do not infer use or impact
+// from availability or wrapper status, nor universal benefit from one effect.
+function namedToolMark(records,mode,completeness){
   if(!records?.length)return '?';
-  const state=k=>[...new Set(records.map(t=>stageShort[t[k].state]))].join('/');
-  // One short exact locator for a material observed positive/negative result
-  // and a downstream action, while the full occurrence source chain is below.
-  const refs=k=>records.flatMap(t=>t[k].evidence.filter(()=>t[k].state!=='unknown')).map(e=>e.locator).filter(x=>x.startsWith('session:'));
-  const resultRef=refs('result')[0],effectRef=refs('effect')[0];
-  const at=x=>x?' ('+escape(x.slice(8))+')':'';
-  return 'мандат: '+state('mandate')+' · доступ: '+state('availability')+' · вызов: '+state('invocation')+' · ответ: '+state('result')+at(resultRef)+' · далее: '+state('effect')+at(effectRef);
+  if(mode==='invocation'){
+    if(records.some(t=>t.invocation.state==='invoked'))return '🟢';
+    if(completeness==='complete'&&records.every(t=>t.invocation.state==='not-invoked'))return '○';
+    return '?';
+  }
+  if(records.some(t=>t.effect.state==='verified'))return '🟢';
+  if(completeness==='complete'&&records.every(t=>t.effect.state==='ignored'))return '🔴';
+  return '?';
 }
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
 // One current complete audit per Arc. The inherited matrix is only a fallback
@@ -194,10 +214,15 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
     }
     const toolsByArc=new Map(),namedTools=new Map();
     for(const [id,r] of selected){
-      const records=(r.toolUsage?.tools??[]).filter(t=>primaryKinds.has(t.kind));
-      const tools=Map.groupBy(records,toolIdentity);toolsByArc.set(id,tools);
-      for(const [k,items] of tools)namedTools.set(k,items[0]);
+      const records=(r.toolUsage?.tools??[]).filter(t=>namedTool(t));
+      const tools=Map.groupBy(records,t=>namedTool(t).key);toolsByArc.set(id,tools);
+      for(const [k,items] of tools){
+        const info=namedTool(items[0]);
+        const effect=info.kind!=='Tool'&&items.some(t=>['verified','ignored'].includes(t.effect.state));
+        namedTools.set(k,{...info,effect:effect||!!namedTools.get(k)?.effect});
+      }
     }
+    const namedRows=[...namedTools].sort((a,b)=>a[1].stage-b[1].stage||compare(a[1].kind,b[1].kind)||compare(a[1].name,b[1].name));
     for(const [stage,rows] of [...Map.groupBy(primary,a=>a.stage.order)].sort(([a],[b])=>a-b)){
       lines.push('',`### ${stage}. ${rows[0].stage.title}`,'');
       header(order);
@@ -214,12 +239,20 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
         });
         lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
       }
-      if(stage===2)for(const [k,t] of [...namedTools].sort((a,b)=>compare(a[1].kind,b[1].kind)||compare(a[1].name,b[1].name)||compare(a[0],b[0]))){
-        const label='**'+escape(t.kind)+'** '+escape(t.id)+(t.id===t.name?'':' ('+escape(t.name)+')')+' — факты применения';
-        lines.push('| '+label+order.map(n=>' | '+toolStateCell(toolsByArc.get(arc(n))?.get(k))).join('')+' |');
+      for(const [k,t] of namedRows.filter(([,t])=>t.stage===stage)){
+        const label='**'+escape(t.kind)+'** '+escape(t.name);
+        for(const [mode,q] of [['invocation','Агент реально вызвал '+label+'?'],...(t.effect?[['effect','После ответа '+label+' подтверждено конкретное последующее действие?']]:[])]){
+          const cells=order.map(n=>{
+            const id=arc(n),current=selected.get(id),records=toolsByArc.get(id)?.get(k);
+            if(!records?.length||!current)return '?';
+            const mark=namedToolMark(records,mode,current.toolUsage?.completeness);
+            return '['+mark+'](#'+namedAnchor(current,k)+')';
+          });
+          lines.push('| '+q+cells.map(v=>' | '+v).join('')+' |');
+        }
       }
     }
-    if(namedTools.size)lines.push('','Именованные строки средств содержат наблюдавшиеся стадии (не сводный балл): разные состояния через / относятся к отдельным эпизодам; точные ответы, отрицания и последующие действия раскрыты ниже. «?» не означает, что средства не было. Отдельный Gate показан только при подтверждённой идентичности в принятом аудите.');
+    if(namedRows.length)lines.push('','Именованные вопросы проверяют фактический вызов или отдельно наблюдаемое последующее действие, не объявление, не успешность wrapper и не причинность. Цветные ссылки открывают точные основания: мандат, доступность, вызов, ответ и дальнейшее действие. Неоднозначные групповые названия сохранены в основаниях, не выданы за зарегистрированные средства.');
     for(const [id,r] of selected)if(!(r.toolUsage?.tools??[]).some(t=>t.kind==='Gate'&&t.invocation.state==='invoked'))lines.push('- Арка '+Number(id.slice(-6))+': фактический вызов **Gate** — ?; в принятом покрытии нет подтверждённой идентичности вызова, отсутствие Gate не доказано.');
     lines.push('','Столбец арки с полным новым аудитом берётся только из выбранного актуального результата. Остальные столбцы остаются историческими до нового аудита. Неполные результаты другого объёма не дополняют актуальный столбец.');
     for(const [id,pool] of completeByArc){
