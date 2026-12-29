@@ -1,0 +1,84 @@
+{
+  "purpose": "Adopt latest published shared toolchain helper without rewriting assigned instrument histories. Synthetic native tool proof only.",
+  "observedPublicRefs": {
+    "consumerBeforeCleanup": "651b3bffe145ffd0ca8d1c9c8c3c7c82f4244fcd",
+    "consumerAfterInternalCleanup": "b80f873b15cc39fbf0306a6dc08e7ca9d7c6afe2",
+    "producer": "648da2b2c91bf2b5de3e4e7f4ea0a408c2118393",
+    "coreMain": "99829d16b4115b3d5a0a3b240bfb08e063fcb6d3",
+    "projectsHome": "4e8eeb95762e88f2ddbbff15f7f4155db10a714f"
+  },
+  "actualUpstreamChange": {
+    "helperBlob": "e9fee922d70d044070691ee36a93156825fe29e3",
+    "supersededLocalBlob": "8114a6677456c47df922196891e950728d001432",
+    "projectsHomeAgentsBlob": "04fc45ab0d7c5025b3f48b1a7b1ecb8c6e87e946",
+    "changes": [
+      "Independent source hash computation without importing installed artifact",
+      "Full package tree hash including nested dependencies and bin target verification",
+      "Scoped owned-package restore, preservation of unrelated project tools",
+      "Run stdout contains CLI protocol; freshness diagnostics redirected to stderr"
+    ]
+  },
+  "release": {
+    "tag": "v0.41.1",
+    "tagObject": "946bac9f505ee7c0d9f06c649d82a656cc9e19dd",
+    "tagCommit": "946bac9f505ee7c0d9f06c649d82a656cc9e19dd",
+    "version": "0.41.1",
+    "sha256": "73630793aabfd03cda2ead3cea8e005f959426506f4438c6d0e47dbc5d50f0c0",
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3",
+    "treeSha256": "52969b29c365a469bf41f10c27affe4e356e637a8c48f561294d62d3ff44df11"
+  },
+  "checks": {
+    "consumerPrior": {
+      "update": "already current exact stable",
+      "toolsList": "PASS clean JSON and separate stderr",
+      "selfLink": "../..",
+      "mcp": {
+        "frames": 3,
+        "stdout": "JSON-RPC only",
+        "nativeTool": {
+          "id": "audit-evidence-binding",
+          "package": "@arc-loop/audit",
+          "version": "0.5.4",
+          "revision": "e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997",
+          "role": "sensor",
+          "execution": "computational"
+        },
+        "counts": {
+          "matched": 1,
+          "mismatch": 0,
+          "unknown": 0
+        },
+        "scope": "synthetic mechanical contract probe only"
+      }
+    },
+    "consumerCurrent": {
+      "assignment": "PASS historical assigned sourceSha256 unchanged",
+      "mcp": {
+        "frames": 3,
+        "stdout": "JSON-RPC only",
+        "nativeTool": {
+          "id": "audit-evidence-binding",
+          "package": "@arc-loop/audit",
+          "version": "0.6.0",
+          "revision": "8bf29ad7b11f54611f27674cf4f751304bd829c0467cd20823e08a8a17de2f04",
+          "role": "sensor",
+          "execution": "computational"
+        },
+        "counts": {
+          "matched": 1,
+          "mismatch": 0,
+          "unknown": 0
+        },
+        "scope": "synthetic mechanical contract probe only"
+      },
+      "selfLink": "../..",
+      "freshCheck": "PASS exact source/tree on official wrapper"
+    },
+    "producer": {
+      "freshInstall": "PASS",
+      "latestCheck": "PASS exact source/tree",
+      "verifiedRunVersion": "0.41.1"
+    }
+  },
+  "boundary": "Public Git refs did not establish new external audit repo commits; local Mac unavailable. Actual upstream helper changed, same stable artifact source identity and native assignment format. Existing current audited provider is 0.6.0; older receipt remains historical. Current wrapper strict JSON-RPC success obsoletes earlier direct-executable framing workaround. No core edits, no release, no semantic admission."
+}
