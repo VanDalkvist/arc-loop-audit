@@ -148,14 +148,15 @@ const canonicalCandidate = validateResult(result);
 const payload = prepareEvidenceBindingInput(composedAudits, canonicalCandidate);
 ~~~
 
-Вызови обнаруженный native MCP `tools_call_audit-evidence-binding` с `{payload}`. Если агент уже подключён к MCP этого checkout, используй его непосредственно. Иначе тот же штатный CLI поддерживает MCP через stdin/stdout: ниже минимальный agent-side рецепт, чтобы большой metadata-only payload не передавался одним аргументом shell. Не требуй от владельца подключать MCP, писать payload или выполнять эти команды; агент выполняет их в собственной разрешённой временной среде.
+Вызови обнаруженный native MCP `tools_call_audit-evidence-binding` с `{payload}`. Если агент уже подключён к MCP этого checkout, используй его непосредственно. Иначе запусти тот же проверенный project-local CLI в режиме MCP через stdin/stdout после успешного штатного `prepare` в этом checkout. Используй его установленный executable непосредственно: общий wrapper печатает строку проверки версии в stdout, которая нарушает framing MCP. Ниже минимальный agent-side рецепт, чтобы большой metadata-only payload не передавался одним аргументом shell. Не устанавливай CLI повторно и не обходи проверку свежести. Не требуй от владельца подключать MCP, писать payload или выполнять эти команды; агент выполняет их в собственной разрешённой временной среде.
 
 ~~~js
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 
-const child = spawn("npm", ["--silent", "run", "arc-loop", "--", "--mcp"], {
+const child = spawn(join(auditCheckout, ".agent-tools", "node_modules", ".bin", "arc-loop"), ["--mcp"], {
   cwd: auditCheckout, stdio: ["pipe", "pipe", "inherit"]
 });
 const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
