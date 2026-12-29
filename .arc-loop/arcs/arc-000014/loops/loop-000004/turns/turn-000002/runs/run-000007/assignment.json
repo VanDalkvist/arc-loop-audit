@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Shared minimal versioned JSON map of actual role/entity keys with authoritative exact source/revision/definition and labels/icons separate; per-arc result validated references, scoped new definition support, actor established by actual mandate/recipient evidence or unknown; negative controls cross-role/entity/key mismatch and fabricated or ambiguous definition rejected/not comparable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic JSON comparison and Markdown stable under display-label/icon edits while genuine actor/entity/qualifier mismatch never merges; old 26×6 baseline and original unknowns unchanged, previous rejected integrated trial untouched; no aggregate/unknown→zero.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent code/runtime roundtrip and real corrected workflow validation: map references genuinely observed roles and entities, stored semantic result generated automatically without owner registration; source admission quality separate per Loop2; public safe export/pack tests and small complexity inventory.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "b29dc797b6f433d215640005022466917a021893781f0834e3be213774af8835",
+  "revision": "84721003e86fe1ab3e63f8f88046b784b5d579b8",
+  "runId": "run-000007",
+  "sample": "retrospective-coached-arc48-exact-independent-admission-not-fresh",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+  "turnId": "turn-000002"
+}

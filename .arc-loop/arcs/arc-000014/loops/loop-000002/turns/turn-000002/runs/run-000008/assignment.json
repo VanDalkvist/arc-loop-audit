@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Corrected real Arc48 report/JSON exact direct primary source pairs support missing-cost and ready-command before/after, independent A/B quality result distinct from actor self-report/time; all materially changed claims and negative history source-checked, no new unsupported attribution, no hardcoded known case in reusable skill.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Actual pre-persistence locator/payload check and independent semantic review performed by another reader before final public admission; no extra owner tasks, primary source locally authorized, public safe selected output. Candidate regeneration in clean directory, rejected old trial remains immutable and separate.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Re-render corrected saved result with integrated package, independently compare old baseline 156/156 and safe public output; no change to earlier semantic trial conclusion or rollout claim. Distinguish correction evaluation from fresh independent generalization.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "8454f62a92a302e1b768277dc18341890f64040bc48eeb9e28a19e75a21ed0bd",
+  "revision": "84721003e86fe1ab3e63f8f88046b784b5d579b8",
+  "runId": "run-000008",
+  "sample": "retrospective-coached-arc48-exact-independent-admission-not-fresh",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+  "turnId": "turn-000002"
+}

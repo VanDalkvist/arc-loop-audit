@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Separate exported Effect Schema source and deterministic generated JSON Schema with stable $id/version; same source for runtime decode, freshness check rejects stale generated artifact, actual old/new v1 shapes accepted by intended schema and runtime. Domain-map actual JSON has version1 and source-owned validation.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Runtime-only logical/evidence/privacy constraints explicitly differentiated from structural shape, no manual mirror/no unsupported semantic truth claim; historic baseline 26×6 exact, old compatible v1 source and optional fields preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact candidate pack/import/read and generation rerun, negative malformed/additional fields and version/freshness checks, compatibility/old baseline controls; no new dependencies/transport/collector/owner tasks.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "79e362fa09818923063b7aaf615c13948414322da03f3b8bb1ed05f880c7c8cf",
+  "revision": "84721003e86fe1ab3e63f8f88046b784b5d579b8",
+  "runId": "run-000006",
+  "sample": "retrospective-coached-arc48-exact-independent-admission-not-fresh",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit",
+  "turnId": "turn-000003"
+}
