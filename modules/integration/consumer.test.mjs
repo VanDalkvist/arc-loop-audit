@@ -101,8 +101,6 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
       "modules/semantic-result/question-view.json",
       "modules/semantic-result/result-v1.schema.json",
       "modules/semantic-result/schema-v1.mjs",
-      "modules/semantics/index.mjs",
-      "modules/semantics/schema.mjs",
       "tools.json",
     ],
   );
@@ -125,12 +123,13 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   ).stdout.trim().split("\n").filter(Boolean);
   assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
   const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
-  assert.equal(installedPkg.version, "0.5.4");
+  assert.equal(installedPkg.version, "0.6.0");
   assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.3 <1");
-  assert.equal(installedPkg.exports["./semantics"], "./modules/semantics/index.mjs");
-  const semanticsImport = run("node", ["--input-type=module", "-e", 'import {SEMANTIC_INPUT_SCHEMA,SEMANTIC_FACTS_SCHEMA,buildSemanticFacts} from "@arc-loop/audit/semantics"; console.log(SEMANTIC_INPUT_SCHEMA,SEMANTIC_FACTS_SCHEMA,typeof buildSemanticFacts);']);
-  assert.equal(semanticsImport.status, 0, semanticsImport.stderr);
-  assert.match(semanticsImport.stdout, /arc-loop-audit\.semantic-input arc-loop-audit\.semantic-facts function/);
+  assert.equal(installedPkg.exports["./semantics"], undefined);
+  assert.equal(existsSync(join(consumer, "node_modules/@arc-loop/audit/modules/semantics")), false);
+  const obsoleteImport = run("node", ["--input-type=module", "-e", 'await import("@arc-loop/audit/semantics")']);
+  assert.notEqual(obsoleteImport.status, 0);
+  assert.match(obsoleteImport.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
   assert.equal(installedPkg.exports["./semantic-result"], "./modules/semantic-result/index.mjs");
   const semanticResultImport = run("node", ["--input-type=module", "-e", 'import {baselineResults,domainMap,validateResult,persistResult,renderComparison} from "@arc-loop/audit/semantic-result"; console.log(typeof validateResult,typeof persistResult,typeof renderComparison,Array.isArray(baselineResults),Object.isFrozen(domainMap));']);
   assert.equal(semanticResultImport.status, 0, semanticResultImport.stderr);
@@ -198,7 +197,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const addedRow = added[0];
   assert.equal(addedRow.id, "audit-atif");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.5.4");
+  assert.equal(addedRow.version, "0.6.0");
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);

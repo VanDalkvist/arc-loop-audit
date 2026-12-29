@@ -2,6 +2,10 @@
 
 Release tags are immutable. Rejected or premature tags are historical evidence only and must never be used or moved. Development changes on main are not a release. This history was separated from the [previous README](https://github.com/VanDalkvist/arc-loop-audit/blob/38289f2f6d09ef90e284d2a9d1f588bf150fa3fa/README.md); the detailed exact-archive acceptance and compatibility records remain traceable in that revision, [the consumer contract](docs/contract.md), and [native roadmap](ROADMAP.md).
 
+## Development on main — 0.6.0
+
+Breaking change: one current session audit skill and semantic-result contract; removed the limited deterministic semantic leaf and superseded separate semantic-progress skill. Historical inputs, results and immutable release tags are unchanged. The deterministic ATIF adapter/report and evidence-binding Sensor remain. No release tag is implied.
+
 ## Released versions
 
 ### [v0.5.4](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.5.4)

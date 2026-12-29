@@ -1,6 +1,6 @@
 {
   "name": "@arc-loop/audit",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "private": true,
   "description": "Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only ATIF v2.0 trajectories produced by pi-durable-audit. No Pi runtime in the schema/sensor route; no live capture, database access or automatic local discovery.",
   "type": "module",
@@ -11,7 +11,6 @@
     "./arc-loop-tools": "./tools.json",
     "./sensor": "./modules/project-tool/index.mjs",
     "./report": "./modules/report/index.mjs",
-    "./semantics": "./modules/semantics/index.mjs",
     "./semantic-result": "./modules/semantic-result/index.mjs",
     "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
     "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json",
@@ -24,8 +23,6 @@
     "modules/report/frozen.mjs",
     "modules/report/render.mjs",
     "modules/report/metrics.mjs",
-    "modules/semantics/index.mjs",
-    "modules/semantics/schema.mjs",
     "modules/semantic-result/index.mjs",
     "modules/semantic-result/baseline.json",
     "modules/semantic-result/question-view.json",
@@ -37,7 +34,7 @@
   ],
   "scripts": {
     "arc-loop": "node scripts/arc-loop.mjs",
-    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs modules/toolchain/*.test.mjs"
+    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs modules/toolchain/*.test.mjs"
   },
   "dependencies": {
     "effect": "4.*"

@@ -1,6 +1,6 @@
 # Arc Loop Audit
 
-A read-only consumer for Arc Loop and harness audits. Given an authorized offline session snapshot or a completed deterministic audit, an agent can explain what happened, what reached the recipient, what transferred or broke, and what the evidence does—and does not—support.
+A read-only consumer for Arc Loop and harness audits. Given an authorized offline session snapshot, an agent can explain what happened, what reached the recipient, what transferred or broke, and what the evidence does—and does not—support.
 
 [**Roadmap**](ROADMAP.md) · [**Changelog**](CHANGELOG.md) · [**Consumer contract**](docs/contract.md)
 
@@ -16,11 +16,7 @@ Use the Git-distributed [arc-loop-session-audit](skills/arc-loop-session-audit/S
 
 The agent preserves negative observations separately from corrections, records actual use of Guide, Sensor, Gate, Tool and external commands (not just availability), and submits exact source-linked findings for independent review. The [semantic-result contract](modules/semantic-result/README.md) persists admitted JSON and generates a comparison without manually recoloring it. The [evidence binding Sensor](modules/project-tool/evidence-binding.mjs) checks the selected call/result identities and their observed order; it cannot establish semantic completeness or causality. Refer to the roadmap for work still open on main.
 
-### Interpret an already completed deterministic audit
-
-Use the portable [arc-loop-semantic-progress](skills/arc-loop-semantic-progress/) skill, with its [input contract](skills/arc-loop-semantic-progress/references/input-contract.md) and [synthetic example](skills/arc-loop-semantic-progress/examples/orbit-notes/). It reads the permitted artifacts and comparable-arc boundaries, yielding a product progress matrix, recipient outcomes, transfer/loss, manual compensation and one evidence-backed next decision. The [prepared historical six-arc input](docs/research/2026-12-29/semantic-progress-skill/real-audit-input/) preserves exact source pins; it is not a ready-made answer.
-
-Both skills are distributed through Git, not packed with the runtime package. Use the full skill directory at an authorized checkout or exact Git revision in the agent host's supported skill discovery location.
+The skill is distributed through Git, not packed with the runtime package. Use its full directory at an authorized checkout or exact Git revision in the agent host’s supported skill discovery location.
 
 ## Development and installation
 
@@ -60,7 +56,6 @@ The host also exposes MCP calls. For exact historical acceptance, the [recorded 
 | `@arc-loop/audit/sensor` | Strict read-only `audit-atif` adapter over inline metadata-only ATIF. |
 | `@arc-loop/audit/evidence-binding` | Evidence identity/order check for the prehandoff Sensor on main. |
 | `@arc-loop/audit/report` | Compact comparison axes, detailed evidence and explicit overlays; paged composition is producer-owned. |
-| `@arc-loop/audit/semantics` | Limited deterministic projection over explicitly supplied safe metadata. |
 | `@arc-loop/audit/semantic-result` | Validate/persist admitted conclusions and generate comparison Markdown. The versioned JSON schemas are exposed under this subpath. |
 
 The actual allowlist and dependencies are in [package.json](package.json). APIs, limits, compatibility and pure runtime boundaries are documented in the [consumer contract](docs/contract.md); source-linked research and [control examples](docs/research/2026-12-28/control-examples/) retain the verification details.
