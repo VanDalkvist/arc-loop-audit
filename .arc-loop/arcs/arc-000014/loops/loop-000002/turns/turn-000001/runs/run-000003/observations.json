@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "c1f8ebd5038be76af2bfe5e343a992382b59a26fbdbd6083edc435ff4374137a",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-48.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0001",
+      "observed": "48 subset supported: two historical Guide defects preserved, ready-command preference and missing-cost undetermined/complete=false after correction, A5/6 vs B6/6 (A Q2 attribution fail) and separate creator/use cost. Strongest repair locator 27937:31053→31055 independently checked. No autonomous initiation or universal ROI inferred. Phase-gap caveat retained. Aggregate six controls separately in Run5.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Historical Arc48 reader not novel/falsifier assignment."
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-48.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0003",
+      "observed": "Published selected sanitized semantic findings and source IDs, not raw database/session exports; no broad causal, ROI or human UX claim. Independent reviewer checked scope, not all collector operations; preliminary only, durable semantic JSON NOT_RUN.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

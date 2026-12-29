@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "83da3caaf90518750aa4d81902bfc9bdad85c8d9291e423aa1b33cfe5f8d233f",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#independent-execution; docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#remaining-limits; VanDalkvist/pi-durable-audit@409e559c9fb75fec6227b11b196f015965a6fe8b:docs/research/2026-12-29/arc14-producer-companion.md",
+      "id": "check-0001",
+      "observed": "Independent exact producer candidate 6493147 scoped PASS: README required bounds, new synthetic frozen paging 2/2 validated byte-identical across base/candidate, composed audit deep equal 520 entries/530 tasks complete=true status ok; independent full 105/105 includes malformed/privacy/compose controls. Real parity 3 pages each is author evidence, not independently rerun. Consumer stale semantic cap/retirement still separate; no joint PASS.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#exact-source; docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#changed-scope; docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#independent-execution",
+      "id": "check-0002",
+      "observed": "Bounded producer simplification independently verified: 19 non-generated production files unchanged, LOC 6014→5992, exact eight changed-file blobs and package/lock match; removed discarded-key check, duplicate sort and validate/decode; retained emitted field cap, invalid shape, public metadata boundary and existing API. 105/105 synthetic full suite, no new dependency/command/collector. This is producer only; consumer complexity inventory/removal separate.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#remaining-limits; docs/research/2026-12-29/session-audit-real-flow-review/producer-companion-independent-review.md#independent-execution",
+      "id": "check-0003",
+      "observed": "Independent exact producer diff/replay verification PASS within public portable boundary; no private archive reopened by reviewer, no release/activation or integrated cold owner workflow. Consumer acceptance remains separate; no Arc13/core change in scoped work.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

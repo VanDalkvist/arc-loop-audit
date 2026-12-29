@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "9c65aee1f005bdb2b2d75f7186c03d1127b6661869aee100ba9f712b8541b451",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0001",
+      "observed": "Independent oracle review supports all six preliminary control meanings, no substantive false green: 47 earlier genuine Effect reuse/no unsupported skill necessity and retained failure/correction/mandate; 48 both Guide defects, repaired guide and A5/6 vs B6/6; 49 mismatch/recovery and bounded nonexistent target. Locator refinements explicitly retained: earlier Effect commit pair was supplied by oracle, not reader; 49 blank wrapper not proof of numeric nested exit; stronger 48 repair pair supplied. No fabricated meaning inferred. Bounded preliminary semantic review only, not final persistence.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0002",
+      "observed": "Independent 49/negative case valid, source IDs/actual assignments and explicit unknown; single readable preliminary report per request with native product vs observed session behavior and limits. No old oracle provided to readers; integrated JSON NOT_RUN.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0003",
+      "observed": "Published selected sanitized semantic findings and source IDs, not raw database/session exports; no broad causal, ROI or human UX claim. Independent reviewer checked scope, not all collector operations; preliminary only, durable semantic JSON NOT_RUN.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

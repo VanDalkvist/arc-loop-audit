@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "ea6d0a90eb8a2b1dbc4d5899934c734b6858054686d3e0841596ab739dcf39a2",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-48.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0001",
+      "observed": "Arc48 cold auditor selected seven source-attested sessions including actual recipient roles; actual task assignments and mixed coordinator boundaries confirmed, native routes run, no extra owner-provided IDs/manifests. Metadata map one developer phase despite primary handoff: instrumentation limitation. Preliminary only.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-48.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0002",
+      "observed": "Native SDK read-only flow, respective scoped primary evidence, digest invariance and temporary-copy cleanup documented; independent original digest matched. Publication only selected safe source locations and sanitized findings. Full adversarial portable export/privacy negative controls not performed by preliminary readers; no real stored JSON on exact skill-only candidate.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Arc48 historical case only; novel and falsifier assigned separately in Run4."
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "0f807a384695102e6fa8dd72fc3eef3657dc61dffb83548ac9d87b169250e8b4",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-49-and-negative.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0001",
+      "observed": "49 subset supported: actual INSTRUMENT_MISMATCH 21921:26787 and recovery original instruments 26823,26841. Outer result 26766 blank; numeric nested exit would require nested task locator. Underlying refusal/recovery grounded. Aggregate six controls independently reviewed in Run5.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-49-and-negative.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0002",
+      "observed": "New 49 and negative case independently supported, nonexistent arc 404/ENOENT bounded to pinned repo and 68-thread source. Coherent report distinguishes product/session evidence and unknown, no invented scope or result.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-prelim-49-and-negative.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0003",
+      "observed": "Published selected sanitized semantic findings and source IDs, not raw database/session exports; no broad causal, ROI or human UX claim. Independent reviewer checked scope, not all collector operations; preliminary only, durable semantic JSON NOT_RUN.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

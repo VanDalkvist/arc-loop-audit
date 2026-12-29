@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "fab6f5d0d4c3048cff28d88fcbb1061fe42b494d24c1fd9dbffa6d7452c26df7",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0001",
+      "observed": "Independent preliminary reviewer verifies ordinary request mapping: 47 three specialized, 48 seven source-attested sessions, 49 two; mixed coordinator limited to addressed evidence. Zero additional owner prep in bounded cases; exact assignment distinguished from adjacent mention. Not universal or final persistence proof.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0002",
+      "observed": "Native SDK read-only flow, respective scoped primary evidence, digest invariance and temporary-copy cleanup documented; independent original digest matched. Publication only selected safe source locations and sanitized findings. Full adversarial portable export/privacy negative controls not performed by preliminary readers; no real stored JSON on exact skill-only candidate. Reviewer did not repeat collectors or adversarial tests.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#six-primary-control-meanings; docs/research/2026-12-29/session-audit-real-flow-review/arc14-preliminary-cold-review.md#native-criteria-boundaries-preliminary-not-final-verdict",
+      "id": "check-0003",
+      "observed": "Independent confirms new 49 and missing-target falsifier with complete frozen catalogue and pinned absent artifact, no invented result; only bounded source scope.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
