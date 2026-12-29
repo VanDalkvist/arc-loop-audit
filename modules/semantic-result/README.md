@@ -35,7 +35,7 @@ A fresh auditing agent should include `toolUsage:{scope,completeness,scopeEviden
 
 Each `tools` record names an actual observed dynamic tool/command using `id`, `name`, `kind` (`Guide`, `Sensor`, `Gate`, `Tool`, `external-command`, `unknown`), `actor`, optional `release`/`descriptor` and nonempty `identityEvidence` (evidence items with exact primary locators). `kind`, actor, identity and release/descriptor must follow those sources. No catalog of every possible external tool is needed. A concrete negative occurrence and later correction may be separate records with the same tool ID but distinct evidence, not overwritten; exact duplicate records are rejected.
 
-Each record has five independent `{state,evidence}` objects. Any non-unknown state requires exact evidence. `result` other than unknown additionally requires actual invocation. Each evidence item is the existing `{locator,summary}` shape; summarize original findings, do not paste raw arguments/results or commands with arguments.
+Each record has five independent `{state,evidence}` objects. Any non-unknown state requires exact evidence. `result` other than unknown, and `effect` equal to `verified` or `unnecessary-duplicate`, additionally require actual invocation. Explicit ignored/non-use may be recorded without invocation when its own direct evidence supports it. Each evidence item is the existing `{locator,summary}` shape; summarize original findings, do not paste raw arguments/results or commands with arguments.
 
 | Field | Allowed states |
 |---|---|

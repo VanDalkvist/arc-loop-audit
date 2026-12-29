@@ -32,7 +32,7 @@
     "next-executor": {
       "label": "Следующий исполнитель",
       "icon": "🔁",
-      "definition": "Выполняет новую задачу с ранее накопленным средством.",
+      "definition": "Принимает следующую самостоятельную задачу после предыдущей работы; использование накопленного средства проверяется отдельно.",
       "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L57",
       "kind": "actor"
     },
@@ -139,7 +139,7 @@
     "Gate": {
       "label": "Gate",
       "icon": "🚦",
-      "definition": "Договор роли допуска по фактам.",
+      "definition": "Объявленная роль проверки достаточности фактов для допуска; фактическое решение требует отдельного наблюдения.",
       "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:docs/research/tool-sdk-published-language.md#L7",
       "kind": "harness-role"
     },
