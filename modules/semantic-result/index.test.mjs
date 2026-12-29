@@ -190,3 +190,38 @@ test('new authored question preserves only safe inline actor/domain emphasis',()
   assert.ok(md.includes('*Исполнитель* проверяет **Turn** \\| \\[условие\\]?'));
   assert.ok(!md.includes('**Turn** | [условие]?'));
 });
+
+test('combined admitted Arc48+49 questions preserve both immutable sources, exact cells and evidence',()=>{
+  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url);
+  const input=(arc,file,expectedJson,expectedMd)=>{
+    const dir=new URL('arc'+arc+'-admitted-semantic-audit/',base);
+    const bytes=readFileSync(new URL(file,dir)),md=readFileSync(new URL('comparison.md',dir));
+    const hash=v=>createHash('sha256').update(v).digest('hex');
+    assert.equal(hash(bytes),expectedJson);assert.equal(hash(md),expectedMd);
+    return {result:JSON.parse(bytes),old:md.toString('utf8')};
+  };
+  const a=input(48,'result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json','d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465','ef03be5ba6b16d38c546f4ab955198a8cd368e8d2827354f67ead546797ba32c');
+  const b=input(49,'result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json','ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f','81bbb62af91ef95f4def24e4f7dee33f51dda4cc6f177ff1ce835bbe6d68d86f');
+  const marks=/^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u;
+  const rows=(s,n)=>s.split('\n').filter(line=>line.startsWith('| ')&&rowMarks(line).length===n&&rowMarks(line).every(x=>marks.test(x)));
+  const soloA=rows(renderComparison([a.result]),7),soloB=rows(renderComparison([b.result]),7);
+  assert.equal(soloA.length,45);assert.equal(soloB.length,46);
+  assert.deepEqual(soloA.map(rowMarks),rows(a.old,7).map(rowMarks));
+  assert.deepEqual(soloB.map(rowMarks),rows(b.old,7).map(rowMarks));
+  const md=renderComparison([a.result,b.result]);assert.equal(md,renderComparison([b.result,a.result]));
+  const both=rows(md,8);
+  assert.equal(both.length,65);
+  assert.ok(both.every(line=>line.split(' | ')[0].endsWith('?')));
+  const byQuestion=new Map(both.map(l=>[l.split(' | ')[0],rowMarks(l)]));
+  assert.equal(byQuestion.size,65);
+  // 48/49 each have their own fresh column; the old six columns never change.
+  for(const l of soloA){const m=byQuestion.get(l.split(' | ')[0]);assert.deepEqual(m.slice(0,7),rowMarks(l));}
+  for(const l of soloB){const m=byQuestion.get(l.split(' | ')[0]);assert.deepEqual([...m.slice(0,6),m[7]],rowMarks(l));}
+  const keysA=new Set(soloA.map(l=>l.split(' | ')[0])),keysB=new Set(soloB.map(l=>l.split(' | ')[0]));
+  for(const [q,m] of byQuestion){if(!keysA.has(q))assert.equal(m[6],'?');if(!keysB.has(q))assert.equal(m[7],'?');}
+  assert.deepEqual(renderedHistoricalRows(md).map(l=>rowMarks(l).slice(0,6)),baseline.rows.map(r=>r.marks));
+  assert.equal(md.split('\n').filter(l=>/^### (?:🟢|🟡|🔴|○|\?|н\/п|не подд\.) /u.test(l)&&l.endsWith('?')).length,48);
+  for(const r of [a.result,b.result])for(const x of r.abilities)for(const e of [...x.artifactEvidence,...x.sessionEvidence,...x.negative,...x.correction])assert.ok(md.includes(e.locator));
+  assert.match(md,/Когда \*исполнитель\* выбирает несовпадающий инструмент, запись фактов \*\*Run\*\*/u);
+  assert.ok(!md.includes('⚠ Формулировка требует уточнения:'));
+});
