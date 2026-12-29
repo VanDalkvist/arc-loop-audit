@@ -1,0 +1,27 @@
+{
+  "alternative": "Tag existing0.3.3 moved or same-version source archive mistaken tagged public release, unreviewed content or dependency range misresolved, consumer picks stale producer export, invented npm publish/deploy or core edit, tag route conflicts current owner policy. Stop if current tag already different or live caller risk unresolved.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Producer actual exact version bump/manifest/lock/changelog and active known consumer closure, clean pack/install actual indexToolPairs public export and tests; immutable new Git tag verified to exact main commit/archive, old refs untouched.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Consumer current0.6.0 uses verified actual released producer through normal dependency/recipe (no candidate workaround), exact clean pack/import, relevant full tests and native CLI/MCP/current binding and one report; version consistency, immutable Git tag verified, old refs preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent actual tag/archive/package readback and active normal install proof across producer and consumer, no npm/deploy/core changes or manual owner setup. Explicitly no blind semantic generalization or Arc14 reached.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any moved old tag, stale same-version candidate claimed as tagged public package, missing index export in released archive, version inconsistency, package/CLI/MCP/privacy regression, hidden fallback or wrong requested owner scope, unverified public tag, npm/deploy or historical rewrite, semantic reached claim.",
+  "goal": "Publish one current ordinary installable Git-backed producer and consumer package pair; no same-version candidate mismatch, no obsolete route, no npm/deploy or claim of semantic audit generalization.",
+  "hypothesis": "Release existing implemented capability via ordinary main version + immutable Git tag, producer first then consumer uses actual tagged export in existing normal path. Version reflects current code, exact archive checks protect active contract; no extra compatibility layer.",
+  "intervention": "Producer companion owner obeys own AGENTS and native plan before edits (reuse appropriate owning native context, coordinate root); current648da2b additive exported indexToolPairs -> 0.x MINOR under policy (0.4.0 unless actual explicit project convention supersedes), synchronize package/lock/current docs/changelog and current active test expectations; preserve historical receipts and old tags. Verify latest main exact stable shared helper, actual full relevant tests + clean pack/install import exact new export, existing privacy/metadata path, actual pairing regression supported by prior exact implementation proof, version/manifest parity. Publish immutable Git tag via actual supported ordinary tag route to exact checked main, verify remote tag SHA/archive/package version/export. No npm publish/deploy. Consumer owner after verified actual producer tag: update current README/recipe and normal active dependency declaration per workspace selected-major range, no same-version candidate pin in normal usage; retain explicit capability check fail honestly if absent, historical pinned receipts/fixtures remain. Existing consumer0.6.0 breaking cleanup version synchronized, use exact latest main including one-map/recipe; no extra bump if only release metadata/docs and same unreleased version, use policy if new shipping behavior. Verify current tag-bound producer via actual clean archive package imports, full remaining relevant tests and package allowlist, native ordinary CLI/MCP binding exact current own version and source, one comparison only. Publish immutable consumer Git tag v0.6.0 to exact checked main after evidence, verify tag/archive/install; old tags untouched, no npm/deploy. Coordinate consumers/actual known ranges, no hypothetical fallback, no extra owner step. Independent review factual tags/install; release proof separate from whole Arc14 semantic reliability.",
+  "loopId": "loop-000003",
+  "loopSha256": "3d097122af730d47529bb056ca41f88af2bbc3dae7b510eb57f438e3363af376",
+  "observation": "Owner asks current working audit and Development-first no legacy. Canonical projects-home development AGENTS blob971980bff8e43cdba14118aa3757a8b6e797deda requires 0.x MINOR for new capabilities/breaking, main-first and immutable Git tag for Git-backed range. Producer current main648da2b exact indexToolPairs additive capability independently reviewed c8eef13 (107 full and actual307/4); existing v0.3.3 archive lacks export. Consumer current development0.6.0 independently accepted cleanup cd80a9f, final one report2493130/5ef8b0f, helper adoption296a35c/b192e8c. Scope native records1004e2a, current stable helper e9fee922 exact check v0.41.1 source c5df tree52969b. Fresh blind semantic coverage still FAIL, separate unresolved. No ordinary current released pair yet.",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
