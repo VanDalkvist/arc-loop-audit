@@ -14,7 +14,8 @@
     "./semantics": "./modules/semantics/index.mjs",
     "./semantic-result": "./modules/semantic-result/index.mjs",
     "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
-    "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json"
+    "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json",
+    "./evidence-binding": "./modules/project-tool/evidence-binding.mjs"
   },
   "files": [
     "tools.json",
@@ -31,7 +32,8 @@
     "modules/semantic-result/domain-map.json",
     "modules/semantic-result/schema-v1.mjs",
     "modules/semantic-result/result-v1.schema.json",
-    "modules/semantic-result/domain-map-v1.schema.json"
+    "modules/semantic-result/domain-map-v1.schema.json",
+    "modules/project-tool/evidence-binding.mjs"
   ],
   "scripts": {
     "arc-loop": "node scripts/arc-loop.mjs",

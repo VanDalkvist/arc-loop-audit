@@ -1,6 +1,7 @@
 export const REQUIRED_EXPORTS = Object.freeze({
   "./arc-loop-tools": "./tools.json",
   "./sensor": "./modules/project-tool/index.mjs",
+  "./evidence-binding": "./modules/project-tool/evidence-binding.mjs",
   "./report": "./modules/report/index.mjs",
   "./semantics": "./modules/semantics/index.mjs",
   "./semantic-result": "./modules/semantic-result/index.mjs",

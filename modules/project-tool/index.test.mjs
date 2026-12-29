@@ -46,8 +46,8 @@ const expectError = (input, code) => {
 
 test("manifest matches the Effect Schema input and new sensor identity", () => {
   const manifest = JSON.parse(read("tools.json"));
-  assert.equal(manifest.tools.length, 1);
-  const tool = manifest.tools[0];
+  assert.equal(manifest.tools.length, 2);
+  const tool = manifest.tools.find((row) => row.id === "audit-atif");
   assert.equal(tool.id, "audit-atif");
   assert.equal(tool.role, "sensor");
   assert.equal(tool.execution, "computational");

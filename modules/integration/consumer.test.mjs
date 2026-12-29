@@ -88,6 +88,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.deepEqual(
     packedPaths.filter((path) => path !== "README.md" && path !== "package.json").sort(),
     [
+      "modules/project-tool/evidence-binding.mjs",
       "modules/project-tool/index.mjs",
       "modules/report/frozen.mjs",
       "modules/report/index.mjs",
