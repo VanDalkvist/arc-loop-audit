@@ -1,0 +1,605 @@
+{
+  "purpose": "Read-only development-harness investigation on public source summaries, not a product run, not a native assessment or tool installation",
+  "provenance": {
+    "installedCli": "0.41.1",
+    "checkout": "24c3804268b2702eea82acfcf5c4fe4c88355597",
+    "toolConfigBlob": "69bbcb4dbee17690deb0abe15dca421008428b66",
+    "toolsList": [
+      {
+        "id": "experience-guide",
+        "role": "guide",
+        "state": "active",
+        "package": "@arc-loop/experience-guide",
+        "version": "0.1.1",
+        "execution": "inferential"
+      },
+      {
+        "id": "harness-change-guide",
+        "role": "guide",
+        "state": "active",
+        "package": "@arc-loop/harness-improvement",
+        "version": "0.2.1",
+        "execution": "inferential"
+      },
+      {
+        "id": "harness-repetition-sensor",
+        "role": "sensor",
+        "state": "active",
+        "package": "@arc-loop/harness-improvement",
+        "version": "0.2.1",
+        "execution": "inferential"
+      },
+      {
+        "id": "repeated-work-guide",
+        "role": "guide",
+        "state": "active",
+        "package": "@arc-loop/harness-improvement",
+        "version": "0.2.1",
+        "execution": "inferential"
+      },
+      {
+        "id": "isa-draft-guide",
+        "role": "guide",
+        "state": "active",
+        "package": "@arc-loop/isa-quality",
+        "version": "0.1.0",
+        "execution": "inferential"
+      },
+      {
+        "id": "isa-draft-review",
+        "role": "sensor",
+        "state": "active",
+        "package": "@arc-loop/isa-quality",
+        "version": "0.1.0",
+        "execution": "inferential"
+      },
+      {
+        "id": "git-release-claim",
+        "role": "gate",
+        "state": "active",
+        "package": "@arc-loop/release-evidence",
+        "version": "0.2.2",
+        "execution": "computational"
+      },
+      {
+        "id": "git-release-observation",
+        "role": "sensor",
+        "state": "active",
+        "package": "@arc-loop/release-evidence",
+        "version": "0.2.2",
+        "execution": "computational"
+      },
+      {
+        "id": "semver-change-guide",
+        "role": "guide",
+        "state": "active",
+        "package": "@arc-loop/release-evidence",
+        "version": "0.2.2",
+        "execution": "inferential"
+      }
+    ],
+    "prepared": [
+      {
+        "moment": "orientation",
+        "lessons": [
+          "lesson-000001"
+        ],
+        "status": "ready",
+        "toolIds": [
+          "harness-change-guide",
+          "harness-repetition-sensor",
+          "repeated-work-guide"
+        ],
+        "reading": "Active project tools that declared this decision moment. Call one with tools call <id> --payload <JSON> (MCP tools_call_<id>); inspect its input with the listed schema command. Declaring a moment runs nothing and grants no authority.",
+        "requestedMoment": "planning"
+      },
+      {
+        "moment": "orientation",
+        "lessons": [],
+        "status": "ready",
+        "toolIds": [
+          "harness-change-guide",
+          "harness-repetition-sensor"
+        ],
+        "reading": "Active project tools that declared this decision moment. Call one with tools call <id> --payload <JSON> (MCP tools_call_<id>); inspect its input with the listed schema command. Declaring a moment runs nothing and grants no authority.",
+        "requestedMoment": "deviation"
+      },
+      {
+        "moment": "orientation",
+        "lessons": [
+          "lesson-000001"
+        ],
+        "status": "no_match",
+        "toolIds": [],
+        "reading": "Active project tools that declared this decision moment. Call one with tools call <id> --payload <JSON> (MCP tools_call_<id>); inspect its input with the listed schema command. Declaring a moment runs nothing and grants no authority.",
+        "requestedMoment": "handover"
+      },
+      {
+        "moment": "orientation",
+        "lessons": [],
+        "status": "ready",
+        "toolIds": [
+          "harness-change-guide",
+          "harness-repetition-sensor",
+          "repeated-work-guide"
+        ],
+        "reading": "Active project tools that declared this decision moment. Call one with tools call <id> --payload <JSON> (MCP tools_call_<id>); inspect its input with the listed schema command. Declaring a moment runs nothing and grants no authority.",
+        "requestedMoment": "assessment"
+      }
+    ]
+  },
+  "repetition": {
+    "input": {
+      "case": {
+        "symptom": "Wrong native call/result occurrence binding and material tool inventory omissions after reader's candidate composition",
+        "subject": "arc-loop-audit semantic result admission on cold audit",
+        "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+        "address": "arc-000014/loop-000005/turn-000003/run-000005",
+        "identity": "arc49-blind-997-independent",
+        "revision": "997c8d2273da80e37b77acd8a9119fa8a408684c",
+        "signal": {
+          "timing": "after-decision",
+          "clarity": "clear",
+          "accuracy": "true-warning"
+        }
+      },
+      "past": [
+        {
+          "id": "arc48-blind-997",
+          "symptom": "Missing B reader and successor sensors, wrong verification occurrence and effect before invocation",
+          "subject": "arc-loop-audit semantic result admission on cold audit",
+          "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+          "address": "arc-000014/loop-000005/turn-000003/run-000003",
+          "identity": "arc48-blind-997-independent",
+          "revision": "997c8d2273da80e37b77acd8a9119fa8a408684c",
+          "signal": {
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          },
+          "outcome": "FAIL material instrument-use and occurrence/effect binding"
+        },
+        {
+          "id": "arc48-candidate2",
+          "symptom": "Lead conversation and material direct guide and sensor evidence omitted; tool identity was an alias rather than recorded ID",
+          "subject": "arc-loop-audit semantic result admission on cold audit",
+          "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/543c2e5652e93de265591cc7d2785d58182d1b75/docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md",
+          "address": "arc-000014/loop-000005/turn-000001/run-000007",
+          "identity": "arc48-candidate2-independent",
+          "revision": "d845bc9af794449bd5977786245b15aa0cbc14d1",
+          "signal": {
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          },
+          "outcome": "FAIL material evidence omitted"
+        }
+      ]
+    },
+    "tool": {
+      "id": "harness-repetition-sensor",
+      "package": "@arc-loop/harness-improvement",
+      "version": "0.2.1",
+      "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4",
+      "role": "sensor",
+      "execution": "inferential"
+    },
+    "result": {
+      "scope": "comparison-input-not-judgement",
+      "case": {
+        "symptom": "Wrong native call/result occurrence binding and material tool inventory omissions after reader's candidate composition",
+        "subject": "arc-loop-audit semantic result admission on cold audit",
+        "revision": "997c8d2273da80e37b77acd8a9119fa8a408684c",
+        "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+        "address": "arc-000014/loop-000005/turn-000003/run-000005",
+        "identity": "arc49-blind-997-independent",
+        "signal": {
+          "timing": "after-decision",
+          "clarity": "clear",
+          "accuracy": "true-warning"
+        }
+      },
+      "compared": {
+        "suppliedPast": 2,
+        "arcRuns": null,
+        "total": 2
+      },
+      "comparisons": [
+        {
+          "id": "arc48-blind-997",
+          "origin": "input",
+          "relation": "new_independent_case",
+          "reasons": [
+            "same subject but distinct evidence/return: a new recorded return, not a repeat of the old one."
+          ],
+          "facts": {
+            "sameEvidence": false,
+            "sameAddress": false,
+            "sameIdentity": false,
+            "sameSubject": true,
+            "sameRevision": true,
+            "sameSymptom": false,
+            "sharedSymptomTerms": [
+              "wrong",
+              "occurrence",
+              "and",
+              "reader"
+            ],
+            "signalDifferences": []
+          },
+          "unknown": [],
+          "outcome": "FAIL material instrument-use and occurrence/effect binding"
+        },
+        {
+          "id": "arc48-candidate2",
+          "origin": "input",
+          "relation": "new_independent_case",
+          "reasons": [
+            "same subject on a different revision with distinct evidence: a new independent case, not a repeat of the old return."
+          ],
+          "facts": {
+            "sameEvidence": false,
+            "sameAddress": false,
+            "sameIdentity": false,
+            "sameSubject": true,
+            "sameRevision": false,
+            "sameSymptom": false,
+            "sharedSymptomTerms": [
+              "and",
+              "material",
+              "tool"
+            ],
+            "signalDifferences": []
+          },
+          "unknown": [],
+          "outcome": "FAIL material evidence omitted"
+        }
+      ],
+      "summary": {
+        "repeatDeliveries": [],
+        "newIndependentCases": [
+          "arc48-blind-997",
+          "arc48-candidate2"
+        ],
+        "similarSymptoms": [],
+        "undetermined": []
+      },
+      "unknowns": [
+        "A new independent case is a separate occurrence, not proof of frequency or of the same cause.",
+        "The cause of the loss is not established by this comparison.",
+        "Frequency and whether the loss is a system-wide constraint are not established by a local case, a repeat delivery or a similar symptom."
+      ],
+      "questions": [
+        "Is the current case the same recorded return (same evidence, address or identity), or a distinct occurrence?",
+        "If only symptom wording matches, which fact about subject, revision or signal timing would establish the same mechanism?",
+        "What remains unknown about the cause, frequency and whether this is a project-wide constraint?",
+        "Which bad and good examples will you check separately from the recipient result before changing the harness?"
+      ],
+      "boundary": "Returns literal comparisons only; it does not decide cause, frequency, a system-wide constraint, a transfer or a verdict, runs no model, writes nothing and grants no authority. A repeat delivery is the same recorded return, not a new case; a similar symptom with a different subject, revision or signal timing is not the same mechanism. Unknown facts stay unknown."
+    }
+  },
+  "change": {
+    "input": {
+      "symptom": "Exact call/result ID and effect-time mistakes become visible only to independent review after candidate handoff; reject them earlier but retain semantic review",
+      "subject": "arc-loop-audit exact occurrence/result and temporal attribution before candidate review",
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "recurrence": "similar-symptom",
+      "recurrenceSource": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md",
+      "protection": {
+        "present": "yes",
+        "kind": "check",
+        "owner": "arc-loop-audit independent semantic reviewer",
+        "place": "independent reader admission review",
+        "timing": "after-decision",
+        "clarity": "clear",
+        "accuracy": "true-warning"
+      },
+      "proposed": {
+        "action": "move-moment",
+        "owner": "arc-loop-audit maintainers, reusable native identity facts owned by pi-durable-audit",
+        "place": "existing candidate persistence/admission check before independent handoff; pure local validator using native producer index; no duplicate semantic reviewer",
+        "authority": "Current Arc14 native plan for pairing; any additional project-tool attachment or changed contract needs its own native prospective assignment",
+        "reconsiderWhen": "Fresh ordinary blind ArcN+SQLite passes identity and temporal negatives before handoff; valid cross-page pairs remain accepted and missing/ambiguous remain unknown; retain reviewer as independent content check"
+      }
+    },
+    "tool": {
+      "id": "harness-change-guide",
+      "package": "@arc-loop/harness-improvement",
+      "version": "0.2.1",
+      "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4",
+      "role": "guide",
+      "execution": "inferential"
+    },
+    "result": {
+      "scope": "guide-questions-not-decision",
+      "case": {
+        "symptom": "Exact call/result ID and effect-time mistakes become visible only to independent review after candidate handoff; reject them earlier but retain semantic review",
+        "subject": "arc-loop-audit exact occurrence/result and temporal attribution before candidate review",
+        "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+        "recurrence": "similar-symptom",
+        "recurrenceSource": "https://github.com/VanDalkvist/arc-loop-audit/blob/3985b5bb2991f79b4269d9737e6e98adee2fd88d/docs/research/2026-12-29/session-audit-real-flow-review/arc48-blind-997-independent-content-review.md"
+      },
+      "protection": {
+        "present": "yes",
+        "kind": "check",
+        "owner": "arc-loop-audit independent semantic reviewer",
+        "place": "independent reader admission review",
+        "timing": "after-decision",
+        "clarity": "clear",
+        "accuracy": "true-warning"
+      },
+      "mechanisms": [
+        {
+          "id": "absence",
+          "description": "No applicable guide, sensor, gate, check, skill or rule existed at the decision.",
+          "fit": "contradicted",
+          "suppliedFacts": {
+            "present": "yes",
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          }
+        },
+        {
+          "id": "late-delivery",
+          "description": "A protection existed but its signal was available only after the decision or never reached the acting agent.",
+          "fit": "consistent",
+          "suppliedFacts": {
+            "present": "yes",
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          }
+        },
+        {
+          "id": "unclear",
+          "description": "A timely signal arrived but did not say what is wrong or what to change at that moment.",
+          "fit": "contradicted",
+          "suppliedFacts": {
+            "present": "yes",
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          }
+        },
+        {
+          "id": "false-warning",
+          "description": "A signal fired but was wrong, outdated or irrelevant for this case (false warning).",
+          "fit": "contradicted",
+          "suppliedFacts": {
+            "present": "yes",
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          }
+        }
+      ],
+      "signalWorked": false,
+      "options": [
+        {
+          "action": "create",
+          "fit": "not-indicated",
+          "when": "No applicable protection existed and the loss can recur in this project. Prefer the cheapest local check in the same arc; a one-off local test does not have to become a package.",
+          "caution": "Do not create a duplicate when a signal already exists, and do not change composition without authority."
+        },
+        {
+          "action": "change",
+          "fit": "undetermined",
+          "when": "The protection exists but its signal is unclear or its scope is wrong. Improve that protection instead of adding a parallel one.",
+          "caution": "Name what was unclear and how the changed wording or scope fixes it."
+        },
+        {
+          "action": "move-moment",
+          "fit": "consistent",
+          "when": "An accurate signal exists but reaches the acting agent after the decision or never arrives. Change when it is delivered or read, not what is checked.",
+          "caution": "Do not add another detector when the existing signal is merely late."
+        },
+        {
+          "action": "disable",
+          "fit": "undetermined",
+          "when": "The protection is a systematic false warning or no longer fits the project. Narrow or disable it with the owner instead of leaving noise.",
+          "caution": "Name the owner and the narrower rule or removal condition."
+        },
+        {
+          "action": "leave-alone",
+          "fit": "consistent",
+          "when": "There is no useful correction: a one-off case, an existing signal already timely, clear and accurate, or no authority to change the environment. Record why and do not create a duplicate or package.",
+          "caution": "An unexplained repeat with a working signal calls for investigating the cause, not adding another check."
+        }
+      ],
+      "requiredJustification": {
+        "action": "move-moment",
+        "complete": true,
+        "fields": [
+          {
+            "field": "owner",
+            "provided": true,
+            "question": "Who owns this check, guide, skill or rule and its meaning?"
+          },
+          {
+            "field": "place",
+            "provided": true,
+            "question": "Where will the change live (file, command or project package)?"
+          },
+          {
+            "field": "authority",
+            "provided": true,
+            "question": "Within whose authority is this change? Without named authority return the fork to the owner."
+          },
+          {
+            "field": "reconsiderWhen",
+            "provided": true,
+            "question": "What observation or condition will make you revise or remove this change?"
+          }
+        ],
+        "missing": [],
+        "localTestBoundary": "A local test or check owned by the product may stay in the project; it need not become a package. A separate package needs a repeated contract with an independent owner and update cycle.",
+        "review": [
+          "Recurrence is not established by a repeat delivery or a similar symptom; compare an independent case before calling the loss repeated."
+        ]
+      },
+      "questions": [
+        "Which mechanism fits the observed facts: absence, late delivery, unclear signal or false warning? Name the facts for and against each.",
+        "Was a local check, guide or rule available before the decision, and when exactly did its signal reach the acting agent?",
+        "What bad example would still look like success, what good example must pass, and what remains unknown?",
+        "Does past experience show a new independent case, or only a repeat delivery / similar symptom?",
+        "What observation would refute the chosen mechanism or the change?",
+        "If authority to change the environment is missing, which owner holds that decision?"
+      ],
+      "checksBeforeChanging": [
+        "Reproduce the bad example and a good example separately from the recipient result.",
+        "Check an unknown case: does the change leave it unknown rather than turning it into success?",
+        "Name the signal address (where and when it reaches the acting agent) and its cost.",
+        "Name the owner, place, authority and reconsideration condition; if authority is missing, return the fork to the owner."
+      ],
+      "boundary": "Returns questions and justification checks only: it does not decide, verdict transfer, edit files, run a model, connect or disable tools, or grant authority. A local test need not become a package; an existing sufficient signal should not be duplicated. No automatic harness change follows."
+    }
+  },
+  "repeatedWork": {
+    "input": {
+      "operation": "Manually establish which native call ID belongs to each evidence result, detect distinct invocation or captured log, and check claimed subsequent effect order",
+      "subject": "semantic candidate occurrence identity before independent handoff",
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+      "repetition": "repeated",
+      "cost": {
+        "occurrences": 2,
+        "note": "Two separate rejected blind cases (Arc48 and Arc49); no independently measured full manual-step or timing cost, so manualSteps deliberately omitted"
+      },
+      "existingMeans": {
+        "productCommand": "absent",
+        "projectTools": "none",
+        "readyAnalog": "exists",
+        "readyAnalogName": "existing decoded producer entries toolCalls.id / result.toolCallId and native Pi Durable SDK records; Arc14 exact-pair composition helper planned separately",
+        "checked": "Arc Loop tools list currently 9 active; no project-local occurrence validator. Native producer composition already retains exact IDs; source pairs proved independently."
+      },
+      "productBoundary": {
+        "acceptedDecision": "One ordinary ArcN+authorized SQLite audit; exact invocation-result and subsequent effect identity before candidate handoff.",
+        "exclusion": "No raw payload publication, no new collector/format/CLI or duplicated package. No claiming semantics or complete coverage from metadata/pair equality alone."
+      },
+      "proposed": {
+        "action": "use-ready",
+        "owner": "arc-loop-audit maintainers / pi-durable-audit producer",
+        "place": "pre-review local sensor/check consuming existing producer identity facts, not another collector",
+        "authority": "native Arc14 pairing assignment; attachment requires prospective approval in same arc",
+        "reconsiderWhen": "If verified good, bad and unknown cases do not separate or a fresh blind reader still needs manual pairing corrections"
+      }
+    },
+    "tool": {
+      "id": "repeated-work-guide",
+      "package": "@arc-loop/harness-improvement",
+      "version": "0.2.1",
+      "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4",
+      "role": "guide",
+      "execution": "inferential"
+    },
+    "result": {
+      "scope": "guide-questions-not-decision",
+      "case": {
+        "operation": "Manually establish which native call ID belongs to each evidence result, detect distinct invocation or captured log, and check claimed subsequent effect order",
+        "subject": "semantic candidate occurrence identity before independent handoff",
+        "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/384d052c5a09364cd7fbfa75b5645d3d01e7fd07/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-997-independent-content-review.md",
+        "repetition": "repeated"
+      },
+      "cost": {
+        "occurrences": 2,
+        "manualSteps": null,
+        "note": "Two separate rejected blind cases (Arc48 and Arc49); no independently measured full manual-step or timing cost, so manualSteps deliberately omitted",
+        "reminder": "Estimate the repeated cost before deciding; report creation, discovery, use and support costs separately and compare equal inputs without weakening quality."
+      },
+      "existingMeans": {
+        "productCommand": "absent",
+        "projectTools": "none",
+        "readyAnalog": "exists",
+        "readyAnalogName": "existing decoded producer entries toolCalls.id / result.toolCallId and native Pi Durable SDK records; Arc14 exact-pair composition helper planned separately",
+        "checked": "Arc Loop tools list currently 9 active; no project-local occurrence validator. Native producer composition already retains exact IDs; source pairs proved independently."
+      },
+      "productBoundary": {
+        "acceptedDecision": "One ordinary ArcN+authorized SQLite audit; exact invocation-result and subsequent effect identity before candidate handoff.",
+        "exclusion": "No raw payload publication, no new collector/format/CLI or duplicated package. No claiming semantics or complete coverage from metadata/pair equality alone.",
+        "complete": true
+      },
+      "options": [
+        {
+          "action": "use-ready",
+          "fit": "consistent",
+          "when": "A checked product command, attached project tool or ready analog already produces the material; use it rather than duplicating it.",
+          "caution": "Name the analog and verify it carries this product's accepted decision and exclusion, not only a generic report."
+        },
+        {
+          "action": "create-local",
+          "fit": "not-indicated",
+          "when": "The same manual preparation recurs, standard means were checked, no ready analog or attached tool fits, and the material can carry the accepted decision and exclusion.",
+          "caution": "Do not create for a one-off, when a ready analog exists, or when an attached tool already matches."
+        },
+        {
+          "action": "change-local",
+          "fit": "not-indicated",
+          "when": "An attached local tool exists but its material no longer matches the accepted decision or exclusion; change or narrow it in the same product arc.",
+          "caution": "Change the existing tool rather than duplicating it; preserve earlier facts and reasons."
+        },
+        {
+          "action": "leave-alone",
+          "fit": "not-indicated",
+          "when": "A one-off task, no useful correction, or missing authority: do the work directly, or return the fork to the owner.",
+          "caution": "Repeated work with no ready analog and named authority is not automatically a leave-alone case."
+        }
+      ],
+      "requiredJustification": {
+        "action": "use-ready",
+        "complete": false,
+        "fields": [
+          {
+            "field": "owner",
+            "provided": true,
+            "question": "Who owns this check, guide, skill or rule and its meaning?"
+          },
+          {
+            "field": "place",
+            "provided": true,
+            "question": "Where will the change live (file, command or project package)?"
+          },
+          {
+            "field": "authority",
+            "provided": true,
+            "question": "Within whose authority is this change? Without named authority return the fork to the owner."
+          },
+          {
+            "field": "reconsiderWhen",
+            "provided": true,
+            "question": "What observation or condition will make you revise or remove this change?"
+          }
+        ],
+        "cost": {
+          "complete": false,
+          "missing": [
+            "cost.manualSteps"
+          ]
+        },
+        "missing": [
+          "cost.manualSteps"
+        ],
+        "localToolBoundary": "A local tool owned by this product may stay in the project and need not become a shared package. A second arc, separate journal or second completion status is not required.",
+        "review": [
+          "Name the repeated cost before deciding: cost.manualSteps."
+        ]
+      },
+      "questions": [
+        "What exact manual preparation repeats, how often and at what measured cost (occurrences and manual steps)?",
+        "Quantify occurrences and manual steps instead of relying on a general impression of repetition.",
+        "Which standard product command, attached project tool or ready analog was checked, and what did each return?",
+        "What accepted product decision and exclusion must the material carry, and how will a generic universal report be rejected?",
+        "How will the useful material and the recipient's result be verified separately, and what costs for creation, discovery, use and support will be recorded?",
+        "If the condition changes or the tool becomes useless, how will the stale choice be narrowed or removed while preserving its reason?"
+      ],
+      "checksBeforeBuilding": [
+        "Reproduce one real input manually and record its cost before changing anything.",
+        "Check standard means first: product command, attached project tools and a ready analog; use an existing fit instead of duplicating it.",
+        "Name the accepted decision and this product's exclusion the output must carry; reject a plain universal report.",
+        "Keep creation inside the same product arc; do not add a second arc, separate journal or second completion status.",
+        "Verify the material and the recipient result separately from tool success; compare equal inputs on a pre-selected measure without weakening quality.",
+        "Name owner, place, authority and reconsideration condition; if authority is missing, return the fork to the owner."
+      ],
+      "boundary": "Returns questions and checks only: it does not decide, edit files, run a model, create or connect tools, or grant authority. A local tool must carry this product's accepted decision and exclusion, not a generic report; a one-off task and a ready analog do not justify a duplicate. No automatic harness change follows."
+    }
+  }
+}
