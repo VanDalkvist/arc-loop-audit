@@ -7,6 +7,12 @@ description: Use when an owner asks to audit the work, behavior, results, failur
 
 **Вход владельца:** «Проаудируй Arc N» + явно разрешённый frozen SQLite snapshot. Самостоятельно разреши проект, ревизию, связанные сессии, проведи детерминированную и смысловую проверку и верни один аудит. Это аналитическая read-only задача, не повторное выполнение арки.
 
+## Blind stable-capability rubric
+
+For Arc Loop itself, read only the exported `criterionCatalog` from `@arc-loop/audit/semantic-result` before making a semantic judgment. It exposes all 26 stable IDs, literal criteria, stages, actors and domain entities without historical verdicts, reasons or evidence. Do not read `baselineResults`, earlier semantic reports or the compact overview as an answer key before evaluating the authorized primary sources. The overview's selected questions are a reading aid, not the complete rubric or a fixed row quota.
+
+Evaluate the relevant stable predicates first using current independent evidence and exact IDs/criteria/roles/entities; keep unknown, not observed and not applicable distinct. Use a new criterion only for a materially different product capability. A new episode, failure, correction, tool or repeated invocation is evidence under an existing predicate when the meaning and role are identical, not a reason to create a parallel question. Do not force a match that changes the predicate, actor, entity or project. Keep the question atomic and positively testable; avoid alternative success paths joined by "or".
+
 ## 1. Разреши цель и фактическую область
 
 - Восстанови контекст проекта (рабочий checkout, текущий запрос, VISION/AGENTS и Git). Найди ровно нужную арку, её обещание, критерии, планы, Run/assignment, решения и их исторические ревизии. Используй штатные `arc-loop arc show`, `arc-loop history` и их доступные case/run/details маршруты: проверь `--help` установленной версии; при необходимости прочти адресованные native records на закреплённой ревизии. Не вызывай мутации: assess/observe/review создают записи. Учитывай отдельно версию кандидата и ревизию его оснований, не считай текущий HEAD историческим срезом.
@@ -68,14 +74,16 @@ description: Use when an owner asks to audit the work, behavior, results, failur
 
 ```js
 import { persistResult } from "@arc-loop/audit/semantic-result";
-const { resultPath, comparisonPath } = persistResult({ directory, result });
+const { resultPath, overviewPath, comparisonPath } = persistResult({ directory, result });
 ```
 
-`persistResult` сам валидирует итог, сохраняет неизменяемый JSON и генерирует общую `comparison.md` из результатов и исторической основы. Не редактируй результат или таблицу вручную. Проверь существование и содержание обоих файлов: новый столбец/вывод, отрицание и исправление, источник и границы, отсутствие необработанных данных. Ошибку идентичности/валидации не обходи перезаписью; сообщи фактическое ограничение. Отдай владельцу один смысловой итог и адреса сохранённых результатов. Эти файлы — производный итог, не новый формат входа сессии и не источник фактов вместо SQLite.
+`persistResult` validates the result, saves immutable JSON, and regenerates the compact `overview.md` and complete `comparison.md` from the saved results. Do not edit the result or either table by hand. Verify all three files. The overview has one column per actual Arc and stable capability questions; exact new evidence is an annotation, not a new iteration or a rewritten historical mark. Retain the detailed comparison, exact source identities, negative observations, corrections and limits. Identity or validation failures must be reported, not bypassed by overwriting. Lead with the compact overview and one concise semantic takeaway; link the detailed evidence and saved result rather than duplicating both views in chat. These are derived audit outputs, not a new session input format or a source of facts replacing SQLite.
 
 
 
 ## Самопроверка
+
+- Before consulting earlier verdicts, the stable catalog was evaluated from the target sources; materially new capabilities were separated from new evidence about existing predicates. The compact view has one actual Arc per column, preserves historical answers and does not merge unrelated episode labels.
 
 - Точная цель, candidate revision и доказательные conversation/entry IDs подтверждены; соседние случаи не присвоены цели. Существенные роли и операционные окна покрыты; их собственные действия, самостоятельные исходы и сигналы отражены или обоснованно исключены, неполнота обозначена.
 - Исторический продуктовый итог не заменяет наблюдение поведения; инициатива не выдумана; существенные FAIL, коррекции и сильнейшая граница сохранены.
