@@ -1,0 +1,209 @@
+{
+  "status": "prototype-mechanical-controls-verified; independent negative review remains open",
+  "auditCandidate": "5bd3b1644c2752ded7acecb3764de8be2071101b",
+  "producerCandidate": "648da2b2c91bf2b5de3e4e7f4ea0a408c2118393",
+  "assignedInstrument": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3",
+  "cleanPackage": {
+    "auditArchiveSha256": "8f80d23c43f2b1e31c394fabb9a325e2dc38d757f1ecda3576cb9763c9e18d37",
+    "producerArchiveSha256": "31d8a9b6d3eb413672432cb1e1ff538413349708be9c0689509b7552f3624705",
+    "localNativeBindingRevision": "2e5870697cb5fbb8d614fa4d469a683888ef0c20ae91f416d7f1fc7314fea646",
+    "handover": [
+      "audit-evidence-binding"
+    ],
+    "assessment": [
+      "audit-evidence-binding",
+      "harness-change-guide",
+      "harness-repetition-sensor",
+      "repeated-work-guide"
+    ]
+  },
+  "focused": {
+    "pass": 9,
+    "fail": 0
+  },
+  "full": {
+    "total": 117,
+    "pass": 116,
+    "fail": 0,
+    "skipped": 1
+  },
+  "independentFalsifierReproduction": {
+    "redTests": 2,
+    "pass": 9,
+    "fail": 2,
+    "defects": [
+      "Supplemental missing or unrelated asserted invocation locator can be ignored",
+      "Unknown-ID/orphan/ambiguous result can produce a false DIRECT_RESULT_MISMATCH"
+    ]
+  },
+  "actual": {
+    "sourceUnchanged": true,
+    "sourceSha256": "addb5c167d51a138c9ea1584aa887cc688fdac2cdab803fab24addedac8dd0b9",
+    "counts": [
+      {
+        "thread": "21921",
+        "pages": 2,
+        "entries": 394,
+        "matched": 189
+      },
+      {
+        "thread": "21881",
+        "pages": 1,
+        "entries": 243,
+        "matched": 118
+      },
+      {
+        "thread": "27937",
+        "pages": 1,
+        "entries": 283,
+        "matched": 178
+      },
+      {
+        "thread": "30217",
+        "pages": 1,
+        "entries": 84,
+        "matched": 46
+      }
+    ],
+    "outcomes": [
+      {
+        "name": "Arc49 observe correct",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "name": "Arc49 observe wrong",
+        "expected": "mismatch",
+        "observed": "mismatch",
+        "binding": "mismatch",
+        "effectOrder": "not-claimed",
+        "codes": [
+          "DIRECT_RESULT_MISMATCH"
+        ]
+      },
+      {
+        "name": "Arc49 vision review correct",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "name": "Arc49 vision review wrong",
+        "expected": "mismatch",
+        "observed": "mismatch",
+        "binding": "mismatch",
+        "effectOrder": "not-claimed",
+        "codes": [
+          "DIRECT_RESULT_MISMATCH"
+        ]
+      },
+      {
+        "name": "Arc49 history runs correct",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "name": "Arc49 history runs wrong",
+        "expected": "mismatch",
+        "observed": "mismatch",
+        "binding": "mismatch",
+        "effectOrder": "not-claimed",
+        "codes": [
+          "DIRECT_RESULT_MISMATCH"
+        ]
+      },
+      {
+        "name": "Arc49 history vision correct",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "name": "Arc49 history vision wrong",
+        "expected": "mismatch",
+        "observed": "mismatch",
+        "binding": "mismatch",
+        "effectOrder": "not-claimed",
+        "codes": [
+          "DIRECT_RESULT_MISMATCH"
+        ]
+      },
+      {
+        "name": "Arc48 verify direct candidate occurrence",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "name": "Arc48 verify vs later log read misbinding",
+        "expected": "mismatch",
+        "observed": "mismatch",
+        "binding": "mismatch",
+        "effectOrder": "not-claimed",
+        "codes": [
+          "DIRECT_RESULT_MISMATCH"
+        ]
+      },
+      {
+        "name": "Arc48 log read outer pair (semantic verify not established)",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "name": "Arc48 effect cited before actual invocation",
+        "expected": "mismatch",
+        "observed": "mismatch",
+        "binding": "matched",
+        "effectOrder": "before-invocation",
+        "codes": [
+          "EFFECT_BEFORE_INVOCATION"
+        ]
+      },
+      {
+        "name": "Arc48 same-thread actual later effect order",
+        "expected": "ok",
+        "observed": "ok",
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      }
+    ],
+    "aggregate": {
+      "checkedClaims": 13,
+      "counts": {
+        "matched": 7,
+        "mismatch": 6,
+        "unknown": 0
+      }
+    },
+    "boundary": "outer-identity-and-observed-order-only",
+    "native": {
+      "tool": {
+        "id": "audit-evidence-binding",
+        "package": "@arc-loop/audit",
+        "version": "0.5.4",
+        "revision": "2e5870697cb5fbb8d614fa4d469a683888ef0c20ae91f416d7f1fc7314fea646",
+        "role": "sensor",
+        "execution": "computational"
+      },
+      "exactResultEqual": true,
+      "candidateSha256": "be3077708d6021e404bcfe5629482e345ebc44fcdf59c39f4079f31683ac00cf",
+      "metadataSha256": "6ecd1ca8237e7bc264cfae1145d896af40b875a7cab00811747e3120a95daa41"
+    }
+  }
+}
