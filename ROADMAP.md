@@ -2,13 +2,13 @@
 
 Что уже умеет Arc Loop Audit и какую часть работы ещё предстоит сделать.
 
-**11 из 15 арок достигнуто**
+**12 из 15 арок достигнуто**
 
 | 🟡 В работе или открыто | ⚪ Запланировано | 🔴 Не достигнуто | 🟢 Достигнуто |
 |:---:|:---:|:---:|:---:|
-| **4** | **0** | **0** | **11** |
+| **3** | **0** | **0** | **12** |
 
-## 🟡 В работе или открыто · 4
+## 🟡 В работе или открыто · 3
 
 Есть начатый вопрос или открытая оценка.
 
@@ -17,8 +17,6 @@
 - **[Арка 13](.arc-loop/arcs/arc-000013/arc.json)** — Владелец получает при первом обычном запуске независимого читателя полезное различение самостоятельных получательских способностей, результатов и разрывов из того же подготовленного детерминированного входа без дополнительных уточнений или расширения сбора.  
   Открыта · [Решение 3](.arc-loop/arcs/arc-000013/assessments/decision-000003/arcAssessment.json)
 - **[Арка 14](.arc-loop/arcs/arc-000014/arc.json)** — Владелец один раз просит проаудировать выбранную арку и передаёт разрешённый SQLite snapshot. Новый аудитор сам находит точный проект, арку, ревизию и связанные сессии, применяет существующие нативные артефактные и детерминированные инструменты, читает относящиеся события локально через нативный SDK и возвращает один ясный, проверяемый аудит поведения и продуктового результата с картой, первичными адресами и явными границами неизвестного. Никакой ручной подготовки или выбора нескольких аудитов владельцем; сырьё не выходит в публичный Git/пакет, только безопасные выбранные смысловые свидетельства и карта.  
-  Оценки пока нет
-- **[Арка 16](.arc-loop/arcs/arc-000016/arc.json)** — A new auditor or maintainer can orient from a concise evergreen English product README, find release history and current native roadmap separately, and use English production skills without losing the exact operational contracts or historical evidence.  
   Оценки пока нет
 
 ## ⚪ Запланировано · 0
@@ -35,7 +33,7 @@
 Пока нет.
 
 
-## 🟢 Достигнуто · 11
+## 🟢 Достигнуто · 12
 
 Оценка подтверждает результат самой арки. По ссылкам — исходное обещание и основания решения.
 
@@ -61,6 +59,8 @@
   [Решение 1](.arc-loop/arcs/arc-000012/assessments/decision-000001/arcAssessment.json)
 - **[Арка 15](.arc-loop/arcs/arc-000015/arc.json)** — Агенты и новые аудиты в arc-loop-audit стартуют на актуальном стабильном Arc Loop CLI (last stable Git-тег, не main HEAD): свежесть проверяется до новой работы через общий механизм/архив, установка проектная и восстановимая, устаревший или подменённый CLI не используется молча; профильные инструменты самоулучшения (experience-guide, repeated-work-guide, harness-change-guide, harness-repetition-sensor) подключены в проект и реально работают; реальный путь запуска аудита и сборки его артефактов проверен на свежих материалах без подмены исторических артефактов, сети в измерении/сенсорах и чужих репозиториев.  
   [Решение 1](.arc-loop/arcs/arc-000015/assessments/decision-000001/arcAssessment.json)
+- **[Арка 16](.arc-loop/arcs/arc-000016/arc.json)** — A new auditor or maintainer can orient from a concise evergreen English product README, find release history and current native roadmap separately, and use English production skills without losing the exact operational contracts or historical evidence.  
+  [Решение 1](.arc-loop/arcs/arc-000016/assessments/decision-000001/arcAssessment.json)
 
 ---
 
