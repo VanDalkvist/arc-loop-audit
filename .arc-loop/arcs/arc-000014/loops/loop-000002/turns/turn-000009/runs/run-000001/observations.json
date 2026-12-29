@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "78e4917b6a2a7a393d582af90502885d2877c2c2233a5371e4e73fb445bb7f6c",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/421994c391c969e90e0b8c688ae998fa27bb6493/docs/research/2026-12-29/source-episode-triz.md",
+      "id": "check-0001",
+      "observed": "Exact 421994c: 15/15 focused controls and actual exact full suite 125/125, 0 skipped. Native product-specific private source leads use existing pair index; no literal execution inference; parser caps and mixed-stage false coverage guarded.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/421994c391c969e90e0b8c688ae998fa27bb6493/docs/research/2026-12-29/source-episode-triz.md",
+      "id": "check-0002",
+      "observed": "Real Arc48 seven threads, 734 matched wrappers, 16/16 independently identified missed pair controls and 8/8 direct mandates/own returns surfaced; 1300 exact opens/1636 cached, 50 material groups, explicit two parse boundaries. Bounded specialist independently found local Sensor positive versus strict A negative. Not semantic completion.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3bd6b8d771cbfbd2c5746c56fbac107dfb9062b1/docs/research/2026-12-29/source-episode-triz.md#turn9-grouped-source-audit-actual-semantic-admission-fail",
+      "id": "check-0003",
+      "observed": "Three fresh grouped readers produced one 32-predicate, 110 tool-row candidate. Actual source reads and overlaps recorded; major repeated chronology/negative/recipient gaps now retained. Scope assisted seven threads, coordinator absent; no novel target, no evidence of less total effort or complete reverse closure.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/3bd6b8d771cbfbd2c5746c56fbac107dfb9062b1/docs/research/2026-12-29/source-episode-triz.md",
+      "id": "check-0004",
+      "observed": "Native 110 direct pair bindings matched, 103 clean /7 uncertain order /0 mismatch for exact da0e39…924c. Independent fresh reviewer rejected material missing Guide reuse/reproduction/counterexample and native disable/list/create tool occurrences, successor actor inconsistency and duplicate. Held admitted prior map; no failed candidate published. Exploratory seed closure catches 8/8 missed controls only as historical wrapper leads; 4 cited gaps, 7 actual typed child send seeds. No fourth full replay.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000009"
+}
