@@ -1,0 +1,24 @@
+# Independent computational evidence-binding Sensor review
+
+Native assignment: Arc14 Loop5 Turn5 Run3, `d8e9caa599593b0f39952788dc63b1d728e01002`. Exact consumer `5bd3b1644c2752ded7acecb3764de8be2071101b`; producer `648da2b2c91bf2b5de3e4e7f4ea0a408c2118393`.
+
+**Verdict: bounded correction required.** Mechanical identity checks catch the actual prior Arc49 errors. Two additional fail-closed cases do not yet meet the stated unknown boundary. This is neither a semantic admission nor a blind skill trial.
+
+## Actual verification
+
+- Verified exact Git blob identity of Sensor implementation, targeted tests, native descriptor, package manifest and release package allowlist. Targeted Node suite: 9/9 PASS. Complete existing suite rerun in isolated copy: 116 PASS, 1 historical archive SKIP, 0 FAIL (117 total). A preliminary read-only sandbox run could not create test fixtures; the isolated writable rerun resolved that environmental limitation.
+- Re-executed the 13 primary-source controls against a disposable copy of the authorized frozen source, using actual producer CLI decoding/composition and the Sensor. All expected outcomes matched: 7 matched, 6 mismatches; source bytes unchanged during probe. All four Arc49 misjoins rejected: `21921:26758→26787`, `21921:27443→27469`, `21881:25200→26998`, `21881:25164→26990`. Their correct respective result entries are 26766, 27451, 25202, 25166. Arc48 controls distinguish log-reading wrapper from original invocation, reject earlier effect evidence, and accept later same-thread order without causal interpretation.
+- Clean installed package import resolves both public exports; native computational descriptor declares handover and assessment moments; real native invocation result equals direct invocation in the isolated probe. Neither the package peer policy nor a valid native return is proof that every project has actually bound this Sensor.
+- Independently projected the exact persisted, admitted Arc49 candidate (57 tool records; 55 invoked). Projection produced 55 claims automatically and its canonical digest exactly matched the persisted candidate SHA-256 `ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f`. With only one source thread supplied, status correctly remained unknown; it did not fabricate complete coverage. This is a projection check, not a new complete Arc49 admission.
+- Input transport contains source addresses, hashed tool names/IDs and bounded structural metadata, not raw payload or candidate prose. Result contains digests, row ordinals, fixed status/codes, no source address or private path. Strict schema rejects excess payload field. This is an allowlisted format, not a universal secret scanner. Source archive digest and decoded metadata-source digest are distinct; caller provenance still matters.
+
+## Bounded reproducible defects
+
+1. **Unchecked supplemental invocation locators can appear green.** Synthetic source with call 11→result 12 and call 13→result 14: a candidate invocation evidence list [11,99] (99 absent), result [12], returns status `ok`. Similarly [11,13] or [11,14] with result [12] silently ignores the extra locator. The direct bound pair is real, but the additional invocation claim remains unbound. Retain the proven pair if useful, mark supplemental unbound invocation evidence unknown rather than fully matched. A genuine multi-tool assistant entry may still be disambiguated by an exact result; do not reject legitimate contextual evidence as false.
+2. **Unknown native result identity can be called a mismatch.** Synthetic valid pair 11→12, separate same-thread tool-result 14 with null native toolCallId. Candidate invocation [11], result [14] returns `DIRECT_RESULT_MISMATCH`. That result has no comparable identity; it must remain unknown. A distinct orphan result with a recorded ID is also classified mismatch by current code; the stated orphan-unknown policy should be explicit and tested. Require independently comparable result identity before declaring a direct mismatch. Genuine previous Arc49 wrong results resolve to different actual matched pairs, so their detection should remain unchanged.
+
+Existing controls correctly leave ambiguous duplicate call/result, missing sole invocation/result evidence, cross-thread or non-tool result, supplemental result, opaque/inverted chronology, and equal/cross-thread effect order unresolved. The new cases above cover distinct paths missed by the existing suite.
+
+## Boundary
+
+The Sensor checks outer wrapper identity and observed same-thread order only. A correctly bound wrapper with a wrong semantic label can still pass; no command success, child result, payload meaning, mandate, effect causality or completeness is inferred. Actual project self-binding, persisted candidate/metadata authority at handover, and skill wiring require separate exact review. No raw session or database is published here; no product modification was made by the reviewer.
