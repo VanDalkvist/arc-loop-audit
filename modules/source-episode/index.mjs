@@ -102,6 +102,24 @@ export function createSourceReview({audits,scope,readEntry}){
       const entry=await exact(threadId,entryId,'pi.harness.input');
       return {locator:locator(threadId,entryId),author:copy(entry.data?.author),messages:copy(models(entry).filter(m=>m.role==='user'))};
     },
+    // Existing producer metadata already describes input authors and own
+    // terminal assistant entries. Return addresses only, no source content.
+    messageLeads(){
+      const out=[];
+      for(const select of scope){const thread=threads.get(select.threadId);for(const e of thread.entries){
+        if(!allowed.has(key(thread.id,e.id)))continue;
+        if(e.kind==='pi.harness.input')out.push({threadId:thread.id,entryId:e.id,kind:e.kind,authorKind:e.authorKind??null,authorConversationId:e.authorConversationId??null});
+        else if(e.kind==='pi.assistant'&&e.toolCalls?.length===0)out.push({threadId:thread.id,entryId:e.id,kind:e.kind,stopReason:e.stopReason??null});
+      }}return out;
+    },
+    async readAssistantReply({threadId,entryId}){
+      const e=allowed.get(key(threadId,entryId));if(e?.kind!=='pi.assistant'||e.toolCalls?.length!==0)fail('SOURCE_SCOPE_NOT_ALLOWED');
+      const entry=await exact(threadId,entryId,'pi.assistant');
+      return {locator:locator(threadId,entryId),messages:models(entry).filter(m=>m.role==='assistant').map(m=>({content:copy(contents(m).filter(c=>c.type==='text'))}))};
+    },
+    unresolvedPairs(){
+      return index.filter(p=>[...p.callEntryIds,...p.resultEntryIds].some(id=>allowed.has(key(p.threadId,id)))&&!byPair.has(key(p.threadId,p.toolCallId))).map(copy);
+    },
     stats(){return {sourceReads,reusedReads};},
   });
 }

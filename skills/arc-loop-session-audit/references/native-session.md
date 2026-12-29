@@ -150,6 +150,27 @@ const readCounts = source.stats(); // safe local count of actual and reused exac
 
 Use the native invocation arguments and native result separately; read the actual relevant field before writing the corresponding summary/locator. Reopen original same-thread chronology for the exact local plan/mutation, not its later publication time. For cross-thread mandate/effect, inspect the actual recipient's input/result separately; `order` returns unknown, not a guessed sequence. A later log reader is its own pair. For nested codemode, inspect the selected response's native `details.calls` (or actual native nested records) and verify child identity/output; `<outerCallId>/c<id>` is a Pi 1.12.0 child convention, not a claim that child content exists. Green wrapper is not child or semantic success. Each material negative has its own occurrence plus distinct correction/verification or explicit unresolved status; search beyond wrapper errors. Keep the two-sided claim and counterexample review independent: the reviewer opens their own source view rather than receiving raw or trusting the author's cache. Never export native source output, private paths, prompts, payloads, or raw input. Once done, close SDK and verify original snapshot identity. No new report format or collector is involved.
 
+### Arc Loop product coverage leads
+
+For Arc Loop itself, use the actual native CLI `--llms` and `tools --help` from the checked product/toolchain revision as command vocabulary; if the available runtime differs from a historical target, declare the vocabulary a navigation aid, not historical availability. Dynamic product tool names from exact typed result descriptors are additional candidate identities, not proof of invocation. Add only exact product-owned script/operation names obtained from actual primary records. The private source-view aid already has one producer pair index and exact read cache.
+
+~~~js
+const { arcLoopSurface, collectArcLoopLeads, checkArcLoopCoverage, groupArcLoopLeads } =
+  await import(pathToFileURL(join(auditCheckout,'modules/source-episode/arc-loop-coverage.mjs')).href);
+const surface = arcLoopSurface({llms:nativeCliManifestText,toolsHelp:nativeToolsHelpText});
+const inventory = await collectArcLoopLeads({source,surface,extraCommands:observedProductScriptNames});
+// Before any assessment: material review groups from actual source only.
+const groups = groupArcLoopLeads({anchors:inventory.anchors,coverage:[]});
+// After provisional result: check exact relevant predicate references and same-row
+// invocation/result source links. These are navigation gaps, not semantic verdicts.
+const gaps = checkArcLoopCoverage({anchors:inventory.anchors,result:canonicalCandidate,dispositions:reviewedExclusions});
+const reviewedGroups = groupArcLoopLeads({anchors:inventory.anchors,coverage:gaps});
+~~~
+
+Literal shell/JS tokens, returned codes and typed descriptor fields are candidate leads, never automatic proof a command ran or a criterion passed. Actual native nested child name/status only establishes that recorded child, not output or recipient attribution. Read original mandate and recipient's own input/reply via existing exact native IDs; `messageLeads`, `readInput`, `readAssistantReply` offer bounded navigation. `unresolvedPairs`/`inventory.unresolved` explicitly retain missing sources and parsing limits. A `covered` reducer result means exact locators occur in the appropriate predicate or single tool row, not that the claim is true. Keep all exact members in groups; unknown subject does not make events duplicates. `dispositions` can group multiple exact remaining keys with one nonempty explicit reason (`excluded` or `unknown`) only after checking those actual members. Do not ask the owner to prepare keys, and do not save another report. One temporary private navigation handoff between internal specialists may carry these safe source addresses/categories (no raw source, no prior verdict or answer-key omissions); discard after the audit.
+
+For a meaningful source-to-result audit, ensure each material source event has a corresponding exact grounded claim, or a principled exclusion/unknown boundary. Use the existing result evidence/limitations and independent source review, not a global lead-count threshold. Pay particular attention to positive and negative material Sensor/recipient comparisons on the same target, native plan versus first actual mutation, assigned Run/revision/publication versus dispatch/receiver, apparent attachment versus actual availability, disabled invocation refusal and old-contract reverify, Guide input choices and later actions. Older results never supply verdicts for these questions.
+
 ## 5. Native check before handover
 
 In Arc Loop Audit's own checkout, not the audited product, the normally prepared toolchain discovers the tool with `npm run arc-loop -- prepare --moment handover --json` (the same tool is available for `assessment`). Confirm that `momentTools` actually includes `audit-evidence-binding` and that the active revision matches the locally verified build. Use the already composed `composedAudits` (for one page, the decoded audit) and the materialized result object, not a new reader or manually constructed pair map:
