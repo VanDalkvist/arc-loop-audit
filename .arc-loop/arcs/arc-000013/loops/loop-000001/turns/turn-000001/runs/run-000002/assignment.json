@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "checks": [
+    {
+      "criterion": "Независимый blind assessment A и B на том же pinned input: B выводит больше самостоятельных существенных различий и отрицательных случаев с адресами без повторной подсказки; оценка не по числу строк.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Сохранён полный output contract, provenance и scope, нет новых существенных ложных цветов/дублей/пропусков и ложной причинности; один bottleneck и одно решение.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Diff/readback: только SKILL, contract и при необходимости README; неизменны manifest/collector/core/schema и historical plan/oracle; exact version и опубликованные native plan/assignments до handoff.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "284f1a7f4e2e249509074135f39c78d5f7460f6243fceaef028d0f001ca75d4d",
+  "revision": "aadceca1ee8ea9ac57201e34e242946956e1e484",
+  "runId": "run-000002",
+  "sample": "fresh-candidate-reader",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-semantic-progress/SKILL.md",
+  "turnId": "turn-000001"
+}
