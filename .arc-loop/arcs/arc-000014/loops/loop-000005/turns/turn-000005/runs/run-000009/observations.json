@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "863917bd5f43faab764622036807f884282ff5edff8a04c78532487ca994e3cb",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Actual existing guide/sensor receipts separately recorded in Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/a2c6415827c62e87d59cb0a2bd4f64ba0f73e99b/docs/research/2026-12-29/session-audit-real-flow-review/evidence-binding-native-integration-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent exact integrated technical review a2c6415: isolated fresh run expected own link, repeated prepare idempotent,13/13 toolchain tests; active exact Sensor handover and assessment, verified local executable direct native MCP avoids wrapper human stdout failure. Actual full Arc49 two logical chains/3 pages/307 matched native pairs;55 invoked projections,54 direct matched/1 unknown/0 mismatch,54 supplemental references unbound => aggregate55 unknown,30 later-observed effect order. Native=pure on actual persisted admitted candidate exact digest and source unchanged. Prior real13/13 controls and all4 wrong joins retained, explicit unknown boundaries, no raw payload/new user step. No claim command/label/causality or semantic completeness.",
+      "outcome": "PASS"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "New blind ordinary one-request audit with actual prehandoff Sensor action and independent semantic admission not run by this reviewer; prior admitted candidate calibration only."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000009",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
