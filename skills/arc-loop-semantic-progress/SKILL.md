@@ -3,117 +3,117 @@ name: arc-loop-semantic-progress
 description: Read an already completed deterministic Arc Loop audit as an independent analyst and produce one source-addressed semantic progress matrix of product capabilities across comparable arcs, then recipient outcomes, transfer/loss, manual compensations and owner contribution, bottleneck and one decision. Use when the deterministic audit is done and product meaning is needed without new collection, SQLite, private data, hardcoded IDs, mandatory Pi or chat access.
 ---
 
-# Смысловой прогресс по выполненному детерминированному аудиту
+# Semantic progress from a completed deterministic audit
 
-Ты — агент-читатель. Детерминированный аудит уже выполнен кем-то другим. Твоя работа — не пересчитать его и не собрать новые данные, а ответить на вопрос владельца: **что теперь реально умеет продукт, что дошло до получателя, что перенеслось или потерялось, где узкое место и какое одно решение из этого следует.**
+You are the reader agent. Someone else has already completed the deterministic audit. Your job is not to recalculate it or collect new data, but to answer the owner's question: **what the product can actually do now, what reached the recipient, what transferred or was lost, where the bottleneck is, and what one decision follows.**
 
-Это навык для любого агента и провайдера: никаких встроенных LLM, скриптов, баз данных или привязки к конкретному харнессу. Всё нужное — во входном комплекте.
+This is a skill for any agent and provider: no embedded LLMs, scripts, databases, or binding to a particular harness. Everything needed is in the input bundle.
 
-## Границы (нарушать нельзя)
+## Boundaries (mandatory)
 
-- Читай **только** манифест входа и файлы, перечисленные в его `sources`. Ничего другого не открывай: ни ожидаемые ответы, ни другие примеры, ни историю чата, ни Git, ни сеть, ни SQLite/базы, ни каталоги вне списка.
-- Никакого повторного сбора, запуска сенсоров/декодеров/скриптов, обращения к живому проекту, записи файлов или запуска команд. Вход уже содержит выполненный детерминированный аудит, первичные артефакты и границы сопоставимых траекторий.
-- Никаких жёстких ID и заученных ответов: имена арок, колонки, строки способностей, адреса и факты берутся только из входа. Если вход выглядит иначе, чем любой известный пример, следуй входу.
-- Не выдумывай адрес, факт, число, причинность, статус Arc Loop (reached/confirm) или намерение агента. Нет доказательства — `[U]` или `○`/`?`, а не ноль, не успех и не провал.
-- Не копируй сырой приватный текст, пути или секреты; ссылайся адресом (относительный путь из входа + локатор: JSON pointer, заголовок раздела, ID записи/строка).
-- Вход неполон, повреждён или не является завершённым детерминированным аудитом — так и скажи, перечисли, чего не хватает, и не достраивай.
+- Read **only** the input manifest and the files listed in its `sources`. Open nothing else: no expected answers, other examples, chat history, Git, network, SQLite/databases, or directories outside the list.
+- Do not recollect data, run sensors/decoders/scripts, access a live project, write files, or run commands. The input already contains the completed deterministic audit, primary artifacts, and the boundaries of comparable trajectories.
+- No hardcoded IDs or memorized answers: arc names, columns, capability rows, addresses, and facts come only from the input. If the input differs from any familiar example, follow the input.
+- Do not invent an address, fact, number, causality, Arc Loop status (reached/confirm), or agent intention. No evidence means `[U]` or `○`/`?`, not zero, success, or failure.
+- Do not copy raw private text, paths, or secrets; cite addresses (relative path from the input + locator: JSON pointer, section heading, record ID/line).
+- If the input is incomplete, damaged, or not a completed deterministic audit, say so, list what is missing, and do not fill in the gaps.
 
-## Вход
+## Input
 
-Манифест (`schema: "arc-loop-semantic-progress.input"`, `schemaVersion: 1`) и разрешённые артефакты. Полный контракт — в `references/input-contract.md`. Коротко:
+The manifest (`schema: "arc-loop-semantic-progress.input"`, `schemaVersion: 1`) and allowed artifacts. The full contract is in `references/input-contract.md`. In brief:
 
-- `promise` — обещание владельца, Job, получатель, критерии с редакциями;
-- `comparableArcs` — граница сопоставимости, упорядоченный список сопоставимых арок (колонки) и исключённые;
-- `deterministicAudit` — уже выполненный аудит: инструмент, ревизия, охват, результаты с определениями/единицами/областью/происхождением, отрицательные случаи, известные пределы;
-- `sources` — единственный allowlist первичных артефактов (относительный путь, вид, происхождение);
-- необязательный `sourceRoot` — закреплённый checkout другого репозитория (репозиторий, ревизия), относительно которого разрешаются `sources[].path`; тогда адреса в отчёте — это пути из `sources` как есть (без абсолютных путей). Если `sourceRoot` нет, пути разрешаются от каталога манифеста.
+- `promise` — the owner's promise, Job, recipient, and criteria with revisions;
+- `comparableArcs` — comparability boundary, ordered list of comparable arcs (columns), and exclusions;
+- `deterministicAudit` — already completed audit: tool, revision, coverage, results with definitions/units/scope/origin, negative cases, and known limits;
+- `sources` — the only allowlist of primary artifacts (relative path, kind, origin);
+- optional `sourceRoot` — pinned checkout of another repository (repository, revision) against which `sources[].path` is resolved; report addresses are then paths from `sources` as written (no absolute paths). If there is no `sourceRoot`, paths resolve from the manifest directory.
 
-В артефактах у фактов может быть своё происхождение: `fresh-measured` (измерено в этом аудите или прямо записано в первичном источнике), `inherited` / `carried-forward` / историческое решение (не пересчитано заново), `derived`, `unknown`. Если происхождение не указано — не выдавай факт за свежий.
+Facts in artifacts may have their own origin: `fresh-measured` (measured in this audit or directly recorded in a primary source), `inherited` / `carried-forward` / historical decision (not recalculated), `derived`, `unknown`. If origin is unspecified, do not present a fact as fresh.
 
-## Метод
+## Method
 
-1. **Зафиксируй границу.** Прочитай манифест: что это за продукт и обещание, кто получатель, какие арки сравнимы и в каком порядке, что исключено и почему, что именно покрыл детерминированный аудит и чего он не покрыл. Числа вне знаменателя сопоставимых арок не используй как их меру.
-2. **Сначала собери реестр смысловых утверждений по источникам, ещё без строк и цветов.** Обещание, Job, критерии с редакциями и цели арок задают вопросы для чтения, не готовые ответы. Для каждого существенного наблюдения запиши одну проверяемую связку:
+1. **Establish the boundary.** Read the manifest: product and promise, recipient, which arcs are comparable and in what order, what is excluded and why, what the deterministic audit covered and did not cover. Do not use numbers outside the denominator of comparable arcs as their measure.
+2. **First collect a source-based registry of semantic assertions, without rows or colors.** The promise, Job, criteria with revisions, and arc goals pose questions to read for, not ready-made answers. For each material observation, record one verifiable chain:
 
-   `кто (фактический актор) → что сделал/получил → с каким доменным объектом → при каком условии / ограничении; арка и эпизод; наблюдаемый исход; происхождение; точный локатор`.
+   `who (actual actor) → what they did/received → with which domain object → under which condition/constraint; Arc and episode; observed outcome; origin; exact locator`.
 
-   Локатор должен разрешаться в реально прочитанном поле или разделе; не додумывай имя JSON-поля по типу записи. Сверяй детерминированный итог с первичным свидетельством, если оба есть. Для чисел сохраняй определение, единицу, область и покрытие. Отдельно запиши существенные исходные FAIL, ложные сигналы, отказы, pending и поздние решения из `negativeCases` и разрешённых артефактов. У каждого отрицательного утверждения свой локатор и конкретный сбой; исправление/повторная проверка — другая запись, связанная с исходной. Не заменяй два разных сбоя общей фразой. Неизвестное звено оставляй неизвестным. Реестр — внутренняя рабочая опора одного чтения, его не нужно выдавать владельцу или оформлять отдельным артефактом.
-3. **Из допущенных утверждений выведи строки.** Одна строка — самостоятельное действие или решение получателя с точным условием успеха и контрпримером. Сопоставь реестр с применимыми критериями обещания, чтобы не потерять обещанную, но недоказанную способность. Для каждого слова-ограничителя строки («самостоятельно», «до передачи», «при смене ревизии», «без ручной сборки») должен быть собственный допустимый факт в соответствующей клетке. Различай независимые утверждения, даже когда они относятся к одной операции: отсутствие и запоздалая доставка; защита, сохранность идентичности и состоявшееся восстановление; публикация и реальное получение; самостоятельный выбор и действие по прямому поручению. Если части обещания могут расходиться по исходам или требуют разных следующих решений — раздели; если условие и смысл одинаковы — объедини дубли. Не превращай каждую активность, проверку или инструмент в способность. Строки общие для всех сопоставимых колонок; количество определяется существенными различиями, без квоты.
-4. **Для каждой клетки выбери только доказательство именно её утверждения.** Сопоставь актора, действие, объект, квалификаторы и эпизод с записью реестра. Для составного условия подтверждены все его части либо строка разделена, уточнена или результат отмечен как неполный/неизвестный. Восстанови только необходимые звенья от доступности через фактическое действие (совпавший вызов→результат или прямое наблюдение) к результату у получателя и независимому следующему случаю. Не засчитывай соседний технический тест, статус, упоминание или ответ инструмента за требуемое действие; отсутствие нужного звена не дорисовывай. Сопоставь каждый существенный негатив из реестра со строкой/основанием или разделами 2–6 до выставления итоговых знаков, сохранив конкретный первоначальный исход и отдельно последующее исправление или неразрешённый пробел.
-5. **Поставь знак клетке.**
-   - `🟢` — конкретный локальный пример в этой арке подтверждён источником, вплоть до результата/пользы для получателя по смыслу строки. Не означает всеобщность или перенос.
-   - `🟡` — наблюдалась подтверждённая положительная часть именно этой способности, но существенное звено или условие остаётся недоказанным: назови часть и пробел. Не ставь жёлтый за соседнее явление, доступность или ответ инструмента без нужного действия; если релевантная часть не наблюдалась, используй `○`/`?`.
-   - `🔴` — записанный источником конкретный разрыв, отказ или регрессия в заявленном условии и рассмотренном эпизоде. Если сработала часть передач/проверок, укажи успешную часть и числитель/знаменатель при наличии; красный не отрицает все случаи или саму возможность. Pending является разрывом только при доказанном несоблюдении ожидаемого момента/условия.
-   - `○` — в покрытой источниками области нужное действие не наблюдалось или было неприменимо; это не доказательство провала.
-   - `?` — нельзя определить: нужное свидетельство отсутствует, недостаточно, не поддерживается или противоречиво без разрешения.
-6. **Раздели смысл, перенос и цену.** Реальное использование — это совпавший вызов/результат или прямое первичное свидетельство, а не упоминание в тексте, handoff, отчёте, активная карточка или команда в прозе. Перенос — способность показана в новом сопоставимом случае, а не один подготовленный цикл. Прибавка качества и затраты — разные утверждения: указывай определение, единицу, область и границу каждой цены; разделяй создание, поддержку, использование и жизненный цикл; не называй экономией то, что измерено по-разному или на разных условиях; ROI без замера — `[U]`.
-7. **Найди узкое место и одно решение.** Одно узкое место, лучше всего подтверждённое адресами (не список), и ровно одно решение: либо следующий шаг, либо одно различающее наблюдение с ожидаемым контрастом/фальсификатором. Если всё неизвестно — решение это минимальная недостающая проверка.
+   The locator must resolve to a field or section actually read; do not infer a JSON field name from the record type. Compare the deterministic result with primary evidence when both exist. Preserve definition, unit, scope, and coverage for numbers. Separately record material initial FAILs, false signals, refusals, pending states, and late decisions from `negativeCases` and allowed artifacts. Each negative assertion has its own locator and specific failure; correction/retest is a separate record linked to the original. Do not substitute one generic phrase for two distinct failures. Leave unknown links unknown. The registry is an internal working aid for one reading; do not require the owner to receive or prepare a separate artifact.
+3. **Derive rows from admitted assertions.** One row is an independent action or decision of the recipient, with an exact success condition and counterexample. Compare the registry against applicable promise criteria so an intended but unproven capability is not lost. Each qualifying word in a row ("independently", "before handover", "on revision change", "without manual assembly") needs its own admissible fact in the corresponding cell. Distinguish independent assertions even within one operation: absent vs late delivery; protection vs preserved identity vs successful recovery; publication vs actual receipt; independent choice vs direct instruction. If parts of a promise can have different outcomes or require different next decisions, split them; if the condition and meaning are identical, merge duplicates. Do not turn each activity, check or tool into a capability. Rows are shared by all comparable columns; their number follows material differences, without a quota.
+4. **For each cell, choose evidence of exactly its assertion.** Match actor, action, object, qualifiers, and episode against the registry entry. All parts of a compound condition must be confirmed, or split/refine the row or mark the result partial/unknown. Reconstruct only necessary links from availability through actual action (matched call→result or direct observation) to recipient result and independent next case. Do not count an adjacent technical test, status, mention, or tool response as the required action; do not supply a missing link by inference. Before assigning final marks, match every material negative from the registry to a row/evidence or sections 2–6, preserving the specific original outcome and separately the later correction or unresolved gap.
+5. **Assign a mark to the cell.**
+   - `🟢` — a specific local example in this Arc is source-confirmed, through the recipient's result/benefit as required by the row. Does not imply universality or transfer.
+   - `🟡` — a confirmed positive part of this exact capability was observed, but a material link or condition remains unproven: name the part and the gap. Do not mark yellow for an adjacent phenomenon, availability, or tool response without the required action; if the relevant part was not observed, use `○`/`?`.
+   - `🔴` — a source-recorded specific break, refusal, or regression in the stated condition and considered episode. If part of the handovers/checks worked, state the successful portion and numerator/denominator if available; red does not deny every case or the capability itself. Pending is a break only if failure to meet the expected time/condition is established.
+   - `○` — within the source-covered scope the required action was not observed or was inapplicable; this is not proof of failure.
+   - `?` — cannot determine: required evidence is absent, insufficient, unsupported, or contradictory without resolution.
+6. **Separate meaning, transfer, and cost.** Actual use is a matched call/result or direct primary evidence, not a mention in text, handoff, report, active card, or command in prose. Transfer means a capability demonstrated in a new comparable case, not one prepared cycle. Quality gain and cost are distinct assertions: state the definition, unit, scope, and boundary of each cost; separate creation, maintenance, use, and lifecycle; do not call numbers savings when measured differently or under different conditions; ROI without measurement is `[U]`.
+7. **Find the bottleneck and one decision.** One bottleneck best supported by addresses (not a list), and exactly one decision: either the next step or one discriminating observation with expected contrast/falsifier. If everything is unknown, the decision is the minimal missing check.
 
-## Обязательный вывод (строго в этом порядке)
+## Required output (strictly in this order)
 
-Каждое материальное утверждение в разделах 2–6 помечай тегом происхождения:
+Mark each material assertion in sections 2–6 with an origin tag:
 
-- `[F]` — свежий измеренный факт: прямо записан в этом аудите или первичном источнике по адресу.
-- `[I]` — унаследовано: прошлый аудит/оценка/историческое решение/`carried-forward`, заново не пересчитано.
-- `[D]` — вывод аналитика из фактов.
-- `[A]` — альтернативное объяснение, не исключённое фактами.
-- `[U]` — неизвестно из разрешённых источников.
+- `[F]` — fresh measured fact: directly recorded in this audit or primary source at the address.
+- `[I]` — inherited: past audit/assessment/historical decision/`carried-forward`, not recalculated.
+- `[D]` — analyst inference from facts.
+- `[A]` — alternative explanation not excluded by facts.
+- `[U]` — unknown from the allowed sources.
 
-У каждого тега или сразу после него — точный адрес из входа. Без адреса материальное утверждение не считается подтверждённым.
+For each tag or immediately after it, give an exact address from the input. Without an address a material assertion is not confirmed.
 
-### 1. Матрица прогресса способностей (одна логическая матрица)
+### 1. Capability progress matrix (one logical matrix)
 
-Колонки — сопоставимые арки в порядке из `comparableArcs.order`. Строки — различимые способности, выведенные по шагам 2–3, без ограничения числа строк. Сгруппируй их по смысловым этапам или темам работы, которые следуют из этого продукта и обещания, без навязанной универсальной последовательности, числа групп или списка стадий. Одна логическая матрица: отдельные строки-заголовки групп без оценок или согласованные секции с одинаковыми колонками и общей легендой. В клетках способностей только знаки `🟢 🟡 🔴 ○ ?`. Никаких дробей, баллов, композитных оценок.
+Columns are comparable Arcs in `comparableArcs.order`. Rows are distinct capabilities derived in steps 2–3, without a row-count limit. Group them by meaningful stages or themes that follow from this product and promise, without imposing a universal sequence, number of groups, or list of stages. One logical matrix: separate group heading rows without assessments or consistent sections with the same columns and shared legend. Capability cells contain only `🟢 🟡 🔴 ○ ?`. No fractions, scores, or composite grades.
 
-**Названия строк и групп.** Пиши коротко и предметно: кто действует, с каким доменным объектом и что делает или получает. Используй реальные имена ролей и объектов исследуемого продукта из входа; не заменяй их обезличенными «условие», «помощь», «средство» и не угадывай отсутствующие роли/объекты. Общий актор допустим в заголовке секции, только если он действительно общий. Различай близкие доменные сущности; расшифруй неизбежный сложный термин рядом, а не заставляй помнить аббревиатуру или код. Краткое название связывай с точным критерием/границей в основании строки, не меняя смысл ради сокращения.
+**Row and group names.** Be concise and concrete: who acts, which domain object, what they do or receive. Use actual role/object names of the product under study from the input; do not replace them with impersonal "condition", "help", "means", or guess absent roles/objects. A shared actor may appear in a section heading only if truly shared. Distinguish closely related domain entities; explain unavoidable complex terms nearby rather than requiring memorization of an abbreviation or code. Tie the short label to the exact criterion/boundary in the row evidence, without changing its meaning for brevity.
 
-**Визуальная маркировка:** выделяй имя актора *курсивом*, ключевой доменный объект и при необходимости ключевое действие **жирным**. Подбери различимые небольшие иконки для фактических акторов и доменных объектов и используй одну и ту же иконку для одного понятия по всей матрице. Иконка дополняет имя, не заменяет его; не придумывай словарь или сущность вне входа. Общую роль с иконкой можно вынести в название группы. Не перегружай строку иконками или выделением; статусные цвета остаются только в клетках.
+**Visual labeling:** italicize actor names, bold the key domain object and, if needed, key action. Choose distinct small icons for actual actors and domain objects and apply the same icon to the same concept throughout the matrix. An icon complements a name; it does not replace it; do not invent a dictionary or entity beyond the input. A shared role with its icon may be in the group heading. Do not overload rows with icons or emphasis; status colors remain in cells only.
 
-Одна общая легенда для всей матрицы. Сразу после соответствующей группы или всей таблицы — основания каждой строки: точное условие, для каждой не-`○`/не-`?` клетки и каждого `🔴` адрес(а), происхождение факта, наблюдавшаяся часть/граница. Если адрес или доказательство не подтверждает именно заявленное условие, цвет исправь по шагу 5. Не сокращай основание до непонятного идентификатора.
+One shared legend for the entire matrix. Immediately after the corresponding group or entire table, provide each row's evidence: the exact condition, address(es) for each non-`○`/non-`?` cell and every `🔴`, fact origin, observed portion/boundary. If an address or evidence does not confirm the stated condition exactly, correct the color per step 5. Do not reduce the evidence to an incomprehensible identifier.
 
-### 2. Что стало возможно получателю
+### 2. What became possible for the recipient
 
-Кто фактический получатель каждой способности; что он теперь может сделать/решить; что из этого подтверждено его результатом или независимым наблюдением, а что только выдано/заявлено. Упоминание или доступность не равны использованию.
+Who is the actual recipient of each capability; what they can now do/decide; which part is confirmed by their result or independent observation, and which part was only delivered/claimed. Mention or availability does not equal use.
 
-### 3. Что реально перенесено и что утрачено
+### 3. What actually transferred and what was lost
 
-Отдельно: перенесённые способности (с доказательством нового случая), потери/регрессии/несохранённые результаты, и что осталось единичным локальным примером. Цена: прибавка качества отдельно от затрат (создание, поддержка, использование, жизненный цикл), с определениями и единицами; несопоставимые числа — не сравнивать.
+Separate transferred capabilities (with evidence of a new case), losses/regressions/unsaved results, and what remained a single local example. Cost: quality gain separate from cost (creation, maintenance, use, lifecycle), with definitions and units; do not compare incomparable numbers.
 
-### 4. Ручные компенсации и вклад владельца
+### 4. Manual compensations and owner contribution
 
-Ручные обходы/восстановления/сборки и решения владельца или координатора, которые создали или сохранили прогресс. Отделяй продукт от ручной работы и от организационного вмешательства.
+Manual workarounds/recoveries/assemblies and owner/coordinator decisions that created or preserved progress. Separate the product from manual work and organizational intervention.
 
-### 5. Узкое место и одно решение
+### 5. Bottleneck and one decision
 
-Одно узкое место (с адресами) и ровно одно решение. Если это проверка — назови, какой факт она различит и что будет при противоположном исходе.
+One bottleneck (with addresses) and exactly one decision. If it is a check, state which fact it distinguishes and what follows from the opposite outcome.
 
-### 6. Где автоматизация помогла, где обманула, что не доказано
+### 6. Where automation helped, misled, and what remains unproven
 
-- помогла: что детерминированный аудит действительно дал (покрытие, пары, границы, адреса, отрицательные случаи);
-- обманула/недостаточна: где число или статус измеряют не то явление, где итог унаследован под видом свежего, где неточная пара/окно/область, где обёртка `ok` скрывает внутренний отказ, где активная декларация не равна исполнимости, где `unknown` нельзя считать нулём;
-- что осталось недоказанным и какие альтернативные объяснения не исключены.
+- helped: what the deterministic audit really gave (coverage, pairs, boundaries, addresses, negative cases);
+- misled/was insufficient: where a number or status measures the wrong phenomenon, where an inherited result was presented as fresh, where a pair/window/scope was incorrect, where wrapper `ok` hid an internal failure, where an active declaration did not mean executable, where `unknown` cannot be zero;
+- what remained unproven and which alternative explanations were not excluded.
 
-## Ложнопохожие признаки — проверь до ответа
+## Deceptively similar signals — check before answering
 
-- Сверь задачу/окно с определением: первое окно, первая страница или индекс 0 не обязаны быть нужной задачей; страница не равна треду.
-- Сверь область и знаменатель: чужие/исключённые арки, плагины, посторонние продукты не входят в колонки.
-- Сверь происхождение: `inherited`/`carried-forward`/`prior audit` не становится `[F]`.
-- Сверь статус: `pending` ≠ вывод; `open` — тоже вывод, но не `confirm`; `reached` арки не равно результату у получателя; исторический VERIFIED не новый замер.
-- Сверь исполнение: активные карточки инструментов не доказывают исполнимость; `shellStatus=ok` может скрывать ошибку внутри ответа; текст handoff/плана/отчёта не вызов. Сравни точную редакцию критерия и момент результата: изменение статуса, содержание условия и история решения — отдельные явления.
-- Сверь получателя: агент-читатель/редактор — не человек; один проход — не серия; отсутствие записи не равно нулю.
-- Сверь цену: сравнивай только одинаково определённые границы; качество и затраты — раздельно.
+- Check task/window against its definition: first window, first page, or index 0 need not be the required task; page ≠ thread.
+- Check scope and denominator: other/excluded Arcs, plugins, and unrelated products are not columns.
+- Check origin: `inherited`/`carried-forward`/`prior audit` does not become `[F]`.
+- Check status: `pending` ≠ conclusion; `open` is also a conclusion, but not `confirm`; Arc `reached` does not equal recipient outcome; historical VERIFIED is not a new measurement.
+- Check execution: active tool cards do not prove executability; `shellStatus=ok` may hide an internal error in a result; text of a handoff/plan/report is not a call. Compare exact criterion revision and time of result: status change, content of condition, and decision history are separate phenomena.
+- Check recipient: agent reader/editor is not a human; one pass is not a series; no record does not equal zero.
+- Check cost: compare only identically defined boundaries; separate quality and cost.
 
-## Самопроверка перед возвратом
+## Self-check before returning
 
-- Матрица — первая и единственная логически; группы и строки выведены из этого входа, колонки и легенда одинаковы. У каждой окрашенной клетки источник подтверждает именно её условие, актора и объект; у неполного наблюдения есть граница и у негативов — существующие адреса.
-- До/после группировки и упрощения названий соответствуют те же способности, точные критерии, цвета, происхождение и адреса. Названия дают ориентир «кто — что — действие/результат» без угадывания; оформление акторов и доменных объектов различимо, стабильно и не создаёт лишних оценок.
-- При укрупнении не потеряны применимые самостоятельные критерии, получательские эффекты и существенные отрицательные траектории. Если потеряны — раздели строку, обозначь границу или объясни, почему это не отдельная способность.
-- Нет дублей и искусственного дробления: если строки отвечают на один вопрос получателя с общим условием успеха, объедини их.
-- Ни один `[I]` не выдан за `[F]`; ни одно упоминание не выдано за использование; ни один `[U]` не превращён в 0/успех.
-- Сверь исходные отрицательные записи реестра одну за другой с отчётом: каждое существенное отрицание сохранило конкретный актор/действие/условие, локатор и свой исход отдельно от исправления; зелёный итог не скрывает разрыв. Проверь локаторы всех материальных утверждений по фактически прочитанным полям/разделам, а не по правдоподобному имени поля.
-- Ровно одно узкое место и ровно одно решение.
-- Нет заявлений reached/confirm/causality от себя, нет собранных данных, нет прочитанных файлов вне `sources`, нет сырого/приватного текста.
+- The matrix comes first and is logically single; groups/rows derive from this input, columns/legend consistent. Each colored cell has a source supporting its exact condition, actor and object; every partial observation has a boundary, and negatives have existing addresses.
+- Before and after grouping and label simplification, the capabilities, exact criteria, marks, origins and addresses are the same. Names orient "who — what — action/result" without guessing; actor/domain formatting is distinct, consistent, and adds no assessments.
+- Consolidation has not lost applicable independent criteria, recipient effects, or material negative trajectories. If lost, split the row, state the boundary, or explain why this is not a separate capability.
+- No duplication or artificial splitting: if rows answer one recipient question with a common success condition, merge them.
+- No `[I]` presented as `[F]`; no mention presented as use; no `[U]` turned into 0/success.
+- Check every initial negative registry entry against the report: each material negative keeps its specific actor/action/condition, locator and original outcome distinct from correction; a green outcome does not hide a break. Check all material assertion locators against actually read fields/sections, not plausible field names.
+- Exactly one bottleneck and exactly one decision.
+- No self-issued reached/confirm/causality claims, no collected data, no files read outside `sources`, no raw/private text.
 
-Короткое поручение для любого агента:
+Short assignment for any agent:
 
-> Прочитай навык `skills/arc-loop-semantic-progress/SKILL.md` и его `references/input-contract.md`. Возьми манифест входа `<путь к manifest.json>` и только перечисленные в нём `sources`. Ничего не собирай и не пересчитывай. Верни отчёт строго по разделу «Обязательный вывод» этого навыка: сначала одна матрица, затем разделы 2–6 с тегами [F]/[I]/[D]/[A]/[U] и точными адресами.
+> Read the skill `skills/arc-loop-semantic-progress/SKILL.md` and its `references/input-contract.md`. Use the input manifest `<path to manifest.json>` and only the `sources` listed there. Do not collect or recalculate anything. Return a report strictly according to the "Required output" section of this skill: first one matrix, then sections 2–6 with [F]/[I]/[D]/[A]/[U] tags and exact addresses.

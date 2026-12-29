@@ -1,12 +1,12 @@
-# Входной контракт навыка `arc-loop-semantic-progress`
+# Input contract for `arc-loop-semantic-progress`
 
-Навык читает **уже выполненный** детерминированный аудит Arc Loop плюс разрешённые первичные артефакты. Он ничего не собирает и не пересчитывает. Вход — это манифест и перечисленные в нём источники. По умолчанию пути относительны каталогу манифеста. Если в манифесте есть необязательный `sourceRoot`, пути `sources[].path` относительны корню указанного закреплённого checkout (другого репозитория) и в отчёте цитируются как есть.
+The skill reads an **already completed** deterministic Arc Loop audit plus allowed primary artifacts. It collects and recalculates nothing. Input consists of the manifest and its listed sources. By default paths are relative to the manifest directory. If the manifest includes optional `sourceRoot`, `sources[].path` is relative to the specified pinned checkout (another repository) and is quoted as written in the report.
 
-## Манифест
+## Manifest
 
 `schema`: `"arc-loop-semantic-progress.input"`  
 `schemaVersion`: `1`  
-Необязательный `sourceRoot` (для входа из чужого checkout, без копирования):
+Optional `sourceRoot` (for input from another checkout, without copying):
 
 ```json
 "sourceRoot": {
@@ -17,7 +17,7 @@
 }
 ```
 
-Пути `sources[].path` тогда — пути от корня этого checkout (например `.arc-loop/arcs/arc-000041/arc.json`); читатель открывает только их и сам манифест. Без `sourceRoot` пути относительны каталогу манифеста (как в `examples/` и `probes/`).
+Then `sources[].path` paths are relative to that checkout root (e.g. `.arc-loop/arcs/arc-000041/arc.json`); the reader opens only them and the manifest. Without `sourceRoot`, paths are relative to the manifest directory (as in `examples/` and `probes/`).
 
 ```json
 {
@@ -25,21 +25,21 @@
   "schemaVersion": 1,
   "bundleId": "synthetic-orbit-notes",
   "promise": {
-    "ownerJob": "После одобренной правки следующий редактор находит и применяет согласованный чек-лист, а ревьюер записывает решение.",
-    "statement": "Обещание владельца своими словами: что должно стать возможно получателю.",
-    "recipient": "следующий редактор; ревьюер; владелец",
+    "ownerJob": "After an approved edit, the next editor finds and applies the agreed checklist and the reviewer records a decision.",
+    "statement": "The owner's promise in their own words: what should become possible for the recipient.",
+    "recipient": "next editor; reviewer; owner",
     "criteria": [
-      { "id": "G-1", "text": "Точный адрес одобренной правки опубликован до передачи.", "revision": "v2" }
+      { "id": "G-1", "text": "The exact address of the approved edit is published before handover.", "revision": "v2" }
     ],
     "source": "artifacts/promise.md#promise"
   },
   "comparableArcs": {
-    "boundary": "Сопоставимы только треки T1→T2→T3 одного продукта в порядке выполнения; посторонние треки и другой продукт исключены.",
+    "boundary": "Only tracks T1→T2→T3 of the same product are comparable in execution order; unrelated tracks and other products are excluded.",
     "order": [
-      { "label": "T1", "title": "Первый проход", "goal": "кратко, что делал трек", "included": true, "boundaryNote": "та же задача/продукт" }
+      { "label": "T1", "title": "First pass", "goal": "brief description of what this track did", "included": true, "boundaryNote": "same task/product" }
     ],
     "excluded": [
-      { "label": "X0", "reason": "настройка окружения, не продуктовый переход" }
+      { "label": "X0", "reason": "environment setup, not a product transition" }
     ]
   },
   "deterministicAudit": {
@@ -48,23 +48,23 @@
     "version": "1.2.0",
     "revision": "fixture-1",
     "completedAt": "2026-01-01",
-    "scope": "какие треки/треды вошли, какие исключены",
-    "coverage": "что покрыто и чего не хватает (например, first-window only)",
+    "scope": "which tracks/threads are included and excluded",
+    "coverage": "what is covered and missing (e.g. first-window only)",
     "results": [
       {
         "id": "M-1",
-        "definition": "что именно измерено и как",
+        "definition": "what exactly was measured and how",
         "unit": "count | ratio | ms | ...",
-        "scope": "гранулярность и знаменатель",
+        "scope": "granularity and denominator",
         "value": 12,
         "valuesByArc": { "T1": "0/2", "T2": "2/2" },
         "origin": "fresh-measured",
         "address": "artifacts/audit-summary.json#/results/0",
-        "limits": "чего число не говорит"
+        "limits": "what the number does not say"
       }
     ],
     "negativeCases": [
-      { "id": "N-1", "what": "наблюдаемый отрицательный случай", "address": "artifacts/notes.md#negative" }
+      { "id": "N-1", "what": "observed negative case", "address": "artifacts/notes.md#negative" }
     ],
     "knownLimits": ["..."]
   },
@@ -73,56 +73,56 @@
       "path": "artifacts/promise.md",
       "kind": "promise",
       "origin": "authoritative-text",
-      "role": "обещание и критерии"
+      "role": "promise and criteria"
     },
     {
       "path": "artifacts/audit-summary.json",
       "kind": "deterministic-audit",
       "origin": "fresh-measured",
-      "role": "выполненный детерминированный аудит"
+      "role": "completed deterministic audit"
     }
   ]
 }
 ```
 
-### Обязательные поля
+### Required fields
 
-| Поле | Смысл |
+| Field | Meaning |
 |---|---|
-| `promise` | Обещание владельца, Job, получатель, критерии с редакциями. Это опора для вывода самостоятельных способностей; их детализацию читатель уточняет по целям арок и разрешённым свидетельствам. Не готовые строки и не квота. |
-| `comparableArcs.boundary` | Текстовая граница: почему эти траектории сравнимы и что вне сравнения. |
-| `comparableArcs.order[]` | Колонки матрицы в порядке выполнения; `label` — имя колонки во входе, `goal` уточняет, что обещано получателю на этой траектории. |
-| `deterministicAudit.status` | Должен быть `completed`. Иначе вход не считается выполненным аудитом. |
-| `deterministicAudit.results[]` | Факты с определением, единицей, областью, значением (`value` и/или `valuesByArc`), происхождением (`fresh-measured`/`inherited`/`derived`/`unknown`), адресом и пределами. |
-| `sources[]` | Единственный allowlist файлов; каждый путь относительный (от каталога манифеста или от `sourceRoot`), без `..`, без абсолютных путей и URL. |
+| `promise` | Owner's promise, Job, recipient, criteria with revisions. Basis for deriving independent capabilities; the reader refines their detail from arc goals and allowed evidence. Not ready-made rows or a quota. |
+| `comparableArcs.boundary` | Textual boundary: why these trajectories are comparable and what is outside the comparison. |
+| `comparableArcs.order[]` | Matrix columns in execution order; `label` names the column in the input, `goal` specifies what is promised to the recipient on this trajectory. |
+| `deterministicAudit.status` | Must be `completed`. Otherwise the input does not count as a completed audit. |
+| `deterministicAudit.results[]` | Facts with definition, unit, scope, value (`value` and/or `valuesByArc`), origin (`fresh-measured`/`inherited`/`derived`/`unknown`), address and limits. |
+| `sources[]` | The only file allowlist; every path is relative (to the manifest directory or `sourceRoot`), with no `..`, absolute paths or URLs. |
 
-### Происхождение фактов
+### Fact origin
 
-- `fresh-measured` — измерено в этом выполненном аудите или прямо записано в первичном артефакте по адресу.
-- `inherited` (синонимы в тексте: `carried-forward`, `prior audit`, `historical`) — взято из прошлого аудита/оценки/решения и заново не пересчитано.
-- `derived` — получено вычислением из других фактов (укажи, из каких, если источник это даёт).
-- `unknown` — не установлено.
+- `fresh-measured` — measured in this completed audit or directly recorded in a primary artifact at the address.
+- `inherited` (text synonyms: `carried-forward`, `prior audit`, `historical`) — taken from a past audit/assessment/decision and not recalculated.
+- `derived` — calculated from other facts (identify them if supplied by the source).
+- `unknown` — not established.
 
-Если происхождение не указано, читатель не вправе считать факт свежим.
+If origin is unspecified, the reader may not treat a fact as fresh.
 
-### Что должно быть в первичных артефактах
+### What belongs in primary artifacts
 
-Подготовитель передаёт имеющиеся артефакты и границы, а читатель самостоятельно определяет гранулярность, смысловые группы и предметные имена акторов/доменных объектов по навыку. Не подменяет точное условие способности соседним фактом или названием инструмента; учитывает отрицания до исправления. Не нужны дополнительные поля, заранее сформулированные способности, построчная разметка событий владельцем или ожидаемые ответы.
+The preparer passes the existing artifacts and boundaries, and the reader independently determines granularity, semantic groups and concrete names of actors/domain objects according to the skill. Do not substitute an adjacent fact or a tool name for a capability's exact condition; account for negatives before corrections. Additional fields, predefined capabilities, owner-supplied event-by-event annotations, and expected answers are not required.
 
-Артефакты — это обычные текстовые/JSON файлы (сводка выполненного аудита, записи треков, ревью, получения/квитанции, заметки о стоимости, отчёт независимого читателя). У фактов внутри них желательно явно указывать `origin`. Адреса в отчёте — путь из `sources` (или `manifest.json` для самого манифеста, например `manifest.json#/deterministicAudit/results/0`) плюс локатор: JSON pointer (`#/results/2`), заголовок раздела (`#negative`), ID записи или строка.
+Artifacts are ordinary text/JSON files (summary of the completed audit, track records, reviews, receipt/acknowledgment records, cost notes, independent reader report). Prefer explicit `origin` for facts inside them. Report addresses are paths from `sources` (or `manifest.json` for the manifest itself, e.g. `manifest.json#/deterministicAudit/results/0`) plus a locator: JSON pointer (`#/results/2`), section heading (`#negative`), record ID or line.
 
-### Запрещённый вход
+### Forbidden input
 
-- сырые сессии/транскрипты, приватные reasoning/системные сообщения, персональные пути, секреты, дампы баз данных;
-- SQLite или любые базы, сетевые ссылки, живые проекты;
-- обязательные ID конкретных арок, зашитые ожидаемые ответы.
+- raw sessions/transcripts, private reasoning/system messages, personal paths, secrets, database dumps;
+- SQLite or any databases, network links, live projects;
+- mandatory IDs of particular Arcs, hardcoded expected answers.
 
-Вход для примеров и испытаний синтетический. Навык не требует Pi, конкретного провайдера, чата или инструментов — только чтение разрешённых файлов.
+Input for examples and probes is synthetic. The skill needs no Pi, specific provider, chat or tools — only reading the allowed files.
 
-## Доступ
+## Access
 
-Читатель открывает только манифест и перечисленные в `sources` файлы. Если в каталоге есть другие файлы (ожидаемые ответы, scoring, другие примеры), он их не читает. Если чего-то из перечисленного нет или файл нечитаем — это `[U]`, а не повод искать данные в другом месте.
+The reader opens only the manifest and files listed in `sources`. If the directory contains other files (expected answers, scoring, other examples), the reader does not open them. If a listed file is missing or unreadable, that is `[U]`, not a reason to search elsewhere.
 
-## Пример
+## Example
 
-Рабочий пример входа и разбора: `examples/orbit-notes/` (манифест, артефакты, `analysis.md`). Он иллюстрирует формат и метод; его строки и ответы нельзя переносить на другой вход.
+Worked input and analysis: `examples/orbit-notes/` (manifest, artifacts, `analysis.md`). It illustrates format and method; its rows and answers must not be transferred to another input.

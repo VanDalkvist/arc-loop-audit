@@ -1,53 +1,53 @@
-# arc-loop-semantic-progress — переносимый навык читателя
+# arc-loop-semantic-progress — portable reader skill
 
-Провайдер-нейтральный Agent Skill для агента-читателя: он берёт **уже выполненный** детерминированный аудит Arc Loop, разрешённые первичные артефакты и границы сопоставимых траекторий и выдаёт смысловой отчёт о прогрессе продукта. Это не LLM и не код в пакете: только инструкция для любого агента, умеющего читать файлы.
+Provider-neutral Agent Skill for a reader agent: it takes an **already completed** deterministic Arc Loop audit, allowed primary artifacts and comparable trajectory boundaries, and returns a semantic report on product progress. It is not an LLM or code in the package: only instructions for any agent that can read files.
 
-## Что в комплекте
+## Bundle contents
 
-| Файл | Назначение |
+| File | Purpose |
 |---|---|
-| `SKILL.md` | Сам навык: границы, метод, обязательный вывод (сначала одна матрица, затем разделы 2–6), теги происхождения, ложнопохожие признаки, самопроверка. |
-| `references/input-contract.md` | Контракт входа `arc-loop-semantic-progress.input` v1: манифест, разрешённые источники, происхождение фактов, запрещённый вход. |
-| `examples/orbit-notes/manifest.json` и `artifacts/` | Синтетический пример входа (выполненный аудит + первичные заметки + проверка получателем). |
-| `examples/orbit-notes/analysis.md` | Разбор этого примера по контракту вывода. |
+| `SKILL.md` | The skill: boundaries, method, required output (one matrix first, then sections 2–6), origin tags, deceptive signals, self-check. |
+| `references/input-contract.md` | Input contract `arc-loop-semantic-progress.input` v1: manifest, allowed sources, fact origin, forbidden input. |
+| `examples/orbit-notes/manifest.json` and `artifacts/` | Synthetic input example (completed audit + primary notes + recipient verification). |
+| `examples/orbit-notes/analysis.md` | Analysis of this example according to the output contract. |
 
-Комплект переносим: скопируй каталог `skills/arc-loop-semantic-progress/` в любой проект/агент или передай агенту `SKILL.md` вместе с манифестом входа. Никаких обязательных ID, Pi, чата, баз данных или сети.
+The bundle is portable: copy `skills/arc-loop-semantic-progress/` into any project/agent or give the agent `SKILL.md` with the input manifest. No mandatory IDs, Pi, chat, databases or network.
 
-## Короткое поручение любому агенту
+## Short assignment for any agent
 
 ```text
-Прочитай навык skills/arc-loop-semantic-progress/SKILL.md и references/input-contract.md.
-Возьми манифест входа <путь к manifest.json> и только перечисленные в его sources файлы.
-Ничего не собирай, не пересчитывай и не открывай другие файлы.
-Верни отчёт строго по разделу «Обязательный вывод»: сначала одна матрица прогресса
-способностей по сопоставимым аркам, затем разделы 2–6 с тегами [F]/[I]/[D]/[A]/[U]
-и точными адресами из входа.
+Read skills/arc-loop-semantic-progress/SKILL.md and references/input-contract.md.
+Use the input manifest <path to manifest.json> and only the files listed in sources.
+Do not collect, recalculate or open other files.
+Return the report strictly according to the "Required output" section: first one
+capability progress matrix across comparable arcs, then sections 2–6 with tags
+[F]/[I]/[D]/[A]/[U] and exact addresses from the input.
 ```
 
-(Один и тот же текст — в конце `SKILL.md`.)
+(The same assignment is at the end of `SKILL.md`.)
 
-## Как запустить с нуля
+## Run from scratch
 
-1. Взять каталог навыка `skills/arc-loop-semantic-progress/` (только `SKILL.md` и `references/input-contract.md` обязательны; примеры не передавать читателю, если проверяется перенос).
-2. Подготовить входной каталог: `manifest.json` схемы `arc-loop-semantic-progress.input` v1 и перечисленные в `sources` первичные артефакты (уже выполненный детерминированный аудит, заметки/ревью/квитанции/замеры получателя). Только синтетические или публичные данные; никаких баз, приватных путей и сырых сессий.
-3. Дать свежему агенту короткое поручение выше с путём к `manifest.json`. Читатель не должен видеть ожидаемые ответы, scoring, историю чата или другие примеры.
-4. Проверить возвращённый отчёт по источникам (не по наличию файла и не по числу строк): различены ли самостоятельные способности и существенные разрывы, понятны ли группы и названия акторов/доменных объектов, нет ли дублирования, подтверждают ли адреса именно заявленное условие и происхождение, сохранены ли ранние негативы и unknowns, одна ли логическая матрица, одно ли узкое место и одно решение.
+1. Take the `skills/arc-loop-semantic-progress/` skill directory (only `SKILL.md` and `references/input-contract.md` are mandatory; do not give examples to the reader when testing transfer).
+2. Prepare an input directory: `manifest.json` of schema `arc-loop-semantic-progress.input` v1 and primary artifacts listed in `sources` (completed deterministic audit, notes/reviews/receipts/recipient measurements). Only synthetic or public data; no databases, private paths or raw sessions.
+3. Give a fresh agent the short assignment above with the path to `manifest.json`. The reader must not see expected answers, scoring, chat history or other examples.
+4. Verify the returned report against sources (not file presence or row count): independent capabilities and material breaks distinguished; group and actor/domain names clear; no duplication; addresses confirm exact condition and origin; initial negatives and unknowns retained; one logical matrix; one bottleneck and one decision.
 
-Пример входа можно открыть прямо из этого каталога: `examples/orbit-notes/manifest.json` + разбор `examples/orbit-notes/analysis.md`.
+Example input directly from this directory: `examples/orbit-notes/manifest.json` + accompanying analysis `examples/orbit-notes/analysis.md`.
 
-## Реальный уже выполненный аудит (без копирования архива)
+## Real completed audit (without copying the archive)
 
-Для шести сопоставимых арок Arc Loop `41→43→47→44→49→48` готовая карта входа и минимальный рецепт подготовителя лежат в [`docs/research/2026-12-29/semantic-progress-skill/real-audit-input/`](../../docs/research/2026-12-29/semantic-progress-skill/real-audit-input/):
+For six comparable Arc Loop arcs `41→43→47→44→49→48`, the ready input map and minimal preparer recipe are in [`docs/research/2026-12-29/semantic-progress-skill/real-audit-input/`](../../docs/research/2026-12-29/semantic-progress-skill/real-audit-input/):
 
-- `manifest.json` — схема `arc-loop-semantic-progress.input` v1, `sourceRoot` = `VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9`, 196 явных путей из checkout (нативные арки, Vision-записи, прошлые аудиты, выполненные детерминированные артефакты `plugin-audit-replay`). Готовые смысловые разборы/синтезы в allowlist не входят.
-- `preparer-recipe.md` — как проверить ревизию и адреса через `git cat-file`, воспроизвести карту и передать читателю локальный путь checkout (`ARC_LOOP_CHECKOUT`) при чтении; путь в Git не хранится.
-- `verification.md` — фактический прогон проверки и SHA-256.
+- `manifest.json` — schema `arc-loop-semantic-progress.input` v1, `sourceRoot` = `VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9`, 196 explicit checkout paths (native Arcs, Vision records, prior audits, completed deterministic `plugin-audit-replay` artifacts). Ready-made semantic analyses/syntheses are not in the allowlist.
+- `preparer-recipe.md` — verify revision and addresses through `git cat-file`, reproduce the map, and supply the reader with the local checkout path (`ARC_LOOP_CHECKOUT`) at read time; the path is not stored in Git.
+- `verification.md` — actual verification run and SHA-256.
 
-Читателю передаются навык, путь к `manifest.json` и локальный путь checkout как `sourceRoot.path`; читатель открывает только манифест и перечисленные в `sources` файлы относительно корня checkout.
+Give the reader the skill, path to `manifest.json`, and local checkout path as `sourceRoot.path`; the reader opens only the manifest and files listed in `sources` relative to the checkout root.
 
-## Границы
+## Boundaries
 
-- Читатель не собирает данные, не открывает SQLite/базы/сеть/чат и не запускает код проекта.
-- Навык не доказывает причинность, не объявляет reached/confirm от имени Arc Loop, не заменяет независимую проверку и не является метрикой или композитным score.
-- Пакет `@arc-loop/audit` остаётся рантайм-пакетом с прежним allowlist; этот навык распространяется через Git как переносимый комплект и в npm-пакет не входит (LLM/читателя в пакете нет). Review allowlist: `package.json` `files` не изменялся, release-тест allowlist проходит без изменений.
-- Проверка переноса на свежем независимом читателе и её пределы описаны в `docs/research/2026-12-29/semantic-progress-skill/result.md`; проба — 14/14 и 8/8 на синтетических `probe-relay` и `probe-lookalike`. Реальный вход — `docs/research/2026-12-29/semantic-progress-skill/real-audit-input/` (проверены адреса и воспроизводимость подготовки; готовый смысловой ответ на реальных арках не создавался).
+- The reader does not collect data, open SQLite/databases/network/chat or execute project code.
+- The skill does not prove causality, issue reached/confirm on behalf of Arc Loop, replace independent verification, or serve as a metric/composite score.
+- `@arc-loop/audit` remains a runtime package with its existing allowlist; this skill is distributed through Git as a portable bundle and is not included in the npm package (no LLM/reader inside the package). Review allowlist: `package.json` `files` was unchanged, release allowlist test passes without changes.
+- Fresh independent-reader transfer verification and its limits are described in `docs/research/2026-12-29/semantic-progress-skill/result.md`; probe — 14/14 and 8/8 on synthetic `probe-relay` and `probe-lookalike`. Real input — `docs/research/2026-12-29/semantic-progress-skill/real-audit-input/` (addresses and preparer reproducibility checked; no ready semantic answer for real arcs was generated by that preparation).
