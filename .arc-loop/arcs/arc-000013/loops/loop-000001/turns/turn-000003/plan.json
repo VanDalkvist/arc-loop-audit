@@ -1,0 +1,30 @@
+{
+  "alternative": "Registry stays decorative or merely longer; reader still groups unrelated assertions or invents pointers and omits distinct negatives; prompt-only skill is insufficient to get stable strict fidelity, stronger reviewer/structured validation may be needed.",
+  "arcId": "arc-000013",
+  "checks": [
+    {
+      "criterion": "Independent source review of fresh output: actor/action/object/qualifiers correspond to admitted assertions, no material false colour or invented locator, AND conditions all support or visibly split/narrow/unknown, meaningful granularity retained. Evaluator independently verifies prior disputed classes from actual files, not merely labels.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Material initial negative facts preserved as distinct events with actual source field and correction/remaining gap. Reviewer checks the exact earlier failures, including absent/late distinction where applicable, actual receipt vs published/address, and both separate erroneous Guide decisions; no hardcoded expected case to reader.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Same frozen input, ordinary short task, no new data collection/manual work, scope/manifest/schema/collector/core unchanged, complete §§1–6 and one logical grouped matrix/one decision, candidate and assignment published before handoff, old runs intact. If repeated fidelity failure, no reached: record prompt-only limit, do not continue infinite prompt tuning.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "After this one further test, any material mismatch between asserted row/colour and supporting event/qualifier, false locator, materially negative initial assertion lost or merged into generic summary, or reduced meaningful granularity. More words, rows or fetch count alone never success. No universal evidence or user UX inferred.",
+  "goal": "Первая детальная, предметная матрица с проверяемыми собственными утверждениями каждой клетки, без подмены значения, потери отдельных отрицательных фактов или выдуманных локаторов.",
+  "hypothesis": "Problem is order of construction: broad row/label and colour are chosen before validating separate claims. Small evidence-first internal register of atomic actual assertions and exact field locators, then deriving rows and cells only from admitted matches, can prevent false semantic substitution and loss of specific negative lifecycle facts without more prompts.",
+  "intervention": "Replace overlapping method wording, not add another large rule list. After promise read, internally build source assertion register BEFORE fixing rows: actual actor + action + domain object + qualifier/criterion; arc/episode/scope; observed outcome and exact locator from field actually read, provenance; initial-negative→corrected lifecycle and unknown links. One concrete event/condition per assertion; retain distinct negatives rather than generic summary. Derive rows/colours only from such assertions: all claimed AND qualifiers need supporting facts, else split row, narrow label, or mark unknown/partial; distinguish absent/late delivery, guard/identity/actual restoration, publication/actual receipt, independent action/direct delegation when input supports difference. Do not equate neighboring act, status or technical probe with the asserted claim. Before answer resolve each locator against the actually read field, require each materially negative initial assertion linked to cell/section and keep corrected outcome distinct; no named IDs or expected cells, no schema/collector/core, no manual output of registry or extra user step. Keep same plain task, source boundaries, groups/actor+object styling, statuses §§1–6, one decision. Test once on same frozen input with independent fresh reader and independent reviewer; evaluator checks known defects only in review, no disclosure to reader. If strict failure remains, record limitation rather than endlessly add instructions; choose a different mechanism separately if warranted.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000001",
+  "loopSha256": "41d3119b5cd2493ca90ce53d752b8b4a6961d815b2bf79abc597b97954c95fce",
+  "observation": "Two independent reader trials: first review@3920565, second review@085c4768f31044e5c9f72db490f3209ea9752480. Second candidate b074838 produced 19×6. Granularity PASS, structure qualitative PASS, strict evidence FAIL: 4×48,8×47,13×48,14×44/49,15×41 disputed; 9–10 source counts publication and address, not actual receipt/availability; 11×41 mismatch not observed; 17×49 fewer links not no assembly. Early Arc43 FAIL restored, Arc48 two Major false Guide signals still generic, absent vs late protection merged; multiple #/summary pointers do not exist. Native decision-000002 open, corrected presentation separately PASS. Source docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md sections 1–5.",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
