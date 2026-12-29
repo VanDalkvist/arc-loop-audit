@@ -77,7 +77,31 @@ pi-durable-audit audit --continuation "$RETURNED_TOKEN" --snapshot "$AUTHORIZED_
 pi-durable-audit validate "$PRIVATE_PAGE"
 ~~~
 
-If using explicit ranges for a mixed coordinator, declare the restricted window as partial and never treat it as a complete-thread result. Decode/compose using the producer's public APIs; use the consumer's strict metadata-only map of logical sessions:
+If using explicit ranges for a mixed coordinator, declare the restricted window as partial and never treat it as a complete-thread result. The exact identity index is available in the tested producer development commit [648da2b2c91bf2b5de3e4e7f4ea0a408c2118393](https://github.com/VanDalkvist/pi-durable-audit/tree/648da2b2c91bf2b5de3e4e7f4ea0a408c2118393); the old released 0.3.3 tag is unchanged and does not have this export. The reader agent resolves and installs the exact reviewed candidate package from a verified checkout of that commit (or a subsequently accepted release containing it) in the disposable scope, recording source revision and archive SHA-256. Do not silently substitute an old package or write a parallel index. If installation is impossible, report the exact missing capability and do not admit an unverified direct pair.
+
+Decode/compose the already obtained ordered pages and execute the existing producer helper once per logical thread. Keep this identity index local:
+
+~~~js
+import { decodeAtifAuditDocument } from "pi-durable-audit/schema";
+import { composePagedAudit, indexToolPairs } from "pi-durable-audit/compose";
+const scopedPairs = confirmedScope.flatMap(({ pages }) => {
+  const decoded = pages.map(text => {
+    const d = decodeAtifAuditDocument(text);
+    if (!d.ok) throw new Error("ATIF_INVALID");
+    return d.document.audit;
+  });
+  const audit = composePagedAudit(decoded).audit;
+  return indexToolPairs(audit);
+});
+const directPair = (threadId, callEntryId, toolCallId, resultEntryId) =>
+  scopedPairs.find(p => p.state === "matched" &&
+    p.threadId === String(threadId) && p.callEntryId === String(callEntryId) &&
+    p.toolCallId === toolCallId && p.resultEntryId === String(resultEntryId));
+~~~
+
+Select both addresses from the actual matched records; do not reconstruct a result locator from the next entry or command name. For a non-paged validated single audit use `indexToolPairs(decodedAudit)` directly. Ambiguous/unmatched/orphan/unknown-ID records are not a pair. An absent pair under partial coverage remains unknown. The index contains outer identity and wrapper status only, not a nested child or semantic outcome. It is not a new output format and is not published.
+
+Use the consumer's strict metadata-only map of logical sessions:
 
 ~~~js
 import { buildComparisonMap, renderMarkdown, renderDetailsMarkdown } from "@arc-loop/audit/report";
@@ -105,12 +129,12 @@ const p = await cv.entries(
   { minEntryId: entryId, maxEntryId: entryId, order: "ascending" },
   1, undefined, ctx
 );
-const entry = p.items.find(e => e.id === entryId && e.conversationId === conversationId);
+const entry = p.items.find(e => String(e.id) === String(entryId) && String(e.conversationId) === String(conversationId));
 // If absent: address unresolved. Do not replace with a neighboring result.
 // For a known episode use bounded min/max and a small limit with p.next.
 ~~~
 
-Read enough context to match the real call and corresponding result, assignment and sender, exact candidate, output status (including nested failure), then inspect only the specific text/tool fields needed in the authorized local environment. A metadata entry or a current-availability field alone cannot show semantics. Before admission, reopen every cited call/result pair, inspect the actual condition and relevant parameter/result fields (including absence of fields), exact candidate and subcase; a neighboring valid entry ID is insufficient. Verify actual independently authored reviewer/recipient receipts directly, separate from the actor's account. For means-use inventory inspect the actual observed tool identity and release/descriptor if stated, listing/configuration, matched invocation/return (including native nested child evidence where available), actual signal and separately confirmed next action or unknown. Do not equate nested wrapper success, tool availability or a mention with execution or recipient effect. Select source IDs and original safe paraphrases before publication; exclude private payloads, original prompts, raw arguments/results, personal paths and secrets. Verify exact IDs and source digest after closing. If parts are lost/truncated/unavailable, retain explicit unknown. This is native source reuse; neither metadata navigation nor interpretation is a new schema or collector.
+For each indexed matched direct pair, reopen the exact native assistant entry and result entry using the verified native SDK ID type (Pi Durable 1.12.0 can return numeric entry/conversation IDs; compare the returned identities as above). On those records check the actual assistant `model[0].content` toolCall of the indexed ID and `pi.tool-result.model[0].toolCallId` for equality; if absent or inconsistent, the direct pair is unknown. A later captured-log reader is its own indexed call/result pair, not the previous invocation's direct output; establish the actual relationship before citing it as a follow-up. For nested codemode, inspect the matching wrapper result's native `nestedCalls.calls` or `details.calls` identities/statuses where present; the child ID convention in Pi 1.12.0 is `<outerCallId>/c<id>` for codemode detail rows. The metadata-only export carries child aggregates, and some sessions lack the native child records or full child output. A wrapper OK or a child status is not proof of semantic result. If the child output cannot be attributed to that exact child, use unknown. Read enough context to match the assignment and sender, exact candidate, actual output status, then inspect only the specific text/tool fields needed in the authorized local environment. A metadata entry or a current-availability field alone cannot show semantics. Before admission, reopen every cited call/result pair, inspect the actual condition and relevant parameter/result fields (including absence of fields), exact candidate and subcase; a neighboring valid entry ID is insufficient. Verify actual independently authored reviewer/recipient receipts directly, separate from the actor's account. For means-use inventory inspect the actual observed tool identity and release/descriptor if stated, listing/configuration, matched invocation/return (including native nested child evidence where available), actual signal and separately confirmed next action or unknown. Do not equate nested wrapper success, tool availability or a mention with execution or recipient effect. Select source IDs and original safe paraphrases before publication; exclude private payloads, original prompts, raw arguments/results, personal paths and secrets. Verify exact IDs and source digest after closing. If parts are lost/truncated/unavailable, retain explicit unknown. This is native source reuse; neither metadata navigation nor interpretation is a new schema or collector.
 
 ## 5. Persist and compare
 
