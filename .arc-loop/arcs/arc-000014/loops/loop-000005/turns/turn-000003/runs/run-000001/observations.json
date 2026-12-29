@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "9c946d015b687df8ff5bbfd0dc95e6e8f6348d6884b5212e3fdc4f0e9aac899c",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Implementation only; fresh blind reader and independent reverse review pending."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/997c8d2273da80e37b77acd8a9119fa8a408684c",
+      "id": "check-0002",
+      "observed": "Author static 6/6 PASS; exact skill-only patch adds private source coverage reconciliation and direct-primary effect admission. No real cold execution or content fidelity conclusion yet.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "No actual persisted cold candidate or independent admission yet."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
