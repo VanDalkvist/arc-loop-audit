@@ -1,0 +1,9 @@
+# Bounded real-session tool experiment — preregistration
+
+Question: can the current deterministic session tool itself establish actual tool use, meaning of a warning, and handoff, or only structural facts? No product change, no new collector; only the separately authorized external frozen-input environment.
+
+Pin producer main 13df9f48eb31a0fbb26410f3d43959eb5e69e752 (0.3.3) and consumer baseline e1d8c7cdff792ae5389dd2b6fa80203223a9a0db (0.5.4). Confirm exact executable versions before evidence. Read current contracts; use explicit frozen path and scoped threads only. Prefer Arc48 developer/reviewer and Arc49 developer/reviewer where paging, handoff and restoration matter. Check producer CLI audit/validate and consumer page-chain report and semantic leaf Input A independently. Compare with narrowly targeted primary session facts, not native Arc receipts as proof of invocation. Do not copy real data into repository; only record sanitized aggregate outcomes, provenance and limitations in a separate result.
+
+Success criteria: (1) frozen input verified or explicitly unavailable, (2) bounded real CLI replay with exact pinned versions and safe counts/addresses, (3) compare metadata-only output with targeted native facts and record any manual steps or unavailable context, (4) preserve unknown rather than assume semantic outcomes. If access or runtime fails, run an existing public synthetic control if feasible and label synthetic evidence separately; never assert actual replay from prior reports or fixture data.
+
+Expected: deterministic structure may materially reduce pairing/paging work yet leave command intent/result meaning unknown without Input B or human source reading. Refutation: current standalone deterministic handoff/tool/result facts establish the targeted meanings directly and reproducibly without semantics supplied externally.
