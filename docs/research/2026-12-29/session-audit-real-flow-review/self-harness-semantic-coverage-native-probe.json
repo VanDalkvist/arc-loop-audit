@@ -1,0 +1,662 @@
+{
+  "scope": "Read-only native probe using already published independent review summaries; not a new experiment or native assessment.",
+  "nativeCli": "0.41.1",
+  "lessonBlob": "a6ddd2123b61e5894d3bc9cd34197a97cd704c88",
+  "moments": [
+    {
+      "moment": "deviation",
+      "momentTools": {
+        "status": "ready",
+        "items": [
+          {
+            "id": "harness-change-guide",
+            "role": "guide",
+            "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4"
+          },
+          {
+            "id": "harness-repetition-sensor",
+            "role": "sensor",
+            "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4"
+          }
+        ]
+      },
+      "lessons": {
+        "status": "ready",
+        "total": 2,
+        "matched": 1,
+        "shown": 1,
+        "offset": 0,
+        "remaining": 0,
+        "nextOffset": null,
+        "items": [
+          {
+            "id": "lesson-000002",
+            "heading": "Проверять exact source binding до передачи, оставлять смысловое ревью независимым",
+            "headingSource": "title",
+            "appliesWhen": "Планирование, выбор средства или передача source-backed semantic candidate; повторный дефект evidence binding или поздней независимой проверки.",
+            "moments": [
+              "planning",
+              "tool-choice",
+              "deviation",
+              "handover"
+            ],
+            "momentMatch": "declared",
+            "reason": {
+              "kind": "available_index",
+              "moment": "deviation"
+            }
+          }
+        ],
+        "scope": {
+          "archived": false,
+          "query": null,
+          "moment": "deviation"
+        },
+        "omissions": {
+          "otherArchiveScope": 0,
+          "moment": 1,
+          "query": 0
+        },
+        "reading": "Complete compact index: heading and conditions for every matched lesson, with no page cutoff. Open one with memory show for its original statement, source and reconsideration condition.",
+        "detail": {
+          "cli": "arc-loop memory show <lesson-id>",
+          "mcp": {
+            "name": "memory_show",
+            "arguments": {
+              "lesson": "<lesson-id>"
+            }
+          }
+        },
+        "fullList": {
+          "cli": "arc-loop memory list --full",
+          "mcp": {
+            "name": "memory_list",
+            "arguments": {
+              "full": true
+            }
+          }
+        },
+        "source": {
+          "cli": "arc-loop memory list",
+          "mcp": {
+            "name": "memory_list",
+            "arguments": {}
+          }
+        }
+      }
+    },
+    {
+      "moment": "handover",
+      "momentTools": {
+        "status": "ready",
+        "items": [
+          {
+            "id": "audit-evidence-binding",
+            "role": "sensor",
+            "revision": "e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997"
+          }
+        ]
+      },
+      "lessons": {
+        "status": "ready",
+        "total": 2,
+        "matched": 2,
+        "shown": 2,
+        "offset": 0,
+        "remaining": 0,
+        "nextOffset": null,
+        "items": [
+          {
+            "id": "lesson-000001",
+            "heading": "Смысловой прогресс: навык читателя + pinned sourceRoot manifest, без готовых синтезов в sources",
+            "headingSource": "title",
+            "appliesWhen": "Планирование или передача смыслового чтения по уже выполненному детерминированному аудиту Arc Loop или подготовка входа для агента-читателя.",
+            "moments": [
+              "planning",
+              "handover"
+            ],
+            "momentMatch": "declared",
+            "reason": {
+              "kind": "available_index",
+              "moment": "handover"
+            }
+          },
+          {
+            "id": "lesson-000002",
+            "heading": "Проверять exact source binding до передачи, оставлять смысловое ревью независимым",
+            "headingSource": "title",
+            "appliesWhen": "Планирование, выбор средства или передача source-backed semantic candidate; повторный дефект evidence binding или поздней независимой проверки.",
+            "moments": [
+              "planning",
+              "tool-choice",
+              "deviation",
+              "handover"
+            ],
+            "momentMatch": "declared",
+            "reason": {
+              "kind": "available_index",
+              "moment": "handover"
+            }
+          }
+        ],
+        "scope": {
+          "archived": false,
+          "query": null,
+          "moment": "handover"
+        },
+        "omissions": {
+          "otherArchiveScope": 0,
+          "moment": 0,
+          "query": 0
+        },
+        "reading": "Complete compact index: heading and conditions for every matched lesson, with no page cutoff. Open one with memory show for its original statement, source and reconsideration condition.",
+        "detail": {
+          "cli": "arc-loop memory show <lesson-id>",
+          "mcp": {
+            "name": "memory_show",
+            "arguments": {
+              "lesson": "<lesson-id>"
+            }
+          }
+        },
+        "fullList": {
+          "cli": "arc-loop memory list --full",
+          "mcp": {
+            "name": "memory_list",
+            "arguments": {
+              "full": true
+            }
+          }
+        },
+        "source": {
+          "cli": "arc-loop memory list",
+          "mcp": {
+            "name": "memory_list",
+            "arguments": {}
+          }
+        }
+      }
+    },
+    {
+      "moment": "assessment",
+      "momentTools": {
+        "status": "ready",
+        "items": [
+          {
+            "id": "audit-evidence-binding",
+            "role": "sensor",
+            "revision": "e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997"
+          },
+          {
+            "id": "harness-change-guide",
+            "role": "guide",
+            "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4"
+          },
+          {
+            "id": "harness-repetition-sensor",
+            "role": "sensor",
+            "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4"
+          },
+          {
+            "id": "repeated-work-guide",
+            "role": "guide",
+            "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4"
+          }
+        ]
+      },
+      "lessons": {
+        "status": "no_match",
+        "total": 2,
+        "matched": 0,
+        "shown": 0,
+        "offset": 0,
+        "remaining": 0,
+        "nextOffset": null,
+        "items": [],
+        "scope": {
+          "archived": false,
+          "query": null,
+          "moment": "assessment"
+        },
+        "omissions": {
+          "otherArchiveScope": 0,
+          "moment": 2,
+          "query": 0
+        },
+        "reading": "Complete compact index: heading and conditions for every matched lesson, with no page cutoff. Open one with memory show for its original statement, source and reconsideration condition.",
+        "detail": {
+          "cli": "arc-loop memory show <lesson-id>",
+          "mcp": {
+            "name": "memory_show",
+            "arguments": {
+              "lesson": "<lesson-id>"
+            }
+          }
+        },
+        "fullList": {
+          "cli": "arc-loop memory list --full",
+          "mcp": {
+            "name": "memory_list",
+            "arguments": {
+              "full": true
+            }
+          }
+        },
+        "source": {
+          "cli": "arc-loop memory list",
+          "mcp": {
+            "name": "memory_list",
+            "arguments": {}
+          }
+        }
+      }
+    }
+  ],
+  "lesson": {
+    "schemaVersion": 3,
+    "lessonId": "lesson-000002",
+    "statement": "В двух независимых слепых аудитах существование всех ссылок не предотвратило неверные связи вызов/ответ и пропуски; живой harness-change-guide показал согласованность переноса существующей механической проверки на более ранний момент, repeated-work-guide — переиспользования готовой identity metadata. Проверять exact source-backed bindings до передачи, неизвестное не считать успехом; обратную смысловую проверку акторов, мандатов и существенных событий оставлять независимой. Общая причина, экономия и результативность нового sensor ещё не доказаны.",
+    "appliesWhen": "Планирование, выбор средства или передача source-backed semantic candidate; повторный дефект evidence binding или поздней независимой проверки.",
+    "reconsiderWhen": "Если прямой механический сигнал не меняет фактическую передачу, даёт false green или добавляет ручные действия; если контракт источника/identity меняется либо независимая смысловая проверка обнаруживает прежние пропуски.",
+    "source": {
+      "kind": "run",
+      "arcId": "arc-000014",
+      "loopId": "loop-000005",
+      "turnId": "turn-000005",
+      "runId": "run-000001",
+      "resultSha256": "afad77797fcb2fdd0aa027005e723c84fe145fe31b4267c72bb22c78ad4e0afd"
+    },
+    "title": "Проверять exact source binding до передачи, оставлять смысловое ревью независимым",
+    "moments": [
+      "planning",
+      "tool-choice",
+      "deviation",
+      "handover"
+    ],
+    "archived": false
+  },
+  "nativeCalls": [
+    {
+      "id": "harness-repetition-sensor",
+      "input": {
+        "case": {
+          "symptom": "Independent privacy negative, assignment delivery, author MCP and reviewer mandate omitted despite correctly bound wrappers",
+          "subject": "Semantic source coverage and named action attribution before candidate handoff",
+          "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6efaa736ecf2fe0c3ccd4c2d4890c0d3ec731d95/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-sensor-independent-content-review.md",
+          "identity": "arc49-sensor-blind",
+          "revision": "08e30d3f0e5b6f9b9accd4bd43a729abc1861c70",
+          "signal": {
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          }
+        },
+        "past": [
+          {
+            "id": "arc48-sensor-v5-independent",
+            "symptom": "Wrong named command despite matched wrapper, local PASS vs independent A5/6 B6/6 missing, residual guide and reviewer probe omitted",
+            "subject": "Semantic source coverage and named action attribution before candidate handoff",
+            "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/a31a65ad442cb7be51224529fb476189a4e13713/docs/research/2026-12-29/session-audit-real-flow-review/arc48-sensor-blind-v5-independent-content-review.md",
+            "identity": "arc48-sensor-blind-v5",
+            "revision": "08e30d3f0e5b6f9b9accd4bd43a729abc1861c70",
+            "signal": {
+              "timing": "after-decision",
+              "clarity": "clear",
+              "accuracy": "true-warning"
+            },
+            "outcome": "FAIL semantic admission; mechanical Sensor 70/70 matched, independent reexecution PASS"
+          }
+        ]
+      },
+      "tool": {
+        "id": "harness-repetition-sensor",
+        "package": "@arc-loop/harness-improvement",
+        "version": "0.2.1",
+        "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4",
+        "role": "sensor",
+        "execution": "inferential"
+      },
+      "result": {
+        "scope": "comparison-input-not-judgement",
+        "case": {
+          "symptom": "Independent privacy negative, assignment delivery, author MCP and reviewer mandate omitted despite correctly bound wrappers",
+          "subject": "Semantic source coverage and named action attribution before candidate handoff",
+          "revision": "08e30d3f0e5b6f9b9accd4bd43a729abc1861c70",
+          "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6efaa736ecf2fe0c3ccd4c2d4890c0d3ec731d95/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-sensor-independent-content-review.md",
+          "identity": "arc49-sensor-blind",
+          "signal": {
+            "timing": "after-decision",
+            "clarity": "clear",
+            "accuracy": "true-warning"
+          }
+        },
+        "compared": {
+          "suppliedPast": 1,
+          "arcRuns": null,
+          "total": 1
+        },
+        "comparisons": [
+          {
+            "id": "arc48-sensor-v5-independent",
+            "origin": "input",
+            "relation": "new_independent_case",
+            "reasons": [
+              "same subject but distinct evidence/return: a new recorded return, not a repeat of the old one."
+            ],
+            "facts": {
+              "sameEvidence": false,
+              "sameAddress": null,
+              "sameIdentity": false,
+              "sameSubject": true,
+              "sameRevision": true,
+              "sameSymptom": false,
+              "sharedSymptomTerms": [
+                "independent",
+                "and",
+                "reviewer",
+                "omitted",
+                "despite"
+              ],
+              "signalDifferences": []
+            },
+            "unknown": [],
+            "outcome": "FAIL semantic admission; mechanical Sensor 70/70 matched, independent reexecution PASS"
+          }
+        ],
+        "summary": {
+          "repeatDeliveries": [],
+          "newIndependentCases": [
+            "arc48-sensor-v5-independent"
+          ],
+          "similarSymptoms": [],
+          "undetermined": []
+        },
+        "unknowns": [
+          "A new independent case is a separate occurrence, not proof of frequency or of the same cause.",
+          "The cause of the loss is not established by this comparison.",
+          "Frequency and whether the loss is a system-wide constraint are not established by a local case, a repeat delivery or a similar symptom."
+        ],
+        "questions": [
+          "Is the current case the same recorded return (same evidence, address or identity), or a distinct occurrence?",
+          "If only symptom wording matches, which fact about subject, revision or signal timing would establish the same mechanism?",
+          "What remains unknown about the cause, frequency and whether this is a project-wide constraint?",
+          "Which bad and good examples will you check separately from the recipient result before changing the harness?"
+        ],
+        "boundary": "Returns literal comparisons only; it does not decide cause, frequency, a system-wide constraint, a transfer or a verdict, runs no model, writes nothing and grants no authority. A repeat delivery is the same recorded return, not a new case; a similar symptom with a different subject, revision or signal timing is not the same mechanism. Unknown facts stay unknown."
+      }
+    },
+    {
+      "id": "harness-change-guide",
+      "input": {
+        "symptom": "Material source facts and named command attribution remain absent after a green mechanical prehandoff Sensor; independent source reviewer detects distinct omissions after candidate composition, before admission.",
+        "subject": "Semantic source coverage and named action attribution before candidate handoff",
+        "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6efaa736ecf2fe0c3ccd4c2d4890c0d3ec731d95/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-sensor-independent-content-review.md",
+        "recurrence": "similar-symptom",
+        "recurrenceSource": "https://github.com/VanDalkvist/arc-loop-audit/blob/a31a65ad442cb7be51224529fb476189a4e13713/docs/research/2026-12-29/session-audit-real-flow-review/arc48-sensor-blind-v5-independent-content-review.md",
+        "protection": {
+          "present": "yes",
+          "kind": "check",
+          "owner": "Existing independent semantic reader",
+          "place": "Independent review of complete candidate, after reader composition but before admission",
+          "timing": "after-decision",
+          "clarity": "clear",
+          "accuracy": "true-warning"
+        },
+        "proposed": {
+          "action": "move-moment",
+          "owner": "Current audit originator and independent semantic reviewer, not owner/user",
+          "place": "At existing scope/material-evidence handoff before final candidate composition, independent reader checks accepted source windows, negative outcomes, mandates and own recipient actions against existing criterion IDs; retain final independent candidate-to-source and source-to-candidate review",
+          "authority": "Proposed only; native project owner must prospectively assign a comparison run before changed workflow",
+          "reconsiderWhen": "Cold independent audit of distinct Arc N can trace material source coverage before final composition, no extra owner step and no change to mechanical sensor; compare outcome with old blind failures and preserve unknown under incomplete source."
+        }
+      },
+      "tool": {
+        "id": "harness-change-guide",
+        "package": "@arc-loop/harness-improvement",
+        "version": "0.2.1",
+        "revision": "ad9d7c4720583ea07f941845040f026e44856bfbaa4aa57a6b433d01141bbec4",
+        "role": "guide",
+        "execution": "inferential"
+      },
+      "result": {
+        "scope": "guide-questions-not-decision",
+        "case": {
+          "symptom": "Material source facts and named command attribution remain absent after a green mechanical prehandoff Sensor; independent source reviewer detects distinct omissions after candidate composition, before admission.",
+          "subject": "Semantic source coverage and named action attribution before candidate handoff",
+          "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6efaa736ecf2fe0c3ccd4c2d4890c0d3ec731d95/docs/research/2026-12-29/session-audit-real-flow-review/arc49-blind-sensor-independent-content-review.md",
+          "recurrence": "similar-symptom",
+          "recurrenceSource": "https://github.com/VanDalkvist/arc-loop-audit/blob/a31a65ad442cb7be51224529fb476189a4e13713/docs/research/2026-12-29/session-audit-real-flow-review/arc48-sensor-blind-v5-independent-content-review.md"
+        },
+        "protection": {
+          "present": "yes",
+          "kind": "check",
+          "owner": "Existing independent semantic reader",
+          "place": "Independent review of complete candidate, after reader composition but before admission",
+          "timing": "after-decision",
+          "clarity": "clear",
+          "accuracy": "true-warning"
+        },
+        "mechanisms": [
+          {
+            "id": "absence",
+            "description": "No applicable guide, sensor, gate, check, skill or rule existed at the decision.",
+            "fit": "contradicted",
+            "suppliedFacts": {
+              "present": "yes",
+              "timing": "after-decision",
+              "clarity": "clear",
+              "accuracy": "true-warning"
+            }
+          },
+          {
+            "id": "late-delivery",
+            "description": "A protection existed but its signal was available only after the decision or never reached the acting agent.",
+            "fit": "consistent",
+            "suppliedFacts": {
+              "present": "yes",
+              "timing": "after-decision",
+              "clarity": "clear",
+              "accuracy": "true-warning"
+            }
+          },
+          {
+            "id": "unclear",
+            "description": "A timely signal arrived but did not say what is wrong or what to change at that moment.",
+            "fit": "contradicted",
+            "suppliedFacts": {
+              "present": "yes",
+              "timing": "after-decision",
+              "clarity": "clear",
+              "accuracy": "true-warning"
+            }
+          },
+          {
+            "id": "false-warning",
+            "description": "A signal fired but was wrong, outdated or irrelevant for this case (false warning).",
+            "fit": "contradicted",
+            "suppliedFacts": {
+              "present": "yes",
+              "timing": "after-decision",
+              "clarity": "clear",
+              "accuracy": "true-warning"
+            }
+          }
+        ],
+        "signalWorked": false,
+        "options": [
+          {
+            "action": "create",
+            "fit": "not-indicated",
+            "when": "No applicable protection existed and the loss can recur in this project. Prefer the cheapest local check in the same arc; a one-off local test does not have to become a package.",
+            "caution": "Do not create a duplicate when a signal already exists, and do not change composition without authority."
+          },
+          {
+            "action": "change",
+            "fit": "undetermined",
+            "when": "The protection exists but its signal is unclear or its scope is wrong. Improve that protection instead of adding a parallel one.",
+            "caution": "Name what was unclear and how the changed wording or scope fixes it."
+          },
+          {
+            "action": "move-moment",
+            "fit": "consistent",
+            "when": "An accurate signal exists but reaches the acting agent after the decision or never arrives. Change when it is delivered or read, not what is checked.",
+            "caution": "Do not add another detector when the existing signal is merely late."
+          },
+          {
+            "action": "disable",
+            "fit": "undetermined",
+            "when": "The protection is a systematic false warning or no longer fits the project. Narrow or disable it with the owner instead of leaving noise.",
+            "caution": "Name the owner and the narrower rule or removal condition."
+          },
+          {
+            "action": "leave-alone",
+            "fit": "consistent",
+            "when": "There is no useful correction: a one-off case, an existing signal already timely, clear and accurate, or no authority to change the environment. Record why and do not create a duplicate or package.",
+            "caution": "An unexplained repeat with a working signal calls for investigating the cause, not adding another check."
+          }
+        ],
+        "requiredJustification": {
+          "action": "move-moment",
+          "complete": true,
+          "fields": [
+            {
+              "field": "owner",
+              "provided": true,
+              "question": "Who owns this check, guide, skill or rule and its meaning?"
+            },
+            {
+              "field": "place",
+              "provided": true,
+              "question": "Where will the change live (file, command or project package)?"
+            },
+            {
+              "field": "authority",
+              "provided": true,
+              "question": "Within whose authority is this change? Without named authority return the fork to the owner."
+            },
+            {
+              "field": "reconsiderWhen",
+              "provided": true,
+              "question": "What observation or condition will make you revise or remove this change?"
+            }
+          ],
+          "missing": [],
+          "localTestBoundary": "A local test or check owned by the product may stay in the project; it need not become a package. A separate package needs a repeated contract with an independent owner and update cycle.",
+          "review": [
+            "Recurrence is not established by a repeat delivery or a similar symptom; compare an independent case before calling the loss repeated."
+          ]
+        },
+        "questions": [
+          "Which mechanism fits the observed facts: absence, late delivery, unclear signal or false warning? Name the facts for and against each.",
+          "Was a local check, guide or rule available before the decision, and when exactly did its signal reach the acting agent?",
+          "What bad example would still look like success, what good example must pass, and what remains unknown?",
+          "Does past experience show a new independent case, or only a repeat delivery / similar symptom?",
+          "What observation would refute the chosen mechanism or the change?",
+          "If authority to change the environment is missing, which owner holds that decision?"
+        ],
+        "checksBeforeChanging": [
+          "Reproduce the bad example and a good example separately from the recipient result.",
+          "Check an unknown case: does the change leave it unknown rather than turning it into success?",
+          "Name the signal address (where and when it reaches the acting agent) and its cost.",
+          "Name the owner, place, authority and reconsideration condition; if authority is missing, return the fork to the owner."
+        ],
+        "boundary": "Returns questions and justification checks only: it does not decide, verdict transfer, edit files, run a model, connect or disable tools, or grant authority. A local test need not become a package; an existing sufficient signal should not be duplicated. No automatic harness change follows."
+      }
+    },
+    {
+      "id": "experience-guide",
+      "input": {
+        "moment": "handover",
+        "situation": "Проверять exact source binding до передачи, оставлять смысловое ревью независимым; source-backed semantic candidate, повторный дефект evidence binding или поздней независимой проверки; independent review material source coverage"
+      },
+      "tool": {
+        "id": "experience-guide",
+        "package": "@arc-loop/experience-guide",
+        "version": "0.1.1",
+        "revision": "363eabbad00a1e0d4699fcbf88fe0fb2526e13a76abd1d8b69db194843de63c4",
+        "role": "guide",
+        "execution": "inferential"
+      },
+      "result": {
+        "scope": "candidate-lessons-not-transfer-decision",
+        "moment": "handover",
+        "situation": "Проверять exact source binding до передачи, оставлять смысловое ревью независимым; source-backed semantic candidate, повторный дефект evidence binding или поздней независимой проверки; independent review material source coverage",
+        "total": 2,
+        "matched": 2,
+        "matchedByLiteralTerms": [
+          "lesson-000001",
+          "lesson-000002"
+        ],
+        "candidates": [
+          {
+            "id": "lesson-000001",
+            "heading": "Смысловой прогресс: навык читателя + pinned sourceRoot manifest, без готовых синтезов в sources",
+            "headingSource": "title",
+            "appliesWhen": "Планирование или передача смыслового чтения по уже выполненному детерминированному аудиту Arc Loop или подготовка входа для агента-читателя.",
+            "moments": [
+              "planning",
+              "handover"
+            ],
+            "momentMatch": "declared",
+            "matchedTerms": [
+              "или"
+            ]
+          },
+          {
+            "id": "lesson-000002",
+            "heading": "Проверять exact source binding до передачи, оставлять смысловое ревью независимым",
+            "headingSource": "title",
+            "appliesWhen": "Планирование, выбор средства или передача source-backed semantic candidate; повторный дефект evidence binding или поздней независимой проверки.",
+            "moments": [
+              "planning",
+              "tool-choice",
+              "deviation",
+              "handover"
+            ],
+            "momentMatch": "declared",
+            "matchedTerms": [
+              "проверять",
+              "exact",
+              "source",
+              "binding",
+              "передачи",
+              "оставлять",
+              "смысловое",
+              "ревью",
+              "независимым",
+              "backed",
+              "semantic",
+              "candidate",
+              "повторный",
+              "дефект",
+              "evidence",
+              "или",
+              "поздней",
+              "независимой",
+              "проверки"
+            ]
+          }
+        ],
+        "omissions": {
+          "otherArchiveScope": 0,
+          "moment": 0,
+          "query": 0
+        },
+        "reading": "memory show <lesson-id> reveals the original statement, source and reconsideration condition; memory list --archived reads retired lessons; memory list --full returns full records with the same scope and omissions.",
+        "questions": [
+          "Which concrete decision in the current work would this lesson change, or which condition of appliesWhen fails here and forbids transfer?",
+          "A similar symptom does not prove the same mechanism: compare the source and reconsideration condition before repeating the earlier choice.",
+          "If a lesson informs the turn, cite its id in the plan's lessonRefs; if you reject it, name the condition that forbids transfer. Reference alone proves no transfer."
+        ],
+        "boundary": "Candidate selection uses only declared moments and literal word overlap with headings and conditions; it is not a semantic verdict, does not apply or edit lessons, cannot certify ISC-5 transfer and grants no authority. Open a candidate with memory show <id> for its statement, source and reconsideration condition."
+      }
+    }
+  ],
+  "interpretation": {
+    "cases": "distinct historical blind cases, not repeated delivery; causal mechanism unknown",
+    "signal": "semantic reviewer is accurate after candidate composition, prior to formal admission; late relative to draft selection only",
+    "sensor": "mechanical binding correctly passes its explicit scope, not false warning",
+    "proposed": "Move the existing independent scope/material source inventory review before candidate composition and retain final bidirectional semantic review. No new package, classifier, owner action, or additional manual index.",
+    "boundary": "The prior blind tests used earlier consumer skill; later stable criterion catalog is unverified. A new cold prospectively assigned trial is needed."
+  }
+}
