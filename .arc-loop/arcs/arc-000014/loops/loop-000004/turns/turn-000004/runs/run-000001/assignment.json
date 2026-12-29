@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "All 28 actual admitted Arc48 row questions independently reviewed against exact original criterion, actor/action/domain object/qualifiers, no tester inversion; questions stable and meaningful across arcs; presentation map exact keys only and old source immutable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic derived comparison and future question label rendering with real actor italics/icon and DDD inline bold; distinct legend positive/negative/partial/unknown/legacy combined/unsupported/not comparable, 156/156 historical marks and all admitted 28 verdicts/evidence/criteria unchanged; comparator and schema untouched, exact regenerated output.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent targeted review of same result and renderer/skill diff, package/tests and no new owner prep; actual original admitted artifacts remain unchanged, no semantic acceptance extrapolation to blind readers or product release.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "de0ce93921ff0296f6885b4cb937065197183a4298cd124cfa24fadf14d65039",
+  "revision": "9f284ff13eaaacffe43b923d056d1ee3471e1e50",
+  "runId": "run-000001",
+  "sample": "renderer-and-exact-key-question-view",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000004"
+}
