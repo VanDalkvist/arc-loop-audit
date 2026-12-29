@@ -1,0 +1,124 @@
+# Native session route — operator reference
+
+This is a recipe for the reader agent, not an operator form for the owner. The application remains read-only. Work from the **explicitly authorized** frozen snapshot, not a live server store or automatic filesystem search. Determine versions from the available installed tools and their public help/types. The concrete tested interfaces below are Pi Durable 1.12.0, pi-durable-audit 0.3.3 and the consumer with 0.3.3 paged-chain composition. If a capability is unavailable, acquire the verified official/pinned tool in a disposable authorized environment under the project's existing install contract; do not silently substitute a provider, issue raw SQL or skip the known limitation. No new dependencies in the audited project are required for an offline read.
+
+## 1. Identity and access
+
+Find the file through the supplied reference/authorized file service. Confirm the snapshot is frozen (not an active store) and its authorized scope. Record a digest and byte size before reading; compare again after closing. For a supplied WAL-bearing archive preserve authorized source/sidecar identity together; use the producer's documented WAL-safe private copy approach. Do not copy only the main file and claim completeness if the WAL is necessary. Work on one private disposable copy, permissions restricted; remove only your own temporary files. No raw SQLite artifact, transcript, output of unrestricted inspection, or private paths in Git. If the read-only open needs permission to create a legitimate private copy, request only that permission, not access to the live database.
+
+## 2. Resolve actual conversation IDs
+
+The producer CLI requires explicit thread IDs. Do not invent IDs or ask the owner to prepare a manifest. Use native SDK catalog and entry pagination instead. Open from an environment in which the public packages are installed:
+
+~~~js
+import { openStore, sqliteBackend } from "@earendil-works/chord";
+import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/chord/context";
+import { openNodeSqliteDatabase } from "@earendil-works/chord/sqlite/node";
+import { Harness, createRegistry } from "@earendil-works/pi-durable";
+import { StoreStorage } from "@earendil-works/pi-durable/storage/store";
+import { createModels } from "@earendil-works/pi-ai";
+
+const db = await openNodeSqliteDatabase(privateCopyPath, { mode: "read-only" });
+const store = await openStore(sqliteBackend(db), ctx);
+const storage = await StoreStorage.open(store, "pi.harness.durable", ctx);
+const harness = await Harness.open(storage, {
+  models: createModels(), registry: createRegistry(), readOnly: true
+}, ctx);
+try {
+  let cursor;
+  do {
+    const page = await storage.scanConversations({ order: "ascending" }, 500, cursor, ctx);
+    for (const record of page.items) {
+      // Only safe metadata: record.id; record.parent?.conversationId/at;
+      // record.owner?.conversationId/taskId. Parent may be a fork ancestor;
+      // owner may be a coordinator and is not necessarily the actual sender.
+      // Scope candidates with authorized metadata before inspecting source input.
+    }
+    cursor = page.next;
+  } while (cursor !== undefined);
+  // For a candidate, as an example read a bounded native page:
+  const conversation = await harness.conversation(candidateId, ctx);
+  if (!conversation) throw new Error("Candidate conversation not found");
+  const entries = await conversation.entries({ order: "ascending" }, 100, undefined, ctx);
+  // entries.items / entries.next (opaque continuation).
+  // Inspect only authorized candidate input records and explicit target match.
+} finally {
+  await harness.close(ctx);
+  await storage.close(ctx);
+  await store.close(ctx);
+  await db.close();
+}
+~~~
+
+`privateCopyPath` and `candidateId` are chosen by the reader from the actual source, never hardcoded. When authorized archive metadata is not enough to narrow candidates, page only the needed entry type/content for discovery, filtering locally rather than printing/exporting all raw input text. In a bounded catalog, record whether continuation was exhausted. Use the same opaque `page.next` cursor through each chain; stop when exhausted.
+
+For the discovery decision:
+
+1. Candidate label and owner/parent pointers are hints. `conversation.entries({order:"ascending"},limit,cursor,ctx)` returns records with id, conversationId, kind, model, data, byTaskId. Filter out inherited/fork entries whose actual `conversationId` does not match the candidate. Start at its own first relevant mandate; later mandates may change a candidate's task.
+2. Select actual `kind === "pi.harness.input"` where `data.author.kind` is conversation/person, with exact target and project evidence. The native sender marker in model text may name the sending conversation; match it to author data and actual input address, and find the corresponding dispatch in the sender when material. An `author.kind === "subagent"` completion notification is a returned result, not a dispatch or new assignment. Confirm a candidate's role from the operative assignment, not from its title or the raw text's incidental mention of the target.
+3. Examine relevant later input pages and actual sends/returns for follow-up review, correction, receiver/control workers and scope changes. A mixed coordinator may contain multiple arcs; include the explicit intervals/addresses for this arc, not its whole conversation as one role or one elapsed-time result. Exclude mention-only candidates, same-number different projects, and task/role contradictions. Keep candidate/exclusion rationale locally as source addresses. If the snapshot authority restricts a subset, do not inspect beyond it; state unresolved discovery rather than bypassing scope.
+
+## 3. Deterministic session orientation
+
+Once IDs and roles have been established, run one logical-thread chain at a time with the existing producer CLI. Example placeholders:
+
+~~~sh
+pi-durable-audit audit --paged --snapshot "$AUTHORIZED_FROZEN" \
+  --thread "$RESOLVED_ID" --role "$RESOLVED_ID=$VERIFIED_ROLE" \
+  --max-threads 1 --max-entries-per-thread 500 --max-tasks-per-thread 512 > "$PRIVATE_PAGE"
+~~~
+
+The supported role values are main/reviewer/worker/unknown. Omit a role or use unknown when evidence is insufficient. CLI discovery uses `pi-durable-audit --help` and `--version`; if the bin is not on PATH, use the actual package bin entry through Node. Inspect the emitted document `meta.extensions[namespace].paging`, coverage windows, truncation and status; the namespace is producer-owned. Continue with the exact returned opaque token from the same source, logical thread and bounds, not guessed offsets:
+
+~~~sh
+pi-durable-audit audit --continuation "$RETURNED_TOKEN" --snapshot "$AUTHORIZED_FROZEN" \
+  --thread "$RESOLVED_ID" --role "$RESOLVED_ID=$VERIFIED_ROLE" \
+  --max-threads 1 --max-entries-per-thread 500 --max-tasks-per-thread 512 > "$PRIVATE_NEXT_PAGE"
+pi-durable-audit validate "$PRIVATE_PAGE"
+~~~
+
+If using explicit ranges for a mixed coordinator, declare the restricted window as partial and never treat it as a complete-thread result. Decode/compose using the producer's public APIs; use the consumer's strict metadata-only map of logical sessions:
+
+~~~js
+import { buildComparisonMap, renderMarkdown, renderDetailsMarkdown } from "@arc-loop/audit/report";
+
+const map = buildComparisonMap({
+  schema: "arc-loop-audit.report-input",
+  schemaVersion: 2,
+  sessions: confirmedScope.map(({ rowId, label, role, pages }) => ({
+    rowId, label, role, pages // array of ordered NDJSON strings for one logical thread
+  }))
+});
+const overview = renderMarkdown(map);
+const drillDown = renderDetailsMarkdown(map);
+~~~
+
+Read the installed consumer contract for version compatibility; do not manually merge/sum metrics or create a separate decoder. Verify actual map coverage and privacy, not only exit code. Use safe semantic labels, never local file paths or raw payloads. Only public metadata-only ATIF/approved map/provenance may be retained or delivered. The pure project tool package never opens the archive itself.
+
+## 4. Read precise source entries
+
+Reuse the SDK open chain above in the same disposable scope. Exact entry or bounded range:
+
+~~~js
+const cv = await harness.conversation(conversationId, ctx);
+const p = await cv.entries(
+  { minEntryId: entryId, maxEntryId: entryId, order: "ascending" },
+  1, undefined, ctx
+);
+const entry = p.items.find(e => e.id === entryId && e.conversationId === conversationId);
+// If absent: address unresolved. Do not replace with a neighboring result.
+// For a known episode use bounded min/max and a small limit with p.next.
+~~~
+
+Read enough context to match the real call and corresponding result, assignment and sender, exact candidate, output status (including nested failure), then inspect only the specific text/tool fields needed in the authorized local environment. A metadata entry or a current-availability field alone cannot show semantics. Select source IDs and original safe paraphrases before publication; exclude private payloads, original prompts, raw arguments/results, personal paths and secrets. Verify exact IDs and source digest after closing. If parts are lost/truncated/unavailable, retain explicit unknown. This is native source reuse; neither metadata navigation nor interpretation is a new schema or collector.
+
+## 5. Persist and compare
+
+Once the reader has grounded the individual findings, use the published `@arc-loop/audit/semantic-result` contract and existing result files in the authorized destination. Follow the [renderer contract](../../../modules/semantic-result/README.md); the agent produces the result, does not ask the owner for a form. For any proposed historical match, verify both the same criterion and the same meaning/condition; keep new abilities distinct. Do not read historical answers as a substitute for new source evidence. Report whether persistence and deterministic Markdown regeneration actually worked.
+
+### Sources for the API, not expected audit answers
+
+- [Producer 0.3.3 README and CLI](https://github.com/VanDalkvist/pi-durable-audit/blob/v0.3.3/README.md) (explicit frozen offline reader; public API and package ownership).
+- [Producer 0.3.3 reader implementation](https://github.com/VanDalkvist/pi-durable-audit/blob/v0.3.3/modules/reader/src/reading.mjs) (actual cursor, own-entry filter, read-only host use).
+- Installed Pi Durable 1.12.0 public SDK type declarations for `StoreStorage.scanConversations`, `Harness.open`, `Harness.conversation` and `Conversation.entries`; verified with the native API in the development probe. Use current declarations/help if versions differ.
+- Consumer repository root [README](../../../README.md) and actual installed exports. Research findings/expected answers are not required inputs to any fresh audit.
