@@ -1,0 +1,11 @@
+# Combined Arc48 + Arc49 question view — final independent admission
+
+29 December 2026. Exact correction 67db07483fd85f52bc80019da12e29153444bb7a, native Loop4 Turn5 Run4 independent assignment 8003a805af0e8471a5806f1c2cbe44736139e66b.
+
+**PASS. Approve only the exact derived Markdown SHA-256 cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd.** This is a presentation-only corrected view of admitted evidence, not a new product/source audit.
+
+- Exact Git question-map blob 61f58ea54f6e0161a02bd1f4f407e94918dca247 matches local checked file. Candidate diff contains only the one requested question correction (arc49-native-plan). New wording locates address and candidate in the Run assignment, and the later returned result is linked to it; no suggestion that the future result must already be recorded inside the assignment. Same original criterion, role, entity, green verdict.
+- Compared initial combined Markdown and corrected exact derived artifact: only the two visible instances of that question (matrix and detail heading) differ. All other question texts, sources, detail evidence, order and **520/520 marks** remain exact. Previous independent semantic checks on other 64 questions and this final delta yield **65/65 equivalent question identities and predicates**. Prior 156 historical marks preserved exactly, with unknown, historical combined not-observed/not-applicable, negative and incompatible states unchanged.
+- Actual renderer on the two immutable admitted source results regenerates the corrected Markdown byte-for-byte; reversed source input order returns identical bytes. Original Arc48 and Arc49 JSON/Markdown SHA-256 remain d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465 / ef03be5ba6b16d38c546f4ab955198a8cd368e8d2827354f67ead546797ba32c and ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f / 81bbb62af91ef95f4def24e4f7dee33f51dda4cc6f177ff1ce835bbe6d68d86f. Prior exact combined targeted tests 18/18 PASS; this final delta was independently re-rendered with direct equality assertion. No product/source modifications.
+
+User-facing derived view is approved at exact hash above. It does not alter historical source judgments. Earlier rejected wording views remain unchanged. No raw local source or newly inferred semantic claims published by this review.
