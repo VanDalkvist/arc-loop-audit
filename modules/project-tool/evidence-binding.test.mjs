@@ -65,3 +65,16 @@ test('partial opaque or inverted entry chronology cannot be inferred from array 
   const a=audit(thread('1',[other('20'),call('11',['x']),ret('12','x')]));
   assert.equal(check(a,candidate(row([ref('11')],[ref('12')],[ref('20')]))).rows[0].effectOrder,'unknown');
 });
+test('all stated invocation locators are accounted for; missing and unrelated supplemental invocations remain unknown',()=>{
+  for(const refs of [[ref('11'),ref('99')],[ref('11'),ref('13')],[ref('11'),ref('14')],[ref('11'),{locator:'git:org/repo@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:path.md#L1',summary:'unavailable to mechanic'}]]){
+    const result=check(sourceA,candidate(row(refs,[ref('12')],[],'unknown')));
+    assert.equal(result.status,'unknown');assert.ok(result.rows[0].codes.includes('SUPPLEMENTAL_INVOCATION_UNBOUND'));
+  }
+});
+test('known distinct matched result is mismatch, unknown-ID orphan and ambiguous native results are unknown',()=>{
+  for(const entries of [
+    [call('11',['x']),ret('12','x'),ret('14',null)],
+    [call('11',['x']),ret('12','x'),ret('14','orphan')],
+    [call('11',['x']),ret('12','x'),call('13',['y']),ret('14','y'),ret('15','y')],
+  ]) assert.equal(check(audit(thread('1',entries)),candidate(row([ref('11')],[ref('14')],[],'unknown'))).status,'unknown');
+});

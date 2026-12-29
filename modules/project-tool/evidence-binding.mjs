@@ -16,7 +16,7 @@ const Entry = Schema.Struct({id:Id,kind:Schema.Literals(['pi.assistant','pi.tool
 const Thread = Schema.Struct({id:Id,metadataSourceSha256:Schema.NullOr(Digest),entries:array(Entry,32000)});
 const Claim = Schema.Struct({row:Schema.Int.check(Schema.isGreaterThanOrEqualTo(0),Schema.isLessThan(250)),
   invocation:array(Point,32),result:array(Point,32),effect:array(Point,32),resultKnown:Schema.Boolean,
-  effectVerified:Schema.Boolean,resultOutsideSession:Schema.Boolean,effectOutsideSession:Schema.Boolean});
+  effectVerified:Schema.Boolean,invocationOutsideSession:Schema.Boolean,resultOutsideSession:Schema.Boolean,effectOutsideSession:Schema.Boolean});
 const Input = Schema.Struct({sourceSha256:Digest,candidateSha256:Digest,threads:array(Thread,32),claims:array(Claim,250)});
 const decode = Schema.decodeUnknownSync(Input,{onExcessProperty:'error'});
 const doc = Schema.toJsonSchemaDocument(Input,{onExcessProperty:'error'});
@@ -56,7 +56,7 @@ export function prepareEvidenceBindingInput(audits,candidate){
     if(t.invocation.state!=='invoked')return [];
     const invocation=evidence(t.invocation),result=evidence(t.result),effect=evidence(t.effect);
     return [{row,invocation:invocation.refs,result:result.refs,effect:effect.refs,resultKnown:t.result.state!=='unknown',
-      effectVerified:t.effect.state==='verified',resultOutsideSession:result.outside,effectOutsideSession:effect.outside}];
+      effectVerified:t.effect.state==='verified',invocationOutsideSession:invocation.outside,resultOutsideSession:result.outside,effectOutsideSession:effect.outside}];
   });
   return checked({sourceSha256:candidate.source.snapshotSha256,candidateSha256:sha(canonical(candidate)),threads,claims});
 }
@@ -88,7 +88,7 @@ function oneClaim(c,pairs,positions){
     binding='matched';pair=direct[0];
     if(res.size>1||c.resultOutsideSession)codes.push('SUPPLEMENTAL_RESULT_UNBOUND');
   }else if(c.resultKnown&&direct.length===0&&matched.length===1&&fromInvocation.length===1&&res.size&&
-    c.result.every(p=>p.threadId===matched[0].threadId&&positions.entries.get(key(p.threadId,p.entryId))?.kind==='pi.tool-result')&&!c.resultOutsideSession){
+    c.result.every(r=>r.threadId===matched[0].threadId&&pairs.some(p=>p.state==='matched'&&p.threadId===r.threadId&&p.resultEntryId===r.entryId&&p.toolCallId!==matched[0].toolCallId))&&!c.resultOutsideSession){
     binding='mismatch';codes.push('DIRECT_RESULT_MISMATCH');pair=matched[0];
   }else{
     codes.push('DIRECT_PAIR_UNKNOWN');
@@ -100,6 +100,7 @@ function oneClaim(c,pairs,positions){
   if(direct.length>1||fromInvocation.some(p=>p.state!=='matched')){
     binding='unknown';pair=undefined;if(!codes.includes('DIRECT_PAIR_UNKNOWN'))codes.push('DIRECT_PAIR_UNKNOWN');
   }
+  if(pair&&(c.invocationOutsideSession||c.invocation.some(p=>p.threadId!==pair.threadId||![pair.callEntryId,pair.resultEntryId].includes(p.entryId))))codes.push('SUPPLEMENTAL_INVOCATION_UNBOUND');
   let effectOrder=c.effectVerified?'unknown':'not-claimed';
   if(c.effectVerified&&pair){
     const start=positions.positions.get(key(pair.threadId,pair.callEntryId));
