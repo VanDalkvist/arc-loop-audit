@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "095967141f04ed45c91894ea33979e6b244c6e3dbdb22fc25179fc9dd0eab395",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0001",
+      "observed": "Scoped structure PASS for actual shared domain role/entity keys and no fabricated merge; mandate/evidence omissions are content failure under Loop2/5, separate review.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0002",
+      "observed": "Actual comparison byte-identical independently, 26×6 156 historical marks preserved, three historical IDs compatible only by role/entity/criterion, new local rows distinct and unknown prior unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0003",
+      "observed": "Technical real JSON roundtrip PASS, no owner registration observed, source admission FAIL separately; candidate remains private rejected.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

@@ -1,0 +1,30 @@
+{
+  "alternative": "Records still mirror selected summary rather than observed invocation/result; counts/aliases or general report substituted; full scope claimed despite truncation; unnecessary extra schema/artifact or user step.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent source-to-inventory review on real cold result: discovered actor windows materially represented or explicit exclusions; actual Guide negatives/correction, ordinary/external tools, independent result and actual B/lead use not lost. Verify exact observed dynamic identity and source role.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Coverage vs no invocation distinguished, separate actual mandate/independent choice, direct/nested tool signal and later effect/recipient, material unobserved evidence unknown. Existing source-only local SDK; no new classifier or exhaustive quota.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Actual persisted compact inventory and DDD/schema validated, prepublication independent admission, old baseline unchanged, no raw publication or owner preparation; coach correction separate from fresh cold test.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Material tool use/failure/correction/receipt omitted from covered actor, wrapper/listing falsely treated as invocation/verified effect, alias/mandate guess, complete claim without evidence, manual owner step or new collector, no fresh validation.",
+  "goal": "Компактная actual tool-use карта охватывает значимые источниковые действия всех обнаруженных рабочих акторов/окон, а не только первую удобную часть траектории; конкретные отрицание/исправление/receipt и источник мандата различимы.",
+  "hypothesis": "Using the same source-driven coverage/reconcile pass from Loop2 Turn3 for tool inventory, with reverse observation→record trace, yields meaningful complete-enough map without exhaustive tool quota or new classifier.",
+  "intervention": "One shared skill patch as Loop2 Turn3, apply to toolUsage: inspect all relevant discovered actor windows, direct and nested tool receipts when available, event identity/name/arguments/result, mandate evidence, initial failure and corrected occurrence, known subsequent action/recipient/independent reviewer outcome. Reconcile material source observations to inventory/ability/limitation or scoped exclusion; explicit insufficient coverage vs no observed use. Actual names/descriptors not alias guessed; no total quota, no invented gate or cause, no new output artifact, no manual input. Fresh blind ordinary audit, separate from coached repaired candidate; independent reverse coverage and exact payload/locator checks before publication.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000005",
+  "loopSha256": "353836c180098de7f6685b7a52fa80c88c0455cb2204c0deeaab6de3bc8cc4ce",
+  "observation": "Independent candidate2 review 543c2e5652e93de265591cc7d2785d58182d1b75: four tool records insufficient for concrete Guide old/new defects, fresh B direct discovery/use and sensors, lead all 436 entries unrepresented, direct mandates unknown despite source, repeat-guide alias not actual repeated-work-guide identity. Other structural schema/compare checks PASS, actual meaningful inventory FAIL. Coached correction unrelated to proof of first independent reading.",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

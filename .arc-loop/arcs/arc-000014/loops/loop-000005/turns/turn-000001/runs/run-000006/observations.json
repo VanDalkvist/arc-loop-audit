@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "b24ddd3b185b333aebcc65725447e4aa81d18e3db6f121719b786cd5b09fea07",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0001",
+      "observed": "Material omission of concrete Guide negative/correction, direct B Guide/Sensors and actual mandate; repeat-guide alias not actual repeated-work-guide ID. Seven discovered conversations but six cited; lead 436 entries missing. Current 47/49 separately NOT_RUN.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0002",
+      "observed": "Partial inventory declared, ordinary signals differentiated; nonetheless actual decision/recipient effect/return path material omissions include INSTRUMENT_MISMATCH vs MISSING and later Vision confirm, direct B write/use, independent quality result. Mandates unknown despite direct requests. Must reconcile scope to claims, do not infer exhaustive or causal use.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0003",
+      "observed": "Technical persisted inventory and DDD reference compatibility PASS, but actual complete-enough concise evidence map fails due systematic missing direct meaning-bearing episodes. No public final candidate; baseline unchanged.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000006",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

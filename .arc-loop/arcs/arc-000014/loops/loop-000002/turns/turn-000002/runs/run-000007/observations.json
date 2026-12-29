@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "dcac5be761798913f7e48831b2cb1eaf35b9efd4638a44afcc1f5af4d7e6e99d",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0001",
+      "observed": "All 36 cited session endpoints and 7 Git pointers exist, actual source reviewed, but candidate omits direct negative/corrected Guide tests, direct independent A/B quality result (A5/6→B6/6), entire lead actor finding addresses incl refusal/recovery/Vision, and actual fresh B discovery/use. Existing exact evidence available. Independent report explicit FAIL.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0002",
+      "observed": "Independent review performed before publication, authorized read-only scope and private candidate retained, but unsafe-to-admit material semantic incompleteness remains. No approved public candidate; rejected local output unchanged. Source→report omission not solved by claimed locator existence.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#native-checks; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#claim-specific-evaluation-and-required-correction; docs/research/2026-12-29/session-audit-real-flow-review/arc48-candidate2-independent-content-review.md#runtime-and-publication-boundary; 543c2e5652e93de265591cc7d2785d58182d1b75",
+      "id": "check-0003",
+      "observed": "Independent scoped deterministic validation/regeneration byte exact and 156 old marks unchanged, candidate JSON/Markdown no common raw/private/secret markers; rejected private output not publicly committed. This mechanical/privacy check does not supersede content FAIL.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000007",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}
