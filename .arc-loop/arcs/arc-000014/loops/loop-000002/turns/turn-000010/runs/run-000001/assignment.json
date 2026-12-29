@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Exact accepted JSON bytes and all 54 primary matrix rows unchanged; otherwise reject.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "No standalone Pi system/tool wrapper detail or promoted row; source anchors for actual handoff/recipient retained, product Guide/Sensor/native Tool result/effect/negative details preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Deterministic generated report and regression tests pass, stable release evidence and rollback history preserved.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "a03c7a2c1a0ecaaeb3c0653ad43883b2a6c21a94f2b41fe8f2a8ab9cbd592cde",
+  "revision": "b6e22b1ce1124acf37b6997b7c48640290dba76a",
+  "runId": "run-000001",
+  "sample": "system-detail-renderer-correction",
+  "schemaVersion": 2,
+  "target": "Presentation only: exact accepted Arc48 JSON and regenerated report; system blocks hidden; all primary marks and criterion anchors retained",
+  "turnId": "turn-000010"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "4da6a9da0e40d9a91b13ebc56c6227ddb90b003350d80cd49f9c8fc73679e15d",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/b6e22b1ce1124acf37b6997b7c48640290dba76a",
+      "id": "check-0001",
+      "observed": "Regenerated comparison from the exact selected accepted JSON: all 54 primary matrix rows byte-identical; accepted JSON SHA 0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb and all 94 records unchanged; remote identical blob verified.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b6e22b1ce1124acf37b6997b7c48640290dba76a/docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+      "id": "check-0002",
+      "observed": "21 standalone infrastructure blocks removed; 1370→992 lines, 192537→150317 bytes. Every criterion evidence locator retained, product details and negative signals preserved, exact named color links retained, empty unknown fields remain unknown in canonical JSON. Actual Markdown escaped system names and legitimate product sensor tested.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/b6e22b1ce1124acf37b6997b7c48640290dba76a/modules/semantic-result/index.test.mjs",
+      "id": "check-0003",
+      "observed": "27/27 semantic-result suite passed, generated report exactly equal to renderer output, remote source/test/report 3/3 byte-identical. Stable v0.6.3 immutable, presentation development patch on main only; no new release or full integration acceptance claimed, prior exact release proof retained. No raw read or audit regrading.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000010"
+}

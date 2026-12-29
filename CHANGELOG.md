@@ -2,6 +2,10 @@
 
 Release tags are immutable. Rejected or premature tags are historical evidence only and must never be used or moved. Development changes on main are not a release. This history was separated from the [previous README](https://github.com/VanDalkvist/arc-loop-audit/blob/38289f2f6d09ef90e284d2a9d1f588bf150fa3fa/README.md); the detailed exact-archive acceptance and compatibility records remain traceable in that revision, [the consumer contract](docs/contract.md), and [native roadmap](ROADMAP.md).
 
+## Development on main (not released)
+
+Presentation-only correction: the [current comparison](docs/research/2026-12-29/session-audit-real-flow-review/comparison.md) omits standalone Pi transport/codemode blocks and empty unknown stage fields; canonical admitted JSON and all 54 wall rows are unchanged. Criterion evidence retains recipient and Run sources. Reviewed exact renderer commit `b6e22b1`; 27/27 semantic-result checks passed. No new stable tag or semantic admission claim.
+
 ## Released versions
 
 ### [v0.6.3](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.3) — compact map and native activation (structural release)
