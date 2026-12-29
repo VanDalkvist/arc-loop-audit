@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "036f22ab3e6fdfcb5cf301eb49e1a28bbde76efd1cb434b4db425fa621620353",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md#semantic-defects-requiring-repair; docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated/",
+      "id": "check-0001",
+      "observed": "Independent review: Independent review confirms broadly correct 48 meanings incl A5/6→B6/6 and retained negative/fix, but two material exact source attributions wrong: 27937:30157→30159 includes measured cost not omission, 31149→31151 minor edge not both repaired Guide regressions. Correct direct pairs 29929→29935 and 31053→31055; independent verifier quality pair 31057→31063 omitted. Endpoint existence (63 checked) alone not semantic fidelity. No final semantic PASS.",
+      "outcome": "FAIL"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Integrated reader target Arc48; novel/falsifier handled by separate preliminary assignment."
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated/",
+      "id": "check-0003",
+      "observed": "Independent review: Bounded independent public-output inspection of actual report/comparison/JSON found selected safe paraphrases and IDs, no raw archive/transcript/credential/path or raw payloads; no universal ROI/causality or human UX claim. Pattern screening not proof of universal absence of sensitive content.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000007",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

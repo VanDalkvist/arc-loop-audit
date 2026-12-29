@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "8837b23fe55332dbc95834060604517aa38fe96d47a0570d98dd91f4bddbe878",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md#semantic-defects-requiring-repair; 9c72be42487c9179db8e4da023e102c96176dab8; docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated/",
+      "id": "check-0001",
+      "observed": "Actual owner-like Arc48 request produced persisted JSON 15 abilities, exact validation and independently rerendered byte-identical Markdown; however two material source locators misattribute negative/corrected claim and missing independent A/B verifier. Structurally correct persisted result is rejected for semantic attribution. Keep immutable trial files.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md; 28b0246d1844095c7c3226d98ab1b015476ca21c",
+      "id": "check-0002",
+      "observed": "Independent actual validateResult/renderComparison byte equality SHA-256 2b637c511b70b0c84e80f191f9a888e5178056c524803f52495b976f8245bcf4; 26×6 156 historical cells unchanged by direct original pinned Markdown comparison, new Arc48 appended as distinct lineage, total 27×7, conflicting semantics separate, unknown not green. Mechanical preservation independent of failed claim admission.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated/",
+      "id": "check-0003",
+      "observed": "Bounded real persisted output validates in actual exact package and render byte exact, baseline maintained, no raw publication by independent bounded inspection, no owner JSON forms or prep. Reader did actual persist; reviewer rerendered/read persisted file, did not repeat persistence write. This is format/roundtrip/structural append PASS only; semantic fidelity FAIL separately.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

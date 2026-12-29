@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "fd48402c5b27f967a92061469791bc03aa92a6187f8ec94f57dfaee58bc8648c",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md#arc-14--final-integrated-independent-review-arc-48; docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated/",
+      "id": "check-0001",
+      "observed": "Final real Arc48 request+authorized SQLite: seven correct conversation IDs and actual sender/reserved actor distinguished, 1352 entries/734 matched pairs, no orphan/unmatched, mixed coordinator bounded and zero extra owner prep reported. Independent corroboration; one real scope only, environment permission/ENOSPC not owner product decision.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md; docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated/",
+      "id": "check-0002",
+      "observed": "Native SDK scoped primary read, package persisted output and bounded review of 63 locators all endpoints exist; no raw SQLite/transcript/credentials/personal paths found. Full independent adversarial metadata export and source digest/whole private-input replay not performed here; not equivalent to semantic address accuracy.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Final integrated case was Arc48, not novel/falsifier; separate preliminary Run4 and reviewer Run5."
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000006",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
