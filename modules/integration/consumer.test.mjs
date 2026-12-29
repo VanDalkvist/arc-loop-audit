@@ -12,7 +12,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const arcTgz = process.env.ARC_TGZ ? resolve(process.env.ARC_TGZ) : "";
 const durableTgz = process.env.PI_DURABLE_AUDIT_TGZ ? resolve(process.env.PI_DURABLE_AUDIT_TGZ) : "";
 const skip = !arcTgz || !durableTgz
-  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to the packed pi-durable-audit 0.2.3 archive"
+  ? "Set ARC_TGZ to a reviewed Arc Loop 0.40.1 archive and PI_DURABLE_AUDIT_TGZ to an exact packed pi-durable-audit archive (0.2.3 or 0.3.3; separate runs)"
   : false;
 
 const positive = readFileSync(join(repoRoot, "docs/research/2026-12-28/control-examples/atif/positive.atif.jsonl"), "utf8");
@@ -117,12 +117,21 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   ).stdout.trim().split("\n").filter(Boolean);
   assert.equal(effectCopies.length, 1, "single effect copy in clean consumer");
   const installedPkg = JSON.parse(readFileSync(join(consumer, "node_modules/@arc-loop/audit/package.json"), "utf8"));
-  assert.equal(installedPkg.version, "0.5.3");
+  assert.equal(installedPkg.version, "0.5.4");
   assert.equal(installedPkg.peerDependencies["pi-durable-audit"], ">=0.2.3 <1");
   assert.equal(installedPkg.exports["./semantics"], "./modules/semantics/index.mjs");
   const semanticsImport = run("node", ["--input-type=module", "-e", 'import {SEMANTIC_INPUT_SCHEMA,SEMANTIC_FACTS_SCHEMA,buildSemanticFacts} from "@arc-loop/audit/semantics"; console.log(SEMANTIC_INPUT_SCHEMA,SEMANTIC_FACTS_SCHEMA,typeof buildSemanticFacts);']);
   assert.equal(semanticsImport.status, 0, semanticsImport.stderr);
   assert.match(semanticsImport.stdout, /arc-loop-audit\.semantic-input arc-loop-audit\.semantic-facts function/);
+  const reportImport = run("node", ["--input-type=module", "-e", 'import {SCHEMA,buildComparisonMap} from "@arc-loop/audit/report"; console.log(SCHEMA.reportInput,typeof buildComparisonMap);']);
+  assert.equal(reportImport.status, 0, reportImport.stderr);
+  assert.match(reportImport.stdout, /arc-loop-audit\.report-input function/);
+  const installedProducer = JSON.parse(readFileSync(join(consumer, "node_modules/pi-durable-audit/package.json"), "utf8"));
+  const producerParts = installedProducer.version.split(".").map((part) => Number.parseInt(part, 10));
+  const composeExpected = producerParts[0] > 0 || (producerParts[0] === 0 && (producerParts[1] > 3 || (producerParts[1] === 3 && producerParts[2] >= 3)));
+  const composeProbe = run("node", ["--input-type=module", "-e", 'const loaded = await import("pi-durable-audit/compose").catch(() => null); console.log(loaded && typeof loaded.composePagedAudit === "function" ? "available" : "missing");']);
+  assert.equal(composeProbe.status, 0, composeProbe.stderr);
+  assert.equal(composeProbe.stdout.trim(), composeExpected ? "available" : "missing");
   const producerContract = join(consumer, "node_modules/pi-durable-audit/modules/contract");
   for (const file of ["index.mjs", "extension-schema.mjs", "encode.mjs", "atif-schema-embedded.mjs"]) {
     const source = readFileSync(join(producerContract, file), "utf8");
@@ -175,7 +184,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   const addedRow = added[0];
   assert.equal(addedRow.id, "audit-atif");
   assert.equal(addedRow.package, "@arc-loop/audit");
-  assert.equal(addedRow.version, "0.5.3");
+  assert.equal(addedRow.version, "0.5.4");
   assert.equal(addedRow.role, "sensor");
   assert.equal(addedRow.execution, "computational");
   assert.match(addedRow.revision, /^[a-f0-9]{64}$/);

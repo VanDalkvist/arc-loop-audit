@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -16,6 +17,7 @@ import {
 } from "../report/index.mjs";
 import { auditAtif } from "../project-tool/index.mjs";
 import { decodeAtifAuditDocument } from "pi-durable-audit/schema";
+import { positivePagedChainPages } from "../report/fixtures/atif.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const positive = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow.atif.jsonl"), "utf8");
@@ -26,6 +28,17 @@ const positiveSimple = readFileSync(join(root, "docs/research/2026-12-28/control
 const producer031 = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-031.atif.jsonl"), "utf8");
 const producerPaged031 = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-paged-031.atif.jsonl"), "utf8");
 const producerSystem031 = readFileSync(join(root, "docs/research/2026-12-28/control-examples/atif/producer-narrow-system-section-031.atif.jsonl"), "utf8");
+
+const requireFromIntegration = createRequire(import.meta.url);
+let HAS_COMPOSE_API = false;
+try {
+  const loaded = requireFromIntegration("pi-durable-audit/compose");
+  HAS_COMPOSE_API =
+    typeof loaded?.composePagedAudit === "function" ||
+    typeof loaded?.default?.composePagedAudit === "function";
+} catch {
+  HAS_COMPOSE_API = false;
+}
 
 const input = (extra = {}) => ({
   schema: SCHEMA.reportInput,
@@ -306,3 +319,50 @@ test("producer 0.3.1 additive/paged fixture is accepted when decoder supports it
     assert.equal(JSON.stringify(reportError).includes("sk-live"), false);
   }
 });
+
+test(
+  "29 logical columns from paged chains stay within the unchanged 32-session cap with ledger once and exact details",
+  { skip: HAS_COMPOSE_API ? false : "installed producer lacks pi-durable-audit/compose" },
+  () => {
+    const sessions = Array.from({ length: 29 }, (_, index) => ({
+      rowId: `chain-${index + 1}`,
+      label: `chain-${index + 1}`,
+      role: "reviewer",
+      pages: positivePagedChainPages(),
+    }));
+    const request = {
+      schema: SCHEMA.reportInput,
+      schemaVersion: SCHEMA.reportInputVersion,
+      sessions,
+    };
+    const map = buildComparisonMap(request);
+    assert.equal(map.view, "compact");
+    assert.equal(map.columns.length, 29);
+    assert.equal(map.sessions.length, 29);
+    assert.ok(map.columns.every((column) => column.source.kind === "atif-paged-chain" && column.pageCount === 2));
+    assert.equal(map.sessions.reduce((sum, session) => sum + session.pageCount, 0), 58);
+    assert.ok(map.sessions.every((session) => session.mode === "paged-chain" && session.paging.complete === true));
+    const pairFacts = map.details.facts.filter((fact) => fact.sourceRowId === "fact:toolPairs.matched");
+    assert.equal(pairFacts.length, 29);
+    assert.ok(pairFacts.every((fact) => fact.value === 1 && fact.state === "observed"));
+    const ledgerFacts = map.details.facts.filter((fact) => fact.sourceRowId === "ledger:1");
+    assert.equal(ledgerFacts.length, 29);
+    assert.ok(ledgerFacts.every((fact) => fact.value.modelUsages.length === 1));
+    const detailIds = map.details.facts.map((fact) => fact.detailId);
+    assert.equal(new Set(detailIds).size, detailIds.length);
+    assert.equal(/continuation/i.test(JSON.stringify(map.sessions.map((session) => session.paging))), false);
+    const repeat = buildComparisonMap(request);
+    assert.equal(canonicalJson(repeat), canonicalJson(map));
+
+    const tooMany = Array.from({ length: 33 }, (_, index) => ({
+      rowId: `too-${index + 1}`,
+      label: `too-${index + 1}`,
+      role: "reviewer",
+      pages: positivePagedChainPages(),
+    }));
+    assert.throws(
+      () => buildComparisonMap({ schema: SCHEMA.reportInput, schemaVersion: SCHEMA.reportInputVersion, sessions: tooMany }),
+      (error) => error instanceof ReportInputError && error.code === "INVALID_INPUT",
+    );
+  },
+);
