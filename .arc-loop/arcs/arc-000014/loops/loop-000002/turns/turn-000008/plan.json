@@ -1,0 +1,31 @@
+{
+  "alternative": "Reader helper изменит только скрипт, а cold auditor снова пропустит существенные negative/chronology/mandate/recipient facts; generic deterministic interpretation невозможно.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Exact native pair and bounded scope: wrong call ID, conversation and adjacent result rejected, input/result separated; no raw export, one existing result contract and stable metadata sensor preserved.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Real source episode counterprobes (semantic negatives on wrapper green, exact subcases, chronology and mandate/recipient distinction) reconstructed from native SDK with measured repeated address reads and no generic classifier.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent cold auditee from ordinary authorized snapshot task and no expected source IDs; independent admission checks semantic fidelity, missed material negative, chronology, mandate and recipient effect vs original first pass, without owner interventions or new output format.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Focused and full tests, independent integration/readback, concrete change in workflow vs 0.6.1 and boundaries; stable release only after exact public activation/verification.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Помощник принимает соседний/wrong call or source, scopes leak raw handles, first cold result не уменьшает смысловые ошибки или измеренное повторение, новый manual owner step or second output, green mechanical signal substituted for semantics.",
+  "goal": "Один источник-эпизод до смысловой строки; снизить повторное ручное восстановление и пропуски без нового отчёта.",
+  "hypothesis": "Нативная атомарная пара SDK из существующего producer index, с независимой проверкой точной пары и bounded counterexample-first source review, уменьшает путаницу input/result и ручную реконструкцию без увеличения пользовательских действий и форматов.",
+  "intervention": "Добавить маленький source episode aid через injected native read port и существующий indexToolPairs; точный вызов/ответ отдельно, scope/memoized read; заменить повторяемый skill recipe; оставить public metadata Sensor и существующий JSON/comparison. Synthetic falsifiers, exact original real episodes and independent cold case + separate reviewer, compare first admission with original failures.",
+  "loopId": "loop-000002",
+  "loopSha256": "c9d4f610f8e4e652a2c43d0f250ed572e8ceddb598529410973d40b8bbd931a3",
+  "observation": "Первый cold Arc48 от 0.6.1: 81/81 binding, source semantic reject; ручное исправление admitted. На семи целевых потоках 734 matched, 24 wrapper errors, лишь 7 cited в обоих tool maps; три конкретно пропущенных semantic errors wrapper-green. TRIZ research 763d8171.",
+  "schemaVersion": 2,
+  "turnId": "turn-000008"
+}
