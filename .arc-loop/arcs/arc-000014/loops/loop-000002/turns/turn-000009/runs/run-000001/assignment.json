@@ -1,0 +1,32 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Exact native command/typed nested/input and result diagnostic lead navigation is bounded, does not claim semantic execution from shell literals, no new collector/raw export; synthetic positive and negative ambiguity controls.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Real rejected Arc48 source held controls: surface known missing positive tool calls/handoffs and native negative/repair/chronology/Sensor discrepancy leads without hardcoded archived IDs; candidate evidence reducer specifically flags absent predicate evidence vs elsewhere, unknown explicitly.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Measure source reads/reuse, distinct lead families and unaccounted vs earlier candidate; demonstrate useful reverse coverage before one new independently scoped cold/holdout, preserve all candidate negatives and owner scope limitations.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Independent review of exact candidate lead/coverage and actual semantic result; one admitted result/map only, no claim of automatic success if assistance/coverage still fails.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "54482945615bba0cc96be03ab16d10016f4f9250d51e4d3d3db807f7651514d7",
+  "revision": "421994c391c969e90e0b8c688ae998fa27bb6493",
+  "runId": "run-000001",
+  "sample": "grouped-arc48-source-evidence",
+  "schemaVersion": 2,
+  "target": "Exact native product source lead coverage and one bounded grouped independent Arc48 audit; one candidate, independent review",
+  "turnId": "turn-000009"
+}
