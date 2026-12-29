@@ -36,6 +36,9 @@ test("release 0.5.4 is synchronized across root, ATIF adapter, report, semantics
   assert.equal(pkg.exports["./sensor"], "./modules/project-tool/index.mjs");
   assert.equal(pkg.exports["./report"], "./modules/report/index.mjs");
   assert.equal(pkg.exports["./semantics"], "./modules/semantics/index.mjs");
+  assert.equal(pkg.exports["./semantic-result"], "./modules/semantic-result/index.mjs");
+  assert.ok(pkg.files.includes("modules/semantic-result/baseline.json"));
+  assert.ok(pkg.scripts.test.includes("modules/semantic-result/*.test.mjs"));
   assert.equal(pkg.exports["./pi-reader"], undefined);
   assert.equal(pkg.exports["./projection"], undefined);
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["effect"]);

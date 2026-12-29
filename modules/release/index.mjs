@@ -3,6 +3,7 @@ export const REQUIRED_EXPORTS = Object.freeze({
   "./sensor": "./modules/project-tool/index.mjs",
   "./report": "./modules/report/index.mjs",
   "./semantics": "./modules/semantics/index.mjs",
+  "./semantic-result": "./modules/semantic-result/index.mjs",
 });
 
 const ALLOWED_DEPENDENCIES = new Set(["effect"]);

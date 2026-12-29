@@ -11,7 +11,8 @@
     "./arc-loop-tools": "./tools.json",
     "./sensor": "./modules/project-tool/index.mjs",
     "./report": "./modules/report/index.mjs",
-    "./semantics": "./modules/semantics/index.mjs"
+    "./semantics": "./modules/semantics/index.mjs",
+    "./semantic-result": "./modules/semantic-result/index.mjs"
   },
   "files": [
     "tools.json",
@@ -21,10 +22,12 @@
     "modules/report/render.mjs",
     "modules/report/metrics.mjs",
     "modules/semantics/index.mjs",
-    "modules/semantics/schema.mjs"
+    "modules/semantics/schema.mjs",
+    "modules/semantic-result/index.mjs",
+    "modules/semantic-result/baseline.json"
   ],
   "scripts": {
-    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs"
+    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs"
   },
   "dependencies": {
     "effect": "4.*"
