@@ -1,0 +1,27 @@
+{
+  "alternative": "Удаление системных записей из JSON или фильтр всех незнакомых Tool потеряет основания независимости и реальные предметные инструменты; повторный аудит изменит уже принятые оценки без необходимости.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Exact accepted JSON bytes and all 54 primary matrix rows unchanged; otherwise reject.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "No standalone Pi system/tool wrapper detail or promoted row; source anchors for actual handoff/recipient retained, product Guide/Sensor/native Tool result/effect/negative details preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Deterministic generated report and regression tests pass, stable release evidence and rollback history preserved.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Любая оценка/строка первичной карты меняется, canonical accepted JSON меняется, существенное основание передачи Run или предметный Tool потерян, либо системный spawn/send блок остаётся.",
+  "goal": "Убрать инфраструктурные сообщения Pi из читаемого отчёта, сохранить точную принятую семантическую карту и основания передачи Run.",
+  "hypothesis": "Узкий фильтр представления и пропуск пустых unknown полей сократит отчёт без изменения canonical JSON, оценок, source anchors и содержательных Tool/Guide/Sensor/Gate наблюдений.",
+  "intervention": "Только renderer: known system namespace/codemode standalone detail omitted, retained criterion evidence; omit empty unknown fields, suppress exact repeated identity evidence, preserve negative/result/effect and named drilldown.",
+  "loopId": "loop-000002",
+  "loopSha256": "c9d4f610f8e4e652a2c43d0f250ed572e8ceddb598529410973d40b8bbd931a3",
+  "observation": "Принятый JSON содержит 21 системный эпизод spawn/send/codemode как отдельные подробные блоки; они являются основаниями, а не наблюдаемыми предметными возможностями Arc Loop.",
+  "schemaVersion": 2,
+  "turnId": "turn-000010"
+}
