@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "92d620ae965742f1b0c51a06f9969e5ce08b046fedd79a6548b352214eae709b",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Actual existing guide/sensor observations separate Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/196e842ee184a9c46a240dbf0b54f493470e7652 ; https://github.com/VanDalkvist/arc-loop-audit/commit/2943d811d28e5c45edf4e942d51b200dc4a5349d ; https://github.com/VanDalkvist/arc-loop-audit/commit/0b72ad46ba969c222b7438eb4c40feeea1c726a8",
+      "id": "check-0002",
+      "observed": "Initial Sensor native self-call receipt binding2e5870 produced13/13 historical controls but later independent bounded defects and correction preserved. Corrected generated native attachment2943d811, revision e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997, actual native replay0b72ad46 matched13 with 7 matched6 mismatch. Native self-link toolchain and actual canonical recipe later separate scoped runs; independent integrated package review pending, no full acceptance.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh ordinary candidate with actual prehandoff Sensor and independent semantic review pending."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

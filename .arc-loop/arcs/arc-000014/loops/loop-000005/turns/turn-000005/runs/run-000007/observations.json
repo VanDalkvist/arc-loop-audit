@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "b5ea1898f7485b28683a7baa623db8a5edaa1ff8b7d89e7a786ce33d6fc396c5",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Actual guidance receipt separately recorded Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/08e30d3f0e5b6f9b9accd4bd43a729abc1861c70/docs/research/2026-12-29/session-audit-real-flow-review/self-harness-native-prehandoff-recipe-probe.json ; https://github.com/VanDalkvist/arc-loop-audit/commit/e33e259a77e9098fe775bb367607f997d099652f",
+      "id": "check-0002",
+      "observed": "Author actual canonical prehandoff recipe probe exact08e30d3: normal stable prepare discovers e2da9c; original npm wrapper MCP stdout non-JSON and parser rejects; corrected e33e259 invokes same verified project-local executable after prepare, native equals pure on13/13 historical controls 7 match6 mismatch. Persisted digest equals sensor receipt, source unchanged, no semantic admission. Skill1388f60 and corrected recipe exact, generated binding2943d811. Independent integrated review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Technical historical controls only; fresh independent ordinary audit and actual behavior/receipt before handoff not yet proven."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000007",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

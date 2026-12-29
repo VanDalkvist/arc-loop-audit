@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Actual existing guide/sensor receipts demonstrate source-linked independent cases and bounded move-moment/use-ready signals, not causality or cost; compare prior blind failures and review discoverability gap.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact package-local computational sensor shares producer index, independently verified identity/order positive/negative/unknown controls including real cases and nested/wrapper distinction; clean package attach, handover/assessment native prepare discovers; no raw path/data, extra dependency/collector/CLI.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Fresh blind ordinary ArcN+SQLite automatic sensor signal observed before actual handover, evidence-based action on failures, independent semantic review actual source coverage/claim truth; persisted accepted report/156 marks preserved, no extra owner step. Discovery or synthetic pass alone insufficient.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000005",
+  "planSha256": "3b539c48f51c9efe7b6fc67c651d041696ffc7ce42ff12e36f3cc87fc8b04af8",
+  "revision": "08e30d3f0e5b6f9b9accd4bd43a729abc1861c70",
+  "runId": "run-000011",
+  "sample": "independent-reverse-review-arc48-actual-native-signal",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000005"
+}

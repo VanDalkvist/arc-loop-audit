@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "0d4bb2fedf1fcf55f66829355d517700917e1576f6243c53933ffe64a5cb1f16",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Actual guidance receipt separately recorded Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/421004639f3b2461ff7abe4ebdca7892c05fbb31",
+      "id": "check-0002",
+      "observed": "Author exact4210046 scoped13/13. Actual clean checkout stable0.41.1 tag946bac9/sourceSha c5dfd3, ordinary npm run arc-loop -- tools list created ignored own ../.. link from absence, 10 active tools including evidence-binding exact revision e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997; actual ordinary update recreated only own link, clean Git. Assigned/check/restore/inactive/stale/foreign/wrong cases no modifications in regression. Bounded actual toolchain evidence; independent integrated review still pending, not full sensor check.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Actual blind ordinary prehandoff Sensor usage and semantic review pending."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
