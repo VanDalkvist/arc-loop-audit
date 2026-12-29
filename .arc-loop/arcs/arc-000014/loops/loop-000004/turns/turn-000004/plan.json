@@ -1,0 +1,27 @@
+{
+  "alternative": "Nominal paraphrase or ambiguous multiple criteria, new semantic criteria hidden by relabeling, actor decorative or tester inversion (defect discovered treated as positive capability), historical marks or reason changed; excessive icons, hardcoded glossary or unneeded new schema. Question wording must not narrow or broaden evidence.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "All 28 actual admitted Arc48 row questions independently reviewed against exact original criterion, actor/action/domain object/qualifiers, no tester inversion; questions stable and meaningful across arcs; presentation map exact keys only and old source immutable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic derived comparison and future question label rendering with real actor italics/icon and DDD inline bold; distinct legend positive/negative/partial/unknown/legacy combined/unsupported/not comparable, 156/156 historical marks and all admitted 28 verdicts/evidence/criteria unchanged; comparator and schema untouched, exact regenerated output.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent targeted review of same result and renderer/skill diff, package/tests and no new owner prep; actual original admitted artifacts remain unchanged, no semantic acceptance extrapolation to blind readers or product release.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any visible question changes mapped criterion/polarity, actor role or qualifier, hides uncertainty, invents positive outcome from defect discovery, alters prior admitted content/marks, forces universal DDD labels, changes comparator equivalence or new schema/column; question does not invite yes/no/partial/unknown.",
+  "goal": "Сравнительная карта читается как набор конкретных проверяемых вопросов о возможностях продукта/поведении акторов, а не заголовков работ; ответ клетки и сам вопрос однозначно связаны.",
+  "hypothesis": "One stable falsifiable positively framed question per semantic row (actual grammatical actor and observed action/domain object, relevant qualifiers) in existing presentation label; renderer marks actor italic/icon and relevant actual DDD term bold/icon inline rather than trailing repeated badges. Keep comparator semantic identity untouched; reviewed exact-key display override for immutable already-admitted rows, no reinterpretation of statuses.",
+  "intervention": "Renderer owner updates current semantic-result presentation and isolated skill label guidance (coordinate separate section/CAS with pair-index owner); use existing label for future positive falsifiable question with yes/no/partial/unknown consequences, actual actor as agent of the action, real DDD terms inline, optional qualifiers precisely preserved; no new fields, columns, entities, or arbitrary aliases. Exact reviewed presentation-only question overrides/new derived view for all 28 admitted Arc48 rows, stable exact key id+criterion+actor+entity (and project scope if needed); old admitted JSON/Markdown and historical baseline source files remain immutable, retain original criterion and evidence, no fuzzy matching or rewritten fact. Legacy historic 26 rows preserve 156 marks and unresolved combined ○ distinction; existing baseline label can be visually clarified only without changing frozen source or criteria. Legend 🟢 да / 🟡 частично / 🔴 нет (обратное наблюдалось) / ? нет данных, distinct ○ legacy combined, unsupported and — where no comparable result. Avoid turning issue discovery by tester into good behavior of target product; no causal claims. Separate independent semantic presentation review verifies every new visible question exact meaning, actor, qualifier and polarity and deterministic compare, old immutable files and all marks unchanged. No new user manual step.",
+  "loopId": "loop-000004",
+  "loopSha256": "ce91e2406fc5e5452db737c51c989094cd500dac428bf2b92494169b9008b821",
+  "observation": "Owner feedback 29 Dec 21:40: «Исполнитель — Исправление обвязки проверки Run» is a noun phrase without a question, actor decorative. Exact admitted Arc48 28 rows, 44 tool occurrences, 156 immutable baseline marks, publication 84721003e86fe1ab3e63f8f88046b784b5d579b8. Current renderer modules/semantic-result/index.mjs display appends actor+label+entity; comparator same uses exact id+criterion+actor+entity, not label. Independent design recommendation: existing label presentation field and exact-key reviewed display overrides suffice; no schema expansion.",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

@@ -1,0 +1,4487 @@
+{
+  "abilities": [
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/arcs/arc-000049/arc.json#/criteria/2",
+          "summary": "Критерий сопоставления и отсутствия причинности."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сравнение публикаций не выдаёт порядок Git за факт доставки, причинность или качество.",
+      "entity": "Run",
+      "id": "arc49-comparison-boundary",
+      "label": "Сопоставить 41→43",
+      "negative": [],
+      "reason": "Независимая сверка установила 2/3→3/3 строгого порядка публикации assignment относительно observation. Реальный адрес передачи — отдельный источник; из Git он не следует. На 39 зелёный итог соседствует с отсутствием раздельной публикации.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:26992",
+          "summary": "Проверка случая 39 и других кейсов."
+        },
+        {
+          "locator": "session:21881:26994",
+          "summary": "У 39 0/2 строгого порядка, обе пары в одном коммите; проекция отделяет факт доставки."
+        },
+        {
+          "locator": "session:21881:27046",
+          "summary": "Независимая проверка порядка Git."
+        },
+        {
+          "locator": "session:21881:27048",
+          "summary": "Два из трёх и три из трёх."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Параллельные исполнители согласуют границы общих файлов и очередность релиза.",
+      "entity": "none",
+      "id": "arc49-coordinate-shared",
+      "label": "Не перезаписать соседнюю работу",
+      "negative": [],
+      "reason": "Исполнитель согласовал границы с соседней аркой; получил разрешение на свой слот, затем возвратил слот. Сосед не был ревьюером Arc 49.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21921:22061",
+          "summary": "Предложение независимых путей и очередности."
+        },
+        {
+          "locator": "session:21921:22165",
+          "summary": "Согласие соседа на раздельные модули."
+        },
+        {
+          "locator": "session:21921:23917",
+          "summary": "Сосед освободил общий слот после публикации 0.38.0."
+        },
+        {
+          "locator": "session:21921:27348",
+          "summary": "Исполнитель сообщил освобождение слота соседу."
+        },
+        {
+          "locator": "session:21921:27348",
+          "summary": "Отправка соседу сообщения об освобождении слота."
+        },
+        {
+          "locator": "session:21921:27358",
+          "summary": "Вложенная отправка подтверждена; это не receipt принятия адресатом."
+        }
+      ],
+      "stage": "Мандат и передача",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Исполнитель получает поручение с независимым проверяющим и самостоятельно передаёт конкретную проверку.",
+      "entity": "Run",
+      "id": "arc49-dispatch",
+      "label": "Делегировать и получить возврат",
+      "negative": [],
+      "reason": "Координатор выделил два свежих треда; исполнитель отправил две проверки одному независимому читателю напрямую, без посредничества координатора.",
+      "sessionEvidence": [
+        {
+          "locator": "session:1:21904",
+          "summary": "Координатор создал исполнителя и указал прямой маршрут к проверяющему."
+        },
+        {
+          "locator": "session:1:21936",
+          "summary": "Ответ создания подтвердил ID исполнителя 21921."
+        },
+        {
+          "locator": "session:21881:21892",
+          "summary": "Проверяющий получил read-only мандат."
+        },
+        {
+          "locator": "session:21921:21932",
+          "summary": "Исполнитель получил мандат провести цикл ревью."
+        },
+        {
+          "locator": "session:21921:24615",
+          "summary": "Отправка слепой проверки с ожиданием ответа."
+        },
+        {
+          "locator": "session:21921:25895",
+          "summary": "Возврат собственного ответа проверяющего."
+        },
+        {
+          "locator": "session:21921:26882",
+          "summary": "Повторная адресованная проверка с ожиданием."
+        },
+        {
+          "locator": "session:21921:27327",
+          "summary": "Возврат ответа по пяти критериям кандидата."
+        }
+      ],
+      "stage": "Мандат и передача",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [
+        {
+          "locator": "session:21921:26817",
+          "summary": "Восстановление точных worktree и сверка instrument."
+        },
+        {
+          "locator": "session:21921:26823",
+          "summary": "Сравнены fingerprint кандидатов."
+        },
+        {
+          "locator": "session:21921:26829",
+          "summary": "Повтор регистрации фактов через точные версии."
+        },
+        {
+          "locator": "session:21921:26841",
+          "summary": "Run 1, 2, 4 SATISFIED по 5 PASS."
+        },
+        {
+          "locator": "session:21921:27383",
+          "summary": "Доставка фактов независимого Run 3."
+        },
+        {
+          "locator": "session:21921:27391",
+          "summary": "Run 3 SATISFIED, 5 PASS."
+        }
+      ],
+      "criterion": "Несовпадающий инструмент не позволяет записать факты; после выбора точной версии запись выполняется.",
+      "entity": "Run",
+      "id": "arc49-instrument-guard",
+      "label": "Отказать неверному instrument",
+      "negative": [
+        {
+          "locator": "session:21921:26787",
+          "summary": "Запись отказана по несовпадающей идентичности инструмента."
+        }
+      ],
+      "reason": "Первая запись отказалась с INSTRUMENT_MISMATCH. Исполнитель восстановил исторические worktree соответствующих источников, повторил, получил SATISFIED для 1/2/4, затем Run 3 подтверждён отдельным возвратом.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21921:26758",
+          "summary": "Первый запуск arc observe, остановка shell при сбое."
+        },
+        {
+          "locator": "session:21921:26766",
+          "summary": "Nested bash error exit 2, ответ пуст; причина пока неизвестна."
+        },
+        {
+          "locator": "session:21921:26777",
+          "summary": "Отдельно прочитан существующий файл отказа."
+        },
+        {
+          "locator": "session:21921:26787",
+          "summary": "INSTRUMENT_MISMATCH у Run 1; двух последующих файлов нет."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [],
+      "correction": [
+        {
+          "locator": "session:21881:26998",
+          "summary": "Повторная проверка подтверждает явное предупреждение, но exit сам не изменён."
+        },
+        {
+          "locator": "session:21921:26015",
+          "summary": "Добавлено различение raw/verified и предупреждение."
+        },
+        {
+          "locator": "session:21921:26037",
+          "summary": "Правка применена; возникла отдельная ошибка компиляции."
+        },
+        {
+          "locator": "session:21921:26041",
+          "summary": "Исправлена область видимости ledger."
+        },
+        {
+          "locator": "session:21921:26057",
+          "summary": "Компиляция без прежних ошибок."
+        }
+      ],
+      "criterion": "Три испорченных или недостающих первичных факта не входят в verified несмотря на exit 0.",
+      "entity": "Run",
+      "id": "arc49-invalid-records",
+      "label": "Не принять испорченную выборку",
+      "negative": [
+        {
+          "locator": "session:21881:25453",
+          "summary": "Неповреждённому счёту нельзя доверять по одному exit 0."
+        }
+      ],
+      "reason": "На 0.39.0 и 0.39.1 raw 96/349, verified 93/339; отдельные ошибки assignment digest, отсутствующих observations и несогласованных результатов. После замечаний добавлены явные границы счёта и предупреждение. Код завершения по-прежнему 0.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:25451",
+          "summary": "Вызов history runs против испорченной копии на 0.39.0."
+        },
+        {
+          "locator": "session:21881:25453",
+          "summary": "Вывод exit 0 с raw и verified."
+        },
+        {
+          "locator": "session:21881:25463",
+          "summary": "Поэлементная проверка integrity."
+        },
+        {
+          "locator": "session:21881:25465",
+          "summary": "Три Run, семь нарушений, разные виды потери."
+        },
+        {
+          "locator": "session:21881:26996",
+          "summary": "Проверка того же подслучая после исправления."
+        },
+        {
+          "locator": "session:21881:26998",
+          "summary": "Явное предупреждение и два отдельных счёта."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/arcs/arc-000049/arc.json#/criteria/3",
+          "summary": "Критерий различения слоёв."
+        }
+      ],
+      "correction": [],
+      "criterion": "При чтении Arc 43 раздельно видны доступность, наблюдаемое применение, локальный итог и перенос.",
+      "entity": "Arc",
+      "id": "arc49-layer-separation",
+      "label": "Отделить reached от глобального подтверждения",
+      "negative": [],
+      "reason": "На 0.39.0 читатель обнаружил reached и один confirm, три open. Повторный обзор 0.39.1 проверил случаи 39/40/43/46; наблюдаемое применение и перенос без собственной записи остаются unknown.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:25384",
+          "summary": "Вызов history case 43 на 0.39.0."
+        },
+        {
+          "locator": "session:21881:25392",
+          "summary": "Один подтверждённый и три открытых условия."
+        },
+        {
+          "locator": "session:21881:26992",
+          "summary": "Повторная проверка case на 0.39.1."
+        },
+        {
+          "locator": "session:21881:26994",
+          "summary": "Отдельные availability, invocation, application, recipient, transfer и связанные условия."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Собственные MCP-запросы действительно исполняют history, а не только показывают список деклараций.",
+      "entity": "Tool",
+      "id": "arc49-mcp-roundtrip",
+      "label": "Проверить MCP-проекцию",
+      "negative": [],
+      "reason": "Авторский fixture реально вызвал history_runs, установил 2 Run. Независимый проверяющий позднее сделал девять MCP-проекций и сравнил с установочным CLI: 9/9 совпали.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:27018",
+          "summary": "Настоящие MCP вызовы на девяти входах."
+        },
+        {
+          "locator": "session:21881:27040",
+          "summary": "9/9 CLI-parity."
+        },
+        {
+          "locator": "session:21921:23743",
+          "summary": "MCP list и call history_runs."
+        },
+        {
+          "locator": "session:21921:23749",
+          "summary": "2 Run, четыре имени."
+        }
+      ],
+      "stage": "Приёмка",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/arcs/arc-000049/assessments/decision-000001/arcAssessment.json#/evidence",
+          "summary": "Итог ссылается на 20 проверок четырёх Run."
+        }
+      ],
+      "correction": [],
+      "criterion": "Нативные назначения и проверочные Run имеют адрес, фиксируют кандидата и связаны с итогом.",
+      "entity": "Run",
+      "id": "arc49-native-plan",
+      "label": "Назначить конкретный Run",
+      "negative": [],
+      "reason": "Run 1–2 назначены на 0.39.0, Run 3–4 на 0.39.1, каждый содержит пять проверок. Во второй независимой передаче указан полный Run 3, предварительная публикация и инструмент.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:26889",
+          "summary": "Получено полное назначение Run 3 и граница кандидата."
+        },
+        {
+          "locator": "session:21921:24551",
+          "summary": "Подготовка первых двух назначений."
+        },
+        {
+          "locator": "session:21921:24557",
+          "summary": "Созданы Run 1 и 2."
+        },
+        {
+          "locator": "session:21921:26541",
+          "summary": "Подготовка двух назначений исправленного кандидата."
+        },
+        {
+          "locator": "session:21921:26555",
+          "summary": "Созданы Run 3 и 4."
+        },
+        {
+          "locator": "session:21921:26569",
+          "summary": "Назначения исправленного кандидата опубликованы."
+        }
+      ],
+      "stage": "План и факты",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/arcs/arc-000049/assessments/decision-000001/arcAssessment.json#/verdict",
+          "summary": "Принятое reached."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/vision/reviews/review-106542/criterionReview.json#/outcome",
+          "summary": "Подтверждение ISC-57."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/vision/reviews/review-737790/criterionReview.json#/outcome",
+          "summary": "Подтверждение ISC-58."
+        }
+      ],
+      "correction": [],
+      "criterion": "После независимого возврата исполнитель сохраняет принятое решение и подтверждает связанные условия Vision.",
+      "entity": "Vision",
+      "id": "arc49-native-reached",
+      "label": "Замкнуть Arc и Vision",
+      "negative": [],
+      "reason": "Run 3 зарегистрирован, затем reached decision-000001 с 20 фактами; два отдельных criterionReview подтвердили ISC-57 и ISC-58. Повторное чтение allConcluded=true, адресованный возврат координатору. Это исторический переход и не новое подтверждение нашего аудита.",
+      "sessionEvidence": [
+        {
+          "locator": "session:1:27507",
+          "summary": "Координатор получил адресованный итог."
+        },
+        {
+          "locator": "session:21921:27383",
+          "summary": "Доставка Run 3 независимого ответа."
+        },
+        {
+          "locator": "session:21921:27391",
+          "summary": "5 PASS."
+        },
+        {
+          "locator": "session:21921:27419",
+          "summary": "Запись assessment по 20 фактам."
+        },
+        {
+          "locator": "session:21921:27429",
+          "summary": "reached decision-000001."
+        },
+        {
+          "locator": "session:21921:27443",
+          "summary": "Подтверждение ISC-57."
+        },
+        {
+          "locator": "session:21921:27451",
+          "summary": "review-106542; Vision 38."
+        },
+        {
+          "locator": "session:21921:27453",
+          "summary": "Подтверждение ISC-58."
+        },
+        {
+          "locator": "session:21921:27469",
+          "summary": "review-737790; Vision 39."
+        },
+        {
+          "locator": "session:21921:27497",
+          "summary": "Повторное чтение состояния."
+        },
+        {
+          "locator": "session:21921:27503",
+          "summary": "Оба confirmed, allConcluded true."
+        }
+      ],
+      "stage": "Приёмка",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Штатный и новый маршрут явно показывают ошибку либо недостаточность вместо ложного подтверждения.",
+      "entity": "Tool",
+      "id": "arc49-negative-inputs",
+      "label": "Проверить отрицательные входы",
+      "negative": [],
+      "reason": "Штатный arc show против трёх порченых записей отказался ENOENT/RESULT_MISMATCH. Новый history 0.39.1 выдаёт четыре ошибки exit 2; missing sample insufficient/null delta, missing arc явный integrity issue exit 0.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:25085",
+          "summary": "Три baseline ошибки."
+        },
+        {
+          "locator": "session:21881:25095",
+          "summary": "ENOENT и два RESULT_MISMATCH."
+        },
+        {
+          "locator": "session:21881:27076",
+          "summary": "Неверная ревизия, ID и неполные выборки."
+        },
+        {
+          "locator": "session:21881:27078",
+          "summary": "Четыре ошибки exit 2, ограниченные неизвестные exit 0."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "observed"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Штатная ориентация и отдельный каталог показывают фактическую доступность без исполнения обработчиков.",
+      "entity": "Tool",
+      "id": "arc49-orientation-catalog",
+      "label": "Различить ориентацию и каталог",
+      "negative": [],
+      "reason": "Маршрут A реально вызвал prepare без момента, прочитал отсутствие requested moment и явных items, затем выполнил отдельный запрос all-tools. Пять записей видимы (2 Guide/2 Sensor/1 Gate), указаны два пакета и релизы; индивидуальные callable names не выведены. Исполнение конкретных обработчиков не доказано.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:24983",
+          "summary": "Вызов prepare."
+        },
+        {
+          "locator": "session:21881:24987",
+          "summary": "Read-only индекс."
+        },
+        {
+          "locator": "session:21881:24993",
+          "summary": "Чтение файла ориентации."
+        },
+        {
+          "locator": "session:21881:24995",
+          "summary": "Момент не запрошен, items пусты, total 5."
+        },
+        {
+          "locator": "session:21881:25001",
+          "summary": "Отдельно прочитана секция tools."
+        },
+        {
+          "locator": "session:21881:25005",
+          "summary": "not_requested, shown 0, explicit fullIndex."
+        },
+        {
+          "locator": "session:21881:25009",
+          "summary": "Вызов полного каталога."
+        },
+        {
+          "locator": "session:21881:25011",
+          "summary": "5 перечисленных ролей, disabled 0, issues нет."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Повторная упаковка точной ревизии выдаёт одинаковый архив либо раскрывает расхождение.",
+      "entity": "Tool",
+      "id": "arc49-package-repeatability",
+      "label": "Проверить повторяемость пакета",
+      "negative": [
+        {
+          "locator": "session:21921:26587",
+          "summary": "Повторный архив не byte-identical."
+        }
+      ],
+      "reason": "Exact detached cfe3db9 собрался и упакован, но SHA отличался; сравнение выявило дополнительные semver-файлы в оригинале. Независимый проверяющий затем сверил именно первоначальный архив и его dist, а не воспроизводимость повторной упаковки.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:26892",
+          "summary": "Сверка кандидата."
+        },
+        {
+          "locator": "session:21881:26896",
+          "summary": "Первоначальный архив ec7b476…."
+        },
+        {
+          "locator": "session:21881:27109",
+          "summary": "Сверка dist."
+        },
+        {
+          "locator": "session:21881:27111",
+          "summary": "dist совпал."
+        },
+        {
+          "locator": "session:21921:26573",
+          "summary": "Повторный build/pack detached commit."
+        },
+        {
+          "locator": "session:21921:26587",
+          "summary": "Оба exit 0, SHA различаются."
+        },
+        {
+          "locator": "session:21921:26605",
+          "summary": "Сравнение архивов."
+        },
+        {
+          "locator": "session:21921:26611",
+          "summary": "Дополнительный bundled semver."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "partial"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Read-only история не экспортирует приватные данные и не смешивает старые пути с текущими.",
+      "entity": "Tool",
+      "id": "arc49-privacy-boundary",
+      "label": "Проверить минимизацию вывода",
+      "negative": [
+        {
+          "locator": "session:21881:27121",
+          "summary": "Исторические временные пути сохраняются; не полная анонимизация."
+        }
+      ],
+      "reason": "Читатель реально нашёл старые абсолютные временные пути в цитируемых исторических доказательствах 0.39.0 и снова в 0.39.1. По выбранным grep-проверкам новых путей текущего workspace и совпадений secret patterns не найдено, но абсолютное обещание отсутствия приватных данных не подтверждено. Это остаточное ограничение.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:25513",
+          "summary": "Поиск путей и шаблонов секретов в первом выводе."
+        },
+        {
+          "locator": "session:21881:25515",
+          "summary": "Исторические временные пути присутствуют."
+        },
+        {
+          "locator": "session:21881:27119",
+          "summary": "Независимый повторный поиск путей и шаблонов."
+        },
+        {
+          "locator": "session:21881:27121",
+          "summary": "Те же исторические пути видны в установленной проекции и MCP."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "partial"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [
+        {
+          "locator": "session:21921:22912",
+          "summary": "Слияние origin/main и публикация."
+        },
+        {
+          "locator": "session:21921:22918",
+          "summary": "Удалённая ветка приняла merge."
+        }
+      ],
+      "criterion": "Публикация плана сохраняет обе линии параллельной работы после отклонения push.",
+      "entity": "Turn",
+      "id": "arc49-publish-conflict",
+      "label": "Исправить конфликт публикации",
+      "negative": [
+        {
+          "locator": "session:21921:22908",
+          "summary": "Fast-forward невозможен."
+        }
+      ],
+      "reason": "Первый push и попытка fast-forward отклонены из-за независимого продвижения remote. Исполнитель слил origin/main и повторно отправил.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21921:22872",
+          "summary": "Создание плана."
+        },
+        {
+          "locator": "session:21921:22880",
+          "summary": "Пять проверок."
+        },
+        {
+          "locator": "session:21921:22882",
+          "summary": "Первый push."
+        },
+        {
+          "locator": "session:21921:22888",
+          "summary": "Отклонён."
+        },
+        {
+          "locator": "session:21921:22896",
+          "summary": "Fast-forward."
+        },
+        {
+          "locator": "session:21921:22908",
+          "summary": "Отклонён."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [],
+      "correction": [
+        {
+          "locator": "session:21881:26994",
+          "summary": "Case ordering доступен."
+        },
+        {
+          "locator": "session:21881:26998",
+          "summary": "Объяснён предел сырого счёта."
+        },
+        {
+          "locator": "session:21921:26455",
+          "summary": "Кандидат исправлений опубликован как 0.39.1."
+        }
+      ],
+      "criterion": "Читатель выявляет конкретные неудобства маршрута, автор меняет их и читатель повторно проверяет.",
+      "entity": "Tool",
+      "id": "arc49-rat-feedback",
+      "label": "Исправить замечания независимого чтения",
+      "negative": [
+        {
+          "locator": "session:21881:25894",
+          "summary": "На 0.39.0 ordering требовал обхода через compare, а raw counts могли вводить в заблуждение."
+        }
+      ],
+      "reason": "На 0.39.0 читатель указал, что публикационный порядок виден только через compare; сырые counts могут быть ошибочно приняты за verified; mismatch-сообщения не показывают файл-первопричину. Автор добавил case ordering, scoped counts и уточнения сообщений; 0.39.1 повторно показал порядок 39 и warning. Не все ограничения устранены.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:25894",
+          "summary": "Собственный финальный ответ слепого читателя с конкретными замечаниями."
+        },
+        {
+          "locator": "session:21881:26992",
+          "summary": "Читатель повторно открыл case 39."
+        },
+        {
+          "locator": "session:21881:26994",
+          "summary": "Порядок 0/2 отдельно виден в case."
+        },
+        {
+          "locator": "session:21881:26996",
+          "summary": "Читатель повторно проверил испорченные записи."
+        },
+        {
+          "locator": "session:21881:26998",
+          "summary": "Warning и явные поля scopes."
+        },
+        {
+          "locator": "session:21921:26015",
+          "summary": "Автор внёс изменения после возврата."
+        },
+        {
+          "locator": "session:21921:26037",
+          "summary": "Правки применены, выявлен отдельный сбой компиляции."
+        },
+        {
+          "locator": "session:21921:26041",
+          "summary": "Автор исправил ledger scope."
+        },
+        {
+          "locator": "session:21921:26057",
+          "summary": "Компиляция без прежних ошибок."
+        },
+        {
+          "locator": "session:21921:26067",
+          "summary": "Дополнительное исправление и проверка."
+        },
+        {
+          "locator": "session:21921:26117",
+          "summary": "11/11 модульных тестов."
+        }
+      ],
+      "stage": "Отрицания и коррекции",
+      "verdict": "observed"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "На одинаковом задании независимый читатель выполняет меньше ручных соединений без заявлений о причинности.",
+      "entity": "none",
+      "id": "arc49-reader-cost",
+      "label": "Сравнить ручные маршруты",
+      "negative": [],
+      "reason": "Первый слепой RAT: один читатель сообщил 18→4 ручных соединения и 27→0 вручную открытых native файлов. Отдельно один внешний audit-документ и семь диагностических файлов не включены; нет второго полного слепого RAT на 0.39.1. Метрика самоотчётная, не число wrapper-вызовов и не причинная оценка.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:24622",
+          "summary": "Мандат пройти A, затем B на одном снимке, сообщить ручные соединения."
+        },
+        {
+          "locator": "session:21881:25894",
+          "summary": "Собственный ответ читателя: 18 и 4 соединения, 27 и 0 вручную открытых native файлов; отдельно прочитал один внешний audit-документ и семь файлов для диагностики."
+        },
+        {
+          "locator": "session:21881:26889",
+          "summary": "Повторное поручение — проверка исправленного кандидата, не новая слепая пара."
+        },
+        {
+          "locator": "session:21921:25895",
+          "summary": "Возврат отчёта читателя по A/B."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "partial"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Повторный установленный исторический маршрут воспроизводим и не меняет исходные записи.",
+      "entity": "Tool",
+      "id": "arc49-readonly-repro",
+      "label": "Повторить безопасное чтение",
+      "negative": [],
+      "reason": "Шесть повторных проекций дали побайтовое совпадение; четыре source/install проекции совпали. Хэши, mtime выбранных нативных копий и Git status до/после совпали.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:27097",
+          "summary": "Повтор установленного CLI и сравнение с исходником."
+        },
+        {
+          "locator": "session:21881:27099",
+          "summary": "Все перечисленные повторные и source/install сравнения совпали."
+        },
+        {
+          "locator": "session:21881:27103",
+          "summary": "Сверка SHA, mtime и Git status."
+        },
+        {
+          "locator": "session:21881:27105",
+          "summary": "Снимки и состояния не изменились."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Независимый проверяющий проверяет точный пакет 0.39.1 и равенство CLI/MCP на историческом снимке.",
+      "entity": "Tool",
+      "id": "arc49-release-parity",
+      "label": "Проверить опубликованный кандидат",
+      "negative": [],
+      "reason": "Проверяющий сверил полный SHA коммита, архивный digest, версию установленного пакета, исходники и dist; 9 MCP-вызовов совпали с CLI, 11/11 модульных тестов и полный suite прошли. Это исторические проверки, не свежий запуск аудита.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:26892",
+          "summary": "Проверка идентичности исходника и архива."
+        },
+        {
+          "locator": "session:21881:26896",
+          "summary": "cfe3db97, версия 0.39.1, digest пакета."
+        },
+        {
+          "locator": "session:21881:27000",
+          "summary": "Модульные тесты."
+        },
+        {
+          "locator": "session:21881:27002",
+          "summary": "exit 0."
+        },
+        {
+          "locator": "session:21881:27018",
+          "summary": "Сравнение MCP с установленным CLI."
+        },
+        {
+          "locator": "session:21881:27040",
+          "summary": "Четыре имени инструментов, девять совпадений."
+        },
+        {
+          "locator": "session:21881:27109",
+          "summary": "Сопоставление распределения и исходника."
+        },
+        {
+          "locator": "session:21881:27111",
+          "summary": "dist diff exit 0, обе версии 0.39.1."
+        },
+        {
+          "locator": "session:21881:27137",
+          "summary": "Запуск полного тестового набора."
+        },
+        {
+          "locator": "session:21881:27247",
+          "summary": "exit 0."
+        }
+      ],
+      "stage": "Приёмка",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/arcs/arc-000049/arc.json#/criteria/1",
+          "summary": "Критерий выборки и дедупликации."
+        }
+      ],
+      "correction": [],
+      "criterion": "Независимый читатель сверяет все пять исходов и адресную единицу подсчёта.",
+      "entity": "Run",
+      "id": "arc49-run-sampling",
+      "label": "Свести историю Run",
+      "negative": [],
+      "reason": "Снимок e39e47c: 96/353, PASS 217, FAIL 68, INCONCLUSIVE 26, NOT_RUN 41, BLOCKED 1. Подвыборка 26/158: 98/22/10/27/1. Читатель отдельно пересчитал исходные записи; 26 разных локальных checkId не заменяют 353 адресованных проверок.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:26988",
+          "summary": "Сверка установленной проекции Run."
+        },
+        {
+          "locator": "session:21881:26990",
+          "summary": "96/353, 26/158 и проверенные исходы."
+        },
+        {
+          "locator": "session:21881:27046",
+          "summary": "Независимый обход записей."
+        },
+        {
+          "locator": "session:21881:27048",
+          "summary": "Совпали оба набора исходов."
+        },
+        {
+          "locator": "session:21881:27083",
+          "summary": "Отдельный подсчёт адресов и assessment citations."
+        },
+        {
+          "locator": "session:21881:27085",
+          "summary": "96/353, 219 ссылок, 56 различных результатов."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:.arc-loop/arcs/arc-000049/arc.json#/criteria/0",
+          "summary": "Критерий дельты и границ зачёта."
+        }
+      ],
+      "correction": [],
+      "criterion": "Читатель независимо воспроизводит дельту ISA и цепочку доказательства без переноса архивного подтверждения.",
+      "entity": "Vision",
+      "id": "arc49-vision-delta",
+      "label": "Прочитать изменение ISA",
+      "negative": [],
+      "reason": "На 0.39.1: v4→v5 38→31 активных, 8→6 подтверждённых, три добавлены, десять архивированы; v30→v31 46 активных, 24→25, только ISC-39. Независимое чтение первичных файлов совпало, SHA результата подтверждён.",
+      "sessionEvidence": [
+        {
+          "locator": "session:21881:26988",
+          "summary": "Сверка установленной проекции двух пар Vision."
+        },
+        {
+          "locator": "session:21881:26990",
+          "summary": "Точные дельты и цепочка проверки ISC-39."
+        },
+        {
+          "locator": "session:21881:27046",
+          "summary": "Независимый подсчёт исходных Vision и Run."
+        },
+        {
+          "locator": "session:21881:27048",
+          "summary": "Те же знаменатели, архивы и единственное новое подтверждение."
+        },
+        {
+          "locator": "session:21881:27301",
+          "summary": "Независимая сверка хэша result и ссылки проверки."
+        },
+        {
+          "locator": "session:21881:27303",
+          "summary": "SHA совпал, check-0004 PASS."
+        }
+      ],
+      "stage": "Наблюдаемые возможности",
+      "verdict": "observed"
+    }
+  ],
+  "limitations": [
+    "Coached repair после независимого отклонения исходного blind-кандидата. В отдельной рабочей копии V3 ранее проверены 169/169 локаторов и 71 уникальная пара; инфраструктурный restart уничтожил временный каталог до загрузки. Этот восстановленный вариант заново собран из исходного приватного V2 и того же native SDK источника, не заявляется идентичным потерянному V3; не является новым blind-прогоном.",
+    "Исторический продуктовый итог зафиксирован в 1a5e98a; проверяемый пакет 0.39.1 — cfe3db97, исторический снимок e39e47cc. Native product status не является новой проверкой продукта.",
+    "Исходный архив frozen с WAL; SHA-256 относится к переданному архиву, а консолидированная read-only копия идентифицирована отдельно в provenance.",
+    "Кандидат требует независимой проверки прямых локаторов и обратного покрытия существенных эпизодов до финального допуска.",
+    "Карта средств частичная: metadata и первичные tool-result пары просмотрены на существенных эпизодах, но полное семантическое покрытие каждого вложенного вызова и каждого причинного перехода не заявлено. Фактическое влияние харнесса, ROI и человеческая польза не измерялись.",
+    "Пакеты каталога перечислены как package-role scope, без выдуманных имён конкретных обработчиков. Core CLI commands classified external-command; MCP callable names separate. Из отсутствия иных видимых вызовов не выводим полное отсутствие вложенного исполнения.",
+    "Первые две версии проверены тем же независимым читателем, поэтому заключение о коррекции 0.39.1 не является вторым полностью слепым сравнением A/B.",
+    "Прямые окна: исполнитель 21921 (394 собственных записи, 21932–27915), независимый читатель и проверяющий 21881 (243 собственных записи, 21892–27326). Главный тред смешанный; использованы только адресованные назначения и возврат. Смежный исполнитель 21913 и исследователь 24133 не включены как соисполнители арки: их участие ограничено согласованием общих файлов.",
+    "Сравниваем только собственные критерии с точным источником. Историческая таблица добавляется renderer автоматически; никакая прежняя оценка не использована как ожидаемый ответ, новые критерии не приравнены к ней по одному названию."
+  ],
+  "schemaVersion": 1,
+  "source": {
+    "arc": "arc-000049",
+    "repository": "VanDalkvist/arc-loop",
+    "revision": "1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8",
+    "snapshotSha256": "08ac75d3af791505da8b7e5c4129dafb8f9efa862d1ab72c3f3d701631febca4"
+  },
+  "toolUsage": {
+    "completeness": "partial",
+    "scope": "Coached repair: 637 собственных записей двух прямых окон, заново прочитанных native SDK. Выбраны существенно разные native, CLI/MCP, средства публикации, передачи, отрицательные пробы и коррекции. Каждый invocation/result сопоставлен по точному native toolCallId. Где wrapper содержит несколько команд, названо пакетное исполнение; отдельное последующее чтение отнесено к эффекту. Каталог перечисляет пакеты и роли, индивидуальные callable names неизвестны; не приравниваем listing к исполнению. Routine и усечённые nested args не классифицированы.",
+    "tools": [
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "arc-show",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:21996",
+            "summary": "Запрос Arc 49 через штатный маршрут."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:21996",
+              "summary": "Запрос Arc 49 через штатный маршрут."
+            },
+            {
+              "locator": "session:21921:22025",
+              "summary": "Получены обещание, критерии, список."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc show",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:21996",
+              "summary": "Запрос Arc 49 через штатный маршрут."
+            },
+            {
+              "locator": "session:21921:22025",
+              "summary": "Получены обещание, критерии, список."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:27431",
+              "summary": "Повторное чтение arc show и vision compare."
+            },
+            {
+              "locator": "session:21921:27439",
+              "summary": "reached, связанный пересмотр ещё не окончен."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "assessment",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:27419",
+            "summary": "Оценка Arc 49 по 20 связанным фактам."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:27419",
+              "summary": "Оценка Arc 49 по 20 связанным фактам."
+            },
+            {
+              "locator": "session:21921:27429",
+              "summary": "decision-000001 reached, 20 evidence."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc assess",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:27419",
+              "summary": "Оценка Arc 49 по 20 связанным фактам."
+            },
+            {
+              "locator": "session:21921:27429",
+              "summary": "decision-000001 reached, 20 evidence."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:24575",
+              "summary": "Публикация обоих назначений."
+            },
+            {
+              "locator": "session:21921:24589",
+              "summary": "Записи добавлены в Git."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "assign-first",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:24551",
+            "summary": "Назначения на точный 0.39.0 и исторический снимок, авторская и независимая."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:24551",
+              "summary": "Назначения на точный 0.39.0 и исторический снимок, авторская и независимая."
+            },
+            {
+              "locator": "session:21921:24557",
+              "summary": "Run 1 и 2."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc assign",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:24551",
+              "summary": "Назначения на точный 0.39.0 и исторический снимок, авторская и независимая."
+            },
+            {
+              "locator": "session:21921:24557",
+              "summary": "Run 1 и 2."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26563",
+              "summary": "Публикация обоих назначений."
+            },
+            {
+              "locator": "session:21921:26569",
+              "summary": "Git принял публикацию."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "assign-second",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:26541",
+            "summary": "Два назначения на 0.39.1."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26541",
+              "summary": "Два назначения на 0.39.1."
+            },
+            {
+              "locator": "session:21921:26555",
+              "summary": "Run 3 и 4."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc assign",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26541",
+              "summary": "Два назначения на 0.39.1."
+            },
+            {
+              "locator": "session:21921:26555",
+              "summary": "Run 3 и 4."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26829",
+              "summary": "После восстановления instrument записаны Run 1, 2, 4."
+            },
+            {
+              "locator": "session:21921:26841",
+              "summary": "Три SATISFIED."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "author-installed-probes",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21921:26651",
+            "summary": "Автор повторяет основные history-проекции и модульные тесты на установленном пакете."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26651",
+              "summary": "Автор повторяет основные history-проекции и модульные тесты на установленном пакете."
+            },
+            {
+              "locator": "session:21921:26721",
+              "summary": "11/11 и конкретные дельты; tampered warning."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "history CLI",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26651",
+              "summary": "Автор повторяет основные history-проекции и модульные тесты на установленном пакете."
+            },
+            {
+              "locator": "session:21921:26721",
+              "summary": "11/11 и конкретные дельты; tampered warning."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:21996",
+              "summary": "Использован исправленный arc show."
+            },
+            {
+              "locator": "session:21921:22025",
+              "summary": "Получена структура Arc 49."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "bad-arc-show",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:21960",
+            "summary": "Попытка чтения арки через неверный маршрут."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:21960",
+              "summary": "Попытка чтения арки через неверный маршрут."
+            },
+            {
+              "locator": "session:21921:21968",
+              "summary": "Unexpected argument show."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop show",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:21960",
+              "summary": "Попытка чтения арки через неверный маршрут."
+            },
+            {
+              "locator": "session:21921:21968",
+              "summary": "Unexpected argument show."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "base-arc-show",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:24903",
+            "summary": "Маршрут A запрашивает 40 и 46."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:24903",
+              "summary": "Маршрут A запрашивает 40 и 46."
+            },
+            {
+              "locator": "session:21881:24905",
+              "summary": "Две native арки и текущая position."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc show",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:24903",
+              "summary": "Маршрут A запрашивает 40 и 46."
+            },
+            {
+              "locator": "session:21881:24905",
+              "summary": "Две native арки и текущая position."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "base-compare",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:24869",
+            "summary": "Маршрут A читает связанную ISA арки 43."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:24869",
+              "summary": "Маршрут A читает связанную ISA арки 43."
+            },
+            {
+              "locator": "session:21881:24871",
+              "summary": "Pinned/current, contributions и reassessment."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop vision compare",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:24869",
+              "summary": "Маршрут A читает связанную ISA арки 43."
+            },
+            {
+              "locator": "session:21881:24871",
+              "summary": "Pinned/current, contributions и reassessment."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "base-vision-v3031",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:24733",
+            "summary": "Маршрут A читает v30 и v31."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:24733",
+              "summary": "Маршрут A читает v30 и v31."
+            },
+            {
+              "locator": "session:21881:24739",
+              "summary": "Выведены прогресс и изменения ISA."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop vision show",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:24733",
+              "summary": "Маршрут A читает v30 и v31."
+            },
+            {
+              "locator": "session:21881:24739",
+              "summary": "Выведены прогресс и изменения ISA."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:24709",
+              "summary": "Отдельная обработка двух native JSON."
+            },
+            {
+              "locator": "session:21881:24711",
+              "summary": "Извлечены архивы и изменения."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "base-vision-v45",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:24677",
+            "summary": "Маршрут A читает точные версии v4 и v5."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:24677",
+              "summary": "Маршрут A читает точные версии v4 и v5."
+            },
+            {
+              "locator": "session:21881:24679",
+              "summary": "Получены два native Vision JSON для ручного сравнения."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop vision show",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:24677",
+              "summary": "Маршрут A читает точные версии v4 и v5."
+            },
+            {
+              "locator": "session:21881:24679",
+              "summary": "Получены два native Vision JSON для ручного сравнения."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "baseline-tampered",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:25085",
+            "summary": "Три отрицательных базовых случая."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25085",
+              "summary": "Три отрицательных базовых случая."
+            },
+            {
+              "locator": "session:21881:25095",
+              "summary": "ENOENT для 38, RESULT_MISMATCH для 40 и 41."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc show",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25085",
+              "summary": "Три отрицательных базовых случая."
+            },
+            {
+              "locator": "session:21881:25095",
+              "summary": "ENOENT для 38, RESULT_MISMATCH для 40 и 41."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "case39-runs-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:27261",
+            "summary": "Отдельная проверка Arc 39 на exact snapshot."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:27261",
+              "summary": "Отдельная проверка Arc 39 на exact snapshot."
+            },
+            {
+              "locator": "session:21881:27263",
+              "summary": "2/8, восемь PASS, два SATISFIED."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:27261",
+              "summary": "Отдельная проверка Arc 39 на exact snapshot."
+            },
+            {
+              "locator": "session:21881:27263",
+              "summary": "2/8, восемь PASS, два SATISFIED."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "final-native-read",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:27497",
+            "summary": "Повторное чтение финального состояния на обновившейся 0.39.2 рабочей версии."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:27497",
+              "summary": "Повторное чтение финального состояния на обновившейся 0.39.2 рабочей версии."
+            },
+            {
+              "locator": "session:21921:27503",
+              "summary": "reached, 20 evidence, оба ISC подтверждены; не повторная проверка кандидата 0.39.1."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc show / vision compare",
+        "release": "0.39.2",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:27497",
+              "summary": "Повторное чтение финального состояния на обновившейся 0.39.2 рабочей версии."
+            },
+            {
+              "locator": "session:21921:27503",
+              "summary": "reached, 20 evidence, оба ISC подтверждены; не повторная проверка кандидата 0.39.1."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:27249",
+              "summary": "После тестов сравнил хэши native записей."
+            },
+            {
+              "locator": "session:21881:27251",
+              "summary": "Кандидат .arc-loop не изменён."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "full-tests-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:27137",
+            "summary": "Запускается полный набор кандидата cfe3db9."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:27137",
+              "summary": "Запускается полный набор кандидата cfe3db9."
+            },
+            {
+              "locator": "session:21881:27247",
+              "summary": "exit 0, 130/130 PASS."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "node --test",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:27137",
+              "summary": "Запускается полный набор кандидата cfe3db9."
+            },
+            {
+              "locator": "session:21881:27247",
+              "summary": "exit 0, 130/130 PASS."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:26992",
+              "summary": "Отдельная проверка case файлов."
+            },
+            {
+              "locator": "session:21881:26994",
+              "summary": "Порядок 39 стал доступным; слои и unknown отделены."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-case-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:26978",
+            "summary": "Тот же shell запросил case 39, 40, 43 и 46."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же shell запросил case 39, 40, 43 и 46."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Четыре файла созданы."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history case",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же shell запросил case 39, 40, 43 и 46."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Четыре файла созданы."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-case39-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25262",
+            "summary": "Чтение case 39."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25262",
+              "summary": "Чтение case 39."
+            },
+            {
+              "locator": "session:21881:25264",
+              "summary": "История и слои, достигнутый итог."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history case",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25262",
+              "summary": "Чтение case 39."
+            },
+            {
+              "locator": "session:21881:25264",
+              "summary": "История и слои, достигнутый итог."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-case40-46-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25411",
+            "summary": "Два case 40 и 46 одним shell-вызовом."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25411",
+              "summary": "Два case 40 и 46 одним shell-вызовом."
+            },
+            {
+              "locator": "session:21881:25429",
+              "summary": "Раздельные истории и слои; transfer unknown."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history case",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25411",
+              "summary": "Два case 40 и 46 одним shell-вызовом."
+            },
+            {
+              "locator": "session:21881:25429",
+              "summary": "Раздельные истории и слои; transfer unknown."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-case43-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25384",
+            "summary": "Запрос case 43."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25384",
+              "summary": "Запрос case 43."
+            },
+            {
+              "locator": "session:21881:25392",
+              "summary": "Reached сохранён; один confirm, три open."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history case",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25384",
+              "summary": "Запрос case 43."
+            },
+            {
+              "locator": "session:21881:25392",
+              "summary": "Reached сохранён; один confirm, три open."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:27046",
+              "summary": "Позже независимый проверяющий пересчитал исходный Git."
+            },
+            {
+              "locator": "session:21881:27048",
+              "summary": "Порядок 2/3 и 3/3; отдельный источник, не возврат вызова."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-compare-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25236",
+            "summary": "Прямое сравнение 41→43 на 0.39.0."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25236",
+              "summary": "Прямое сравнение 41→43 на 0.39.0."
+            },
+            {
+              "locator": "session:21881:25238",
+              "summary": "Compared, неравные задачи, разные исходы."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history compare",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25236",
+              "summary": "Прямое сравнение 41→43 на 0.39.0."
+            },
+            {
+              "locator": "session:21881:25238",
+              "summary": "Compared, неравные задачи, разные исходы."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:27046",
+              "summary": "Независимый обход Git."
+            },
+            {
+              "locator": "session:21881:27048",
+              "summary": "Строгий порядок 2/3→3/3."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-compare-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:26978",
+            "summary": "Тот же shell вызвал сравнение 41→43."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же shell вызвал сравнение 41→43."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Создан сравнительный JSON."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history compare",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же shell вызвал сравнение 41→43."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Создан сравнительный JSON."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-repeat-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25488",
+            "summary": "Повтор runs, vision, case, compare на точном снимке."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25488",
+              "summary": "Повтор runs, vision, case, compare на точном снимке."
+            },
+            {
+              "locator": "session:21881:25491",
+              "summary": "Четыре cmp exit 0; byte-identical."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history CLI",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25488",
+              "summary": "Повтор runs, vision, case, compare на точном снимке."
+            },
+            {
+              "locator": "session:21881:25491",
+              "summary": "Четыре cmp exit 0; byte-identical."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-runs-full-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25200",
+            "summary": "Полная чистая выборка 0.39.0 на e39e47c."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25200",
+              "summary": "Полная чистая выборка 0.39.0 на e39e47c."
+            },
+            {
+              "locator": "session:21881:25202",
+              "summary": "96/353 и пять исходов."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25200",
+              "summary": "Полная чистая выборка 0.39.0 на e39e47c."
+            },
+            {
+              "locator": "session:21881:25202",
+              "summary": "96/353 и пять исходов."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-runs-subset-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25224",
+            "summary": "Отдельная подвыборка восьми арок."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25224",
+              "summary": "Отдельная подвыборка восьми арок."
+            },
+            {
+              "locator": "session:21881:25226",
+              "summary": "26/158, пять исходов, выборка перечислена."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25224",
+              "summary": "Отдельная подвыборка восьми арок."
+            },
+            {
+              "locator": "session:21881:25226",
+              "summary": "26/158, пять исходов, выборка перечислена."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:25463",
+              "summary": "Отдельный разбор результата."
+            },
+            {
+              "locator": "session:21881:25465",
+              "summary": "Конкретные нарушения и три подслучая."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-runs-tampered-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25451",
+            "summary": "Запрос изменённой рабочей копии без --revision."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25451",
+              "summary": "Запрос изменённой рабочей копии без --revision."
+            },
+            {
+              "locator": "session:21881:25453",
+              "summary": "exit 0, raw 96/349, три inconsistent, verified 93/339."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25451",
+              "summary": "Запрос изменённой рабочей копии без --revision."
+            },
+            {
+              "locator": "session:21881:25453",
+              "summary": "exit 0, raw 96/349, три inconsistent, verified 93/339."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:26988",
+              "summary": "Отдельное чтение сохранённых выборок."
+            },
+            {
+              "locator": "session:21881:26990",
+              "summary": "96/353, 26/158 и исходы."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-runs-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:26978",
+            "summary": "Тот же пакетный shell вызвал full и subset history runs."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же пакетный shell вызвал full и subset history runs."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Два файла проекций созданы."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же пакетный shell вызвал full и subset history runs."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Два файла проекций созданы."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "history-runs39-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25356",
+            "summary": "Запрос двух Run арки 39."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25356",
+              "summary": "Запрос двух Run арки 39."
+            },
+            {
+              "locator": "session:21881:25366",
+              "summary": "2/8, восемь PASS."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25356",
+              "summary": "Запрос двух Run арки 39."
+            },
+            {
+              "locator": "session:21881:25366",
+              "summary": "2/8, восемь PASS."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:26996",
+              "summary": "Отдельный разбор сохранённого tampered вывода."
+            },
+            {
+              "locator": "session:21881:26998",
+              "summary": "Raw, verified и warning."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-tampered-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:26978",
+            "summary": "Тот же пакетный shell отдельно запустил history runs в tampered копии."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же пакетный shell отдельно запустил history runs в tampered копии."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Создан отдельный результат испорченной выборки."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Тот же пакетный shell отдельно запустил history runs в tampered копии."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Создан отдельный результат испорченной выборки."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:25180",
+              "summary": "Отдельная обработка первой пары."
+            },
+            {
+              "locator": "session:21881:25182",
+              "summary": "Прочитаны знаменатели и дельта."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-vision-v390",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25152",
+            "summary": "Проверены ревизия и версия первого кандидата."
+          },
+          {
+            "locator": "session:21881:25154",
+            "summary": "7855881, 0.39.0."
+          },
+          {
+            "locator": "session:21881:25164",
+            "summary": "Две пары Vision на 0.39.0 в одном shell."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25164",
+              "summary": "Две пары Vision на 0.39.0 в одном shell."
+            },
+            {
+              "locator": "session:21881:25166",
+              "summary": "Получены два результата, первая пара 38→31."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history vision",
+        "release": "0.39.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25164",
+              "summary": "Две пары Vision на 0.39.0 в одном shell."
+            },
+            {
+              "locator": "session:21881:25166",
+              "summary": "Получены два результата, первая пара 38→31."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:26988",
+              "summary": "Отдельное чтение сохранённых файлов."
+            },
+            {
+              "locator": "session:21881:26990",
+              "summary": "38→31, 24→25, ISC-39."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "history-vision-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:26978",
+            "summary": "Установленный 0.39.1, пакетный shell вызвал две пары Vision среди других проекций."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Установленный 0.39.1, пакетный shell вызвал две пары Vision среди других проекций."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Файлы обеих пар созданы, версия 0.39.1."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history vision",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:26978",
+              "summary": "Установленный 0.39.1, пакетный shell вызвал две пары Vision среди других проекций."
+            },
+            {
+              "locator": "session:21881:26986",
+              "summary": "Файлы обеих пар созданы, версия 0.39.1."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "invalid-inputs-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:27076",
+            "summary": "Неизвестная ревизия, неверный arc ID, пустая/отсутствующая выборка, invalid case."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:27076",
+              "summary": "Неизвестная ревизия, неверный arc ID, пустая/отсутствующая выборка, invalid case."
+            },
+            {
+              "locator": "session:21881:27078",
+              "summary": "Четыре ошибки exit 2; missing sample exit 0 insufficient и null delta; missing arc explicit issue."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history runs / compare / case",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:27076",
+              "summary": "Неизвестная ревизия, неверный arc ID, пустая/отсутствующая выборка, invalid case."
+            },
+            {
+              "locator": "session:21881:27078",
+              "summary": "Четыре ошибки exit 2; missing sample exit 0 insufficient и null delta; missing arc explicit issue."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:21881:25011",
+              "summary": "Перечислен пакет и его роли; имена конкретных обработчиков неизвестны, исполнения не доказано."
+            }
+          ],
+          "state": "listed"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "isa-package-listing",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25011",
+            "summary": "Перечислен пакет и его роли; имена конкретных обработчиков неизвестны, исполнения не доказано."
+          }
+        ],
+        "invocation": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "kind": "unknown",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "@arc-loop/isa-quality",
+        "release": "0.1.0",
+        "result": {
+          "evidence": [],
+          "state": "unknown"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "mcp-author",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:23743",
+            "summary": "MCP fixture вызывает tools/list и настоящий tools/call history_runs для Arc 39."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:23743",
+              "summary": "MCP fixture вызывает tools/list и настоящий tools/call history_runs для Arc 39."
+            },
+            {
+              "locator": "session:21921:23749",
+              "summary": "Четыре имени перечислены; history_runs вернул 2 Run."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "history_runs (MCP)",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:23743",
+              "summary": "MCP fixture вызывает tools/list и настоящий tools/call history_runs для Arc 39."
+            },
+            {
+              "locator": "session:21921:23749",
+              "summary": "Четыре имени перечислены; history_runs вернул 2 Run."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "mcp-parity-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:27018",
+            "summary": "Настоящие MCP history запросы по девяти входам на установленном кандидате."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:27018",
+              "summary": "Настоящие MCP history запросы по девяти входам на установленном кандидате."
+            },
+            {
+              "locator": "session:21881:27040",
+              "summary": "Девять результатов совпали с CLI, четыре имени видимы."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history_case / history_compare / history_runs / history_vision (MCP)",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:27018",
+              "summary": "Настоящие MCP history запросы по девяти входам на установленном кандидате."
+            },
+            {
+              "locator": "session:21881:27040",
+              "summary": "Девять результатов совпали с CLI, четыре имени видимы."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "native-memory-list",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22116",
+            "summary": "В том же shell явно вызван memory list."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22116",
+              "summary": "В том же shell явно вызван memory list."
+            },
+            {
+              "locator": "session:21921:22124",
+              "summary": "Часть вывода усечена, конкретный результат полного индекса не доказан."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop memory list",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22116",
+              "summary": "В том же shell явно вызван memory list."
+            },
+            {
+              "locator": "session:21921:22124",
+              "summary": "Часть вывода усечена, конкретный результат полного индекса не доказан."
+            }
+          ],
+          "state": "unknown"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:24551",
+              "summary": "Позже по плану назначены Run."
+            },
+            {
+              "locator": "session:21921:24557",
+              "summary": "Созданы Run 1 и 2."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "native-plan",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22872",
+            "summary": "Предложение read-only истории с lessonRefs."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22872",
+              "summary": "Предложение read-only истории с lessonRefs."
+            },
+            {
+              "locator": "session:21921:22880",
+              "summary": "Созданы Loop 1, Turn 1 и пять checks."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc plan",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22872",
+              "summary": "Предложение read-only истории с lessonRefs."
+            },
+            {
+              "locator": "session:21921:22880",
+              "summary": "Созданы Loop 1, Turn 1 и пять checks."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "native-vision-author",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22116",
+            "summary": "Текущая Vision и индекс memory в одном shell."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22116",
+              "summary": "Текущая Vision и индекс memory в одном shell."
+            },
+            {
+              "locator": "session:21921:22124",
+              "summary": "Видна Vision 36; вывод частично усечён."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop vision show",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22116",
+              "summary": "Текущая Vision и индекс memory в одном shell."
+            },
+            {
+              "locator": "session:21921:22124",
+              "summary": "Видна Vision 36; вывод частично усечён."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "native-vision-compare-author",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22472",
+            "summary": "Сопоставление состояния Arc 43."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22472",
+              "summary": "Сопоставление состояния Arc 43."
+            },
+            {
+              "locator": "session:21921:22480",
+              "summary": "exit 0, результат сохранён."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop vision compare",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22472",
+              "summary": "Сопоставление состояния Arc 43."
+            },
+            {
+              "locator": "session:21921:22480",
+              "summary": "exit 0, результат сохранён."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26777",
+              "summary": "Отдельный вызов для чтения сохранённого результата и проверки файлов."
+            },
+            {
+              "locator": "session:21921:26787",
+              "summary": "Обнаружен INSTRUMENT_MISMATCH у Run 1, Run 2 и 4 без выходных файлов."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "observe-failed",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:26758",
+            "summary": "Первая попытка записать три Run в shell с остановкой при ошибке."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26758",
+              "summary": "Первая попытка записать три Run в shell с остановкой при ошибке."
+            },
+            {
+              "locator": "session:21921:26766",
+              "summary": "Nested bash error exit 2, пустой вывод; причина в этом ответе не раскрыта."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc observe",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26758",
+              "summary": "Первая попытка записать три Run в shell с остановкой при ошибке."
+            },
+            {
+              "locator": "session:21921:26766",
+              "summary": "Nested bash error exit 2, пустой вывод; причина в этом ответе не раскрыта."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:27419",
+              "summary": "Итог по всем четырём Run."
+            },
+            {
+              "locator": "session:21921:27429",
+              "summary": "reached, 20 evidence."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "observe-independent",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:27383",
+            "summary": "Запись пяти фактов независимого Run 3."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:27383",
+              "summary": "Запись пяти фактов независимого Run 3."
+            },
+            {
+              "locator": "session:21921:27391",
+              "summary": "Run 3 SATISFIED, 5 PASS."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc observe",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:27383",
+              "summary": "Запись пяти фактов независимого Run 3."
+            },
+            {
+              "locator": "session:21921:27391",
+              "summary": "Run 3 SATISFIED, 5 PASS."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26851",
+              "summary": "Публикация трёх результатов."
+            },
+            {
+              "locator": "session:21921:26865",
+              "summary": "Git принял записи."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "observe-retry",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:26829",
+            "summary": "Повторная запись Run 1, 2, 4 через точные исторические инструменты."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26829",
+              "summary": "Повторная запись Run 1, 2, 4 через точные исторические инструменты."
+            },
+            {
+              "locator": "session:21921:26841",
+              "summary": "Все три SATISFIED, пять PASS каждый."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop arc observe",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26829",
+              "summary": "Повторная запись Run 1, 2, 4 через точные исторические инструменты."
+            },
+            {
+              "locator": "session:21921:26841",
+              "summary": "Все три SATISFIED, пять PASS каждый."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:24377",
+              "summary": "Установка архива и проверка history runs."
+            },
+            {
+              "locator": "session:21921:24383",
+              "summary": "Версия 0.39.0, 26/158, integrity ok."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "package-first",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:24318",
+            "summary": "Сборка и упаковка 0.39.0."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:24318",
+              "summary": "Сборка и упаковка 0.39.0."
+            },
+            {
+              "locator": "session:21921:24356",
+              "summary": "Создан архив с конкретным SHA."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "npm pack",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:24318",
+              "summary": "Сборка и упаковка 0.39.0."
+            },
+            {
+              "locator": "session:21921:24356",
+              "summary": "Создан архив с конкретным SHA."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26441",
+              "summary": "Публикация source и тега."
+            },
+            {
+              "locator": "session:21921:26455",
+              "summary": "main и v0.39.1 обновлены."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "package-second",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:26379",
+            "summary": "Сборка, упаковка и установка исправленного 0.39.1."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26379",
+              "summary": "Сборка, упаковка и установка исправленного 0.39.1."
+            },
+            {
+              "locator": "session:21921:26425",
+              "summary": "Архив ec7b476…, установлен 0.39.1, case43 1 confirm, 3 open."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "npm pack",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26379",
+              "summary": "Сборка, упаковка и установка исправленного 0.39.1."
+            },
+            {
+              "locator": "session:21921:26425",
+              "summary": "Архив ec7b476…, установлен 0.39.1, case43 1 confirm, 3 open."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "prepare-catalog",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:25009",
+            "summary": "После чтения ориентации явно запрошен полный каталог."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:25009",
+              "summary": "После чтения ориентации явно запрошен полный каталог."
+            },
+            {
+              "locator": "session:21881:25011",
+              "summary": "Ready, пять ролей, disabled 0, issues нет. Release-evidence 0.2.2 (Guide/Sensor/Gate), isa-quality 0.1.0 (Guide/Sensor); индивидуальные callable names не выведены."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "arc-loop prepare --all-tools",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:25009",
+              "summary": "После чтения ориентации явно запрошен полный каталог."
+            },
+            {
+              "locator": "session:21881:25011",
+              "summary": "Ready, пять ролей, disabled 0, issues нет. Release-evidence 0.2.2 (Guide/Sensor/Gate), isa-quality 0.1.0 (Guide/Sensor); индивидуальные callable names не выведены."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:24993",
+              "summary": "Отдельное чтение ориентации."
+            },
+            {
+              "locator": "session:21881:24995",
+              "summary": "Vision31 ready, momentTools not_requested, конкретных items нет."
+            },
+            {
+              "locator": "session:21881:25001",
+              "summary": "Отдельное чтение секции tools."
+            },
+            {
+              "locator": "session:21881:25005",
+              "summary": "Каталог not_requested, shown=0, fullIndex предлагает явный all-tools."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "prepare-orientation",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:24649",
+            "summary": "Проверена базовая CLI версия."
+          },
+          {
+            "locator": "session:21881:24651",
+            "summary": "0.36.4."
+          },
+          {
+            "locator": "session:21881:24983",
+            "summary": "Штатная ориентация маршрута A без явного момента или запроса tool."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:24983",
+              "summary": "Штатная ориентация маршрута A без явного момента или запроса tool."
+            },
+            {
+              "locator": "session:21881:24987",
+              "summary": "Read-only индекс."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:24622",
+              "summary": "Мандат пройти A и B с явно заданными штатными командами и одинаковым заданием."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop prepare",
+        "release": "0.36.4",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:24983",
+              "summary": "Штатная ориентация маршрута A без явного момента или запроса tool."
+            },
+            {
+              "locator": "session:21881:24987",
+              "summary": "Read-only индекс."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "prepare-source",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22173",
+            "summary": "Чтение composition и существующих native модулей, включая prepare."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22173",
+              "summary": "Чтение composition и существующих native модулей, включая prepare."
+            },
+            {
+              "locator": "session:21921:22187",
+              "summary": "Получен исходный код, не исполнение prepare."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "read",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22173",
+              "summary": "Чтение composition и существующих native модулей, включая prepare."
+            },
+            {
+              "locator": "session:21921:22187",
+              "summary": "Получен исходный код, не исполнение prepare."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:22912",
+              "summary": "Получен и слит актуальный origin/main."
+            },
+            {
+              "locator": "session:21921:22918",
+              "summary": "План опубликован."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "publish-plan-ff-negative",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22896",
+            "summary": "Попытка fast-forward после отказа push."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22896",
+              "summary": "Попытка fast-forward после отказа push."
+            },
+            {
+              "locator": "session:21921:22908",
+              "summary": "Невозможно fast-forward; pull прерван, повтор push не принят."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "git pull --ff-only",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22896",
+              "summary": "Попытка fast-forward после отказа push."
+            },
+            {
+              "locator": "session:21921:22908",
+              "summary": "Невозможно fast-forward; pull прерван, повтор push не принят."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:22912",
+              "summary": "Слияние актуального origin/main."
+            },
+            {
+              "locator": "session:21921:22918",
+              "summary": "Удалённый main принял 3bb7af1."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "publish-plan-negative",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22882",
+            "summary": "Публикация плана 1bf4020."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22882",
+              "summary": "Публикация плана 1bf4020."
+            },
+            {
+              "locator": "session:21921:22888",
+              "summary": "Отклонено: удалённая ветка продвинулась."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "git push",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22882",
+              "summary": "Публикация плана 1bf4020."
+            },
+            {
+              "locator": "session:21921:22888",
+              "summary": "Отклонено: удалённая ветка продвинулась."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "history-reader",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:21881:25011",
+              "summary": "Перечислен пакет и его роли; имена конкретных обработчиков неизвестны, исполнения не доказано."
+            }
+          ],
+          "state": "listed"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "release-package-listing",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:25011",
+            "summary": "Перечислен пакет и его роли; имена конкретных обработчиков неизвестны, исполнения не доказано."
+          }
+        ],
+        "invocation": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "kind": "unknown",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "@arc-loop/release-evidence",
+        "release": "0.2.2",
+        "result": {
+          "evidence": [],
+          "state": "unknown"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26605",
+              "summary": "Сравнение двух извлечённых архивов."
+            },
+            {
+              "locator": "session:21921:26611",
+              "summary": "В исходном архиве дополнительные bundled semver-файлы."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "repack",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:26573",
+            "summary": "Повторная сборка и упаковка exact detached cfe3db9."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26573",
+              "summary": "Повторная сборка и упаковка exact detached cfe3db9."
+            },
+            {
+              "locator": "session:21921:26587",
+              "summary": "Build/pack exit 0, SHA отличается."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "npm pack",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26573",
+              "summary": "Повторная сборка и упаковка exact detached cfe3db9."
+            },
+            {
+              "locator": "session:21921:26587",
+              "summary": "Build/pack exit 0, SHA отличается."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21881:27103",
+              "summary": "Проверка хэшей, mtime и Git status."
+            },
+            {
+              "locator": "session:21881:27105",
+              "summary": "Состояния выбранных снимков и рабочих деревьев совпали."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "reproject-v391",
+        "identityEvidence": [
+          {
+            "locator": "session:21881:26892",
+            "summary": "Проверена ревизия и идентичность исправленного архива."
+          },
+          {
+            "locator": "session:21881:26896",
+            "summary": "cfe3db97, 0.39.1."
+          },
+          {
+            "locator": "session:21881:27097",
+            "summary": "Повтор шести installed проекций и четырёх source/install сопоставлений."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21881:27097",
+              "summary": "Повтор шести installed проекций и четырёх source/install сопоставлений."
+            },
+            {
+              "locator": "session:21881:27099",
+              "summary": "Все повторные и source/install сравнения byte-identical."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21881:26889",
+              "summary": "Отдельный мандат повторной независимой проверки 0.39.1 по пяти критериям."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "history CLI",
+        "release": "0.39.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21881:27097",
+              "summary": "Повтор шести installed проекций и четырёх source/install сопоставлений."
+            },
+            {
+              "locator": "session:21881:27099",
+              "summary": "Все повторные и source/install сравнения byte-identical."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "send-boundary",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22061",
+            "summary": "Согласование общих путей и очередности релиза."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22061",
+              "summary": "Согласование общих путей и очередности релиза."
+            },
+            {
+              "locator": "session:21921:22071",
+              "summary": "Вложенный send подтверждён."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "pi__subagents__tools__send",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22061",
+              "summary": "Согласование общих путей и очередности релиза."
+            },
+            {
+              "locator": "session:21921:22071",
+              "summary": "Вложенный send подтверждён."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:26015",
+              "summary": "После ответа исполнитель вносит коррекции."
+            },
+            {
+              "locator": "session:21921:26037",
+              "summary": "Правки применены, отдельный сбой компиляции."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "send-rat",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:24615",
+            "summary": "Прямой вложенный send с ожиданием слепого RAT."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:24615",
+              "summary": "Прямой вложенный send с ожиданием слепого RAT."
+            },
+            {
+              "locator": "session:21921:25895",
+              "summary": "Ответ независимого читателя возвращён."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "pi__subagents__tools__send",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:24615",
+              "summary": "Прямой вложенный send с ожиданием слепого RAT."
+            },
+            {
+              "locator": "session:21921:25895",
+              "summary": "Ответ независимого читателя возвращён."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:27383",
+              "summary": "Исполнитель доставляет пять фактов независимого возврата."
+            },
+            {
+              "locator": "session:21921:27391",
+              "summary": "Run 3 SATISFIED."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "send-review",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:26882",
+            "summary": "Прямой send исправленного кандидата, полный адрес Run 3."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:26882",
+              "summary": "Прямой send исправленного кандидата, полный адрес Run 3."
+            },
+            {
+              "locator": "session:21921:27327",
+              "summary": "Получен независимый возврат по пяти критериям."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "pi__subagents__tools__send",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:26882",
+              "summary": "Прямой send исправленного кандидата, полный адрес Run 3."
+            },
+            {
+              "locator": "session:21921:27327",
+              "summary": "Получен независимый возврат по пяти критериям."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "send-slot-return",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:27348",
+            "summary": "Отправка соседу сообщения об освобождении слота и границах дальнейших файлов."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:27348",
+              "summary": "Отправка соседу сообщения об освобождении слота и границах дальнейших файлов."
+            },
+            {
+              "locator": "session:21921:27358",
+              "summary": "Вложенная отправка sent=true, не подтверждение принятия адресатом."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "pi__subagents__tools__send",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:27348",
+              "summary": "Отправка соседу сообщения об освобождении слота и границах дальнейших файлов."
+            },
+            {
+              "locator": "session:21921:27358",
+              "summary": "Вложенная отправка sent=true, не подтверждение принятия адресатом."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "skill-source",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:22690",
+            "summary": "Прочитаны README и разделы навыка о штатных маршрутах."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:22690",
+              "summary": "Прочитаны README и разделы навыка о штатных маршрутах."
+            },
+            {
+              "locator": "session:21921:22696",
+              "summary": "Обнаружены read-only prepare и нативные команды, не вызов обработчика."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "name": "cat / grep",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:22690",
+              "summary": "Прочитаны README и разделы навыка о штатных маршрутах."
+            },
+            {
+              "locator": "session:21921:22696",
+              "summary": "Обнаружены read-only prepare и нативные команды, не вызов обработчика."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:27453",
+              "summary": "Отдельное подтверждение ISC-58 на Vision 38."
+            },
+            {
+              "locator": "session:21921:27469",
+              "summary": "review-737790 confirm, Vision 39, pending пуст."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "vision-review-57",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:27443",
+            "summary": "Подтверждение ISC-57 на Vision 37."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:27443",
+              "summary": "Подтверждение ISC-57 на Vision 37."
+            },
+            {
+              "locator": "session:21921:27451",
+              "summary": "review-106542 confirm, Vision 38, ISC-58 pending."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop vision review",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:27443",
+              "summary": "Подтверждение ISC-57 на Vision 37."
+            },
+            {
+              "locator": "session:21921:27451",
+              "summary": "review-106542 confirm, Vision 38, ISC-58 pending."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:21921:27497",
+              "summary": "Повторное чтение arc show и vision compare."
+            },
+            {
+              "locator": "session:21921:27503",
+              "summary": "Оба ISC подтверждены и allConcluded true."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "vision-review-58",
+        "identityEvidence": [
+          {
+            "locator": "session:21921:27453",
+            "summary": "Подтверждение ISC-58 на Vision 38."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:21921:27453",
+              "summary": "Подтверждение ISC-58 на Vision 38."
+            },
+            {
+              "locator": "session:21921:27469",
+              "summary": "review-737790 confirm, Vision 39 и allConcluded true."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:21921:21932",
+              "summary": "Мандат реализовать арку, назначить и напрямую провести независимую проверку и связанный пересмотр."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop vision review",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:21921:27453",
+              "summary": "Подтверждение ISC-58 на Vision 38."
+            },
+            {
+              "locator": "session:21921:27469",
+              "summary": "review-737790 confirm, Vision 39 и allConcluded true."
+            }
+          ],
+          "state": "ok"
+        }
+      }
+    ]
+  }
+}
