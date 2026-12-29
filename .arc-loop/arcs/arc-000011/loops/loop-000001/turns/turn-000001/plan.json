@@ -1,0 +1,27 @@
+{
+  "alternative": "If the fresh reader relies on memorized six-arc answers, copies the worked example, misses traps, fabricates addresses, treats mention as use or inherited as fresh, the frozen criteria fail; fix the skill and rerun; if still failing, record the negative result and limits rather than claim transfer.",
+  "arcId": "arc-000011",
+  "checks": [
+    {
+      "criterion": "Portable provider-neutral Agent Skill skills/arc-loop-semantic-progress/SKILL.md plus minimal kit defines input (already completed deterministic audit + allowed primary artifacts + comparable-arc boundary; no re-collection/SQLite/private data/hardcoded IDs/Pi/chat dependency) and output contract: first one capability-progress matrix across comparable arcs with semantics-derived symbols/addresses, then what became possible for the recipient, what transferred or was lost (actual use vs mention; quality gain vs cost), manual compensations/owner contribution, bottleneck and one decision, separating fresh measured fact, inherited, inference, alternative and unknown, preserving negative cases and automation help/deception/unproven. No memorized six-arc answers, no LLM/reader code in package, no metric expansion.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Portable kit contains a synthetic example input with worked analysis and a short reusable command-assignment, linked from README; an independent fresh reader without history receives only the skill and pre-frozen held-out probe inputs (a different example and a false-lookalike counterexample, no expected answers), satisfies the frozen criteria verified against sources (not file presence), negative results are recorded and fixes retried; package allowlist reviewed; no changes to the main arc-loop project.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Arc Loop promise/criteria/counterexample/lessons, plan and Git-published assignment precede edits and handoff; observe/verify/assess cite addresses; substantive slices committed and pushed to main with readback; no npm publish, live-project install, core changes, global settings or private data; reproduce-from-scratch instructions, SHA, actual run results and limits documented.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any hardcoded six-arc answers in the skill, missing required output section/evidence class/address, fresh reader below frozen criteria, fabricated or wrong source claim, false-lookalike accepted as success, hidden negative result, unreviewed package allowlist change, unpublished assignment before probe, main arc-loop edit, SQLite/private data, npm publish or live install.",
+  "goal": "Publish a portable provider-neutral semantic-progress reader skill and minimal kit in arc-loop-audit, then prove transfer with a fresh independent reader on held-out inputs, recording negatives.",
+  "hypothesis": "A provider-neutral SKILL.md plus small input contract and synthetic worked example, enforcing strict fresh/inherited/inference/alternative/unknown separation, exact source addresses, allowed-source access and lookalike traps, lets a fresh independent reader build the matrix and decision from a new held-out bundle and flag a false-lookalike without expected answers.",
+  "intervention": "Publish plan/assignment in Git before edits; write SKILL.md, input contract/report template, synthetic worked example, held-out probe bundle and frozen oracle/criteria; run local checks; send main the published reader destination and blind assignment; verify reader report against sources and oracle; record results and any fixes; observe/verify/assess with addresses; commit/push main with readback; no npm publish, live install, core changes, global settings or private data.",
+  "loopId": "loop-000001",
+  "loopSha256": "da6eed7b6ee2e5001ab7c3e5a64a3610773474867766a650b946dbaf0e7a78cc",
+  "observation": "Existing repo @arc-loop/audit 0.5.4 at 12b32ed39878cb8cd0a45d602e7120305d8077a4 has sensor/report/semantics and release tests, no skills/ directory. Research VanDalkvist/arc-loop@bfde0f5143dd7d556202f7cbe6becbfac27d59dd docs/research/2026-12-29/{semantic-reader-experiment,audit-from-metrics-to-product-meaning.md,semantic-audit-core.md,plugin-audit-replay} defines the method, A/B mini-skill (22/24 vs 19/24, no time saving), comparable-arc boundary and deterministic-layer limits. Active lesson index (arc-loop memory list) has 0 entries. No raw DB/private data or main arc-loop edits allowed.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

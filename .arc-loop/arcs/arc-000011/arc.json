@@ -1,0 +1,19 @@
+{
+  "arcId": "arc-000011",
+  "criteria": [
+    {
+      "criterion": "Portable provider-neutral Agent Skill skills/arc-loop-semantic-progress/SKILL.md plus minimal kit defines input (already completed deterministic audit + allowed primary artifacts + comparable-arc boundary; no re-collection/SQLite/private data/hardcoded IDs/Pi/chat dependency) and output contract: first one capability-progress matrix across comparable arcs with semantics-derived symbols/addresses, then what became possible for the recipient, what transferred or was lost (actual use vs mention; quality gain vs cost), manual compensations/owner contribution, bottleneck and one decision, separating fresh measured fact, inherited, inference, alternative and unknown, preserving negative cases and automation help/deception/unproven. No memorized six-arc answers, no LLM/reader code in package, no metric expansion.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Portable kit contains a synthetic example input with worked analysis and a short reusable command-assignment, linked from README; an independent fresh reader without history receives only the skill and pre-frozen held-out probe inputs (a different example and a false-lookalike counterexample, no expected answers), satisfies the frozen criteria verified against sources (not file presence), negative results are recorded and fixes retried; package allowlist reviewed; no changes to the main arc-loop project.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Arc Loop promise/criteria/counterexample/lessons, plan and Git-published assignment precede edits and handoff; observe/verify/assess cite addresses; substantive slices committed and pushed to main with readback; no npm publish, live-project install, core changes, global settings or private data; reproduce-from-scratch instructions, SHA, actual run results and limits documented.",
+      "id": "ISC-3"
+    }
+  ],
+  "idealState": "An agent-reader can take an already completed deterministic Arc Loop audit plus explicitly allowed primary artifacts and comparable-trajectory boundaries and produce a portable, source-addressed semantic progress report — first one capability-progress matrix across comparable arcs, then what became possible for the recipient, what transferred or was lost, manual compensations and owner contribution, bottleneck and one decision — with fresh/inherited/inference/alternative/unknown separated, without new collection, SQLite, private data, hardcoded IDs, mandatory Pi or LLM in the package; the skill transfers to a fresh independent reader on a different example and a false-lookalike counterexample.",
+  "schemaVersion": 4
+}
