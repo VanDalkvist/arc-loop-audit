@@ -168,7 +168,7 @@ function namedToolMark(records,mode,completeness){
   if(completeness==='complete'&&records.every(t=>t.effect.state==='ignored'))return '🔴';
   return '?';
 }
-function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
+function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256)||compare(a.source.evidenceScope??'',b.source.evidenceScope??'');}
 // One current result covering the 26 baseline predicates per Arc. The inherited
 // matrix is only a fallback for Arcs without such a result; it is not fresh evidence.
 const completeRubric=r=>baseline.rows.every(a=>r.abilities.some(x=>same(x,a)));
@@ -254,6 +254,10 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   const integrity=reportIntegrity(fresh,{currentSources});
   const visibleText=visibleReportText(fresh);
   const integrityByArc=new Map(integrity.arcs.map(entry=>[entry.arc,entry]));
+  const selectedIdentities=new Set([...selected.values()].map(identity));
+  const detailed=fresh.filter(r=>selectedIdentities.has(identity(r))||r.source.repository!==baseline.repository);
+  const excluded=fresh.filter(r=>r.source.repository===baseline.repository&&!selectedIdentities.has(identity(r)));
+  const scopeSuffix=r=>r.source.evidenceScope?'; область доказательств: '+r.source.evidenceScope:'';
   const lines=[
     '# Сравнительная карта возможностей Arc Loop','',
     '🟢 да · 🟡 частично · 🔴 нет · ? не знаю (недостаточно данных или разные сопоставимые ответы) · ○ не наблюдалось (исторически также неприменимо) · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.',
@@ -343,7 +347,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       const current=selected.get(id),n=Number(id.slice(-6));
       if(current){
         const entry=integrityByArc.get(id);
-        lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`.');
+        lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`'+scopeSuffix(current)+'.');
         lines.push('- Арка '+n+': охват каталога — '+entry.assessedCount+'/'+entry.total+(entry.unassessed.length?'; неполный охват, не оценено ('+entry.unassessed.length+'): '+entry.unassessed.map(x=>'`'+x+'`').join(', ')+'.':'; все критерии каталога оценены.'));
       }else lines.push('- Арка '+n+': '+pool.length+' результатов, покрывающих 26 базовых критериев, без явного выбора актуального; показано «?», хронология не угадана.');
     }
@@ -388,10 +392,10 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
     for(const r of baseline.rows)lines.push('- '+escape(r.id)+': '+escape(r.criterion)+' — [критерий]('+historicalUrl(r.criterionLine)+'), [точные основания и ограничения]('+historicalUrl(r.evidenceLine)+').');
   }
   let group=null;
-  for(const r of fresh){
+  for(const r of detailed){
     const g=r.source.repository+' / '+r.source.arc;
     if(g!==group){group=g;lines.push('','## Арка '+Number(r.source.arc.slice(-6))+' — свежие основания','');}
-    lines.push('','Проект: '+r.source.repository+'; ревизия: `'+r.source.revision+'`; SHA-256 снимка: `'+r.source.snapshotSha256+'`.','');
+    lines.push('','Проект: '+r.source.repository+'; ревизия: `'+r.source.revision+'`; SHA-256 снимка: `'+r.source.snapshotSha256+'`'+scopeSuffix(r)+'.','');
     for(const a of r.abilities){
       lines.push('### '+marks[a.verdict]+' '+escape(a.criterion),'','Критерий: '+escape(a.id)+'. Роль источника: '+escape(resolved('actors',a.actor,r.domainDefinitions)?.label??a.actor)+'; доменный объект: '+escape(resolved('entities',a.entity,r.domainDefinitions)?.label??a.entity)+'.',escape(a.reason),'');
       for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]])if(entries.length)for(const e of entries)lines.push('- '+title+': '+escape(e.summary)+' (`'+e.locator+'`)');
@@ -400,6 +404,19 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
     renderToolUsage(lines,r,transportSummary(r,visibleText));
     if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push('- '+escape(d.id)+': '+escape(d.label)+' — '+escape(d.definition)+' (`'+d.source+'`).');}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}
+  }
+  if(excluded.length){
+    lines.push('','## Исключённые admitted-результаты','');
+    for(const r of excluded){
+      const n=Number(r.source.arc.slice(-6));
+      const covered=baseline.rows.filter(row=>r.abilities.some(x=>same(x,row))).length;
+      const reason=covered<baseline.rows.length?'неполный результат другого объёма ('+covered+'/26 базовых критериев); не дополняет текущую колонку':selected.has(r.source.arc)?'другой результат той же арки; выбран явный актуальный источник currentSources':'полный результат без явного выбора актуального источника';
+      lines.push('','### Арка '+n+' — исключённый результат (ревизия '+r.source.revision+', снимок '+r.source.snapshotSha256+')','');
+      lines.push('- Проект: '+r.source.repository,'- Арка: '+r.source.arc,'- Ревизия: `'+r.source.revision+'`','- Снимок SHA-256: `'+r.source.snapshotSha256+'`');
+      if(r.source.evidenceScope)lines.push('- Область доказательств: '+r.source.evidenceScope);
+      lines.push('- Способностей: '+r.abilities.length,'- Покрытие базовых критериев: '+covered+'/26','- Записей инструментов: '+(r.toolUsage?.tools?.length??0),'- Причина исключения: '+reason,'');
+      for(const a of r.abilities)lines.push('- `'+escape(a.id)+'` — '+marks[a.verdict]+' — '+escape(a.criterion));
+    }
   }
   return lines.join('\n').trimEnd()+'\n';
 }

@@ -4,6 +4,10 @@ Release tags are immutable. Rejected or premature tags are historical evidence o
 
 ## Development on main (not released)
 
+### 0.8.0 — public-Git evidence scope and corrected active Arc48 report (not released)
+
+Optional `source.evidenceScope` (`public-git`/`authorized-session`/`mixed`) separates evidence scope without breaking old results; multiple results for one Arc are resolved only by explicit `currentSources`, rendered as the selected column while other admitted results appear in «Исключённые admitted-результаты» with coverage/reasons/compact ability list. Published a new immutable public-Git semantic result for Arc48 built only from pinned public `VanDalkvist/arc-loop@94ed980` Git locators (26 baseline criteria; Run006 corrected to INCOMPLETE 6 NOT_RUN; restored Guide/A-B/lifecycle/lint/editor negatives; 20/21/24 restored, 11/12/18 partial, 23 unknown, six new criteria unassessed) and selected it as current without editing the old session result, old fresh 48 (28 abilities), or old 49 (20 abilities); three old results remain visible as excluded. Active comparison.md now has 4 historical deltas, corrected claims/provenance and excluded results; independent review and fresh reader verification recorded separately. SemVer minor 0.7.0 → 0.8.0.
+
 ### 0.7.0 — honest report boundaries and frozen audit controls (not released)
 
 Semantic-result reports now state catalog coverage (the accepted Arc48 result shows 26/32 with six unassessed new criteria), list every changed cell against the historical reviewed matrix, and count hidden Pi transport records/locators omitted from the visible report; the exported `reportIntegrity` returns the same deterministic summary. Regenerated Arc48 `comparison.md` from the immutable result (`0b4d3b9c…` unchanged); 156 historical cells and all result bytes preserved. Added operator-only `modules/audit-controls/` with a frozen corpus of 12 traps + 2 good controls, separate oracle key, pure deterministic scorer, and mutation-control tests; no new package export/dependency/engine. SemVer minor 0.6.3 → 0.7.0.

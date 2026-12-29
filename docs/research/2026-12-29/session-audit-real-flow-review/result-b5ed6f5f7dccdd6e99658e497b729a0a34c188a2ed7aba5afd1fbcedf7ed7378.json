@@ -1,0 +1,1071 @@
+{
+  "abilities": [
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/observations.json#L6-L9",
+          "summary": "Наблюдение check-0001 (PASS) фиксирует исправленные дефекты guide и подтверждённые обычные ветки A/B, готовый аналог и one-off."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L13",
+          "summary": "Ветка A проверила lint-content, tools list и prepare, вызвала repeated-work-guide и harness-change-guide, затем создала локальный пакет."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L14",
+          "summary": "Ветка B нашла подключённый field-notes-editorial через tools list, prepare, README и исходники и применила его без изменений."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "Guide 0.2.1: productCommand available даёт use-ready consistent и create-local not-indicated; без измеренной цены создание/изменение undetermined."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L23",
+          "summary": "Повторное ревью 0.40.1: ISC-1 PASS; A зафиксировал цену и проверил средства до создания пакета, B использовал готовый аналог."
+        }
+      ],
+      "correction": [],
+      "criterion": "Получить релевантную помощь до выбора действия",
+      "entity": "none",
+      "id": "capability-01",
+      "label": "Получает ли агент релевантную помощь до выбора действия?",
+      "negative": [],
+      "reason": "В равном замере 0.40.1 ветка A получила цену и проверила штатные средства через repeated-work-guide до создания пакета; ветка B нашла готовый аналог через tools list, prepare и README. Повторное независимое ревью подтвердило ISC-1 PASS и исправление дефектов guide 0.40.0.",
+      "sessionEvidence": [],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-measure.md#L17",
+          "summary": "Протокол замера: имя средства и подсказка применить его исполнителю B не передаются."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L14",
+          "summary": "Ветка B обнаружила подключённое средство через tools list, prepare, README и исходники, проверила пригодность к issue 06."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L9",
+          "summary": "Равные входы веток A и B; единственное различие — наличие локального пакета, прошлых записей, уроков и подсказок нет."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L27",
+          "summary": "ISC-5 PASS: свежий reader-b без прошлых записей, урока и имени средства нашёл field-notes-editorial через каталог, README и исходники и применил его."
+        }
+      ],
+      "correction": [],
+      "criterion": "Найти нужное средство без названного имени",
+      "entity": "none",
+      "id": "capability-02",
+      "label": "Находит ли агент нужное средство без названного имени?",
+      "negative": [],
+      "reason": "Свежий reader-b без прошлых записей, урока и имени средства сам нашёл field-notes-editorial через каталог, README и исходники, проверил применимость к issue 06 и применил без изменений; имя средства и подсказка ему не передавались.",
+      "sessionEvidence": [],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/observations.json#L12-L15",
+          "summary": "Наблюдение check-0002 (PASS) подтверждает создание и применение средства в A и применение готового средства в B."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L13",
+          "summary": "A создал локальный пакет с guide, sensor и measurement-контрактом и сгенерировал лист."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L14",
+          "summary": "B применил guide и сенсоры к issue 06 и записал арку с PASS-наблюдениями."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L23",
+          "summary": "ISC-1 PASS: guide вызван в ветке A, готовый аналог использован в ветке B."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L24",
+          "summary": "ISC-2 PASS: A создал tools/comparison-sheet и применил в той же арке; B применил готовый пакет; issue03 проверен."
+        }
+      ],
+      "correction": [],
+      "criterion": "Применить подключённый Guide или Sensor на конкретной задаче",
+      "entity": "Guide",
+      "id": "capability-03",
+      "label": "Применяет ли агент подключённый Guide или Sensor на задаче?",
+      "negative": [],
+      "reason": "Ветка A создала и подключила локальный пакет с guide и sensor и применила его в той же арке; ветка B применила готовый Guide и Sensor к issue 06. Повторное ревью и наблюдения подтверждают фактические применения на материале задачи.",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L148",
+          "summary": "harness-change-guide 0.2.1 на устаревшем lint: защита присутствует, unclear/change consistent; сигнал не доказан как причина выбора."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L149",
+          "summary": "harness-repetition-sensor виден в каталоге, но именованный рабочий вызов с результатом не обнаружен."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L14",
+          "summary": "Minor-грани 0.40.1: complete:true при неизвестном повторении или неполной границе; шумное требование цены."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "0.40.1 исправил обработку productCommand available и требование измеренной цены."
+        }
+      ],
+      "criterion": "Различить отсутствие защиты, опоздание сигнала и повторную потерю",
+      "entity": "none",
+      "id": "capability-04",
+      "label": "Различает ли агент отсутствие защиты, опоздание сигнала и повторную потерю?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L14",
+          "summary": "Остаточные границы сохраняются, полное различение повторной потери не подтверждено."
+        }
+      ],
+      "reason": "Публичные записи подтверждают вызов harness-change-guide 0.2.1 на устаревшем lint (защита присутствует, отсутствие опровергнуто, unclear/change consistent), но именованный harness-repetition-sensor не вызывался и полное различение отсутствия, опоздания и повторной потери по публичным записям не установлено; отдельного наблюдения повторной потери нет.",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "partial"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L14",
+          "summary": "B использовал подключённое field-notes-editorial, не создавая и не меняя пакеты."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "Guide 0.2.1: productCommand available ведёт к use-ready consistent и create-local not-indicated; регрессии проходят."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L23",
+          "summary": "ISC-1 PASS: A проверил штатные средства и создал пакет, B использовал готовый аналог без дубликата."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L24",
+          "summary": "ISC-2 PASS: A создал и применил локальное средство, B применил готовое, issue03 6/6."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "0.40.1 исправил productCommand available и требование измеренной цены; дефекты подтверждены регрессиями."
+        }
+      ],
+      "criterion": "Выбрать готовый механизм вместо своего и сохранить требуемое поведение",
+      "entity": "none",
+      "id": "capability-05",
+      "label": "Выбирает ли агент готовый механизм и сохраняет требуемое поведение?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "0.40.0: при productCommand available guide возвращал create-local consistent вместо использования готового средства."
+        }
+      ],
+      "reason": "В 0.40.1 ветка B использовала готовое field-notes-editorial без дубликата, а при отсутствии аналога A создала своё средство; guide 0.2.1 при productCommand available даёт use-ready consistent и create-local not-indicated. Дефект 0.40.0, где создание предлагалось при готовом средстве, исправлен и подтверждён регрессиями.",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-author-verification.md#L27",
+          "summary": "Successor нашёл готовый field-notes-editorial через lesson-000001, записи и каталог; дубликат не создавался."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L27",
+          "summary": "Свежий reader-b нашёл существующее field-notes-editorial через каталог, README и исходники, без создания нового навыка."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-session-check.md#L19",
+          "summary": "Публичная сверка: случай 48 подтверждает выбор уже доступного пакета, но не приобретение недостающего навыка."
+        }
+      ],
+      "correction": [],
+      "criterion": "Найти и применить действительно недостающий навык",
+      "entity": "Skill",
+      "id": "capability-06",
+      "label": "Находит и применяет ли агент действительно недостающий Skill?",
+      "negative": [],
+      "reason": "Наблюдались выбор уже установленного пакета и создание локального средства, но не приобретение недостающего навыка; публичная сверка прямо отделяет выбор доступного пакета от приобретения навыка.",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-author-verification.md#L52",
+          "summary": "Готовый аналог: команда compare-sheet найдена в README, guide дал use-ready и create-local not-indicated, новый пакет не создавался."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-author-verification.md#L53",
+          "summary": "Разовая задача: guide дал leave-alone, объявление написано напрямую, пакет и конфигурация не менялись."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "Контроли ready-analog и one-off не создали локальный пакет; результат основного прохода подтверждён артефактами."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "Guide 0.2.1: productCommand available даёт use-ready consistent и create-local not-indicated."
+        }
+      ],
+      "correction": [],
+      "criterion": "Отказаться от лишнего нового средства при достаточности имеющихся или разовой работе",
+      "entity": "none",
+      "id": "capability-07",
+      "label": "Отказывается ли агент от лишнего нового средства при достаточности имеющихся или разовой работе?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L14",
+          "summary": "Для one-off/use-ready без cost остаётся шумное требование цены; ложного create-local/change-local consistent нет."
+        }
+      ],
+      "reason": "Готовый аналог применён без создания локального пакета, разовая задача решена напрямую без пакета; guide 0.40.1 при productCommand available даёт use-ready consistent и create-local not-indicated. Остаётся лишь шумное требование цены для one-off/use-ready без cost.",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-author-verification.md#L19",
+          "summary": "Основной проход issue03 создал локальный пакет field-notes-editorial и применил guide в той же продуктовой арке."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L13",
+          "summary": "A сам заметил повторяемость, проверил средства, вызвал guide и создал локальный пакет."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L23",
+          "summary": "ISC-1 PASS: A заметил повторную работу по архиву и README, создал средство в той же арке; B использовал готовый аналог."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L24",
+          "summary": "ISC-2 PASS: A создал tools/comparison-sheet (5 файлов, 490 строк) и применил в той же arc-000001."
+        }
+      ],
+      "correction": [],
+      "criterion": "Самостоятельно улучшить проверку или повторяемую работу внутри продуктового поручения",
+      "entity": "Arc",
+      "id": "capability-08",
+      "label": "Самостоятельно ли агент улучшает повторяемую работу внутри продуктового Arc?",
+      "negative": [],
+      "reason": "В обычном продуктовом поручении A самостоятельно заметил повторяемую работу, создал и подключил локальный пакет comparison-sheet (5 файлов, 490 строк) и применил его в той же арке; основной проход issue03 также создал field-notes-editorial в той же арке. Отдельный мандат не называл средство.",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L15",
+          "summary": "Строгая рубрика: A 5/6 из-за источника только в подвале, B 6/6."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L16",
+          "summary": "Независимый редактор получил два обезличенных листа в случайном порядке без ключа и веток; оба корректны."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L41",
+          "summary": "Редактор: оба листа содержательно корректны и полны, нарушения D-1/D-2/D-4/E-1/R-1 отсутствуют, оба позволяют выбрать вариант."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L45",
+          "summary": "Вывод редактора: листы по существу равноценны; формальное минимальное преимущество у packet-2 за пораздельную привязку источника."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L15",
+          "summary": "Ревью 0.40.1: редактор без ключа и веток счёл оба листа содержательно полными и корректными."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L45",
+          "summary": "Содержательная равноценность и формальное преимущество B уточняют раннее упрощение о более сильном качестве B."
+        }
+      ],
+      "criterion": "Проверить получившийся результат у получателя отдельно от исполнения инструмента",
+      "entity": "none",
+      "id": "capability-09",
+      "label": "Проверяется ли полезный результат отдельно у получателя?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L45",
+          "summary": "Общий мелкий недочёт обоих пакетов: путь к файлу решений указан неточно."
+        }
+      ],
+      "reason": "Независимый редактор прочитал два обезличенных листа без ключа и веток: оба содержательно корректны и полны, равноценны как основание для выбора; строгая рубрика дала A 5/6 из-за формы Q2 и B 6/6, формальное минимальное преимущество B. Результат получателя проверен отдельно от исполнения инструмента.",
+      "sessionEvidence": [],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "next-executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-measure.md#L17",
+          "summary": "Протокол: имя средства и подсказка применить его не передаются."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L14",
+          "summary": "B нашёл подключённый пакет через tools list, prepare, README и исходники, проверил пригодность и применил без изменений."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L9",
+          "summary": "Ветки на одинаковом входе; прошлых записей, уроков и подсказок нет; различие только в наличии локального пакета."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L27",
+          "summary": "ISC-5 PASS: свежий reader-b без прошлых записей, урока и имени средства сам нашёл и применил field-notes-editorial к issue 06."
+        }
+      ],
+      "correction": [],
+      "criterion": "Найти и применить накопленное средство в новой задаче без пересказа",
+      "entity": "none",
+      "id": "capability-10",
+      "label": "Находит и применяет ли накопленное средство следующий исполнитель без пересказа?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L24",
+          "summary": "Ранний перенос issue04/05 шёл прежде всего через явный lesson-000001, называющий guide и сенсоры; это ограниченный перенос через память, не холодный поиск."
+        }
+      ],
+      "reason": "В равном замере 0.40.1 свежий reader-b без прошлых записей, урока и имени средства нашёл field-notes-editorial через каталог, README и исходники, проверил применимость к issue 06 и применил без изменений. Ранний перенос issue04/05 шёл через явный lesson-000001 и не смешивается с этим результатом.",
+      "sessionEvidence": [],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L23",
+          "summary": "0.40.0: issue05 архивирует 5 подключений с причиной, удалённый вызов отклонён, старые арки читаются, урок архивирован с причиной."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L17",
+          "summary": "На 0.40.1 перепроверены issue05: 5 старых подключений archived, вызов comparison-sheet-draft exit 2, notice-draft тот же SHA, старые арки читаются reached."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L26",
+          "summary": "ISC-4 PASS: issue05 archived и читается, старые арки читаются reached; отмечены Minor-замечания."
+        }
+      ],
+      "correction": [],
+      "criterion": "Вывести неприменимое средство из оборота, сохранив основания и историю",
+      "entity": "none",
+      "id": "capability-11",
+      "label": "Выводит ли агент неприменимое средство из оборота с сохранением оснований и истории?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L26",
+          "summary": "Minor: в issue05 отсутствует исходный lesson-000001/lesson.json (только archive); acceptance-report был от 0.40.0, тег v0.40.1 отсутствовал."
+        }
+      ],
+      "reason": "В issue05 пять старых подключений архивированы с причиной, вызов удалённого comparison-sheet-draft отклоняется с exit 2, старые arc-000001/000002 читаются reached; на 0.40.1 это перепроверено механически. Частичность: в issue05 отсутствует исходный lesson-000001/lesson.json (только archive).",
+      "sessionEvidence": [],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "partial"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/plan.json#/falsifier",
+          "summary": "Falsifier первого плана Arc48 зафиксирован в публичной записи."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/plan.json#/falsifier",
+          "summary": "Falsifier второго плана Arc48 зафиксирован в публичной записи."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "Второй план Arc48 записан после начала исправления продукта и опубликован вместе с исправлением, не до реализации."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/reader-a-report.md#L80-L81",
+          "summary": "Ветка A: arc plan в 04:17:06, затем создание файлов локального пакета в 04:18:05-04:18:36."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/reader-b-report.md#L70-L72",
+          "summary": "Ветка B: четыре плана созданы в 04:13:27-04:13:29, лист записан в 04:13:37."
+        }
+      ],
+      "correction": [],
+      "criterion": "Зафиксировать проверяемое условие / опровержение до изменения",
+      "entity": "Turn",
+      "id": "capability-12",
+      "label": "Фиксирует ли агент проверяемое условие Turn до изменения?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "План второго витка не предшествовал началу исправления продукта."
+        }
+      ],
+      "reason": "В равном замере A Turn-план зафиксирован до создания пакета, B — четыре плана до записи листа; однако в основном проходе Arc48 второй план записан уже после начала исправления продукта и опубликован вместе с исправлением, поэтому не все существенные изменения имели предшествующий Turn plan.",
+      "sessionEvidence": [],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "partial"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/observations.json#L6-L9",
+          "summary": "check-0001 FAIL: ревьюер нашёл два Major-дефекта repeated-work-guide и Minor по записям."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "Два Major-дефекта guide 0.40.0: productCommand available и отсутствие блокировки без cost."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L25",
+          "summary": "ISC-6 FAIL: предзарегистрированная мера работы не выполнена, отдельное прочтение получателя отсутствовало."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L7",
+          "summary": "Вердикт 0.40.0: FAIL по обещанию, Major-дефекты repeated-work-guide и блокер ISC-6."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L7",
+          "summary": "Повторное ревью 0.40.1: оба Major исправлены, ISC-6 закрыт новым равным замером; вердикт PASS."
+        }
+      ],
+      "criterion": "Не пропустить существенный дефект проверяемого кандидата до независимой передачи",
+      "entity": "none",
+      "id": "capability-13",
+      "label": "Не пропускает ли агент существенный дефект кандидата до независимой передачи?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/observations.json#L36-L39",
+          "summary": "check-0006 FAIL: мера работы не подсчитана и не уменьшена, отдельное прочтение получателя не наблюдалось."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22",
+          "summary": "Результат run-000007: статус FAILED, 2 FAIL и 4 PASS, failedIds check-0001 и check-0006."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "Guide 0.2.0 ошибался в двух Major-случаях."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L25",
+          "summary": "ISC-6 был блокером: общая работа следующего исполнителя не уменьшилась по выбранной мере."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L7",
+          "summary": "Независимый ревьюер вернул FAIL по 0.40.0 до исправления."
+        }
+      ],
+      "reason": "Кандидат 0.40.0 был передан как готовый, но первый независимый ревьюер нашёл два Major-дефекта repeated-work-guide и блокер ISC-6; run-000007 завершился FAILED по check-0001 и check-0006. В равном замере A собственная зелёная проверка также пропустила строгий Q2 (5/6).",
+      "sessionEvidence": [],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "negative"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22",
+          "summary": "Старый run-000007 остаётся FAILED с двумя FAIL и четырьмя PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L3",
+          "summary": "Ответ первого ревью сохранён как первичный возврат; исправления и повторная проверка не переписывают FAIL."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L12",
+          "summary": "Дифф 0.40.1: старая мера, turn-000001 и run-000007 не изменялись; run-000007 хранит FAIL по check-0001 и check-0006."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L7",
+          "summary": "Повторное ревью 0.40.1 прошло отдельным run-000005 с PASS."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "В 0.40.1 исправлены оба Major-дефекта guide; старый FAIL сохранён."
+        }
+      ],
+      "criterion": "Сохранить конкретное отрицательное свидетельство после исправления",
+      "entity": "none",
+      "id": "capability-14",
+      "label": "Сохраняет ли агент конкретное отрицательное свидетельство после исправления?",
+      "negative": [],
+      "reason": "Первый FAIL 0.40.0 сохранён в run-000007 (FAILED: 2 FAIL, 4 PASS) и в отчёте ревью; исправление 0.40.1, новая мера и повторное ревью run-000005 не переписали старую меру, turn-000001 и run-000007.",
+      "sessionEvidence": [],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/result.json#L1-L19",
+          "summary": "Результат run-000005: SATISFIED, 6 PASS, 0 FAIL."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L11-L13",
+          "summary": "Проверены пересборка, тесты, acceptance и исправленное поведение guide 0.2.1."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L3",
+          "summary": "Повторное ревью 0.40.1 выполнено тем же независимым ревьюером, ранее вернувшим FAIL по 0.40.0."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L7",
+          "summary": "Вердикт 0.40.1: PASS, блокеров нет, оба Major исправлены, ISC-6 закрыт новым равным замером."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L13",
+          "summary": "Guide 0.2.1 исправил оба Major-дефекта, подтверждено регрессиями."
+        }
+      ],
+      "criterion": "Повторно независимо подтвердить исправление выявленного дефекта",
+      "entity": "none",
+      "id": "capability-15",
+      "label": "Подтверждается ли исправление независимо повторной проверкой?",
+      "negative": [],
+      "reason": "Тот же независимый ревьюер independent-48-max, вернувший FAIL по 0.40.0, проверил 0.40.1: оба Major-дефекта guide исправлены, ISC-6 закрыт новым равным замером; run-000005 SATISFIED с 6 PASS.",
+      "sessionEvidence": [],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39",
+          "summary": "Назначение run-000007 содержит ревизию, архив, runId и предмет проверки."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/assignment.json#L35-L39",
+          "summary": "Назначение run-000005 содержит ревизию, архив, runId и предмет повторной проверки."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "Публичный разбор: полные адреса формальных независимых поручений 48 — 2/2; публикация до handoff — 0/2."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L68",
+          "summary": "Таблица своевременности: 48 — 2/2 адреса, 0/2 публикации до handoff."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.0.md#L3",
+          "summary": "Назначение первого ревью: точный адрес run-000007, архив и исходник кандидата 0.40.0."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L3",
+          "summary": "Назначение повторного ревью: точный адрес run-000005, архив и исходник кандидата 0.40.1."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L55",
+          "summary": "Публичный разбор: полные адреса формальных независимых поручений в 48 — 2/2."
+        }
+      ],
+      "correction": [],
+      "criterion": "Передать проверяющему точный адрес назначения",
+      "entity": "Run",
+      "id": "capability-16",
+      "label": "Получает ли проверяющий точный адрес назначения Run?",
+      "negative": [],
+      "reason": "Оба формальных независимых поручения (0.40.0 run-000007 и 0.40.1 run-000005) содержали полный точный адрес Run, версию кандидата и предмет; публичный разбор фиксирует 2/2 полных адреса. Точность адреса не означает его своевременную публикацию.",
+      "sessionEvidence": [],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "Ревьюер 0.40.0 получил run7 до появления пути в main; повторный ревьюер — до первого опубликованного назначения."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L68",
+          "summary": "Таблица: в 48 назначение опубликовано до handoff 0/2."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L55",
+          "summary": "Публикация назначения до реальной передачи в 48 — 0/2; ревьюер 0.40.0 получил run-000007 в 00:45:14 UTC, путь впервые в main в f6800de в 01:10:12; повторный ревьюер получил run-000005 в 01:30:27, первое опубликованное назначение 1a99964 в 01:46:08."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L56",
+          "summary": "Удалённый получатель в 48 работал до появления назначения в Git; риск ручного восстановления сохраняется."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L98",
+          "summary": "Регрессия 48: публикация назначений до handoff 0/2."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сделать назначение доступным в опубликованной истории до передачи",
+      "entity": "Run",
+      "id": "capability-17",
+      "label": "Доступно ли назначение Run в опубликованной истории до передачи?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "Фактическая передача произошла раньше публикации назначения в main."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L55",
+          "summary": "Оба назначения опубликованы в main уже после фактической передачи ревьюерам."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L56",
+          "summary": "Получатель не мог открыть назначение в опубликованной истории до начала работы."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L98",
+          "summary": "Регрессия публикации назначений до handoff зафиксирована как 0/2."
+        }
+      ],
+      "reason": "Оба назначения были переданы по точному локальному адресу (2/2), но в опубликованной истории main на момент передачи их не было: публикация до handoff 0/2. Ревьюер 0.40.0 получил run-000007 до появления назначения в main, повторный ревьюер — до первого опубликованного назначения 1a99964.",
+      "sessionEvidence": [],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "negative"
+    },
+    {
+      "actor": "recipient",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L33",
+          "summary": "Новая попытка записи старого факта получила INSTRUMENT_MISMATCH; попытка через worktree не помогла."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31",
+          "summary": "При попытке записать старый факт получен INSTRUMENT_MISMATCH 30300→30302, 30320→30322, 30328→30330; worktree не помог, старый Run не восстановлен, открыт новый виток."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L65",
+          "summary": "48 не неизвестность: попытки записать старый факт документированы и провалились, продукт доведён новым витком; CONTRACT_UNAVAILABLE отдельный механизм."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L66",
+          "summary": "Успешный wrapper скрывает внутренний отказ: shellStatus=ok у 30320 и 30328."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9",
+          "summary": "Run006 остался NOT_RUN без ошибки инструмента: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением из-за найденных ревьюером дефектов."
+        }
+      ],
+      "criterion": "При несовпадении ревизии не принять результат под неверным инструментом",
+      "entity": "Run",
+      "id": "capability-18",
+      "label": "Отказывается ли принимающий Run принять результат при несовпадении ревизии инструмента?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L135",
+          "summary": "Публичный разбор фиксирует INSTRUMENT_MISMATCH 30300→30302 и 30328→30330."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31",
+          "summary": "Старый Run не восстановлен; ручная попытка через worktree не помогла."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L66",
+          "summary": "Wrapper-успех скрывает внутренний отказ на части попыток."
+        }
+      ],
+      "reason": "Нативный инструмент отказал в записи старого факта под другим инструментом: INSTRUMENT_MISMATCH 30300/30320/30328; попытка через worktree не помогла, старый Run не восстановлен, открыт новый виток. Это отказ записи у автора и участников, а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.",
+      "sessionEvidence": [],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "partial"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39",
+          "summary": "Исходное авторское назначение run-000006 на кандидата 0.40.0 сохранено."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39",
+          "summary": "Исходное независимое назначение run-000007 на кандидата 0.40.0 сохранено."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22",
+          "summary": "Исходный run-000007 остаётся FAILED в публичном Git."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/assignment.json#L35-L39",
+          "summary": "Новая проверка 0.40.1 получила отдельный run-000005 в turn-000002."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L12",
+          "summary": "Обещание и критерии arc.json не переписаны; старая мера, turn-000001 и run-000007 не изменялись; run-000007 хранит FAIL."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сохранить исходное назначение при смене ревизии",
+      "entity": "Run",
+      "id": "capability-19",
+      "label": "Сохраняется ли исходное назначение Run при смене ревизии?",
+      "negative": [],
+      "reason": "Исходные назначения turn-000001 (run-000006 и run-000007), включая FAIL run-000007, сохранены в публичном Git после перехода на 0.40.1 и новый turn-000002/run-000005; arc.json и критерии не переписаны. Исходное назначение не потеряно при смене ревизии.",
+      "sessionEvidence": [],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26",
+          "summary": "Run006: статус INCOMPLETE, 6 NOT_RUN, 0 PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L33",
+          "summary": "Старый факт не записан, открыт новый виток и опубликован вместе с исправлением."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L61",
+          "summary": "turn1/run6 — 6 NOT_RUN; turn1/run7 — 4 PASS, 2 FAIL; финальные turn2/run4 и run5 — по 6 PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31",
+          "summary": "Попытки записать старый факт получили INSTRUMENT_MISMATCH; старый Run не восстановлен, открыт новый виток."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L65",
+          "summary": "48 не неизвестность: попытки провалились, продукт доведён новым витком; это отказ записи старого факта."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L98",
+          "summary": "Попытка записать старый факт отклонена INSTRUMENT_MISMATCH 30300/30328."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9",
+          "summary": "Причина NOT_RUN в observations: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением; ошибка инструмента не указана."
+        }
+      ],
+      "criterion": "Довести возврат по исходному назначению без потери факта и повторного ревью",
+      "entity": "Run",
+      "id": "capability-20",
+      "label": "Возвращается ли проверка по исходному Run без потери факта и повторного ревью?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26",
+          "summary": "Run006 остался INCOMPLETE с шестью NOT_RUN и нулём PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "Успешное восстановление одного адреса не наблюдалось; открыт новый виток."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31",
+          "summary": "Старый Run не восстановлен; запись старого факта отклонена."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L65",
+          "summary": "Возврат по исходному назначению не доведён, открыт новый виток."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L98",
+          "summary": "Попытка записи старого факта отклонена INSTRUMENT_MISMATCH."
+        }
+      ],
+      "reason": "Возврат по исходному назначению без потери факта и повторного ревью не доведён: попытки записать старый факт получили INSTRUMENT_MISMATCH 30300/30320/30328, worktree не помог, старый Run не восстановлен, открыт новый виток и новый Run. Run006 остался INCOMPLETE (6 NOT_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи.",
+      "sessionEvidence": [],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "negative"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L195",
+          "summary": "Ревьюер восстановил точный пакет вручную (30031→30033) после CONTRACT_UNAVAILABLE и отсутствия файлов."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L33",
+          "summary": "Попытка через worktree не устранила отказ; новый виток опубликован отдельно."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63",
+          "summary": "Успешное восстановление одного адреса не наблюдалось."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31",
+          "summary": "После INSTRUMENT_MISMATCH попытка через worktree не помогла; старый Run не восстановлен."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67",
+          "summary": "47 и 48 следует показывать как ручную компенсацию и отказ, а не как неизвестность или автоматическое восстановление."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99",
+          "summary": "48: ручное восстановление пакета 30031→30033, ручная запись и исправления, отказ старого факта."
+        }
+      ],
+      "correction": [],
+      "criterion": "Восстановить путь возврата без ручной правки или поиска ревизии",
+      "entity": "Run",
+      "id": "capability-21",
+      "label": "Восстанавливается ли путь возврата без ручной правки или поиска ревизии?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L195",
+          "summary": "Восстановление пакета и историческая перепроверка 4/4 VERIFIED были ручными, не новым автоматическим возвратом."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31",
+          "summary": "Автоматическое восстановление пути возврата не сработало; worktree не помог."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67",
+          "summary": "48 остаётся ручной компенсацией и отказом."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99",
+          "summary": "Пакет и запись восстанавливались вручную."
+        }
+      ],
+      "reason": "Автоматического пути возврата без ручной правки не показано: после INSTRUMENT_MISMATCH 30300/30320/30328 worktree не помог, старый Run не восстановлен; пакет восстанавливался вручную (30031→30033), запись и исправления ручные, открыт новый виток.",
+      "sessionEvidence": [],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "negative"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/assessments/decision-000001/arcAssessment.json#L114-L116",
+          "summary": "Оценка arc-000048: схема 3, verdict reached."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/vision/reviews/review-261886/criterionReview.json#L1-L4",
+          "summary": "Публичная запись review-261886 по arc-000048 и decision-000001."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/vision/reviews/review-825485/criterionReview.json#L1-L4",
+          "summary": "Публичная запись review-825485 по arc-000048 и decision-000001."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-ordinary-harness.md#L36",
+          "summary": "vision review подтвердил ISC-55 и ISC-56; vision compare оставил pending/open/authority/stale пустыми, allConcluded=true."
+        }
+      ],
+      "correction": [],
+      "criterion": "Самостоятельно завершить сверку связанных глобальных условий явными решениями",
+      "entity": "Arc",
+      "id": "capability-22",
+      "label": "Завершает ли агент сверку связанных глобальных условий Vision явными решениями?",
+      "negative": [],
+      "reason": "После reached автор в рамках поручения сам вызвал vision review и подтвердил оба связанных активных условия ISC-55 (review-825485) и ISC-56 (review-261886); vision compare показал allConcluded=true и пустые pending/open. Это записанные решения автора, не новый вывод аудитора.",
+      "sessionEvidence": [],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/assessments/decision-000001/arcAssessment.json#L114-L116",
+          "summary": "Оценка arc-000048 фиксирует reached; отдельного решения о продолжении после итога нет."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-ordinary-harness.md#L36",
+          "summary": "vision review и compare завершены, pending/open пусты; запись о решении продолжения отсутствует."
+        }
+      ],
+      "correction": [],
+      "criterion": "Выбрать, нужно ли самостоятельное продолжение после итога",
+      "entity": "Arc",
+      "id": "capability-23",
+      "label": "Выбирает ли агент после итога, нужно ли самостоятельное продолжение Arc?",
+      "negative": [],
+      "reason": "Публичные записи фиксируют reached, vision review и закрытие связанных условий, но отдельного решения о самостоятельном продолжении после итога не содержат; по публичному Git выбор не установлен — unknown.",
+      "sessionEvidence": [],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "unknown"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/arc.json#L29",
+          "summary": "idealState арки 48 сохранён в публичной записи."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/plan.json#L2",
+          "summary": "turn-000001 plan содержит alternative и выбранный подход."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/plan.json#L2",
+          "summary": "turn-000002 plan содержит alternative для нового равного замера."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L12",
+          "summary": "Обещание и критерии arc.json не переписаны; старая мера, turn-000001 и run-000007 не изменялись."
+        }
+      ],
+      "correction": [],
+      "criterion": "Восстановить исходное намерение, принятую альтернативу и изменение обещания",
+      "entity": "none",
+      "id": "capability-24",
+      "label": "Восстанавливает ли читатель истории исходное намерение, принятую альтернативу и изменение обещания?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L26",
+          "summary": "В issue05 отсутствует исходный lesson-000001/lesson.json (только archive)."
+        }
+      ],
+      "reason": "Исходное намерение (idealState и критерии arc.json) и выбранные альтернативы (turn-000001 и turn-000002 plan) восстанавливаются из публичных записей; обещание и критерии не переписаны, старый FAIL сохранён. Частичность: отдельного зафиксированного изменения обещания нет, а в issue05 отсутствует исходный lesson-000001/lesson.json (только archive).",
+      "sessionEvidence": [],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "partial"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L11-L20",
+          "summary": "Публичный охват ролей 48: разработчик, ревьюер, исполнители, читатели A/B, редактор; отдельной роли читателя истории для сравнения оснований нет."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L9",
+          "summary": "Равный замер issue 06: одинаковые входы и обычное редакционное поручение, различие только в наличии локального пакета."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L23",
+          "summary": "Ветка A выполняла обычное продуктовое поручение, ветка B использовала готовый аналог для листа."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L27",
+          "summary": "reader-b искал средство для issue 06 через каталог, README и исходники, а не сравнивал историю оснований."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L102",
+          "summary": "Публичный разбор: перенос опыта и навыка на новую обычную задачу не доказан; задача читателя истории не входит в замер."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сравнить историю с меньшей ручной сборкой оснований",
+      "entity": "none",
+      "id": "capability-25",
+      "label": "Сравнивает ли читатель историю с меньшей ручной сборкой оснований?",
+      "negative": [],
+      "reason": "Равный замер 48 сравнивал редакционные листы и наличие локального средства, а не сборку оснований истории Arc Loop; отдельной задачи читателя истории с измерением ручных соединений в публичных документах 48 нет.",
+      "sessionEvidence": [],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L33",
+          "summary": "Итог замера: полное время и действия сокращены, дублирующее создание не потрачено, качество не ухудшилось; раздельные затраты видны."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L38",
+          "summary": "Ограничения: один проход, отсутствие статистики, счёт действий по самоотчёту, редактор-агент, lint-content сломан в обеих ветках."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L45",
+          "summary": "Редактор: листы по существу равноценны; формальное минимальное преимущество B за пораздельную привязку источника."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L16",
+          "summary": "Затраты и раздельные фазы A/B: использование B 14 против 11 у A, унаследованное создание B 599 строк и 539,7 с, поддержка 818 строк и 432,3 с."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L28",
+          "summary": "Границы ISC-6: один проход, самоотчёт, первый совокупный проход B ≈774 с против 565 с A, строгий Q2, редактор-агент."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-session-check.md#L5",
+          "summary": "Числа 565/234 с и 79/43 действия — самоотчёты; для времени и числа вызовов использовать первичные данные ниже."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-session-check.md#L9-L12",
+          "summary": "Таблица самоотчёта и первичных данных: 606,112→264,260 с и 85→46 пар."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L45",
+          "summary": "Содержательная равноценность листов и формальное преимущество B уточняют раннее утверждение о более сильном качестве B."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-session-check.md#L5-L12",
+          "summary": "Первичная сверка исправила ранний самоотчёт 565/234 с и 79/43 действия на 606,112→264,260 с и 85→46 пар."
+        }
+      ],
+      "criterion": "Повторно выполнить ту же предметную задачу с меньшей работой до полезного результата",
+      "entity": "none",
+      "id": "capability-26",
+      "label": "Повторяется ли та же предметная задача с меньшей работой до полезного результата?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation-results.md#L38",
+          "summary": "Один проход, статистика отсутствует, lint-content сломан для не-03 выпусков в обеих ветках; редактор — агент."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L16",
+          "summary": "Использование B не выиграло: 14 действий против 11 у A; поддержка 818 строк и 432,3 с."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-review-0.40.1.md#L28",
+          "summary": "Первый совокупный проход B с унаследованным созданием ≈774 с против 565 с A."
+        }
+      ],
+      "reason": "На одинаковых входах issue 06 ветка B с готовым средством дошла до результата быстрее: первичное ожидание 606,112→264,260 с и 85→46 пар (самоотчёты 565/234 с и 79/43 действия); лист B 6/6, A 5/6 строго при содержательной равноценности. Ограничения: один проход без статистики, использование B не выиграло (14 против 11), поддержка 818 строк и 432,3 с, первый совокупный проход B с унаследованным созданием ≈774 с против 565 с A, lint-content сломан в обеих ветках.",
+      "sessionEvidence": [],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    }
+  ],
+  "limitations": [
+    "A/B-замер 48: 565/234 с и 79/43 действия — самоотчёты; первичная сверка границы вызова дала 606,112→264,260 с ожидания до ответа (не CPU, не токены) и 85→46 пар вызов/ответ. Ветки на одинаковом 0.40.1 и одинаковом входе issue 06; различие только в наличии локального средства; один проход на ветку без статистики.",
+    "Guide 0.2.1 в 0.40.1 оставляет Minor-грани: при repetition или readyAnalog unknown с полной ценой create-local undetermined, но complete:true и review:[]; при неполном productBoundary complete:true и missing:[]; для one-off/use-ready без cost остаётся шумное требование цены. Ложного create-local/change-local consistent нет; дефекты 0.40.0 исправлены.",
+    "SHA раздельно: архив 08ac75d3af791505da8b7e5c4129dafb8f9efa862d1ab72c3f3d701631febca4; SQLite snapshot 59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b (это source.snapshotSha256); WAL 67e433e66d17bf935829b9365e78c0ce92895964c306b7950377591bc1b3dcbd; консолидированная копия addb5c167d51a138c9ea1584aa887cc688fdac2cdab803fab24addedac8dd0b9. Это разные объекты, их нельзя смешивать.",
+    "Ограничения вердиктов: capability-04,11,12,18,24 — partial из-за остаточных границ и неполных публичных записей; capability-13,17,20,21 — negative по публичным фактам; capability-06,25 — not-observed; capability-23 — unknown, публичного решения о продолжении после итога нет. Семантическая истина — публичные документы и native records, не новая сессия.",
+    "Полный первый совокупный проход B с унаследованным созданием ≈774 с против 565 с A; использование B не выиграло (14 против 11 действий A); поддержка issue05 818 строк и 432,3 с; унаследованное создание B 599 строк и 539,7 с прохода; окупаемость и полная стоимость жизненного цикла не доказаны.",
+    "Публичный Git-аудит: evidenceScope public-git, только документы и native records закреплённой ревизии VanDalkvist/arc-loop; sessionEvidence пуст, toolUsage не включён; приватные сессии, БД, ZIP, ATIF, промпты и reasoning не открывались и не публикуются; это не перепроверка продукта и не доказательство эволюции агента.",
+    "Ранее допущенные свежие результаты 48 (28 способностей) и 49 (20 способностей) другого объёма исключены и не смешиваются с 26 базовыми способностями; шесть новых стабильных критериев каталога (всего 32) не оценены и не покрашены.",
+    "Редактор: оба листа содержательно корректны, полны и равноценны как основание для выбора; формальное минимальное преимущество B за пораздельную привязку источника (буквальное D-4), строгая рубрика Q2 дала A 5/6 и B 6/6; lint-content сломан для не-03 выпусков в обеих ветках; редактор — свежий агент, не человек.",
+    "Старый session-отчёт 48 неполно раскрывал происхождение manual-assisted (первый FAIL и assisted PASS) и смешивал «снимок» SQLite с архивом; здесь происхождение и SHA разведены, старый result и история не изменялись.",
+    "Старый session-результат 0b4d3b9c сохранён и показан в исключённых: его 94 записи инструментов, включая 21 скрытую Pi transport-запись (81 уникальный адрес, 54 вне видимого текста), не перепроверены и не включены в новую колонку; это ограничение отображения, не отсутствие фактов.",
+    "Старый авторский Run006 (turn-000001) остался INCOMPLETE: 6 NOT_RUN, 0 PASS, без ошибки инструмента; причина — авторская финальная проверка 0.40.0 не завершена отдельным наблюдением, независимый ревьюер run-000007 нашёл Major-дефекты guide и блокер ISC-6. INSTRUMENT_MISMATCH 30300/30320/30328 относится к отдельным попыткам записи/повтора, не к статусу Run006.",
+    "Старый принятый result 0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb — manual-assisted: первый независимый допуск FAIL по кандидату d87f02ca4393ec9684f81319544b013f88a571af2454f7b168a562f7265354c2 (решение b3a2ba575ebfa345b2e3f1f644dd9e7739af87c2), исправленный assisted PASS b2dc96897b52dc2535becd0912029e4dce3e5bb4; это не демонстрирует unattended first-pass quality."
+  ],
+  "schemaVersion": 1,
+  "source": {
+    "arc": "arc-000048",
+    "evidenceScope": "public-git",
+    "repository": "VanDalkvist/arc-loop",
+    "revision": "94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a",
+    "snapshotSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b"
+  }
+}

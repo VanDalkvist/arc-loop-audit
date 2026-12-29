@@ -86,9 +86,10 @@ test('mutation 1: deleting capability-03 (25 abilities) is caught as loss of cur
   assert.doesNotMatch(md, /охват каталога/u);
   assert.doesNotMatch(md, /Изменения относительно исторической колонки/u);
   // The fresh evidence section is visibly shorter and lacks capability-03.
-  assert.equal(md.split('\n').filter(line => line.startsWith('Критерий: capability-')).length, 25);
-  assert.doesNotMatch(md, /Критерий: capability-03\./u);
-  assert.match(md, /Критерий: capability-04\./u);
+  const listed=md.split('\n').filter(line => line.startsWith('- `capability-'));
+  assert.equal(listed.length, 25);
+  assert.equal(listed.some(line => line.startsWith('- `capability-03`')), false);
+  assert.equal(listed.some(line => line.startsWith('- `capability-04`')), true);
   // Historical column is preserved, never replaced by guessed cells.
   const question = questionView.rows.find(q => q.id === 'capability-03').question;
   const line = md.split('\n').find(l => l.startsWith('| ' + question + ' |'));

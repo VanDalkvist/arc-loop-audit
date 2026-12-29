@@ -278,6 +278,14 @@
         "snapshotSha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "evidenceScope": {
+          "type": "string",
+          "enum": [
+            "public-git",
+            "authorized-session",
+            "mixed"
+          ]
         }
       },
       "required": [
