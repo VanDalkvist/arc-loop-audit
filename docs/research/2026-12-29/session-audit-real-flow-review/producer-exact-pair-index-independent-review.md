@@ -1,0 +1,20 @@
+# Arc14 — independent review of producer outer pair index
+
+29 December 2026. Exact producer VanDalkvist/pi-durable-audit `648da2b2c91bf2b5de3e4e7f4ea0a408c2118393`. Native assignments Arc14 Loop2 and Loop5 Turn4 Run3 at `4c5d501d2d2c6450ee0c381e4d70c4f592829ce3`.
+
+**PASS for the pure reusable outer identity API.** No finding requiring correction in this bounded scope. Not a claim of actual consumer sensor/skill reliability, semantic source admission, or a fresh blind reader.
+
+## Scope and distribution
+
+Only 59 production lines appended to the existing pure compose module; README/contract and targeted compose/clean-consumer tests updated. No changed schema, transport, reader/CLI, package exports/dependencies or new package. Existing compose subpath remains pure (no fs/network/Pi peers). Immutable 0.3.3 release tag not replaced.
+
+Independent exact Git source reconstruction: local immutable parent 0f8f0af4271a1d3c0669de174d02084dc4701944 archived into disposable temporary directory, all six changed files fetched/checked against GitHub exact Git blob hashes (including separate native record). Node 24.24.0 and existing producer dependencies. Ran actual targeted compose tests **5/5 PASS** and full package suite **107/107 PASS**, including clean offline npm tarball installation and public compose import in separate disposable consumer without Pi peers. No dependency download or publication. Temporary directory removed.
+
+## Actual and synthetic pair identity controls
+
+- Actual private metadata-only ATIF pages for same frozen Arc49 source: 21921 composed two-page chain and 21881 single decoded audit. Exact candidate function indexed 189 and 118 matched outer identities respectively. Independently re-opened authorized original SDK source and recomputed native exact pair set by thread + toolCallId + callEntryId + resultEntryId (not tool text, temporal adjacency, inferred child identity or previous report): sorted **307/307 complete pair identities equal**, all matched. Source SQLite/WAL SHA unchanged after direct read-only SDK opens (59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b / 67e433e66d17bf935829b9365e78c0ce92895964c306b7950377591bc1b3dcbd).
+- Actual four known wrong evidence connections rejected **4/4**: thread 21921 call 26758 actual 26766, not 26787; call 27443 actual 27451, not 27469; thread 21881 call 25200 actual 25202, not 26998; call 25164 actual 25166, not 26990. No protected raw args/results copied into this report. Later log read may still be relevant evidence but must not be substituted as exact response to earlier invocation.
+- Targeted suite actually executed cross-page linkage after composing decoded 1200-entry/1100-task chain; at least one pair crosses page boundary. Multiple calls from one entry, same tool text with different IDs, same ID in different threads and reordered input retain exact deterministic pairing. Duplicate call or result groups ambiguous, mismatched observed tool names ambiguous, missing unmatched-call, orphan-result, null result ID unknown-id; duplicate thread/entry IDs rejected INVALID_PAIR_INPUT without echo. Synthetic raw arguments/content/nested canary not emitted. Wrapper isError preserved (including false while nested child error exists), no child result/semantic success inferred.
+- Code accepts **validated** decoded or composed metadata. It is not a new untrusted input decoder/privacy scrubber. A matched result may have unknown wrapper isError when absent; unmatched state under partial coverage does not prove non-execution. Identity arrays retain ambiguous candidates with null singular matched fields. It is the caller's job to check all exact tuple components and separately admit actual content/effect via authorized local primary sources.
+
+Do not infer that a real sensor automatically invokes this reusable API, that a skill cites correct source pairs, or that semantic results/mandates/completeness/recipient effects follow from matched wrapper identity. Those acceptance checks are separate. No producer or consumer code modification by this reviewer.
