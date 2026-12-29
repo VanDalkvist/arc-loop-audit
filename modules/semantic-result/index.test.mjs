@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
-import { baselineResults, validateResult, renderComparison, persistResult } from './index.mjs';
+import { baselineResults, criterionCatalog, validateResult, renderComparison, renderProductOverview, persistResult } from './index.mjs';
 
 const report = readFileSync(new URL('../../'+baseline.reportPath, import.meta.url), 'utf8').split('\n');
 const historicalRows = report.filter(line => /^\| \d+\. /.test(line));
@@ -224,4 +224,67 @@ test('combined admitted Arc48+49 questions preserve both immutable sources, exac
   for(const r of [a.result,b.result])for(const x of r.abilities)for(const e of [...x.artifactEvidence,...x.sessionEvidence,...x.negative,...x.correction])assert.ok(md.includes(e.locator));
   assert.match(md,/Когда \*исполнитель\* выбирает несовпадающий инструмент, запись фактов \*\*Run\*\*/u);
   assert.ok(!md.includes('⚠ Формулировка требует уточнения:'));
+});
+
+
+const compactIds=['capability-12','capability-02','capability-03','capability-05','capability-13','capability-15','capability-16','capability-17','capability-18','capability-21','capability-09','capability-10','capability-22','capability-24'];
+const overviewTable=md=>md.split('\n').filter(l=>l.startsWith('| ')).slice(1);
+const compactRow=(md,id)=>overviewTable(md)[compactIds.indexOf(id)];
+test('blind criterion catalog contains all 26 exact stable predicates without historical verdicts or evidence',()=>{
+  assert.equal(criterionCatalog.length,26);
+  assert.ok(Object.isFrozen(criterionCatalog)&&criterionCatalog.every(Object.isFrozen));
+  assert.deepEqual(criterionCatalog,baseline.rows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
+  assert.ok(criterionCatalog.every(r=>Object.keys(r).every(k=>['id','criterion','stage','actor','entity'].includes(k))));
+});
+test('compact product overview: exact admitted data, one Arc column, 84 historical marks, exact corroboration only, unchanged detail',()=>{
+  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url);
+  const a=JSON.parse(readFileSync(new URL('arc48-admitted-semantic-audit/result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json',base)));
+  const b=JSON.parse(readFileSync(new URL('arc49-admitted-semantic-audit/result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json',base)));
+  const md=renderProductOverview([b,a],{detailFile:'combined-comparison-questions.md'});
+  assert.equal(md,renderProductOverview([a,b],{detailFile:'combined-comparison-questions.md'}));
+  assert.match(md,/\| Проверяемая способность \| 41 \| 43 \| 47 \| 44 \| 49 \| 48 \|/u);
+  const rows=overviewTable(md);assert.equal(rows.length,14);
+  assert.ok(rows.every(l=>l.split(' | ')[0].endsWith('?')&&!l.split(' | ')[0].includes(' или ')));
+  assert.deepEqual(rows.map(l=>rowMarks(l).map(m=>m.replace(/[✓†]/gu,''))),compactIds.map(id=>baseline.rows.find(r=>r.id===id).marks));
+  // Exact fresh Arc48 has 6 selected stable predicates; Arc49's episode IDs are not aliases.
+  assert.equal(rows.filter(l=>rowMarks(l)[5]==='🟢✓').length,6);
+  assert.ok(rows.every(l=>!/[✓†]/u.test(rowMarks(l)[4])));
+  assert.ok(!md.includes('† — отредактированная отметка'));
+  assert.ok(md.includes('[Подробная карта и основания](combined-comparison-questions.md)'));
+  assert.equal(createHash('sha256').update(renderComparison([a,b])).digest('hex'),'cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd');
+});
+test('overview never merges same label, mismatched actor/entity/criterion/repository, or missing evidence',()=>{
+  const exact=result('arc-000048');
+  assert.equal(rowMarks(compactRow(renderProductOverview([exact]),'capability-12'))[5],'🟢✓');
+  for(const change of [r=>r.source.repository='Example/Other',r=>r.abilities[0].actor='reviewer',r=>r.abilities[0].entity='Arc',r=>r.abilities[0].criterion='Другое условие',r=>r.abilities[0].id='episode-label',r=>{r.abilities[0].verdict='unknown';r.abilities[0].artifactEvidence=[];r.abilities[0].sessionEvidence=[];}]){
+    const different=result('arc-000048');change(different);
+    assert.equal(rowMarks(compactRow(renderProductOverview([different]),'capability-12'))[5],'🟢');
+  }
+  assert.throws(()=>renderProductOverview([exact,exact]),/DUPLICATE_RESULT_IDENTITY/);
+});
+test('different exact outcomes remain visible separately; new Arcs get one column, no averaging or retroactive recolor',()=>{
+  const a=result('arc-000048'),b=result('arc-000048');b.source.snapshotSha256='c'.repeat(64);b.abilities[0].verdict='negative';b.abilities[0].negative=[{locator:'session:123:457',summary:'Условие проверено с обратным исходом.'}];
+  const md=renderProductOverview([b,a]);
+  assert.equal(rowMarks(compactRow(md,'capability-12'))[5],'🟢†');
+  assert.match(md,/Исторически: 🟢\. Свежие ответы: 🟢[^\n]*🔴/u);
+  assert.equal(renderProductOverview([a,b]),md);
+  a.source.arc=b.source.arc='arc-000051';
+  const single=renderProductOverview([a]),conflict=renderProductOverview([a,b]);
+  assert.match(single,/\| 49 \| 48 \| 51 \|/u);
+  assert.equal(rowMarks(compactRow(single,'capability-12'))[6],'🟢');
+  assert.equal(rowMarks(compactRow(conflict,'capability-12'))[6],'?†');
+  assert.match(conflict,/Арка 51[^\n]*Свежие ответы: 🟢[^\n]*🔴/u);
+  assert.ok(overviewTable(conflict).every(l=>rowMarks(l).length===7));
+});
+test('one persist operation creates immutable JSON, compact overview and complete detail together',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'semantic-overview-'));try{
+    const r=result('arc-000048');
+    const p=persistResult({directory:dir,result:r});assert.equal(p.overviewPath,join(dir,'overview.md'));
+    assert.equal(readFileSync(p.overviewPath,'utf8'),renderProductOverview([r]));
+    assert.equal(readFileSync(p.comparisonPath,'utf8'),renderComparison([r]));
+    const old=readFileSync(p.resultPath);persistResult({directory:dir,result:r});assert.deepEqual(old,readFileSync(p.resultPath));
+    const next=result('arc-000051');persistResult({directory:dir,result:next});
+    assert.equal(readFileSync(p.overviewPath,'utf8'),renderProductOverview([r,next]));
+    assert.deepEqual(old,readFileSync(p.resultPath));
+  }finally{rmSync(dir,{recursive:true,force:true});}
 });

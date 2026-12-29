@@ -70,6 +70,8 @@ const comparable=a=>!!mapped('actors',a.actor)&&a.actor!=='unknown'&&!!mapped('e
 // Old cells explicitly carry inherited evidence; no invented snapshot SHA or split into
 // artifact/session observations when the reviewed report did not establish that split.
 export const baselineResults=freeze(baseline.order.map((n,col)=>({schemaVersion:1,source:{repository:baseline.repository,arc:arc(n),revision:baseline.revision,snapshotSha256:null,kind:'historical-reviewed-report',reportRevision:baseline.reportRevision},abilities:baseline.rows.map(r=>({id:r.id,criterion:r.criterion,label:r.label,stage:r.stage.title,actor:r.actor,entity:r.entity,verdict:legacyVerdict[r.marks[col]],historicalMark:r.marks[col],reason:'Основания исходного критерия в проверенном отчёте; повторного измерения нет.',artifactEvidence:[],sessionEvidence:[],negative:[],correction:[],historicalEvidence:{matrix:historicalUrl(r.matrixLine),criterion:historicalUrl(r.criterionLine),basis:historicalUrl(r.evidenceLine)}})),limitations:['Исторические Git-отчёты, без новой сессии SQLite.','Знак ○ объединяет ненаблюдаемое и неприменимое; разделять задним числом нельзя.']})));
+// Blind audit rubric: omit all historical verdicts, reasons and evidence.
+export const criterionCatalog=freeze(baseline.rows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
 const identity=r=>sha256(json(r.source));
 const same=(a,b)=>comparable(a)&&comparable(b)&&a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor&&a.entity===b.entity;
 const marks={observed:'🟢',partial:'🟡',negative:'🔴','not-observed':'○',unknown:'?','not-applicable':'н/п',unsupported:'не подд.'};
@@ -92,6 +94,14 @@ function questionMarkup(s){
   }
   parts.push(escape(s.slice(end)));return parts.join('');
 }
+// The compact selection is a reviewed presentation choice, not a row quota.
+// Reuse the exact baseline identity; never infer overlap from similar labels.
+const overviewRows=questionView.overview.map(q=>{
+  const row=baseline.rows.find(r=>questionKey(baseline.repository,r)===questionKey(questionView.repository,q));
+  if(!row||!safeProse(q.question)||!isQuestion(q.question))throw invalid();
+  return {row,question:q.question};
+});
+if(new Set(overviewRows.map(x=>x.row.id)).size!==overviewRows.length)throw invalid();
 function display(a,repository){
   const q=questions.get(questionKey(repository,a))??(isQuestion(a.label)?a.label:isQuestion(a.criterion)?a.criterion:null);
   return q===null?'⚠ Формулировка требует уточнения: '+escape(a.criterion):questionMarkup(q);
@@ -143,6 +153,48 @@ export function renderComparison(results,{includeBaseline=true}={}){
   }
   return lines.join('\n').trimEnd()+'\n';
 }
+// The main view has one actual Arc per column. Historical marks remain the
+// source; exact new evidence is an annotation, not an extra product iteration.
+export function renderProductOverview(results,{detailFile='comparison.md'}={}){
+  if(!Array.isArray(results)||typeof detailFile!=='string'||!/^([a-z0-9][a-z0-9.-]*)\.md$/u.test(detailFile))throw invalid();
+  const fresh=results.map(validateResult).sort(freshOrder);
+  if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
+  const own=fresh.filter(r=>r.source.repository===baseline.repository);
+  const order=[...new Set([...baseline.order,...own.map(r=>Number(r.source.arc.slice(-6)))])];
+  const lines=[
+    '# Прогресс возможностей Arc Loop','',
+    '🟢 да · 🟡 частично · 🔴 нет · ○ не наблюдалось (исторически также неприменимо) · ? не знаю · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.',
+    '✓ — новый аудит подтвердил тот же ответ по точному критерию. † — отдельные результаты ниже. Исторический ответ не перезаписывается.','',
+    '| Проверяемая способность'+order.map(n=>' | '+n).join('')+' |','|---'+order.map(()=> '|---').join('')+'|'
+  ];
+  const notes=[];
+  const observedVerdicts=new Set(['observed','partial','negative']);
+  for(const {row,question} of overviewRows){
+    const cells=order.map(n=>{
+      const matches=own.filter(r=>r.source.arc===arc(n)).flatMap(r=>r.abilities.filter(a=>same(a,row)).map(a=>({a,r})));
+      const historicalCol=baseline.order.indexOf(n);
+      const note=(previous,entries)=>{
+        const answers=entries.map(({a,r})=>marks[a.verdict]+' (ревизия '+r.source.revision.slice(0,8)+', снимок '+r.source.snapshotSha256.slice(0,8)+')');
+        notes.push('- Арка '+n+', '+questionMarkup(question)+(previous?' Исторически: '+previous+'.':'')+' Свежие ответы: '+answers.join('; ')+'.');
+      };
+      if(historicalCol>=0){
+        const previous=row.marks[historicalCol];
+        const substantive=matches.filter(({a})=>observedVerdicts.has(a.verdict));
+        if(substantive.some(({a})=>marks[a.verdict]!==previous)){note(previous,substantive);return previous+'†';}
+        return substantive.some(({a})=>marks[a.verdict]===previous)?previous+'✓':previous;
+      }
+      const known=matches.filter(({a})=>a.verdict!=='unknown');
+      const values=[...new Set(known.map(({a})=>marks[a.verdict]))];
+      if(values.length>1){note(null,known);return '?†';}
+      return values[0]??'?';
+    });
+    lines.push('| '+questionMarkup(question)+cells.map(c=>' | '+c).join('')+' |');
+  }
+  if(notes.length)lines.push('','**Разные ответы по одному критерию**','',...notes);
+  if(fresh.length!==own.length)lines.push('','Другие проекты не сопоставляются с Arc Loop и не входят в этот обзор.');
+  lines.push('','[Подробная карта и основания]('+detailFile+') · [Историческая матрица]('+historicalUrl(1)+') · [Критерии и проверенные соответствия](https://github.com/'+baseline.reportRepository+'/blob/'+questionView.sources.overviewProposal+'/docs/research/2026-12-29/session-audit-real-flow-review/compact-product-capability-map-proposal.md).');
+  return lines.join('\n')+'\n';
+}
 // Caller supplies an authorized output directory. No source path discovery, no network.
 // A small directory lock prevents concurrent renders from omitting a just-persisted result.
 export function persistResult({directory,result}){
@@ -150,7 +202,7 @@ export function persistResult({directory,result}){
   mkdirSync(directory,{recursive:true,mode:0o700});if(!lstatSync(directory).isDirectory())throw new Error('INVALID_OUTPUT_DIRECTORY');
   const lock=join(directory,'.comparison.lock');try{mkdirSync(lock,{mode:0o700});}catch{throw new Error('RESULT_DIRECTORY_BUSY');}
   try{
-    const filename=`result-${identity(incoming)}.json`,resultPath=join(directory,filename),comparisonPath=join(directory,'comparison.md');
+    const filename=`result-${identity(incoming)}.json`,resultPath=join(directory,filename),comparisonPath=join(directory,'comparison.md'),overviewPath=join(directory,'overview.md');
     const prior=[];
     for(const name of readdirSync(directory).sort(compare))if(/^result-[a-f0-9]{64}\.json$/u.test(name)){
       const p=join(directory,name);if(!lstatSync(p).isFile())throw invalid();
@@ -159,9 +211,11 @@ export function persistResult({directory,result}){
     }
     const existing=prior.find(r=>identity(r)===identity(incoming));
     if(existing&&json(existing)!==json(incoming))throw new Error('RESULT_IDENTITY_CONFLICT');
-    const md=renderComparison(existing?prior:[...prior,incoming]);
+    const results=existing?prior:[...prior,incoming];
+    const md=renderComparison(results),overview=renderProductOverview(results);
     if(!existing){const pendingResult=join(lock,'result.json');writeFileSync(pendingResult,json(incoming),{flag:'wx',mode:0o600});linkSync(pendingResult,resultPath);}
     const pending=join(lock,'comparison.md');writeFileSync(pending,md,{flag:'wx',mode:0o600});renameSync(pending,comparisonPath);
-    return {resultPath,comparisonPath};
+    const pendingOverview=join(lock,'overview.md');writeFileSync(pendingOverview,overview,{flag:'wx',mode:0o600});renameSync(pendingOverview,overviewPath);
+    return {resultPath,comparisonPath,overviewPath};
   }finally{rmSync(lock,{recursive:true,force:true});}
 }
