@@ -1,0 +1,18 @@
+{
+  "arcId": "arc-000008",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000003",
+      "resultSha256": "b48aab1cf1a8c547a25d63030b9eaa1e8bf22b895bbba115068383f2144304c5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc-000008 reached decision-000001 is superseded by main real-archive replay gap: current v0.5.3 compacts individual pages but cannot compose paged chains into one logical column per thread (50-page combined map INVALID_INPUT max32; 9 parent windows become 9 columns; first-page loss 4250 entries; issue 8/10). Remediation plan/assignments published a8cac87; producer-native composition to be agreed with durable-owner-max; verdict open pending fixed candidate and independent/main frozen-base replay.",
+  "verdict": "open"
+}

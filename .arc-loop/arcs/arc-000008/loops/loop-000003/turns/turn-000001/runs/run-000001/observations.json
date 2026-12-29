@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000008",
+  "assignmentSha256": "ee338c60012dcd7c3fab7dc48fa286d13522b11ab1455f0515676ad11fe340dd",
+  "checks": [
+    {
+      "evidence": "main frozen-base replay report; VanDalkvist/arc-loop@8f1e645 docs/research/2026-12-29/plugin-audit-replay/issues.md item2 + toolchain-retest.md + consumer-results.json + producer-page-check.json; remediation plan/assignments a8cac87; no real DB opened by repo.",
+      "id": "check-0001",
+      "observed": "Main real-archive replay with exact producer 0.3.1 and consumer v0.5.3: 50/50 pages individually decode/sensor/map/semantic Input A PASS (29 logical threads), but all 50 pages in one combined map fail INVALID_INPUT (max 32 sessions), parent's 9 windows become 9 dynamic columns, and first-page-only report again loses 4250 entries; real gap 8/10 per VanDalkvist/arc-loop@8f1e645 issues.md item 2. No blind sum/cap removal/second engine allowed; must compose 29 logical columns from chains with 13207 entries/16793 tasks/6480 pairs incl 8 cross-window/4 unmatched calls/0 unmatched results/ledger once.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "issues.md item2/toolchain-retest/consumer-results/producer-page-check; arc-000008 loop-000003 plan/assignments a8cac87; main frozen-base replay aggregates.",
+      "id": "check-0002",
+      "observed": "Negative baseline and primary source facts recorded before edits; baseline maps/truncation behavior documented; synthetic chain test plan covers cross-window pair, ledger once, duplicate/mismatch rejection, cap preservation, unknown/coverage propagation, no real DB/private values; arc-000009 Input A is not treated as proof of actual real-world means usage and no new arc9 scope is opened.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "assignment baseline run-000001; owner/map coordination in progress; pending producer API/patch and new consumer release.",
+      "id": "check-0003",
+      "observed": "Native composition interface with durable-owner-max and consumer candidate/version/tag/guard/main frozen-base replay not yet completed; current v0.5.3 cannot satisfy paged-chain composition; prior reached decision-000001 is superseded by this open remediation.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
