@@ -1,0 +1,32 @@
+{
+  "arcId": "arc-000020",
+  "checks": [
+    {
+      "criterion": "Новый публичный Git-результат добавлен общим механизмом semantic-result без хардкода 48 и без правки старого JSON/истории: evidenceScope различает источник, currentSources явно выбирает исправленный результат, а отчёт показывает выбранную колонку и исключённые admitted-результаты 48/49 с причинами.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Все 26 базовых критериев переоценены по публичным первичным Git-локаторам: ложная причина Run006 удалена, негативы и разные меры (Guide residual, 774>565, 14 vs 11, lint-content, редактор) восстановлены, 20/21/24 пересмотрены, изменения относительно baseline обоснованы, шесть новых критериев не покрашены без оснований.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "В отчёте видны допуск и происхождение (manual-assisted первый FAIL, assisted PASS, раздельные SHA архива/SQLite/WAL/копии); независимый содержательный ревьюер сверил итоговую карту по публичным источникам, свежий независимый читатель проверил её без ключей, контроль различает ошибочный и исправленный отчёты.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "SemVer/CHANGELOG/README/contract/tests/arc-loop.tools обновлены и проходят; старые входы, result и история сохранены; приватные сессии не открывались; Vision review записывает только подтверждённое и оставляет неизвестное.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "3ec84c74bd561e48de73cdb943004188a3060d6ecd4e059f8581d279b88a1e26",
+  "revision": "c23816a4b229ade526607750bdccf2dc4d97962d",
+  "runId": "run-000001",
+  "sample": "public-git-corrected-report",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+  "turnId": "turn-000001"
+}
