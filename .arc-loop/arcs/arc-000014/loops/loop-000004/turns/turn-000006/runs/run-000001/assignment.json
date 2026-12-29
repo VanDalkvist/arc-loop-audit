@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent source-backed selection and exact stable atomic question/rubric; every overview cell and conflict/unknown corresponds to actual comparable source evidence, no arbitrary row quota, no label fuzzy matching.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic one-column-per-arc chronological 41→43→47→44→49→48, plain headers without hashes and detailed provenance below; preserve all156 old marks and immutable admitted sources/detail65×8, no silent replacement or collapsed conflict.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent review exact overview and integrity tests, actual fresh corroborated comparison only on same capability; no schema churn or owner manual prep, no release claim.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "c727306f0767a091661ca2d680a42b7592078fb43adbbc6b4be198529e93919e",
+  "revision": "9a085892dee5d932bcedc503038533c971ef3fa0",
+  "runId": "run-000001",
+  "sample": "design-and-render-compact-atomic-one-column-product-overview-from-reviewed-sources",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000006"
+}

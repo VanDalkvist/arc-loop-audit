@@ -1,0 +1,27 @@
+{
+  "alternative": "Rows are selected for neat numbers, OR questions combine unequal predicates, repeated source revisions turned into duplicate product columns or one unexplained merged color, new fresh local labels fuzzy-merged, historical evidence erased, missing evidence colored red/green. No evidence-qualified comparable question means unknown or detail only.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent source-backed selection and exact stable atomic question/rubric; every overview cell and conflict/unknown corresponds to actual comparable source evidence, no arbitrary row quota, no label fuzzy matching.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic one-column-per-arc chronological 41→43→47→44→49→48, plain headers without hashes and detailed provenance below; preserve all156 old marks and immutable admitted sources/detail65×8, no silent replacement or collapsed conflict.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent review exact overview and integrity tests, actual fresh corroborated comparison only on same capability; no schema churn or owner manual prep, no release claim.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any overview row ambiguous OR, changed polarity or unjustified split, invented comparability or silent conflict merge, historical or admitted source modified, duplicate arc column or hash clutter, unsupported unknown turned false red/green, no lineage to detailed source.",
+  "goal": "Сводная продуктовая карта отвечает на компактный набор неизменных атомарных вопросов о возможностях: одна колонка на историческую арку, без технических хешей в заголовке, подробные доказательства отдельно.",
+  "hypothesis": "Select a compact stable atomic subset of already reviewed capability predicates with actual domain actors/objects and a common rubric, derive overview one chronological column each 41→43→47→44→49→48, same criterion before comparing. Keep detailed 65 row/8 source view and original 26×6 unchanged. Fresh source corroborates exact-key match or explicit independently approved semantic mapping, never silently replaces historical result; differing scope/evidence conflicts explicit.",
+  "intervention": "Design reviewer source-grounded shortlist from reviewed26 and actual evidence, no fixed number (roughly14 is design suggestion only); choose atomic, stable positive questions with real actor/action/DDD entity and unambiguous yes/no/partial/unknown. No OR or compound where divergent outcomes would make color meaningless. Retain exact comparator identity id+criterion+actor+entity, same rubric; if historical compound criterion cannot support an atomic split, keep in detail or independently prove each subpredicate from exact sources, never derive marks by label. Deterministic product-facing renderer one column per chronological historical arc 41,43,47,44,49,48 (not numeric sort); no hashes in headers, provenance and episode evidence below, explicit conflict/unknown when fresh exact matches disagree or scope differs. Historical baseline and admitted Arc48/49 JSON/MD and detailed65 question view unchanged, all 156 marks remain accessible unchanged; no rewriting old conclusions. Fresh no exact match = no update, do not produce cross-arc comparison from locally attractive labels. Reuse existing structures, no new schema unless evidence of necessity separately approved. Independent review selected questions/polarity/evidence and all product overview cells source-lineage, detail link/legacy marks exact, deterministic rerender and fresh comparison support without owner extra manual work.",
+  "loopId": "loop-000004",
+  "loopSha256": "ce91e2406fc5e5452db737c51c989094cd500dac428bf2b92494169b9008b821",
+  "observation": "Owner feedback 29 Dec 22:27–22:29: accepted detailed combined question map 65 questions × 8 source columns (520 cells), duplicate source columns Arc48/49 and hashes obscure product comparison; ambiguous OR question cannot honestly answer yes/no. Exact accepted view832ad414, independent6d98f54, all65 semantics and 520 marks incl historical156 preserved in detailed output. Fresh admitted Arc49 uses no exact shared baseline IDs; strict comparator correctly refuses fuzzy merge but reader failed to make historical capabilities comparable. New product-facing view needed, not rewriting admitted audit or relabeling unsupported facts.",
+  "schemaVersion": 2,
+  "turnId": "turn-000006"
+}
