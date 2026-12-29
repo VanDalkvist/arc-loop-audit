@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000011",
+  "assignmentSha256": "f92deb97bf0d9bd274fcd223c82391404def51e6b53cb1cf18eafdc9409b660f",
+  "checks": [
+    {
+      "evidence": "skills/arc-loop-semantic-progress/SKILL.md; skills/arc-loop-semantic-progress/references/input-contract.md; skills/arc-loop-semantic-progress/examples/orbit-notes/manifest.json; skills/arc-loop-semantic-progress/examples/orbit-notes/analysis.md; skills/arc-loop-semantic-progress/README.md; README.md; commits d3e2cf0 + 19fd5d6; local npm test output 2026-12-29.",
+      "id": "check-0001",
+      "observed": "Portable provider-neutral skill skills/arc-loop-semantic-progress/SKILL.md (10.8 KB) + references/input-contract.md define the input (completed deterministic audit + allowed primary artifacts + comparable-arc boundary + optional sourceRoot; no re-collection/SQLite/private data/hardcoded IDs/Pi/chat dependency) and the ordered output contract: one capability-progress matrix first, then recipient ability, transfer/loss (use vs mention, quality vs cost), manual compensations/owner contribution, bottleneck and one decision, with [F]/[I]/[D]/[A]/[U], exact addresses, negatives and automation help/misled/unproven. Synthetic worked example orbit-notes + analysis; no six-arc answers (grep for real arc IDs/numbers empty); no LLM/reader code or metric expansion; package files allowlist unchanged; npm test 81 pass/0 fail/1 skipped.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/plan.md; docs/research/2026-12-29/semantic-progress-skill/oracle.md; docs/research/2026-12-29/semantic-progress-skill/reader-report.md; docs/research/2026-12-29/semantic-progress-skill/result.md; commits 46c8214, 19fd5d6; assignment arc-000011/loop-000001/turn-000001/run-000002.",
+      "id": "check-0002",
+      "observed": "Kit contains synthetic example input with worked analysis, short agent command, README links. Fresh independent reader semantic-relay-reader-high (OpenCode Go provider 01a2a2cb-c6a1-760d-bc6e-789ef628eb6e, deepseek-v4.1-flash thinking high, fork-none, read-only) received only skill+contract+two held-out probes without expected answers; frozen criteria scored 14/14 on probe-relay and 8/8 on probe-lookalike; 318 cited addresses resolve; values verified against primary sources; one stray extra results/7 citation noted (claim supported correctly elsewhere). Opened-file self-report lists only 13 allowed files. Package allowlist reviewed unchanged; main arc-loop checkout untouched (git status clean, HEAD 3b18f60).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "git log da05f01..4aa5c05; origin/main 4aa5c05; .arc-loop/arcs/arc-000011; docs/research/2026-12-29/semantic-progress-skill/result.md; skills/arc-loop-semantic-progress/README.md.",
+      "id": "check-0003",
+      "observed": "Arc Loop promise/criteria/counterexample/lesson index (0 active lessons checked), plan and assignment published before edits (da05f01), probe assignment published before handoff (46c8214); substantive slices committed and pushed to main with remote readback (d3e2cf0, 46c8214, 19fd5d6, 4aa5c05; origin/main matches local HEAD); no npm publish, live install, core changes, global settings, SQLite or private data; no personal paths published; reproduce-from-scratch instructions, SHA, actual run results and limits documented in README and result.md.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

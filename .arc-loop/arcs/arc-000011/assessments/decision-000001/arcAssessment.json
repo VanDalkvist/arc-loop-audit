@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000011",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000011",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "233364844b0637ece8667f9fb7fe9f2029b3e7bf2935ab64d44a6d6a1bc87ee7",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000011",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "233364844b0637ece8667f9fb7fe9f2029b3e7bf2935ab64d44a6d6a1bc87ee7",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000011",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "233364844b0637ece8667f9fb7fe9f2029b3e7bf2935ab64d44a6d6a1bc87ee7",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "arc-000011 PASS: portable provider-neutral skill skills/arc-loop-semantic-progress/SKILL.md + input contract + synthetic orbit-notes example/analysis + README links + short assignment delivered; no six-arc answers, no LLM/reader code or metric expansion, package allowlist unchanged. Fresh independent reader semantic-relay-reader-high (OpenCode Go provider 01a2a2cb-c6a1-760d-bc6e-789ef628eb6e, deepseek-v4.1-flash thinking high, fork-none) received only skill+contract and two held-out probes without expected answers; frozen criteria scored probe-relay 14/14 and probe-lookalike 8/8; 318 cited addresses resolved and key facts verified against sources (one stray extra results/7 citation noted, claim supported); opened-file self-report lists only 13 allowed files. Typo fixed and optional sourceRoot contract support added after probe (19fd5d6) without changing probed semantics. Promise/plan da05f01 and assignments published before edits/handoff; commits d3e2cf0, 46c8214, 19fd5d6, 4aa5c05 pushed to main with remote readback; no npm publish/live install/core/global settings/private data/SQLite; main arc-loop checkout unchanged. Reproduce-from-scratch, SHAs, actual results and limits in README/result.md.",
+  "verdict": "reached"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000011",
+  "assignmentSha256": "6d21f2fa58b9f9ab5a93d8b793732e8aa49c732372f8f41b5290742404cf2818",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/reader-report.md; docs/research/2026-12-29/semantic-progress-skill/result.md; commit d3e2cf0.",
+      "id": "check-0001",
+      "observed": "Probed skill + contract at revision d3e2cf0/46c8214 define the provider-neutral input/output contract; reader received only skill+contract+two held-out probes, no expected answers/examples; report follows matrix-first contract with 5 promise-derived rows (probe-relay) and 3 (probe-lookalike), exact addresses, tags, negatives, one bottleneck and one decision.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/result.md; docs/research/2026-12-29/semantic-progress-skill/reader-report.md; docs/research/2026-12-29/semantic-progress-skill/plan.md; docs/research/2026-12-29/semantic-progress-skill/oracle.md; probes under docs/research/2026-12-29/semantic-progress-skill/probes/.",
+      "id": "check-0002",
+      "observed": "Fresh reader semantic-relay-reader-high passed frozen criteria probe-relay 14/14 and probe-lookalike 8/8 (all mandatory items); coordinator verified 318 cited path#locator addresses against sources, key values and negative cases checked, not file presence; only a stray extra results/7 citation in one sentence noted without changing claim/verdict; no retry needed; opened-file list shows only 13 allowed files. Kit example + worked analysis + short command linked from README; package allowlist unchanged; arc-loop main unmodified.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commits da05f01, d3e2cf0, 46c8214, 19fd5d6; origin/main; .arc-loop/arcs/arc-000011/loops/loop-000001/turns/turn-000001/runs/run-000002/assignment.json; docs/research/2026-12-29/semantic-progress-skill/result.md.",
+      "id": "check-0003",
+      "observed": "Promise/plan da05f01 and probe assignment 46c8214 published before handoff; slices pushed to main with readback (d3e2cf0, 46c8214, 19fd5d6); no npm publish/live install/core/global/private data; sourceRoot contract support + typo fix after probe committed 19fd5d6 without changing probed semantics; reproduce-from-scratch, SHA, results and limits documented.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

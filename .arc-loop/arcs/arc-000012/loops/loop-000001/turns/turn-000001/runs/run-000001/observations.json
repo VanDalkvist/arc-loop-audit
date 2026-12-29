@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000012",
+  "assignmentSha256": "67d22c5b4f36bbf44b8b8281a7d6ceb76877370bb2d09559e067f129e9aa887f",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/real-audit-input/manifest.json; skills/arc-loop-semantic-progress/references/input-contract.md; commit 4aa5c05.",
+      "id": "check-0001",
+      "observed": "Ready manifest docs/research/2026-12-29/semantic-progress-skill/real-audit-input/manifest.json conforms to arc-loop-semantic-progress.input v1 with sourceRoot VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9; 196 explicit source paths (132 native arc files for 41/43/47/44/49/48, 2 Vision versions, 15 Vision reviews, 26 prior 26-28 Dec audit docs, 21 plugin-audit-replay artifacts [11 JSON + 10 md]) with kinds/origins; comparableArcs order exactly arc-000041→arc-000043→arc-000047→arc-000044→arc-000049→arc-000048, excludes 39/40/46/50 and pi-durable-audit/arc-loop-audit; deterministicAudit completed with 8 neutral aggregate results and 3 negative cases with addresses/limits; excluded ready-answer docs absent from allowlist; no per-event owner labeling; no archive copied (only manifest/recipe/verification in audit repo); no personal paths in manifest (0 matches).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/real-audit-input/preparer-recipe.md; docs/research/2026-12-29/semantic-progress-skill/real-audit-input/verification.md; actual run output 2026-12-29.",
+      "id": "check-0002",
+      "observed": "Minimal repeatable preparer recipe documents pinned-revision check, a self-contained verification block (schema, sourceRoot, 196 git cat-file -e checks, native list equality with git ls-tree, all 8 result + 3 negative addresses resolve via git show/JSON pointers, excluded answer patterns absent, no personal absolute path) and reader handoff via sourceRoot path supplied at read time (ARC_LOOP_CHECKOUT never in Git). Verification block ran twice with identical output ok:true and manifest SHA-256 24ed386e82acf9683264dc33c9faaad1963cbb88f530a29ce82086f889be23fe; regenerating manifest from pinned checkout gave same SHA-256 (REGEN_DETERMINISTIC); aggregate values recomputed from pinned artifacts match manifest; verification.md records commands/output/hash; limits documented (no semantic reading of real arcs, no ready answer).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commits 13d6782, 4aa5c05; origin/main 4aa5c05; .arc-loop/arcs/arc-000012; docs/research/2026-12-29/semantic-progress-skill/real-audit-input/verification.md; README.md.",
+      "id": "check-0003",
+      "observed": "Arc-000012 promise/plan and assignment published before map/recipe edits (commit 13d6782); SKILL/contract sourceRoot support and typo fix committed 19fd5d6 without breaking existing bundles (bundle checks OK, npm test 81 pass/0 fail/1 skipped); main arc-loop checkout unchanged (HEAD 3b18f60, clean); no SQLite/private data/new collection/engine/LLM/core changes; slice committed and pushed to main with remote readback (4aa5c05 = origin/main); observe/verify/assess addresses recorded; reproduce-from-scratch and limits in skill README, root README, recipe and verification.md.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

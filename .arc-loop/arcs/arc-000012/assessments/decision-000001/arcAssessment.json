@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000012",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000012",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "8143156b45cea21137a742e0675eea028d5464e50c20610a90756eb2d1e878ed",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000012",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "8143156b45cea21137a742e0675eea028d5464e50c20610a90756eb2d1e878ed",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000012",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "8143156b45cea21137a742e0675eea028d5464e50c20610a90756eb2d1e878ed",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "arc-000012 PASS: ready real-audit input map docs/research/2026-12-29/semantic-progress-skill/real-audit-input/manifest.json for VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9 with optional sourceRoot, 196 explicit paths (132 native files for arcs 41→43→47→44→49→48, 2 Vision versions, 15 Vision reviews, 26 prior 26–28 Dec audit docs, 21 completed plugin-audit-replay artifacts [11 JSON + 10 md]), six-arc comparable boundary/exclusions (39/40/46 context only, 50 and other products excluded), 8 neutral deterministic aggregate results + 3 negative cases with addresses/limits, no ready-answer synthesis docs in allowlist, no archive copy, no per-event owner labeling, no personal paths. Preparer recipe checks pinned revision, all 196 paths via git cat-file, native list equality with git ls-tree, all deterministic addresses, excluded docs absent, and sourceRoot reader handoff; verification ran twice with identical ok:true and manifest SHA-256 24ed386e82acf9683264dc33c9faaad1963cbb88f530a29ce82086f889be23fe, regeneration same hash; aggregate values recomputed from pinned artifacts match. Promise/plan/assignment published 13d6782 before edits; sourceRoot contract support/typo fix 19fd5d6; slice 4aa5c05 pushed to main with readback; main arc-loop checkout unchanged; no new collection/engine/LLM/SQLite/private data; limits documented (no semantic reading of real arcs, no ready answer created).",
+  "verdict": "reached"
+}
