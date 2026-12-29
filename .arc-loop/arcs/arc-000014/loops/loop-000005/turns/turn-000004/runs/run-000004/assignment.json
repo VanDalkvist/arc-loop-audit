@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Producer deterministic exact call/result identity index: real Arc49 307 unique matches/4 wrong reject, synthetic true cross-page plus duplicates, ambiguity, wrong entry/thread, reordered and nested/outer cases; source unchanged, no raw payloads or deps.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Skill consumes exact existing producer helper automatically before persisted tool occurrence evidence; separates direct wrapper from actual captured log follow-up and native child result; unknown on missing, no hardcoding/manual owner action. Actual targeted regression and independent review.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Fresh ordinary ArcN+SQLite independent content and reverse coverage review; no false pairing or omitted material prepare/MCP/negative/correction, persisted output and baseline 156 exact, rejected prior trial immutable. Deterministic identity success alone not semantic acceptance.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000005",
+  "planSha256": "1709bad58a4b8e324d8a6335c5a37f337e904d0163c97bc1c730a64153c3fa26",
+  "revision": "971476f5f7f4c44802ef24ea9fdd43b25e38458a",
+  "runId": "run-000004",
+  "sample": "independent-integrated-skill-and-producer-648da2b-review",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000004"
+}

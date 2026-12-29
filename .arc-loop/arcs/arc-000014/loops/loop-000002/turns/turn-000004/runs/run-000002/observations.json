@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "acab304b8a3cf8163aa2f68f7359dc7f0d04bc288cec50341388174504165b32",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Producer exact separate assignment; independent review pending."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/971476f5f7f4c44802ef24ea9fdd43b25e38458a ; https://github.com/VanDalkvist/pi-durable-audit/commit/648da2b2c91bf2b5de3e4e7f4ea0a408c2118393",
+      "id": "check-0002",
+      "observed": "Author static 6/6 PASS: consumer skill and native recipe exact 971476f; direct helper usage once per scope, exact producer candidate 648da2b before release, no manual fallback, source payload reopen and captured follow-up distinct. Actual integrated execution and independent review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh independent blind reader/reviewer not yet run on integrated candidate."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

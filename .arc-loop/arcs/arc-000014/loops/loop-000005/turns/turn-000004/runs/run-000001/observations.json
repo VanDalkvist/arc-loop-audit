@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "2167d569b130ee362e895efb5e0a03ffb02c835ece94bdf91979b28bfa245d1a",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/pi-durable-audit/commit/648da2b2c91bf2b5de3e4e7f4ea0a408c2118393",
+      "id": "check-0001",
+      "observed": "Producer author implementation exact main 648da2b: 107/107 full tests, no skips; +59 runtime LOC, package import, real frozen Arc49 307/307 exact pairs and 4/4 erroneous pair rejections, source unchanged. Author evidence scoped; independent source/package review not yet recorded.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Consumer skill wiring and targeted actual usage validation separate."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh independent blind reader/reviewer not yet run on integrated candidate."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
