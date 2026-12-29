@@ -27,7 +27,8 @@
     "modules/semantic-result/baseline.json"
   ],
   "scripts": {
-    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs"
+    "arc-loop": "node scripts/arc-loop.mjs",
+    "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs modules/toolchain/*.test.mjs"
   },
   "dependencies": {
     "effect": "4.*"
