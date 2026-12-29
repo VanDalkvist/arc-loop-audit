@@ -1,0 +1,30 @@
+{
+  "alternative": "Map lists decks of available tools as if executed, counts wrapper success/call instead of signal, assumes causality/ignored tool or independent selection, guesses nested results from unavailable/truncated data, imposes pre-registered catalog or leaks tool args/results.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "On sourced real Arc48 plus current 47/49, compact map independently verifies exact observed Guide negative/correction and at least one actual ordinary/external tool, actor/mandate, tool identity/release/descriptor where evidenced, listed/available/invoked distinction and real signal/outcome; exact local payload/source locator, no fabricated exhaustive inventory.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Map distinguishes no observed use vs insufficient coverage, separate subsequent action/recipient effect from tool invocation and wrapper success, concrete negative/ignored/duplicate cases with evidence, no unjustified causality/autonomy. Nested codemode/CLI children exact when available, explicit unknown otherwise.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Persisted per-arc JSON and Markdown include useful compact tool inventory linked to real shared DDD role/entity keys, dynamic exact tool identifier, no pre-register every tool; existing baseline 26×6 unchanged, comparison only genuine matching capabilities; no raw output or manual owner prep; independent review and no new collector.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Availability mislabeled invocation; wrapper/signal conflated with recipient benefit or causal effect; absent coverage interpreted no use; mandate misclassified autonomy; fabricated tool identity/exhaustive inventory from truncated data; wrong source locator, raw publication or extra owner form. Prior baseline altered.",
+  "goal": "В каждом итоговом аудите есть компактная evidence-карта реально применённых Guide/Sensor/Gate/Tool/команд, фактического сигнала/результата и наблюдаемого эффекта с явными границами отсутствия и неизвестного; сравнение допустимо только при действительно сопоставимом смысле.",
+  "hypothesis": "One compact per-arc harness-use map in same persisted final result, linked to tiny shared DDD/actor dictionary and actual dynamic tool identity/descriptor, can expose availability vs invocation vs actual action/recipient outcome without extra collector or mandatory owner input.",
+  "intervention": "Extend same unified skill and semantic-result output with concise source-grounded tool-use inventory: exact actual release/catalog/active descriptor if observed; Guide/Sensor/Gate/Tool and CLI commands/external tools, available vs discovered/listed vs actually invoked (matching call/result, nested codemode/CLI children when evidence available) vs result/signal positive/negative/unknown vs verified subsequent action/decision/recipient effect. Distinguish no observed use in covered scope from insufficient coverage/unknown; actual owner/coordinator mandate vs agent independent choice, ignored/unnecessary duplicated tool only if concrete evidence; no causal claim from invocation or green wrapper. Reuse existing deterministic event metadata and raw local authorized SDK payload checks; no new collector, transport or massive duplicate report, actual dynamic tool identity/descriptor, shared map defines only actual domain categories/roles not each tool. Persist concise inventory with safe addresses/semantic summaries, no raw tool payload or secrets. Compare across arcs only matching capability, preserve reviewed prior baseline cells. Independent review real Arc48 and current 47/49 source, exact negative/corrected Guide pair and at least one actual ordinary/external tool; bounded incomplete nested coverage explicit. Owner still one request plus SQLite.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000005",
+  "loopSha256": "353836c180098de7f6685b7a52fa80c88c0455cb2204c0deeaab6de3bc8cc4ce",
+  "observation": "Владелец отдельно уточнил, что раньше учитывали фактические применения сенсоров/гайдов/гейтов и tools, не только сценарные Arc Loop паттерны. Unified skill partial narrative checks; no systematic local evidence-use inventory yet. Existing producer deterministic events and nested codemode support, native SDK retained actual args/results, historical source 47/48/49 and independent preliminary review; integrated review d2c1b5236fe6a66adf23b62fbd576c3c47a27666 demonstrates why matching exact call/result payload matters. Current actual catalogs/descriptors when known are different from observed use.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

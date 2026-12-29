@@ -1,0 +1,30 @@
+{
+  "alternative": "Locators exist but actor/role/result/qualifier mismatch recurs, reviewer receives old output as oracle or validates only format; correction overwrites rejected immutable identity, fails to publish safe output, or orchestration becomes new manual task for owner.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Corrected real Arc48 report/JSON exact direct primary source pairs support missing-cost and ready-command before/after, independent A/B quality result distinct from actor self-report/time; all materially changed claims and negative history source-checked, no new unsupported attribution, no hardcoded known case in reusable skill.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Actual pre-persistence locator/payload check and independent semantic review performed by another reader before final public admission; no extra owner tasks, primary source locally authorized, public safe selected output. Candidate regeneration in clean directory, rejected old trial remains immutable and separate.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Re-render corrected saved result with integrated package, independently compare old baseline 156/156 and safe public output; no change to earlier semantic trial conclusion or rollout claim. Distinguish correction evaluation from fresh independent generalization.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any materially unsupported locator, swapped cost condition or correction, independent result supported only by self-report, early negative lost, wrong role/episode, old identity overwritten or rejected prior artifact lost; new owner prep or hidden manual conversion. Do not release or retire until corrected source-admitted evidence and persistence independently verified.",
+  "goal": "До публикации финального JSON и карты аудитор самостоятельно проверяет первичное содержание каждой материальной ссылки, независимый семантический review подтверждает соответствие и сохраняет негативы; неверное утверждение не попадает в принятый аудит.",
+  "hypothesis": "One short explicit local claim-to-payload reread before persistence, followed by bounded independent semantic review of candidate, prevents semantic source misattribution without another collector or burdensome reviewer forms.",
+  "intervention": "Adjust existing unified skill minimally: before persistence verify each cited session locator actual retained payload supports specific claim; paired call/result IDs and relevant fields match, source role distinguished (sender/recipient/reviewer vs actor's self-report), acknowledge missing direct evidence. One independent semantic review of candidate before public admission of final JSON, focusing on source agreement and material negatives. For current correction target actual published rejected Arc48 report/JSON and exact authorized snapshot, verify all affected source facts and no new misattribution, preserve earlier rejected files unchanged, regenerate corrected result with actual package in clean candidate directory from same source, not overwrite immutable identity in existing directory; separate candidate intermediate in local authorized workflow. No hardcoded known IDs or examples in production rule; reviewer alone receives prior counterexamples. Avoid new schema for this quality mechanism. Owner still Arc N + SQLite only, no extra owner step. Coordinated DDD role/entity map in Loop4 separate plan, use actual new exact candidate when ready.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000002",
+  "loopSha256": "c9d4f610f8e4e652a2c43d0f250ed572e8ceddb598529410973d40b8bbd931a3",
+  "observation": "Final integrated Arc48 exact 7909fba; actual output 44088df; independent review d2c1b5236fe6a66adf23b62fbd576c3c47a27666 docs/research/2026-12-29/session-audit-real-flow-review/arc14-final-integrated-review.md. Scope, persistence, append and bounded privacy PASS, semantic fidelity FAIL; endpoint existence 63/63 not sufficient. Neighbor pair 30157→30159 includes measured cost, not missing cost; minor 31149→31151 not corrected ready-command+no-cost result. Correct source pairs 29929→29935,31053→31055, independent A5/6→B6/6 direct verifier 31057→31063 omitted. Native Loop2 Run6/7 FAILED and Loop4 Run5/6 FAILED, exact trial retained.",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

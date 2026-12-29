@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "On sourced real Arc48 plus current 47/49, compact map independently verifies exact observed Guide negative/correction and at least one actual ordinary/external tool, actor/mandate, tool identity/release/descriptor where evidenced, listed/available/invoked distinction and real signal/outcome; exact local payload/source locator, no fabricated exhaustive inventory.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Map distinguishes no observed use vs insufficient coverage, separate subsequent action/recipient effect from tool invocation and wrapper success, concrete negative/ignored/duplicate cases with evidence, no unjustified causality/autonomy. Nested codemode/CLI children exact when available, explicit unknown otherwise.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Persisted per-arc JSON and Markdown include useful compact tool inventory linked to real shared DDD role/entity keys, dynamic exact tool identifier, no pre-register every tool; existing baseline 26×6 unchanged, comparison only genuine matching capabilities; no raw output or manual owner prep; independent review and no new collector.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000005",
+  "planSha256": "fbf895f53997e24e228cd4a3deec57f57856133a87eb0bdcafbfc9071a2115d9",
+  "revision": "d2c1b5236fe6a66adf23b62fbd576c3c47a27666",
+  "runId": "run-000001",
+  "sample": "implement-actual-harness-use-evidence-in-unified-reader",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000001"
+}

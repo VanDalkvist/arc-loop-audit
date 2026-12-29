@@ -1,0 +1,30 @@
+{
+  "alternative": "A large invented taxonomy or global role assignment silently unifies different actors/entities, labels become semantics, historical unknowns recoded as new facts, user must register roles/forms, storage lifecycle grows unnecessarily.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Shared minimal versioned JSON map of actual role/entity keys with authoritative exact source/revision/definition and labels/icons separate; per-arc result validated references, scoped new definition support, actor established by actual mandate/recipient evidence or unknown; negative controls cross-role/entity/key mismatch and fabricated or ambiguous definition rejected/not comparable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic JSON comparison and Markdown stable under display-label/icon edits while genuine actor/entity/qualifier mismatch never merges; old 26×6 baseline and original unknowns unchanged, previous rejected integrated trial untouched; no aggregate/unknown→zero.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent code/runtime roundtrip and real corrected workflow validation: map references genuinely observed roles and entities, stored semantic result generated automatically without owner registration; source admission quality separate per Loop2; public safe export/pack tests and small complexity inventory.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Unknown historical actor recoded as known, role or entity invented/forced or fuzzy-matched, incompatible reused key colored old row, label/icon change alters semantics, actual 26×6 prior cells changed, rejected trial overwritten, arbitrary owner registration or new storage layers/private material publication.",
+  "goal": "Per-arc JSON и сравнение опираются на одну маленькую общую карту реальных доменных сущностей и ролей; лейблы/иконки отделены от стабильных семантических ключей, совместимость проверяется, старые факты не дорисовываются.",
+  "hypothesis": "Shared small versioned dictionary with source-grounded real entity and actor role keys, separate human labels/icons and validated references lets stored claims be compared conservatively rather than fuzzy names; historical unknown actor remains unknown and distinct new roles/entities admitted only with real scoped definition.",
+  "intervention": "Implement one minimal shared machine-readable JSON map/dictionary owned by semantic-result leaf, stable actual Arc Loop domain entity keys from canonical record/tool contracts (Vision, Arc, Loop, Turn, Run, Observation, Assessment and declared Tool/Guide/Sensor only as real definitions, verify source), actor role keys only grounded in actual source relationship/mandate (owner/executor/reviewer/recipient etc) not guessed or forced globally. Keep display label/icon separate, capability actor/action/object/qualifiers retain literal evidence. Validate references and incompatible role/entity mismatch; support a real new scoped definition with exact primary source rather than fuzzy or implicit match; do not require user forms, registration or manually supplied JSON. Preserve historical reviewed 26×6 exact and previous rejected integrated candidate immutable, baseline unknown actor stays unknown, don't invent retroactive facts. No new raw/transport/collector, no gratuitous storage lifecycle. Coordinated corrected integrated report under Loop2; no final accepted artifact if evidence rejected. Public map only safe domain definitions/source IDs, no raw archive.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000004",
+  "loopSha256": "ce91e2406fc5e5452db737c51c989094cd500dac428bf2b92494169b9008b821",
+  "observation": "После первого integrated trial владелец явно запросил отдельную карту DDD-сущностей и акторов, чтобы мапить сохранённые результаты. Это узкое уточнение ISC1/3/6, не полный новый ontology/collector. Existing renderer independent rereview passed entity disambiguation, 26×6 preservation and actual 27×7 append in d2c1b52, but source locator semantic fidelity failed separately. Actual canonical Arc Loop record schemas and public tool SDK at pinned product revision (verify exact branch/tag used by audit), installed CLI v0.40.1 f6800de441419db44b981fbc44f1f58d64ee3337 and historical target 68211443...; canonical actual roles come from observed source assignment/author/recipient, not invented core role fields.",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

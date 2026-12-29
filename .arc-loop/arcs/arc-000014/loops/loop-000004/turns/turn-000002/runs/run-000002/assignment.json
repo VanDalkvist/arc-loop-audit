@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Shared minimal versioned JSON map of actual role/entity keys with authoritative exact source/revision/definition and labels/icons separate; per-arc result validated references, scoped new definition support, actor established by actual mandate/recipient evidence or unknown; negative controls cross-role/entity/key mismatch and fabricated or ambiguous definition rejected/not comparable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic JSON comparison and Markdown stable under display-label/icon edits while genuine actor/entity/qualifier mismatch never merges; old 26×6 baseline and original unknowns unchanged, previous rejected integrated trial untouched; no aggregate/unknown→zero.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent code/runtime roundtrip and real corrected workflow validation: map references genuinely observed roles and entities, stored semantic result generated automatically without owner registration; source admission quality separate per Loop2; public safe export/pack tests and small complexity inventory.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "b29dc797b6f433d215640005022466917a021893781f0834e3be213774af8835",
+  "revision": "d2c1b5236fe6a66adf23b62fbd576c3c47a27666",
+  "runId": "run-000002",
+  "sample": "independent-ddd-role-map-compatibility-and-baseline-review",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000002"
+}
