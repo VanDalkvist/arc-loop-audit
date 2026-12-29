@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Fresh current scoped active dependency/callsite inventory confirms or migrates consumers; obsolete deterministic leaf and separate active skill/symlink absent, no alias/compat branch, one English active skill with unique obligations retained, before/after actual complexity and historical sources unchanged.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Clean pack/install and full remaining tests, removed export rejects; current sensor/report/semantic-result/schema/CLI/MCP, source-first and authorized existing artifact route, privacy controls and large composed metadata retained; actual version/lock/manifests consistent under0.x MINOR breaking rule, no synthetic release.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact code and skill review of real callsites, active use and removed scope, no new collector or manual owner preparation; no blind semantic generalization inference, no historical audit/source rewrite.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000003",
+  "planSha256": "2882eb8efbe408263d52945b50b4efff6f62684df4a1cbf2b000986ff188a0be",
+  "revision": "95768218bf112b453bd826d564427e0d24c6c892",
+  "runId": "run-000001",
+  "sample": "owner-authorized-remove-obsolete-deterministic-leaf-and-migrate-active-package-consumers",
+  "schemaVersion": 2,
+  "target": "package.json",
+  "turnId": "turn-000003"
+}

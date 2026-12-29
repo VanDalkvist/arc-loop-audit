@@ -1,0 +1,27 @@
+{
+  "alternative": "Live external consumer or source/evidence needed for real current capability discovered; migrate active consumer in same change set or explicit limited exception approved, no deletion of real data. Removal of unique negative/unknown/split-merge obligations or live privacy/metadata path would be regression. Do not retain hypothetical compatibility.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Fresh current scoped active dependency/callsite inventory confirms or migrates consumers; obsolete deterministic leaf and separate active skill/symlink absent, no alias/compat branch, one English active skill with unique obligations retained, before/after actual complexity and historical sources unchanged.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Clean pack/install and full remaining tests, removed export rejects; current sensor/report/semantic-result/schema/CLI/MCP, source-first and authorized existing artifact route, privacy controls and large composed metadata retained; actual version/lock/manifests consistent under0.x MINOR breaking rule, no synthetic release.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact code and skill review of real callsites, active use and removed scope, no new collector or manual owner preparation; no blind semantic generalization inference, no historical audit/source rewrite.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any live caller unmigrated, lost current native audit/evidence/metadata capability, removed unique interpretation obligation, private data leakage, false release claim, old sources rewritten, compatibility alias/dual path or hidden fallback, inconsistent SemVer, unrelated semantic acceptance claimed.",
+  "goal": "One active semantic audit implementation and one active skill; remove demonstrably displaced deterministic projection and prepared-reader route, preserving actual current capability and historical evidence in Git.",
+  "hypothesis": "After fresh actual callsite/ownership check, remove isolated leaf and superseded skill; retain useful unique semantic obligations in existing source-first unified skill, including ability to read authorized prepared artifacts if actually needed, without a second preparation workflow. Current native SDK/producer deterministic/report/semantic-result and actual Sensor remain intact; no dead API or alias.",
+  "intervention": "Owner-approved alternate gate: before edits recheck current consumer package/export/dependencies/commands/callsites and known cross-project actual active consumers; bounded ordinary audit path already demonstrated mechanical native Sensor and independently admitted corrected artifacts, not claim blind semantic acceptance. Remove modules/semantics runtime 2229 LOC plus owned tests/fixtures if no active outside dependency, remove package ./semantics export/allowlist and stale release/integration tests/docs; add explicit removed import unavailable control and active package tests. Remove obsolete skills/arc-loop-semantic-progress active directory and .agents/skills symlink, migrate only unique useful semantic interpretation obligations into ONE active English arc-loop-session-audit and existing reference without duplicating manifest/manual prepared workflow; authorized existing deterministic artifacts may be read directly under same skill if actually available, no new mandatory input/collector. Coordinate SKILL/README/package/test edits with one-report renderer author; do not overwrite concurrent code, order/merge exact diff. Preserve immutable historical pinned reports, old tags/Git evidence and previous receipts; no alias/fallback or extra package. Current README/AGENTS/contract/CHANGELOG/test/package references updated; SemVer per canonical development0.x breaking MINOR, synchronize version/lock/manifests/active tests/docs in same actual change set, distinguish source version bump from released tag/registry (no synthetic release claim). Before/after files LOC/deps/commands, exact clean pack/import, active sensor/report/schema/semantic-result/native CLI/MCP and ordinary source route, privacy/large composed metadata, old baseline facts; independent exact review. No alteration of historical Arc13/14 outcomes or core.",
+  "loopId": "loop-000003",
+  "loopSha256": "3d097122af730d47529bb056ca41f88af2bbc3dae7b510eb57f438e3363af376",
+  "observation": "Owner explicit 29 Dec 22:47 rejects legacy active layers; root accepts alternative gate for obsolete removal after actual current dependency closure. Canonical projects-home .agents/policy/development/AGENTS.md exact blob971980bff8e43cdba14118aa3757a8b6e797deda requires single active implementation, active consumers migrated, delete displaced scripts/aliases/fallback/deprecated API, preserve Git/receipts. Prior Loop3 T2 conditional gate recorded a319476; current product route verified actual native Sensor in fresh Arc48/49 and accepted coached results with deterministic persisted JSON. Blind semantic completeness still FAIL separately, does not justify retaining unrelated dead deterministic projection. Current main9576821 active refs to modules/semantics and arc-loop-semantic-progress only own exports/package/docs/tests per tracked search; prior cross-project scout no live external current callers, historical pinned scripts use old package by exact revision.",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
