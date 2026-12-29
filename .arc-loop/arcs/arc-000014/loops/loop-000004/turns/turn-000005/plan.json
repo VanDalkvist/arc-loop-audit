@@ -1,0 +1,27 @@
+{
+  "alternative": "Forced fuzzy match or positive question changes source semantics, actor, qualifier, status, or old map; no exact criterion means separate row, no inferred score.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "All 20 admitted Arc49 visible questions independently checked exact criterion/actor/action/object/polarity/qualifiers, no invented source or changed identity; old Arc48 and baseline preserved.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Combined exact input JSON 48+49 render deterministic, all cell marks and evidence unchanged including 156 historical marks; no schema/semantic comparator change or fuzzy match.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact derived view admission, old files immutable, no raw publication or extra owner steps.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any changed criterion, polarity, evidence, status, false compare or altered baseline; ambiguous actor, decoration or question inversion; old report overwritten or new schema.",
+  "goal": "Достроить проверенную сравнительную карту вопросов Arc48+49 без изменения исходных принятых аудитов и статусов.",
+  "hypothesis": "Extend exact-key presentation-only mapping to the 20 admitted Arc49 abilities and combined deterministic Arc48+49 derived comparison; comparable only if original semantic identity exact; questions readable across arcs, no changed facts.",
+  "intervention": "Repurpose existing presentation-only mapping, add reviewed exact-key question labels for Arc49 twenty abilities; preserve immutable admitted JSON/Markdown/criteria/actor/entity/verdict/source, old baseline 156 and Arc48 statuses, existing comparison identity; add combined derived view from exact admitted inputs. Independent review all 20 added visible questions, overlap/identity and all marks and evidence, no schema/new fields or owner manual work. Previously reviewed 28 separately; render exact bytes and keep older artifacts unchanged.",
+  "loopId": "loop-000004",
+  "loopSha256": "ce91e2406fc5e5452db737c51c989094cd500dac428bf2b92494169b9008b821",
+  "observation": "Arc49 coached admission exact 89a269375139795bd7f2b4f4cb26f41d24823a37, review 97d14ed, 20 abilities and 57 tool records. Existing question renderer 51c314b and skill d2c9063 extend 28 Arc48 and 26 baseline identities; independent review pending separately.",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

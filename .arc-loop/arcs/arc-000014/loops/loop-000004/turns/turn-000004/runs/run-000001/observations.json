@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "22cd70ce4ca2b1994f3b7fccdd4cd60491df96381d8ba1cbb92b54cb0d067725",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/51c314b5990a583a1ab32408c3a8520c33196e32",
+      "id": "check-0001",
+      "observed": "Author 45 exact question identities cover 26 baseline/28 admitted with 9 overlap; semantic independent review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/51c314b5990a583a1ab32408c3a8520c33196e32",
+      "id": "check-0002",
+      "observed": "Author 315/315 marks retained including 156 historic, immutable original files, clean pack/import exact, 17/17 targeted, full107 PASS +1 configured archive SKIP; independent rerender pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact renderer and skill review pending."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

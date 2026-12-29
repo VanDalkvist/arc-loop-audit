@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "3acbf6906d7cacacae9fd33da63cb23e58b864b29b1e92ab5632bab902b409af",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/d2c9063d569017b1d2c49a4e37fc3616197c1af2",
+      "id": "check-0001",
+      "observed": "Author exact skill d2c9063 only label guidance and save/self-check; positive falsifiable questions, previous pair section untouched. Future actual row quality not yet independently reviewed.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Renderer checks separate and no new actual candidate persisted from this skill yet."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact combined review pending."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

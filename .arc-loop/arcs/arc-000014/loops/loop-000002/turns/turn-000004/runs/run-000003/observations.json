@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "836081a054d24a4ef0984363837ae92f79f77918c752fff822b4057dbdecd257",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/c8eef13852d97106bc05cf716f052eaae32e93fa/docs/research/2026-12-29/session-audit-real-flow-review/producer-exact-pair-index-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent exact producer code 648da2b: 107/107 full, 5/5 targeted, clean tar import, real native SDK equality 307/307 pairs, all 4 bad pairs rejected; cross-page/multi/duplicate/missing/orphan/unknown/wrapper child controls pass. This proves mechanical identity only.",
+      "outcome": "PASS"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Consumer skill wiring exact independent review separate."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh independent blind reader/reviewer not yet run."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
