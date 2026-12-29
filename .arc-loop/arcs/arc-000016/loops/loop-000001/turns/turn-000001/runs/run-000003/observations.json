@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000016",
+  "assignmentSha256": "3861bae729fa471a89c7bbe697ddb039ad71cdc4e60daa2d9bc963b25c9e52f2",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/0e671876f3ae11fd4c7e35471561a98bdec2d28a",
+      "id": "check-0001",
+      "observed": "Author release test exact0e67187 changes hardpin in evergreen README to CHANGELOG version and README CHANGELOG/ROADMAP links, preserves explicit release test; focused assertions pass exact docs and one blob readback. Full suite and independent review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "ROADMAP regeneration independently reviewed separately."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "English skill semantic parity independently reviewed separately."
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

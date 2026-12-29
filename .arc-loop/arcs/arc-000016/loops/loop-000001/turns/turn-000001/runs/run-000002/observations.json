@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000016",
+  "assignmentSha256": "c509168aa6543a662d374061c712d15686698586a9ab710293628495cb9a5d40",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "README and history separate Run1 and release assertion Run3."
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "ROADMAP separate Run1 and final independent verification."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/2576094b9b7c45f1671fc9054b1ef51e7b78ad6a ; https://github.com/VanDalkvist/arc-loop-audit/commit/724d6aac42db49982976037b20edbc4ea71be183",
+      "id": "check-0003",
+      "observed": "Author production progress skill+contract+README2576094 and session skill+native recipe724d6aa,5/5 byte-exact readback, English active normative text, exact criterion catalog additions and native pins/commands retained; translated anchors updated, Russian owner-facing map intentionally retained, historical records untouched. Independent semantic/command parity review pending.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
