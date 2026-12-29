@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000019",
+  "arcSha256": "ac86ba57bdd2ed4eeb6628f5d5495df9b18ad17d3e8fc63d3c9127567802d39e",
+  "loopId": "loop-000001",
+  "question": "Can the Arc48 report show its real boundaries and can a frozen control corpus plus independent false-similar/good-control check raise trust in the audit without changing immutable results or claiming agent evolution?",
+  "schemaVersion": 2
+}
