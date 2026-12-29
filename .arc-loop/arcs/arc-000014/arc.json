@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000014",
+  "criteria": [
+    {
+      "criterion": "Из здоровой холодной среды по одному обычному поручению audit Arc N + разрешённый SQLite snapshot (repo/revision из контекста либо уточнение только если существенно неоднозначно) агент самостоятельно находит цель и релевантные conversation IDs по действительным metadata, заданиям, parent/owner/agent references, читает native arc/history/assessment и готовый producer deterministic session audit; точный scope подтверждён, неоднозначное не угадывается, ноль дополнительных ручных действий владельца; не требуется manifest/нормализация B/подбор producer vs consumer. Один арк допустим, сравнение только при наличии сопоставимой основы.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Авторизованное чтение первичных событий локально через Pi Durable 1.12.0 public SDK Harness.open readOnly:true + Conversation.entries с проверкой snapshot identity/authorized scope; не hand-written SQL, новый collector или повторная analytics. Неизменность snapshot подтверждена, сырые сессии/аргументы/результаты/секреты/персональные пути не публикуются, public export остаётся metadata-only; публикуются только отобранные безопасные source IDs, смысловые evidence, карты и выводы. Неполные источники явно unknown.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Один отчёт с понятной смысловой картой и источниками разделяет продуктовый итог native arc, реально наблюдаемое поведение (actor/mandate/independence, action/signal/result, конкретный полезный результат), causal hypothesis/unknown; сохраняет каждый существенный негатив и отдельное исправление/оставшуюся границу, не выдаёт wrapper PASS/доступность за реальный результат/автономность. Не требует готовых смысловых синтезов/fixture answers.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "Независимые свежие аудиторы и reviewer проверяют end-to-end исторические независимые Arc47/48 на том же разрешённом frozen snapshot только из owner-like task + archive, плюс иной новый случай и ложнопохожий контрпример. Подтверждены отдельные шесть первичных контрольных смыслов, включая различие A5/6 vs B6/6, и отказ от ложных выводов/подмены условий; без зашитых ID и ожидаемых ответов, с точными source addresses. Поведение не считается достигнутым за один скрипт или опубликованный отчёт. Review отличает продукт, поведение, causal boundaries и реальный owner effort.",
+      "id": "ISC-4"
+    },
+    {
+      "criterion": "Документированная paged CLI команда реально выполняется со всеми нужными bounds; существующий producer composePagedAudit работает на валидной логической сессии свыше page limit. Consumer не отбрасывает валидный merged session по устаревшему 500/512 cap; если redundant unused semantic leaf доказанно удалён, соответствующая действующая capability доступна по новой простой маршрутизации, без второго decoder/collector/format. Отрицательные malformed/cross-thread/privacy inputs fail closed, существующие используемые API/карты/публичный metadata export работают. Companion upstream docs fix только в owning producer repo по его AGENTS.",
+      "id": "ISC-5"
+    },
+    {
+      "criterion": "Инвентаризация реальной complexity до/после (production files/LOC/dependencies/commands, фактические callsites/consumers) и конкретное удаление доказанно мёртвых/дублирующих privacy scanners, transform/normalization, manual handoff, obsolete semantics restrictions/paths где оправдано; не удалять нужный public-safe boundary, не наворачивать новую ontology/schema. Проверить capability и privacy отрицания после чистки, сохранить native SDK reuse. Independent targeted verification before release; small commits main-first; historical Arc13 and core unchanged.",
+      "id": "ISC-6"
+    }
+  ],
+  "idealState": "Владелец один раз просит проаудировать выбранную арку и передаёт разрешённый SQLite snapshot. Новый аудитор сам находит точный проект, арку, ревизию и связанные сессии, применяет существующие нативные артефактные и детерминированные инструменты, читает относящиеся события локально через нативный SDK и возвращает один ясный, проверяемый аудит поведения и продуктового результата с картой, первичными адресами и явными границами неизвестного. Никакой ручной подготовки или выбора нескольких аудитов владельцем; сырьё не выходит в публичный Git/пакет, только безопасные выбранные смысловые свидетельства и карта.",
+  "schemaVersion": 4
+}

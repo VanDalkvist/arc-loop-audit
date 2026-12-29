@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Producer documented paged invocation works with bounds; consumer valid joined >500/512 handled without misleading zero or per-page semantics; malformed/cross-thread/unsafe input rejected.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Before/after inventory and real callsite ownership prove simplification and actual capability; no arbitrary LOC target. Existing needed APIs/report/metadata-safe export and negative privacy tests pass.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent targeted review of diff, safe output, exact source runtime, cold integrated workflow; native product owner arc remains separate from consumer, no core changes or historical Arc13 edits.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000003",
+  "planSha256": "e3242ac3b3c15562e4bfe571b1ba1878df90b114ad9aff0e2b0e8e4dfed3e934",
+  "revision": "9f5b27d93a87afd9ef6b4ed3d9906eda07aa9313",
+  "runId": "run-000002",
+  "sample": "producer-companion-owned-docs-and-parity",
+  "schemaVersion": 2,
+  "target": "README.md",
+  "turnId": "turn-000001"
+}

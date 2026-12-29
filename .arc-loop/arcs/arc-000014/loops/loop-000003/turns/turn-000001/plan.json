@@ -1,0 +1,30 @@
+{
+  "alternative": "Deleting real consumer or safe public privacy guarantee, widening source scope, new schema/duplicate engine, cap workaround splitting logical thread, invalid page invocation persists.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Producer documented paged invocation works with bounds; consumer valid joined >500/512 handled without misleading zero or per-page semantics; malformed/cross-thread/unsafe input rejected.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Before/after inventory and real callsite ownership prove simplification and actual capability; no arbitrary LOC target. Existing needed APIs/report/metadata-safe export and negative privacy tests pass.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent targeted review of diff, safe output, exact source runtime, cold integrated workflow; native product owner arc remains separate from consumer, no core changes or historical Arc13 edits.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Valid composed session rejected/truncated, private material leaked to export/log/error, break existing consumed path, unproved dead code deletion, increase complexity by unnecessary collector/registry/format.",
+  "goal": "Минимальный действующий pipeline, не два независимых продукта в пользовательском интерфейсе; correct existing paged route, реально меньше лишнего кода там, где ownership/consumers подтверждены.",
+  "hypothesis": "Reuse producer decoder/compose/SDK, remove duplicate transforms/scanners/dead semantic APIs only if evidence and ownership allow; preserve safe portable public semantics and native local source boundary; fix docs/valid composition without new format.",
+  "intervention": "Inventory production files/LOC/dependencies/commands/callsites before and after; root delegated inventory evidence; correct producer README in producer scope only under its AGENTS, consumer valid merged path using current composition API or remove proven obsolete semantics leaf with explicit replacement in actual user route and consumer evidence. Consolidate only truly identical safe export policy or remove obsolete paths; distinct local authorized SDK direct reads not forced through public privacy scanners. Targeted >500/512 valid and malformed chain/cross-thread cases, privacy canaries, existing used APIs/map/report tests; independent review and no release before proof.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000003",
+  "loopSha256": "3d097122af730d47529bb056ca41f88af2bbc3dae7b510eb57f438e3363af376",
+  "observation": "Current consumer 0.5.4 and producer 0.3.3: composition exists, README paged invocation missing required bounds, semantics caps 500/512 despite valid composed session. Scout: semantic leaf 2231 production LOC, programmatic export ./semantics; no report/sensor imports. Separate duplicated privacy scans in three surfaces. Need verify real callsites/consumers, do not pre-decide deletion.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

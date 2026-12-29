@@ -1,0 +1,30 @@
+{
+  "alternative": "Ошибки роли, wrapper success vs actual result, selective omission FAIL, ложная причинность/автономность, неразрешимые source IDs.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent semantic evaluation verifies all six primary observations incl A5/6 vs B6/6 distinction, early FAIL vs corrected, mandate/direct orders, concrete outcome, scope; no invented locators.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Novel/falsifier validates admission without predefined row/ID catalogue; unknown and negative explicit; one coherent readable report with actual product and session evidence separated.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Raw local evidence not published; public sanitized excerpts/source IDs/claims/maps only. No human UX or general causal/ROI claims without measurement.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Материальное ложное утверждение, missing factual negative/corrected/receipt, fabricated source, fixed 47/48 answers, inferred autonomy without evidence, no product-vs-behavior distinction.",
+  "goal": "Каждый существенный вывод подтверждён точным действием, авторством/mandate, результатом и отдельной отрицательной историей.",
+  "hypothesis": "Прямой локальный источник адресных сообщений/tool calls/returns и родительских связей, native product evidence отдельно, с явным отрицанием и последующим исправлением, даст смысл без ручной разметки B.",
+  "intervention": "Skill формирует одну читаемую карту из observations and claims, разделяет role/mandate, action/signal/response, useful outcome, initial fail→correction и scope/unknown; проверяет locators and exact matching, использует evidence structure only as internal aid, no arbitrarily required new user schema. Independent blind readers from owner-like task on frozen real historical 47/48 + novel/falsifier; reviewers use primary not oracle passed to reader. Preserve old reports and test boundaries.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000002",
+  "loopSha256": "c9d4f610f8e4e652a2c43d0f250ed572e8ceddb598529410973d40b8bbd931a3",
+  "observation": "Arc13 показал repeat prompt-only false semantic admission; native SDK probe C и reader B независимым review подтвердили только 5/6 для одной версии и 6/6 для другой, в частности разница A5/6 vs B6/6 и ограничение поручения/самостоятельности; findings native-sdk-recipe-review и primary-session-evidence-oracle. Не считать одни цифры доказательством.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

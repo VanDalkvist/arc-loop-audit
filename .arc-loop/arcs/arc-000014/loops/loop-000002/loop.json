@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000014",
+  "arcSha256": "f4aeb0a45aac21fb0080979ed122b9fdd81300eb98bef93c9daeb5c9b03fe0b1",
+  "loopId": "loop-000002",
+  "question": "Можно ли из реальных локальных событий и native product artifacts построить проверяемый единый аудит поведения, не смешивая его с продуктовым verdict?",
+  "schemaVersion": 2
+}

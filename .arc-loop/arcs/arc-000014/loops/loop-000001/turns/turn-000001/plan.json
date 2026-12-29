@@ -1,0 +1,30 @@
+{
+  "alternative": "Новый wrapper повторит collector, ошибётся в mapping parent/delegate scope, либо пользователь всё равно готовит manifest/session IDs вручную.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Cold auditor на Arc47 и Arc48 получает repo+target+source scope, запускает нужные native routes из одного запроса без owner preparation; actual mapping/ambiguity evidence.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Native SDK readonly snapshot integrity, explicit relevant IDs/provenance; public portable metadata export / no raw publish verified with safe-output negatives.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Novel target and lookalike or ambiguous session mapping not hardcoded; reports fail honestly instead of guessing.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Скрытая угадайка mapping, обязательный owner manifest/несколько запросов, raw read нарушает authorized scope, новая SQL collector/registry, raw material appears public.",
+  "goal": "Один пользовательский вход и действительный scope, ноль дополнительных ручных шагов владельца.",
+  "hypothesis": "Использовать существующие native arc artifact/history analytics и producer audit/compose, а локальную смысловую инспекцию через SDK; один понятный skill/entrypoint разрешает цель и scope без новой mandatory формы.",
+  "intervention": "Добавить независимый session-audit entrypoint/skill с прямой source-first навигацией, exact identity/scope checks, discovery по authorized metadata и actor role/assignment, fallback на explicit ambiguity. Встроить reusable native CLI/API вместо повторного сбора, использовать готовые analytics по целевой арке и существующий product-progress reader только если уместен. Не копировать семантический формат. Scoped raw local read allowed; public-facing output only selected safe source evidence and reports. Cold healthy environment, frozen 47/48 + novel/falsifier.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000001",
+  "loopSha256": "6ce76a0b0b66194a96881fd7f850384552766670ccb9795efb5aae4ea7c1427c",
+  "observation": "Исследование skill-flow, two-tool-boundaries, cold-reader-current-flow, minimal-reader-source-first, session-reader-comparison, native-sdk-recipe-probe/review и source-inspection-reuse: API фактов существует, но cold reader требовал подготовку, metadata-only не даёт mandate/action/result. Native SDK проверен readOnly. Два разных audit слоя обязательны по назначению, не два пользовательских запроса.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
