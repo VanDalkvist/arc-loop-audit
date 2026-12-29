@@ -1,0 +1,31 @@
+{
+  "alternative": "Хотя пары доступны, ещё одна инструкция или full transcript чтение даст прежние пропуски; generic parser falsely infers actual execution from shell literals, overloads agent with routine calls, or needs another report / owner manifest.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Exact native command/typed nested/input and result diagnostic lead navigation is bounded, does not claim semantic execution from shell literals, no new collector/raw export; synthetic positive and negative ambiguity controls.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Real rejected Arc48 source held controls: surface known missing positive tool calls/handoffs and native negative/repair/chronology/Sensor discrepancy leads without hardcoded archived IDs; candidate evidence reducer specifically flags absent predicate evidence vs elsewhere, unknown explicitly.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Measure source reads/reuse, distinct lead families and unaccounted vs earlier candidate; demonstrate useful reverse coverage before one new independently scoped cold/holdout, preserve all candidate negatives and owner scope limitations.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Independent review of exact candidate lead/coverage and actual semantic result; one admitted result/map only, no claim of automatic success if assistance/coverage still fails.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Missed known material omitted native events, literal text treated as proven execution/meaning, false completeness on unsupported or missing source, extra persistent output or user work, more full cold retries before bounded lead test demonstrates reverse coverage, false positives indistinguishable from actionable leads.",
+  "goal": "Смысловая полнота через продуктовые native source leads до синтеза и независимый по-предикатный допуск, без ещё одного ручного полного повторения аудита.",
+  "hypothesis": "Инвентарь точных native product command family/direct nested child/input/result diagnostic leads, с механическим обратным покрытием по соответствующему продукт-предикату в существующем result и обоснованными исключениями, обнаружит материальные пропуски до reviewer; фактическое содержание останется независимым смысловым чтением, не общим классификатором.",
+  "intervention": "В существующем local source episode aid использовать producer index и native SDK once-per-address, native CLI public command surface + exact registered tool names, typed native nested calls/input author/terminal event metadata and bounded literal diagnostic leads, explicit parse/unknown. Build transient product-specific candidate anchors for meaningful lifecycle/negative/repair/handover/recipient questions; compare exact locators against current criterion-specific evidence and toolUsage, require covered/explicit exclusion/unknown. Bounded replay current rejected candidate and independently known repeat omissions before a new full independent case. One final JSON/comparison; section-focused semantic readers only where measured useful, independent admission never replaced by lead counts.",
+  "loopId": "loop-000002",
+  "loopSha256": "c9d4f610f8e4e652a2c43d0f250ed572e8ceddb598529410973d40b8bbd931a3",
+  "observation": "Turn8 source episode helper точен, но actual cold semantic FAIL: 1391 source reads/141 reused, 107/107 locators, 51 wrapper rows/37 distinct outer; повторные пропуски реальных INSTRUMENT_MISMATCH, CONTRACT_UNAVAILABLE, ENOENT, Sensor local PASS vs strict Q2, untracked handover, preflight-before-plan, registration apparent success, actual Guide, directed sends/recipient; initial native READ_FAILED отдельно исправлен. Research bad32f51.",
+  "schemaVersion": 2,
+  "turnId": "turn-000009"
+}
