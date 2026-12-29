@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "791cde4b63a494452bc79f2e0df595a1601b30248d2e1aeafbe4bc1a981465c5",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#1-действительный-прирост-полезности-ochre",
+      "id": "check-0001",
+      "observed": "Limited local pair contrast: independent blind reviewer finds meaningful additional distinctions, especially B rows 13–15 with exact address, timely publication and original return supported separately: 41 0/3 address,1/3 publication; 49 1/2,2/2; 48 2/2,0/2. Count 7 vs 21 not success criterion; no general causal claim.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#2-falsifiers-новые-необоснованные-или-двусмысленные-цвета-ochre; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#3-потерянные-отрицательные-результаты; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#4-оценка-ivory",
+      "id": "check-0002",
+      "observed": "Strict fidelity falsified despite full §§1–6: B five false/ambiguous cells, N43 early FAIL /checks/1 and /checks/2 lost, Arc48 repeated-work-guide false signals omitted by both, weakened Arc43 Vision pending distinction. See reviewer exact source locations and alternatives. A also flawed.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "2aff8f5c2aadb62d0372d2ed2b0570acd51900c0; aadceca1ee8ea9ac57201e34e242946956e1e484; 41f63e4f501d2e48c16547477f39367e5c67054a; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#6-протокол-независимой-проверки",
+      "id": "check-0003",
+      "observed": "Pair revisions, same frozen manifest and exact allowlist scope, published native plan and 3 assignments before handoff. Candidate diff only skill/docs 3 files; no collector/runtime/core/schema or older oracle/report edits in candidate commit. Blind reviewer reports 65 allowable source files; manual archive comparison a disclosed limitation.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

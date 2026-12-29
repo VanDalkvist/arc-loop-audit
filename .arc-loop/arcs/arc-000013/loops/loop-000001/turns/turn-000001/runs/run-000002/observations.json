@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "3f5193bb1a75ee5aa1231409b121df5c8f25247f350c1b706d6e225ea0e0f3fa",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-ochre.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#1-действительный-прирост-полезности-ochre",
+      "id": "check-0001",
+      "observed": "Candidate first report Ochre shows 21 separate capabilities and rows 13–15 distinguish address/publication/return; paired contrast requires independent reviewer.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#2-falsifiers-новые-необоснованные-или-двусмысленные-цвета-ochre; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#3-потерянные-отрицательные-результаты",
+      "id": "check-0002",
+      "observed": "Ochre preserves format and one decision but new false/ambiguous colours at 5×48, 6×48, 3×47, 17×44, 17×49 and loses N43 /checks/1,/checks/2, plus misses false Arc48 signals and weakens explicit Vision pending. Independent review rejects strict non-regression.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "Commit aadceca1ee8ea9ac57201e34e242946956e1e484; 41f63e4f501d2e48c16547477f39367e5c67054a; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-ochre.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#6-протокол-независимой-проверки",
+      "id": "check-0003",
+      "observed": "Candidate exact aadceca1ee8ea9ac57201e34e242946956e1e484 changes only SKILL, input-contract and README; readback exact; frozen manifest, collector/core/schema, historical plans/oracles unchanged; assignments published before reader handoff. Both used same exact source revision; manual transcription limits prose comparison.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

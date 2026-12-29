@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000013",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "0cd09b1fc0276bb5be42d648db6717ba50932a35b3bc419d59e983fbf702e239",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "0cd09b1fc0276bb5be42d648db6717ba50932a35b3bc419d59e983fbf702e239",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "0cd09b1fc0276bb5be42d648db6717ba50932a35b3bc419d59e983fbf702e239",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "First frozen pair establishes limited granularity improvement but strict evidence fidelity failed; candidate rejects blanket PASS. Preserve five disputed cells, omitted N43 early FAIL, omitted Arc48 false guide signals and timing of Vision review. Continue evidence admission and readability inquiries. No project Vision exists. Open, not reached.",
+  "verdict": "open"
+}

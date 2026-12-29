@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "cae0cf1e4336361874503db9e642807bd3b97fc79813c4f9388b372c3442df8e",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-ivory.md#1-матрица-прогресса-способностей; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#4-оценка-ivory",
+      "id": "check-0001",
+      "observed": "Baseline first report Ivory has 7 broad rows and merges independent address/publishing/return progression. Single baseline report cannot establish the pair contrast.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#3-потерянные-отрицательные-результаты; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#4-оценка-ivory",
+      "id": "check-0002",
+      "observed": "Ivory retains N43 historical FAIL, but independent review finds overbroad 2×43 and 6×41 and misses two false Arc48 repeated-work-guide signals. Full §§1–6, source limits and one decision are present; not strict accuracy.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-ivory.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/blind-review.md#6-протокол-независимой-проверки; 41f63e4f501d2e48c16547477f39367e5c67054a",
+      "id": "check-0003",
+      "observed": "Baseline skill/contract exact revision 27745a559083a32f11ad83f9fb0bb95b5cf98e27, frozen manifest hash and six columns; native assignments published at 41f63e4 before handoff; report transcribed manually, identical prepared input. This is observation of scope and version, not complete source read.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
