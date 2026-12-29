@@ -1,0 +1,30 @@
+{
+  "alternative": "Guard wrongly prohibits legitimate observed ignored/non-use situation, overcomplicates schema, presents syntactic validity as source evidence, or fails additional plausible contradictory cases; old compatible records could break unexpectedly.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent original synthetic negative reproducer fails for logically impossible verified/unnecessary-duplicate with explicit not-invoked/only listing; matching genuinely invoked positive, legitimate explicit ignored/non-use with concrete evidence, unknown controls separately preserve semantics. Runtime-only invariant documented, not proof locator meaning.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Source definitions next-executor and Gate neutral against actual pinned contracts, dictionary source references resolve, baseline 26×6 and compatible v1 unchanged; no forced actor/entity or invented role.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact candidate review plus package/schema tests before actual cold reader; real source fidelity and inventory admission separately pending, no raw publication or owner extra manual workflow.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Original not-invoked + impossible verified/use duplicate still passes, legitimate ignored with evidence wrongly forbidden, role implies success or gate authorization, guard false claim of semantic proof, v1 compatibility broken, raw data published, cold reader launched on invalid candidate.",
+  "goal": "Машинная структурная проверка не допускает логически невозможные положительные effects / ненужные дубликаты при явно неисполненном tool, а определения ролей нейтральны к успешности поведения; семантическая проверка источника всё ещё обязательна.",
+  "hypothesis": "Tiny runtime logical cross-stage guard rejects impossible combinations without pretending to infer semantic cause or prove all ignored choices; neutral source-grounded next-executor/Gate definitions avoid implying successful reuse/authorization.",
+  "intervention": "Independently verify exact cb555af guard candidate and current/future schema source extraction; at least verified-use and unnecessary-duplicate effect require actual invoked state (and semantic source review for actual effect). Explicit ignored/non-use may be legit with concrete source evidence and needs independent admission, not inferred listing/absence or synthetic causal guard; do not make a blanket assertion. Verify neutral next-executor and gate definitions against pinned contractual source, actor role independent of success, gate not authorization. If needed correct only bounded invariants/definitions under this prospective plan, preserve old reviewed baseline and v1 compatible data; no giant taxonomy. One canonical Effect Schema source per Loop4T3, runtime logical guards documented separately if JSON Schema cannot encode them. Independent reviewer checks exact original reproducer and positive/negative controls before cold reader dispatch; not actual source-derived acceptance.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000005",
+  "loopSha256": "353836c180098de7f6685b7a52fa80c88c0455cb2204c0deeaab6de3bc8cc4ce",
+  "observation": "Independent domain/tool review a8f49d4641f71f26ad912ea58bdebb7f62674278 docs/research/2026-12-29/session-audit-real-flow-review/semantic-domain-tool-review.md: dictionary 22/22 source locators, ordinary synthetic 12/12, old 26×6 exact; concrete synthetic P2 accepts verified, ignored, unnecessary-duplicate effects using only listing evidence with explicit not-invoked/unknown result. Author commit cb555afdd618899de613359672cd1d187086ede9 already published under existing Loop5 plan correcting verified use effects; this turn is prospective independent verification, not backdated implementation. Actual integrated reader 95eeb assignments not started; user also requests separate versioned schema in Loop4 Turn3.",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

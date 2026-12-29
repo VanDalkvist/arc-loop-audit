@@ -1,0 +1,30 @@
+{
+  "alternative": "Ручная зеркальная схема расходится с runtime, optional additions требуют искусственного bump, несовместимость старых v1 и historical baseline, JSON Schema обещает полноценную семантическую/приватностную валидность или меняет безопасный export.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Separate exported Effect Schema source and deterministic generated JSON Schema with stable $id/version; same source for runtime decode, freshness check rejects stale generated artifact, actual old/new v1 shapes accepted by intended schema and runtime. Domain-map actual JSON has version1 and source-owned validation.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Runtime-only logical/evidence/privacy constraints explicitly differentiated from structural shape, no manual mirror/no unsupported semantic truth claim; historic baseline 26×6 exact, old compatible v1 source and optional fields preserved.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact candidate pack/import/read and generation rerun, negative malformed/additional fields and version/freshness checks, compatibility/old baseline controls; no new dependencies/transport/collector/owner tasks.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Duplicated shape diverging from runtime or hand-edited artifact, stale generation not detected, incompatible old v1 or historical cell changes, schema falsely proves semantic source truth, unnecessary version churn or newly exposed raw data/collector dependence.",
+  "goal": "Отдельный версионируемый стабильный контракт JSON результата и DDD-карты, доступный машине и автору результата из одного Effect Schema source; воспроизводимая опубликованная JSON Schema и явная граница runtime-only смысловых проверок.",
+  "hypothesis": "Перенос существующей Effect Schema shape в отдельный source module и детерминированная генерация versioned JSON Schema из одного определения дадут стабильный машинный контракт без ручного дублирования или изменения существующих v1 данных.",
+  "intervention": "Semantic-result owner extracts existing Effect Schema definitions for result and actual shared domain map into separate source module(s) with explicit version. Generate deterministic Draft 2020-12 JSON Schema artifact(s) with stable $id/version from source; use supported Effect Schema.toJsonSchemaDocument or actual installed equivalent and explicit exact tested flags, no manually mirrored shape. Runtime decode uses same exported source. Freshness check/test regenerates and byte-compares committed artifact; document runtime-only refinements (safe prose/locator semantics, identity/evidence/condition invariants) not implied by structural schema. Preserve existing compatible v1 and immutable historical 26×6 baseline, optional additions remain compatible v1, no gratuitous version bump; version changes only genuine breaking contract. Package owner wires schema source/artifact public subpath/allowlist and tests installed import/read. Keep domain-map actual JSON version1 and validate its shape from source. No collector/transport/core changes, no owner manifest/forms, no broadened data exposure. Record independent review of exact generated package and old/new input compatibility after candidate.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000004",
+  "loopSha256": "ce91e2406fc5e5452db737c51c989094cd500dac428bf2b92494169b9008b821",
+  "observation": "Владелец явно запросил отдельную версионируемую схему после integrated candidate 95eebef, сейчас resultSchema и nested schemas inline в modules/semantic-result/index.mjs, domain-map.json schemaVersion 1; runtime guard отделён от shape не генерацией. Независимый review a8f49d4641f71f26ad912ea58bdebb7f62674278 подтвердил 22 source-grounded dictionary entries, historical v1 baseline preservation, обычные controls PASS, найдено impossible tool effect state (отдельный Loop5 turn2). Actual cb555af guard commit уже published under Loop5 before this clarification; no backdate. Schema extraction/generation not yet implemented at inspected a8f49d.",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

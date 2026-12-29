@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Independent original synthetic negative reproducer fails for logically impossible verified/unnecessary-duplicate with explicit not-invoked/only listing; matching genuinely invoked positive, legitimate explicit ignored/non-use with concrete evidence, unknown controls separately preserve semantics. Runtime-only invariant documented, not proof locator meaning.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Source definitions next-executor and Gate neutral against actual pinned contracts, dictionary source references resolve, baseline 26×6 and compatible v1 unchanged; no forced actor/entity or invented role.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact candidate review plus package/schema tests before actual cold reader; real source fidelity and inventory admission separately pending, no raw publication or owner extra manual workflow.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000005",
+  "planSha256": "b8d2fd51a4e8149ff9196e8f7f65d7d577cfd964e84541a5d9fd79b9519fa63d",
+  "revision": "cb555afdd618899de613359672cd1d187086ede9",
+  "runId": "run-000001",
+  "sample": "independent-exact-guard-and-neutral-definition-review",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000002"
+}
