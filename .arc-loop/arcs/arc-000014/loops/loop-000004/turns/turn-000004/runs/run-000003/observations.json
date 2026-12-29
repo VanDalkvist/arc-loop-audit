@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "33d4b82f4adad48f31c47ce878f6cedf7d8418da4ec7beb01482dfad174e35d4",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/4f9c61cf4b7ed6f09fe2fda994eadceeea9ca575/docs/research/2026-12-29/session-audit-real-flow-review/arc48-question-view-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent semantic presentation review 42/45 exact question predicates preserved; three materially different labels need correction: recurrence evidence vs executor purposeful recording; guide recommendation vs blocking duplicate; comparable task windows vs native Run. No new substantive audit, old marks unchanged.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/4f9c61cf4b7ed6f09fe2fda994eadceeea9ca575/docs/research/2026-12-29/session-audit-real-flow-review/arc48-question-view-independent-review.md",
+      "id": "check-0002",
+      "observed": "45/45 unique exact identities, 315/315 marks including 156 historic, no schema/semantic identity change, exact candidate rerender and original source hashes unchanged; old combined legacy unknown marker preserved.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/4f9c61cf4b7ed6f09fe2fda994eadceeea9ca575/docs/research/2026-12-29/session-audit-real-flow-review/arc48-question-view-independent-review.md",
+      "id": "check-0003",
+      "observed": "Independent exact renderer51c314b/skilld2c9063 17/17 targeted PASS and byte-identical private candidate a1194372, bounded privacy PASS. User-facing presentation admission not satisfied until three wording repairs independently rechecked; no fresh reader or release inference.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}
