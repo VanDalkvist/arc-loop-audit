@@ -263,7 +263,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   // Test installed evidence binding through both native interfaces and the released producer.
   const evidenceTool = cliJson("tools", "add", "@arc-loop/audit", "--tool", "audit-evidence-binding", "--json")[0];
   assert.equal(evidenceTool.version, auditManifest.version);
-  assert.ok(byId(cliJson("prepare", "--moment", "handover", "--json").tools.items, "audit-evidence-binding"));
+  assert.ok(byId(cliJson("prepare", "--moment", "handover", "--json").momentTools.items, "audit-evidence-binding"));
   const projected = run("node", ["--input-type=module", "-e", `
     import {prepareEvidenceBindingInput} from "@arc-loop/audit/evidence-binding";
     const digest = "a".repeat(64), ref = id => ({locator:"session:1:"+id});
