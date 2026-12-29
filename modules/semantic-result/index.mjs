@@ -111,7 +111,12 @@ const evidenceText=entries=>entries.map(e=>`${escape(e.summary)} (\`${e.locator}
 // A named role can be promoted only if the admitted identity is exact, not
 // an umbrella of several Sensors or a slash-joined CLI transcript. Normalize
 // an arc check prefix only when the exact registered name is present.
+// Infrastructure transport remains in canonical records and recipient/Run
+// predicate evidence, but is not a displayed product tool. Narrow identity
+// filter: do not hide arbitrary names or actual product Guide/Sensor/Gate.
+const systemTool=t=>['Tool','external-command','unknown'].includes(t.kind)&&(t.id==='codemode'||/^codemode-(?:spawn|send|spawn-send)$/u.test(t.id)||t.name==='codemode'||t.name.split(' / ').every(name=>/^pi__subagents__tools__[a-z][a-z0-9_]*$/u.test(name)));
 function namedTool(t){
+  if(systemTool(t))return null;
   if(['Guide','Sensor','Gate'].includes(t.kind)){
     const exact=t.name===t.id||((t.name.startsWith('arc-loop arc check / ')||t.name.startsWith('arc check / '))&&t.name.split(' / ').at(-1)===t.id);
     if(exact)return {key:JSON.stringify([t.kind,t.id]),name:t.id,kind:t.kind,stage:2};
@@ -131,11 +136,22 @@ function renderToolUsage(lines,r){
   const u=r.toolUsage;if(!u){lines.push('Сведения об использовании инструментов не сохранены; отсутствие данных не означает отсутствия вызовов.');return;}
   lines.push(`Область: ${escape(u.scope)}. Покрытие: ${{partial:'частичное',complete:'полное в указанной области',unknown:'неизвестно'}[u.completeness]}.`);
   if(u.scopeEvidence?.length)lines.push(`- Основания покрытия: ${evidenceText(u.scopeEvidence)}`);
-  if(!u.tools.length)lines.push('Записей об инструментах нет; интерпретировать только в границах указанного покрытия.');
-  const groups=Map.groupBy(u.tools,t=>namedTool(t)?.key??null);
+  const shown=u.tools.filter(t=>!systemTool(t));
+  if(shown.length!==u.tools.length)lines.push('Системные вызовы Pi сохранены в исходном JSON; относящиеся к передаче Run и результату получателя основания приведены в соответствующих критериях.');
+  if(!shown.length)lines.push('Предметных записей для показа нет; интерпретировать только в границах указанного покрытия.');
+  else lines.push('Поля без установленного состояния и свидетельства опущены; они остаются неизвестными в JSON.');
+  const groups=Map.groupBy(shown,t=>namedTool(t)?.key??null);
   for(const [k,records] of groups){
     if(k)lines.push('',`#### ${namedAnchor(r,k)}`,'');
-    for(const t of records){const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const field of usageFields)lines.push(`  - ${usageLabels[field]}: ${usageStates[t[field].state]}${t[field].evidence.length?' — '+evidenceText(t[field].evidence):''}`);}
+    for(const t of records){
+      const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);
+      lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`);
+      const stages=usageFields.filter(field=>t[field].state!=='unknown'||t[field].evidence.length);
+      const stageRefs=new Set(stages.flatMap(field=>t[field].evidence.map(e=>json(e))));
+      const identityOnly=t.identityEvidence.filter(e=>!stageRefs.has(json(e)));
+      if(identityOnly.length)lines.push(`  - Идентичность: ${evidenceText(identityOnly)}`);
+      for(const field of stages)lines.push(`  - ${usageLabels[field]}: ${usageStates[t[field].state]}${t[field].evidence.length?' — '+evidenceText(t[field].evidence):''}`);
+    }
   }
 }
 // Existential, independently evidenced observations only. A negative tool

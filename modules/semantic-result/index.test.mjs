@@ -120,7 +120,7 @@ test('scoped actual definition may provide presentation without matching another
 
 function toolInventory(){const ev=[{locator:'session:123:456-457',summary:'Вызов и отрицательный сигнал.'}];return {scope:'Окно вызовов в выбранной арке.',completeness:'partial',tools:[{id:'repeated-work-guide',name:'repeated-work-guide',kind:'Guide',actor:'executor',identityEvidence:ev,mandate:{state:'directed',evidence:ev},availability:{state:'listed',evidence:ev},invocation:{state:'invoked',evidence:ev},result:{state:'negative',evidence:ev},effect:{state:'unknown',evidence:[]}}]};}
 test('tool inventory persists exact separate stages with source and never infers effect from negative signal',()=>{
-  const a=result();a.toolUsage=toolInventory();const clean=validateResult(a);assert.deepEqual(clean.toolUsage.tools[0].effect,{state:'unknown',evidence:[]});const md=renderComparison([a]);assert.match(md,/repeated-work-guide/);assert.match(md,/Перечислен/);assert.match(md,/Вызван/);assert.match(md,/Отрицательный сигнал/);assert.match(md,/Последующее действие.*Неизвестно/);assert.match(md,/session:123:456-457/);
+  const a=result();a.toolUsage=toolInventory();const clean=validateResult(a);assert.deepEqual(clean.toolUsage.tools[0].effect,{state:'unknown',evidence:[]});const md=renderComparison([a]);assert.match(md,/repeated-work-guide/);assert.match(md,/Перечислен/);assert.match(md,/Вызван/);assert.match(md,/Отрицательный сигнал/);assert.doesNotMatch(md,/Последующее действие: Неизвестно/);assert.match(md,/Поля без установленного состояния и свидетельства опущены/);assert.match(md,/session:123:456-457/);
   assert.match(renderComparison([result()]),/Сведения об использовании инструментов не сохранены/);
   const b=result('arc-000052');b.toolUsage=toolInventory();b.toolUsage.tools[0].effect.state='ignored';assert.throws(()=>validateResult(b),/INVALID_SEMANTIC_RESULT/);b.toolUsage.tools[0].effect.evidence=[{locator:'session:123:458',summary:'Исполнитель отказался от этой подсказки.'}];assert.match(renderComparison([b]),/Проигнорировано/);
   b.toolUsage.tools[0].raw='response';assert.throws(()=>validateResult(b),/INVALID_SEMANTIC_RESULT/);
@@ -210,6 +210,9 @@ test('admitted Arc48+49: one 26-row primary table, original 156 cells and all so
     for(const e of [...x.artifactEvidence,...x.sessionEvidence,...x.negative,...x.correction])assert.ok(md.includes(e.locator));
   }
   for(const r of [a,b])for(const t of r.toolUsage.tools){
+    // Historical canonical fixtures still carry all infrastructure evidence;
+    // only the human-readable standalone listing is filtered.
+    if(t.name==='pi__subagents__tools__send'){assert.ok(!md.replaceAll('\\_','_').includes('**'+t.name+'** (`'+t.id+'`'));continue;}
     assert.ok(md.includes(t.id));
     for(const e of [...t.identityEvidence,...['mandate','availability','invocation','result','effect'].flatMap(k=>t[k].evidence)])assert.ok(md.includes(e.locator));
   }
@@ -308,4 +311,22 @@ test('named next-action question survives across selected sources, unknown effec
  const md=renderComparison([b,a]);assert.equal(md,renderComparison([a,b]));
  const row=md.split('\n').find(l=>l.startsWith('| После ответа **Guide** repeated-work-guide подтверждено'));assert.ok(row);
  assert.match(row,/\| \[\?\]\(#tool-[a-f0-9]{20}\) \| \[🟢\]\(#tool-[a-f0-9]{20}\) \|$/u);
+});
+
+
+test('infrastructure is preserved in canonical JSON and criterion evidence, not standalone report blocks or named rows',()=>{
+ const a=result();a.toolUsage=toolInventory();const ev={locator:'session:123:789',summary:'Независимый получатель ответил после передачи Run.'};a.abilities[0].sessionEvidence.push(ev);
+ const make=(id,name,kind='Tool')=>({...structuredClone(a.toolUsage.tools[0]),id,name,kind,descriptor:'Source linked identity.',identityEvidence:[ev],mandate:{state:'unknown',evidence:[]},availability:{state:'unknown',evidence:[]},invocation:{state:'invoked',evidence:[ev]},result:{state:'ok',evidence:[ev]}});
+ a.toolUsage.tools.push(make('codemode','codemode'),make('codemode-send','pi__subagents__tools__send'),make('pi__subagents__tools__spawn','pi__subagents__tools__spawn'),make('codemode-spawn-send','pi__subagents__tools__spawn / pi__subagents__tools__send'),make('product-codemode-sensor','product-codemode-sensor','Sensor'));
+ const before=validateResult(a),md=renderComparison([a]);assert.deepEqual(validateResult(a),before);assert.equal(before.toolUsage.tools.length,6);assert.doesNotMatch(md.replaceAll('\\_','_'),/^- \*\*(?:codemode|pi__subagents__tools__)/mu);assert.doesNotMatch(md.replaceAll('\\_','_'),/вызвал \*\*Tool\*\* pi__subagents__tools__/u);assert.match(md,/Независимый получатель ответил после передачи Run/);assert.match(md,/session:123:789/);assert.match(md,/product-codemode-sensor/);assert.match(md,/Отрицательный сигнал/);assert.doesNotMatch(md,/Последующее действие: Неизвестно/);
+});
+
+
+test('current accepted Arc48 report is the deterministic presentation of byte-identical admitted JSON',()=>{
+ const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url),file=new URL('result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',base),bytes=readFileSync(file),r=JSON.parse(bytes);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb');
+ const md=renderComparison([r],{currentSources:[r.source]});assert.equal(md,readFileSync(new URL('comparison.md',base),'utf8'));assert.equal(r.toolUsage.tools.length,94);
+ assert.doesNotMatch(md.replaceAll('\\_','_'),/^- \*\*(?:codemode|pi__subagents__tools__)/mu);
+ for(const a of r.abilities)for(const e of [...a.artifactEvidence,...a.sessionEvidence,...a.negative,...a.correction])assert.ok(md.includes(e.locator));
+ assert.equal(md.split('\n').filter(l=>l.startsWith('| ')&&!l.includes('Проверяемая способность')).length,54);
 });
