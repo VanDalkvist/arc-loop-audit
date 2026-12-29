@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "One default primary comparative Markdown from full26 stable catalog, no default overview file/path, exactly chronological41→43→47→44→49→48 one numeric column each/no hash/✓ or displayed actor badges. Neutral or агент grammatically meaningful, useful DDD inline, no OR ambiguity; independent visible predicate review.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Deterministic exact-match comparison and unknown/conflict/same-confirmation behavior, all original156 facts and admitted source bytes retained in same report evidence and immutable historical files; unmatched novel episodes remain detail, no inferred stable label. No schema/comparator identity or internal actor/mandate loss.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent exact code/output review, actual pack/tests, English skill and Russian one-map default, no extra owner work; no claim blind semantic acceptance or release.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000004",
+  "planSha256": "f2af395d5ec49f2a6eb096f3e1ace1582a9aed159f8e0775624f40a5e00e2a72",
+  "revision": "f975469cc5417b40fdf0eddc5882b0d6f35c7791",
+  "runId": "run-000004",
+  "sample": "independent-one-map-two-wording-delta-derived-a8c53f86",
+  "schemaVersion": 2,
+  "target": "modules/semantic-result/index.mjs",
+  "turnId": "turn-000007"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "b81e455bb4b77af0f30e61c92ced189681f9e3ee14e9482dc4f02bcec36932b3",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/325a7408798fe7046ed2630052903fee370dd4de/docs/research/2026-12-29/session-audit-real-flow-review/single-report-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent layout PASS: full26 stable rows, six chronological unique numeric columns, no actor badge/hash/extra view; two bounded predicate refinements required: capability05 choice of ready means instead of own, capability26 same task. No historical answer change.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/325a7408798fe7046ed2630052903fee370dd4de/docs/research/2026-12-29/session-audit-real-flow-review/single-report-independent-review.md",
+      "id": "check-0002",
+      "observed": "Independent exact 156/156 old marks, all48 source abilities,101 tool records,393 references in one report; exact candidate SHA f63e8aeb, reversed inputs byte-identical; exact conflict unknown and absent unsupported no recolor. 21/21 focused, packed public import, no overview export/path, immutable inputs.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/325a7408798fe7046ed2630052903fee370dd4de/docs/research/2026-12-29/session-audit-real-flow-review/single-report-independent-review.md",
+      "id": "check-0003",
+      "observed": "Independent technical PASS, owner-directed architecture preserved; exact derived artifact awaits two wording corrections and delta review. No semantic blind/admission claim.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}

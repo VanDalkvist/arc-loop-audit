@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "c779e95e84ad2df94b31b7d88212861c070e2d1d6bdc48940a3f007724359037",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/b80f873b15cc39fbf0306a6dc08e7ca9d7c6afe2 ; https://github.com/VanDalkvist/arc-loop-audit/commit/7989dae987e2afe77bc20377580bdf720f927843 ; https://github.com/VanDalkvist/arc-loop-audit/blob/296a35c94b77c8243828850d11132aaf3f15bc72/docs/research/2026-12-29/session-audit-real-flow-review/official-helper-adoption-native-probe.json",
+      "id": "check-0001",
+      "observed": "Author current tracked callsite and known core/producer checks only historical/pinned external refs; obsolete leaf removed2229 runtime LOC, no alias, total -4244/+37, 28 changed paths 11 modified17 removed, exact readback. Independent dependency review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/b80f873b15cc39fbf0306a6dc08e7ca9d7c6afe2 ; https://github.com/VanDalkvist/arc-loop-audit/commit/7989dae987e2afe77bc20377580bdf720f927843 ; https://github.com/VanDalkvist/arc-loop-audit/blob/296a35c94b77c8243828850d11132aaf3f15bc72/docs/research/2026-12-29/session-audit-real-flow-review/official-helper-adoption-native-probe.json",
+      "id": "check-0002",
+      "observed": "Author clean installed full105/105 no skips, old export ERR_PACKAGE_PATH_NOT_EXPORTED, current CLI/MCP/report/semantic-result/package/sensor retained, package0.6.0 and lock/active docs, test-only7989dae selects actual archived host version; independent exact review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent cleanup review and exact final package evidence pending; no fresh semantic admission or release claim."
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

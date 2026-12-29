@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "faf8de4a6e09d6248d0f97c3620868aa3bc7c9a8d160a3e577f13a5c44df7663",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/325a7408798fe7046ed2630052903fee370dd4de/docs/research/2026-12-29/session-audit-real-flow-review/single-report-independent-review.md",
+      "id": "check-0001",
+      "observed": "Independent exact English skill blob0763971 stable criterionCatalog first, stable exact identity and genuinely new ability only independent product review, neutral/agent presentation with actual actor/mandate internal, one report not shortened. Static review scoped.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/325a7408798fe7046ed2630052903fee370dd4de/docs/research/2026-12-29/session-audit-real-flow-review/single-report-independent-review.md",
+      "id": "check-0002",
+      "observed": "Paired renderer technical PASS 156/156 and one output, all48 abilities/101 tools/393 evidence handles preserved; two exact question wording corrections pending before derived admission.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh actual semantic comparison acceptance separate after independent exact correction."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000006"
+}

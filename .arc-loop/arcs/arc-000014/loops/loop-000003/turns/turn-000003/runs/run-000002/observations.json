@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "9bf7a00ff4507213ab178d2b5874122a96f585cda732137a9ddc56336b4ea215",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/b80f873b15cc39fbf0306a6dc08e7ca9d7c6afe2 ; https://github.com/VanDalkvist/arc-loop-audit/commit/7989dae987e2afe77bc20377580bdf720f927843 ; https://github.com/VanDalkvist/arc-loop-audit/blob/296a35c94b77c8243828850d11132aaf3f15bc72/docs/research/2026-12-29/session-audit-real-flow-review/official-helper-adoption-native-probe.json",
+      "id": "check-0001",
+      "observed": "Author removed separate old skill, symlink, owned references/examples and merged unique semantic obligations into ONE English active session skill, preserve historical reports and no manual manifest/alias; independent exact meaning review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/b80f873b15cc39fbf0306a6dc08e7ca9d7c6afe2 ; https://github.com/VanDalkvist/arc-loop-audit/commit/7989dae987e2afe77bc20377580bdf720f927843 ; https://github.com/VanDalkvist/arc-loop-audit/blob/296a35c94b77c8243828850d11132aaf3f15bc72/docs/research/2026-12-29/session-audit-real-flow-review/official-helper-adoption-native-probe.json",
+      "id": "check-0002",
+      "observed": "Author clean105/105 active tests and package, authorized artifact pathway retained under same skill; independent scoped source behavior review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent cleanup review and exact final package evidence pending; no fresh semantic admission or release claim."
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

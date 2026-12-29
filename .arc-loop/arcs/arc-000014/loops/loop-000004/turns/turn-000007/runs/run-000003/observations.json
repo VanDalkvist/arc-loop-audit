@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "e5d8ae7ad588a8aae5f318c386ce5f222ad3a53b211fcf70a25cff4fd9ea9b32",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/f975469cc5417b40fdf0eddc5882b0d6f35c7791",
+      "id": "check-0001",
+      "observed": "Author exact f975469 two requested stable question wording repairs only:05 choice of ready instead of own,26 same task. Independent delta semantic review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/f975469cc5417b40fdf0eddc5882b0d6f35c7791",
+      "id": "check-0002",
+      "observed": "Author21/21 targeted and derived report differs only two visible question texts, private SHAa8c53f863fb54658bdaee6061868ca2b3d70de9dcb2b6437af3dd348d8c64d2d; independent exact rereview pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact delta admission pending, no public derived output."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}

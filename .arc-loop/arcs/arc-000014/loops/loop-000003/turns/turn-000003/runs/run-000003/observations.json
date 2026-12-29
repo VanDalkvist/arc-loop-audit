@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "d4f1eb7d5595d959ebca9c8e5cd0097d1ced1a11b52243b476e6621f161ff520",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Leaf and skill callsite inventory separate Runs1/2."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/b80f873b15cc39fbf0306a6dc08e7ca9d7c6afe2 ; https://github.com/VanDalkvist/arc-loop-audit/commit/7989dae987e2afe77bc20377580bdf720f927843 ; https://github.com/VanDalkvist/arc-loop-audit/blob/296a35c94b77c8243828850d11132aaf3f15bc72/docs/research/2026-12-29/session-audit-real-flow-review/official-helper-adoption-native-probe.json",
+      "id": "check-0002",
+      "observed": "Native own provider add rejected already-connected, ordinary native remove/add regenerated 0.6.0 exact revision8bf29ad7, other9 connections byte-identical. Updated official e9fee922 helper actual strict MCP3 frames matched1/0/0 exact current binding, ordinary self link, no extra owner step. Independent final package integration review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent cleanup review and exact final package evidence pending; no fresh semantic admission or release claim."
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
