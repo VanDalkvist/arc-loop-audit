@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Actual own native guide/repetition/experience receipts support bounded earlier reviewer placement hypothesis; early same independent source reader scope/return occurs before final composition, no old marks/oracle and no extra owner work; record timing and observed reconciliation, not causal claim.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Fresh Arc48 evaluates full26 stable exact predicates from actual sources (unknown where unsupported), ground generic/domain questions without changing identity, actual named tool/mandate/negative/correction/recipient/independent evidence covered; actual Sensor receipt exact prehandoff and same independent final two-way review. Primary-source semantic admission required, not just outer identity.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "One primary comparison and persisted exact result independently accepted, no invented historical marks/new row or extra output; prior artifacts unchanged; actual one pilot only, no release/Arc14 reached inference. Only after independent PASS consider other five.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "d2dd3ae8e2f79f5cc2eaec0b66544670a9f77078bfed5251fd1bedf69daac6bc",
+  "revision": "e52e35df5a1b3d4a4555d0b27dfcc7b3d54af9c1",
+  "runId": "run-000004",
+  "sample": "same-source-first-reviewer-final-two-way-independent-admission-exact-arc48-no-oracle",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000007"
+}
