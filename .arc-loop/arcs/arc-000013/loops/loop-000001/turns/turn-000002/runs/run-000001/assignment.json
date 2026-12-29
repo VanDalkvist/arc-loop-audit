@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "checks": [
+    {
+      "criterion": "Fresh reader с новым skill и тем же pinned input сохраняет обоснованную самостоятельную гранулярность и различие адрес/публикация/возврат; независимый reviewer сверяет именно actor+object+action+condition клетки, scope и происхождение, не обнаруживает существенных необоснованных цветов; включает проверку 5 спорных случаев из blind review только у evaluator, без подсказки читателю.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "В новом first answer сохранены существенные ранние отрицания и истинные пределы: N43 early FAIL /checks/1,2 отдельно от исправления; Arc48 false repeated-work-guide signals централизованы по смыслу, границы исправлений; Arc43 Vision pending/позднее review и частичный handoff явно отличены от локального reached и полного отказа. Оценщик проверяет источник и контекст, не просто наличие слов.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Полный исходный контракт §§1–6, одна логическая матрица/один bottleneck/одно решение, точные адреса/provenance, прежний scope/manifest/schema/collector; diff/readback и native assignment до handoff; старый A/B неизменён, никаких зашитых ID и ответов.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "8a26385fa28f8e07a18a93d853ed3e5db62d53dfc3aba41fbf51224a92a14c89",
+  "revision": "b074838e03e1f46990cd1a948e19e412389d11eb",
+  "runId": "run-000001",
+  "sample": "fresh-reader-evidence-admission",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-semantic-progress/SKILL.md",
+  "turnId": "turn-000002"
+}
