@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "b148ebe9053bf8f6241346707ae05d910d313dfa1f04fdabfebad6077aeb5d1a",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh reader did not reformat the frozen reviewed 26-row matrix; presentation replay separately assigned and reviewed."
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#4-читаемость",
+      "id": "check-0002",
+      "observed": "Independent review says structural Markdown readability PASS: 3 groups, 4 stable actor icons, italic actors and some bold objects. Missing consistent domain-object icons and several labels combine actions/roles; factual mobile rendering and owner acceptance not tested. No unqualified PASS for full orientation condition.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#2-существенные-спорные-клетки-номера-в-новом-отчёте; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#3-сохранение-первоначального-отрицательного-опыта",
+      "id": "check-0003",
+      "observed": "Fresh 19×6 matrix produced without previous answers, §§1–6, one decision and scope preserved. Independent review finds materially false/ambiguous colours, some negatives omitted, invalid /summary locators. Full evidence preservation not met; see loop1 turn2 reviewer separately.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

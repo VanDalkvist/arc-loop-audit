@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "f7663efc3766eba6c459e6c0932b473e902a73103c4cb5c9112c6f1d089c9589",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-rereview.md; ff32b071cb5939b685e308ac146698c29c1c612f",
+      "id": "check-0001",
+      "observed": "Corrected replay independent re-review exact preservation PASS: 26 exact criteria/156 cells no changes,11982 evidence characters identical, same order, only replay markdown changed in ff32b071. Skill/frozen other reports unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-rereview.md",
+      "id": "check-0002",
+      "observed": "Independent bounded re-review verified all 10 label repairs, actor/object/qualifiers, legend before, definitions and limited consistent icons. This is presentation fidelity review only, not owner/mobile UX.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "59339b23a1a41e5edee5f99e87a8e142bb9df932; ff32b071cb5939b685e308ac146698c29c1c612f; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-rereview.md",
+      "id": "check-0003",
+      "observed": "Correction only presentation; prospective plan/assignment 59339b23 before edit ff32b071; old reader input b074838 unchanged. No new semantic measurements, no owner/mobile/fresh-reader acceptance claimed.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}

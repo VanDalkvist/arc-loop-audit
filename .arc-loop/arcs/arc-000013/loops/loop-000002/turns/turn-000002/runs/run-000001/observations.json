@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "ab873bc78107ee2b36b2d8f1e5f5bf9c4020e49dc8f7c0b15f488566521e8880",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#проверка-сохранения; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#читаемость",
+      "id": "check-0001",
+      "observed": "Initial replay had structural preservation PASS: 26/26,156/156,11982 evidence chars and exact source criteria; independent review found visible labels changed actor/condition or implied active blocking. Compound condition not met; recorded before correction.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#читаемость; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md#вердикт-и-границы",
+      "id": "check-0002",
+      "observed": "Six thematic sections and visual actors/objects help scan; ten visible labels require qualifier corrections, legend placement and in-place terms. Actual owner/mobile UX not tested.",
+      "outcome": "FAIL"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Presentation replay only; fresh reader separate Run2."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "e3391b47bfc39bfb4bdb5442d276397a9d2213916fc91afc3f83c2d66691d2d5",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#1-самостоятельная-ценность-гранулярности; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#2-существенные-спорные-клетки-номера-в-новом-отчёте",
+      "id": "check-0001",
+      "observed": "Fresh 19-row reader preserves a meaningful address/publication/return split, but independent reviewer finds false or ambiguous actor/action/object/condition claims in 4×48,8×47,13×48,14×44/49,15×41 and 9–10 publication/address vs receipt, 11×41 mismatch not observed, 17×49 fewer links not absence of manual work. Clause requires both granularity and fidelity; limited granularity PASS is not overall PASS.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#3-сохранение-первоначального-отрицательного-опыта",
+      "id": "check-0002",
+      "observed": "N43 two initial FAIL and 0/4→1 confirm/3 open restored; Arc48 two Major false Guide signals still only generic two errors, absence vs late protection distinction merged, Arc43 manual organizational compensation missing. Material negatives not fully retained.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#2-существенные-спорные-клетки-номера-в-новом-отчёте; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-next-independent-review.md#5-протокол-и-ограничения; b074838e03e1f46990cd1a948e19e412389d11eb; bae18ca75455baedb54c3abbb201b090461047f5",
+      "id": "check-0003",
+      "observed": "Exact skill candidate b074838; same prepared manifest/sources, full sections and one bottleneck/decision, candidate diff and assignments published before handoff. However actual pointers criterionReview.json#/summary do not exist; /reason and /missing are actual. Exact-address requirement fails despite scope preservation; reader copy archived 81d9633 and exact initial byte identity not independently established.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000002"
+}

@@ -1,0 +1,81 @@
+{
+  "arcId": "arc-000013",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "0cd09b1fc0276bb5be42d648db6717ba50932a35b3bc419d59e983fbf702e239",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "e92bcef7d7018a19d0c76599a7383595f723653ca935cd528d4239368e4b8d35",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "e92bcef7d7018a19d0c76599a7383595f723653ca935cd528d4239368e4b8d35",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0003",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000002",
+      "resultSha256": "bea9cee958f7e5f04a196b007dd90a11563dbd1dbbcf14d0c074f2cf1e0d6a30",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000002",
+      "resultSha256": "ab08cef239a917b99433b4416ec6dcb2f1b3d92f4d9b156429a4d8959292d1a2",
+      "runId": "run-000001",
+      "turnId": "turn-000003"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "0cd09b1fc0276bb5be42d648db6717ba50932a35b3bc419d59e983fbf702e239",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "e92bcef7d7018a19d0c76599a7383595f723653ca935cd528d4239368e4b8d35",
+      "runId": "run-000002",
+      "turnId": "turn-000002"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "resultSha256": "ab08cef239a917b99433b4416ec6dcb2f1b3d92f4d9b156429a4d8959292d1a2",
+      "runId": "run-000001",
+      "turnId": "turn-000003"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Second fresh-reader contrast preserves meaningful granularity and structural readability; candidate again fails strict evidence admission, early negative completeness and exact locators. Corrected reviewed-matrix presentation alone reached bounded independent rereview PASS, with no owner/mobile acceptance or change of source semantics. Arc remains open: test one compact evidence-first assertion construction mechanism; do not extend prompts indefinitely.",
+  "verdict": "open"
+}
