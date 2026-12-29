@@ -1,0 +1,182 @@
+{
+  "sourceUnchanged": true,
+  "sourceSha256": "addb5c167d51a138c9ea1584aa887cc688fdac2cdab803fab24addedac8dd0b9",
+  "counts": [
+    {
+      "thread": "21921",
+      "pages": 2,
+      "entries": 394,
+      "matched": 189
+    },
+    {
+      "thread": "21881",
+      "pages": 1,
+      "entries": 243,
+      "matched": 118
+    },
+    {
+      "thread": "27937",
+      "pages": 1,
+      "entries": 283,
+      "matched": 178
+    },
+    {
+      "thread": "30217",
+      "pages": 1,
+      "entries": 84,
+      "matched": 46
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "Arc49 observe correct",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "not-claimed",
+      "codes": []
+    },
+    {
+      "name": "Arc49 observe wrong",
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "binding": "mismatch",
+      "effectOrder": "not-claimed",
+      "codes": [
+        "DIRECT_RESULT_MISMATCH"
+      ]
+    },
+    {
+      "name": "Arc49 vision review correct",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "not-claimed",
+      "codes": []
+    },
+    {
+      "name": "Arc49 vision review wrong",
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "binding": "mismatch",
+      "effectOrder": "not-claimed",
+      "codes": [
+        "DIRECT_RESULT_MISMATCH"
+      ]
+    },
+    {
+      "name": "Arc49 history runs correct",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "not-claimed",
+      "codes": []
+    },
+    {
+      "name": "Arc49 history runs wrong",
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "binding": "mismatch",
+      "effectOrder": "not-claimed",
+      "codes": [
+        "DIRECT_RESULT_MISMATCH"
+      ]
+    },
+    {
+      "name": "Arc49 history vision correct",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "not-claimed",
+      "codes": []
+    },
+    {
+      "name": "Arc49 history vision wrong",
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "binding": "mismatch",
+      "effectOrder": "not-claimed",
+      "codes": [
+        "DIRECT_RESULT_MISMATCH"
+      ]
+    },
+    {
+      "name": "Arc48 verify direct candidate occurrence",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "not-claimed",
+      "codes": []
+    },
+    {
+      "name": "Arc48 verify vs later log read misbinding",
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "binding": "mismatch",
+      "effectOrder": "not-claimed",
+      "codes": [
+        "DIRECT_RESULT_MISMATCH"
+      ]
+    },
+    {
+      "name": "Arc48 log read outer pair (semantic verify not established)",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "not-claimed",
+      "codes": []
+    },
+    {
+      "name": "Arc48 effect cited before actual invocation",
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "binding": "matched",
+      "effectOrder": "before-invocation",
+      "codes": [
+        "EFFECT_BEFORE_INVOCATION"
+      ]
+    },
+    {
+      "name": "Arc48 same-thread actual later effect order",
+      "expected": "ok",
+      "observed": "ok",
+      "binding": "matched",
+      "effectOrder": "later-observed",
+      "codes": []
+    }
+  ],
+  "aggregate": {
+    "checkedClaims": 13,
+    "counts": {
+      "matched": 7,
+      "mismatch": 6,
+      "unknown": 0
+    }
+  },
+  "boundary": "outer-identity-and-observed-order-only",
+  "native": {
+    "tool": {
+      "id": "audit-evidence-binding",
+      "package": "@arc-loop/audit",
+      "version": "0.5.4",
+      "revision": "e2da9c646daf44aed20703ca40d932ae1ad56bbc00f22cea4bb7c835b944b997",
+      "role": "sensor",
+      "execution": "computational"
+    },
+    "exactResultEqual": true,
+    "candidateSha256": "be3077708d6021e404bcfe5629482e345ebc44fcdf59c39f4079f31683ac00cf",
+    "metadataSha256": "6ecd1ca8237e7bc264cfae1145d896af40b875a7cab00811747e3120a95daa41"
+  },
+  "implementation": "0bff66e3746cfe0b09e4bf1c8482bd1d16b1b",
+  "nativeBinding": "2943d811d28e5c45edf4e942d51b200dc4a5349d",
+  "producerCommit": "648da2b2c91bf2b5de3e4e7f4ea0a408c2118393",
+  "assignedArcLoop": "0.41.1",
+  "tests": {
+    "focused": 11,
+    "total": 119,
+    "passed": 118,
+    "skippedHistoricalArchive": 1
+  },
+  "packageSha256": "7465059b08bc6713e4b2e24e9a4fd005d259a47640f5be26f86ff68dda4016db",
+  "claimLimit": "Exact outer call/result identity and same-thread observed order only; no child-operation identity, causal effect, reverse semantic coverage, or admission implied."
+}
