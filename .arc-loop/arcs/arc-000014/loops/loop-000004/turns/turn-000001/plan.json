@@ -1,0 +1,30 @@
+{
+  "alternative": "A new schema/ontology attempts to merge incomparable skills, silently maps IDs, treats unknown as zero, rewrites historical rows or embeds source session contents, imposes extra manual steps, or builds another representation without useful comparison.",
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Minimal versioned per-arc stored semantic JSON with exact identity/lineage, ability ID/actor, observed verdict/reason/source, negative/correction and unknown/not-applicable, artifact/session layers separate. Fresh unified workflow automatically saves result from ordinary Arc+SQLite request; privacy/invalid data fail honestly.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact conversion/reference of 26 historical rows × 6 columns, 156 cells preserved, original report immutable, original limitations/criterion/evidence preserved or precisely referenced; deterministic JSON→Markdown output; append real new audit or separate old-known scope with honest comparison/no fabricated mapping and no rewrite of prior columns, unknown never zero.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Independent roundtrip/compare review confirms stable format, meaningful semantic presentation (groups, actor/DDD formatting), no raw publication, no new collector/ontology, no manual owner JSON. Targeted valid/invalid/non-comparable tests and minimal file/command/dependency inventory.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Any changed historical baseline status/criterion/source origin, fabricated matching or hidden unsupported comparison, no version/lineage or raw leak, manual user forms/prep, renderer nondeterministic, new data collector or duplicate metrics. No claim of product completion until actual new result validated.",
+  "goal": "Владелец получает не только единый аудит, но и накапливаемую сопоставимую карту: новый проверенный результат арки автоматически сохранён, аккуратно добавлен к прежнему reviewed baseline и Markdown строится из JSON без ручной работы или выдуманных сравнений.",
+  "hypothesis": "Minimal versioned persisted result per arc+source revision/snapshot lineage plus deterministic comparison/Markdown rendering preserves previous audit evidence and allows appending genuinely comparable abilities; no second collector or owner JSON form.",
+  "intervention": "Separate owner area for minimal final per-arc result JSON and deterministic renderer, preserve existing report APIs/metadata transport; store exact project/arc/revision and snapshot lineage, stable domain ability/row ID and actor, observed verdict+reason+source locators, initial negative/correction/unknown or not-applicable distinctions, separate artifact and session evidence. Use plain-language semantic groups and stable actor icons+italics, DDD bold/icons, color only status. Render Markdown from saved result(s); preserve reviewed 26×6 via exact conversion/reference with historical origin/scope and original report immutable. Append new columns only for genuinely comparable row semantics; if unresolved show unknown/not comparable, never fabricated mappings, no aggregate score or unknown→0; allow single-arc result. Owner gives Arc N+SQLite; all artifacts created automatically from unified workflow, no manual JSON form. Source content local only, public saved result selected sanitized semantic evidence/source IDs and maps. No new raw/transport schema, ontology or collector. Independent exact conversion/roundtrip/append test with old matrix and a new real audit (or append old-known scope as separate evidence, clearly distinct). Coordinate output API with unified skill owner and technical cleanup; no cross-edit of other modules without agreement.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000004",
+  "loopSha256": "ce91e2406fc5e5452db737c51c989094cd500dac428bf2b92494169b9008b821",
+  "observation": "После создания Arc14 владелец прямо уточнил: сравнительная карта дополняет старую, результаты аудитов можно хранить в JSON, Markdown строить из JSON. Это конкретизация исходного результата ISC1/3/6, не новая коллекция/transport/ontology и не изменение исходного arc.json. Reviewed baseline 26×6: docs/research/2026-12-29/semantic-progress-skill/reader-runs/independent-reader-expanded-review-2026-12-29.md@27745a559083a32f11ad83f9fb0bb95b5cf98e27, verified corrected presentation ff32b071cb5939b685e308ac146698c29c1c612f and independent rereview ae51cb88e0d2384f6520fb0ce0e236643a33472c. Native Arc13 strict new semantic reader remains open; baseline is historical reviewed report only, not a new independent measurement.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
