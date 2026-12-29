@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000018",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000018",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "1d11bb5123b42d9b702c3aee9a8485474bc6d4fb7ba45710eb6195e4a24d1ece",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000018",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "1d11bb5123b42d9b702c3aee9a8485474bc6d4fb7ba45710eb6195e4a24d1ece",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000018",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "1d11bb5123b42d9b702c3aee9a8485474bc6d4fb7ba45710eb6195e4a24d1ece",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Independent audit of the current Arc48 comparison report is recorded separately, reproducible and pushed; material defects, lost evidence and limits are documented with exact public addresses without changing the report, product code or history.",
+  "verdict": "reached"
+}
