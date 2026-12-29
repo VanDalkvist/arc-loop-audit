@@ -76,35 +76,28 @@ const identity=r=>sha256(json(r.source));
 const same=(a,b)=>comparable(a)&&comparable(b)&&a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor&&a.entity===b.entity;
 const marks={observed:'🟢',partial:'🟡',negative:'🔴','not-observed':'○',unknown:'?','not-applicable':'н/п',unsupported:'не подд.'};
 const escape=s=>s.replace(/[\\|*_`\[\]<>]/gu,'\\$&');
-const badge=(entry, fallback, emphasis)=>`${entry?.icon?entry.icon+' ':''}${emphasis}${escape(entry?.label??fallback)}${emphasis}`;
 const resolved=(kind,id,defs)=>mapped(kind,id)??defs?.[kind]?.find(d=>d.id===id);
-// The reviewed presentation map applies only to the same repository and exact
-// semantic identity. Existing result/baseline labels and verdicts stay immutable.
+// The reviewed labels correspond to the existing stable predicates only.
+// Questions are presentation; the exact role/entity remain comparison identity.
 const questionKey=(repository,a)=>JSON.stringify([repository,a.id,a.criterion,a.actor,a.entity]);
 const isQuestion=s=>s.endsWith('?');
 const questions=new Map(questionView.rows.map(a=>[questionKey(questionView.repository,a),a.question]));
-if(questions.size!==questionView.rows.length||![...questions.values()].every(s=>safeProse(s)&&isQuestion(s)))throw invalid();
-// Allow only simple inline emphasis for grammatical actor/DDD words. Escape
-// all Markdown structure (including pipes and links) rather than rendering it.
+if(questions.size!==baseline.rows.length||questionView.rows.length!==baseline.rows.length||
+  baseline.rows.some(r=>!questions.has(questionKey(baseline.repository,r)))||
+  ![...questions.values()].every(s=>safeProse(s)&&isQuestion(s)))throw invalid();
+// Only simple bold domain terms survive; escape other Markdown syntax.
+// Single-star emphasis is not a visible actor badge.
 function questionMarkup(s){
   const parts=[];let end=0;
   for(const m of s.matchAll(/\*\*([^*|]+)\*\*|\*([^*|]+)\*/gu)){
-    parts.push(escape(s.slice(end,m.index)),m[1]!==undefined?'**'+escape(m[1])+'**':'*'+escape(m[2])+'*');
+    parts.push(escape(s.slice(end,m.index)),m[1]!==undefined?'**'+escape(m[1])+'**':escape(m[2]));
     end=m.index+m[0].length;
   }
   parts.push(escape(s.slice(end)));return parts.join('');
 }
-// The compact selection is a reviewed presentation choice, not a row quota.
-// Reuse the exact baseline identity; never infer overlap from similar labels.
-const overviewRows=questionView.overview.map(q=>{
-  const row=baseline.rows.find(r=>questionKey(baseline.repository,r)===questionKey(questionView.repository,q));
-  if(!row||!safeProse(q.question)||!isQuestion(q.question))throw invalid();
-  return {row,question:q.question};
-});
-if(new Set(overviewRows.map(x=>x.row.id)).size!==overviewRows.length)throw invalid();
 function display(a,repository){
   const q=questions.get(questionKey(repository,a))??(isQuestion(a.label)?a.label:isQuestion(a.criterion)?a.criterion:null);
-  return q===null?'⚠ Формулировка требует уточнения: '+escape(a.criterion):questionMarkup(q);
+  return q===null?'Критерий требует формулировки вопросом: '+escape(a.criterion):questionMarkup(q);
 }
 const usageLabels={mandate:'Мандат',availability:'Доступность',invocation:'Вызов',result:'Ответ/сигнал',effect:'Последующее действие / результат получателя'};
 const usageStates={directed:'По поручению','self-selected':'Самостоятельный выбор',listed:'Перечислен',configured:'Настроен',available:'Доступен',discovered:'Обнаружен',unavailable:'Недоступен',invoked:'Вызван','not-invoked':'Не наблюдался вызов',signal:'Сигнал получен',ok:'Ответ получен',negative:'Отрицательный сигнал / отказ',verified:'Подтверждено','not-verified':'Не подтверждено',ignored:'Проигнорировано','unnecessary-duplicate':'Ненужный повтор доказан',unknown:'Неизвестно'};
@@ -115,85 +108,104 @@ function renderToolUsage(lines,r){
   lines.push(`Область: ${escape(u.scope)}. Покрытие: ${{partial:'частичное',complete:'полное в указанной области',unknown:'неизвестно'}[u.completeness]}.`);
   if(u.scopeEvidence?.length)lines.push(`- Основания покрытия: ${evidenceText(u.scopeEvidence)}`);
   if(!u.tools.length)lines.push('Записей об инструментах нет; интерпретировать только в границах указанного покрытия.');
-  for(const t of u.tools){const actor=badge(resolved('actors',t.actor,r.domainDefinitions),t.actor,'*');lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const k of usageFields)lines.push(`  - ${usageLabels[k]}: ${usageStates[t[k].state]}${t[k].evidence.length?' — '+evidenceText(t[k].evidence):''}`);}
+  for(const t of u.tools){const actor=escape(resolved('actors',t.actor,r.domainDefinitions)?.label??t.actor);lines.push('',`- **${escape(t.name)}** (\`${escape(t.id)}\`, ${escape(t.kind)}) · ${actor}${t.release?' · релиз '+escape(t.release):''}${t.descriptor?' · '+escape(t.descriptor):''}`,`  - Идентичность: ${evidenceText(t.identityEvidence)}`);for(const k of usageFields)lines.push(`  - ${usageLabels[k]}: ${usageStates[t[k].state]}${t[k].evidence.length?' — '+evidenceText(t[k].evidence):''}`);}
 }
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
+// One actual Arc per column. Source revisions/snapshots remain in evidence,
+// never in the table header. Exact different affirmative/partial/negative
+// observations cannot be averaged; the cell is unknown with both sources below.
 export function renderComparison(results,{includeBaseline=true}={}){
   if(!Array.isArray(results))throw invalid();
   const fresh=results.map(validateResult).sort(freshOrder);
   if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
-  const columns=[...(includeBaseline?baselineResults:[]),...fresh];
-  const numbers=new Map();for(const c of columns){const n=Number(c.source.arc.slice(-6));numbers.set(n,(numbers.get(n)??0)+1);}
-  const columnLabel=(c,length)=>{const n=Number(c.source.arc.slice(-6));return numbers.get(n)===1?String(n):`${n} (${c.source.repository}, ${c.source.snapshotSha256?.slice(0,length)??'ист.'}, ${c.source.revision.slice(0,length)})`;};
-  const shortLabels=columns.map(c=>columnLabel(c,8));
-  const labels=columns.map((c,i)=>shortLabels.indexOf(shortLabels[i])===shortLabels.lastIndexOf(shortLabels[i])?shortLabels[i]:columnLabel(c,64));
-  const lines=['# Что стало возможно: сравнительная карта аудитов','','🟢 да · 🟡 частично (названа недостающая часть) · 🔴 нет (наблюдалось обратное) · ? не знаю (недостаточно сведений) · ○ не наблюдалось (исторически: не наблюдалось или неприменимо) · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.','','Каждая строка задаёт один проверяемый вопрос о способности. Цвет отвечает на этот вопрос в пределах фактических источников; отсутствие наблюдения не означает «нет». ⚠ Неоднозначная старая формулировка требует уточнения и не превращается автоматически в вопрос.',''];
-  if(includeBaseline)lines.push(`Историческая основа: [проверенные 26 критериев и их исходные основания](${historicalUrl(1)}). [Ограничения](${historicalUrl(baseline.limitations.boundariesLine)}), [первоначальная легенда](${historicalUrl(baseline.limitations.legendLine)}), [проверка сохранения](${historicalUrl(baseline.limitations.preservationLines[0])}). Сведения прежних колонок не измерены заново.`,'');
-  const header=()=>lines.push(`| Проверяемая способность: вопрос${labels.map(l=>` | ${l}`).join('')} |`,`|---${labels.map(()=> '|---').join('')}|`);
-  const cell=(c,a,repository,scope)=>{if(scope)return identity(c)===scope?marks[a.verdict]:'—';if(c.source.repository!==repository)return '—';const match=c.abilities.find(x=>same(x,a));return match?(match.historicalMark??marks[match.verdict]):c.abilities.some(x=>x.id===a.id)?'—':'?';};
-  let stage=null;
-  if(includeBaseline)for(const r of baseline.rows){if(stage!==r.stage.order){stage=r.stage.order;lines.push(`### ${stage}. ${r.stage.title}`,'');header();}lines.push(`| ${r.number}. ${display(r,baseline.repository)}${columns.map(c=>` | ${cell(c,r,baseline.repository)}`).join('')} |`);if(baseline.rows[baseline.rows.indexOf(r)+1]?.stage.order!==stage)lines.push('');}
-  const extra=[];
-  for(const r of fresh)for(const a of r.abilities){if(includeBaseline&&r.source.repository===baseline.repository&&baseline.rows.some(b=>same(b,a)))continue;if(!extra.some(x=>x.repository===r.source.repository&&same(x.ability,a)))extra.push({repository:r.source.repository,ability:a,scope:comparable(a)?null:identity(r)});}
-  extra.sort((a,b)=>compare(a.repository,b.repository)||compare(a.ability.stage,b.ability.stage)||compare(a.ability.id,b.ability.id)||compare(a.ability.criterion,b.ability.criterion)||compare(a.ability.actor,b.ability.actor)||compare(a.ability.entity,b.ability.entity)||compare(a.scope??'',b.scope??''));
+  const own=fresh.filter(r=>r.source.repository===baseline.repository);
+  const lines=[
+    '# Сравнительная карта возможностей Arc Loop','',
+    '🟢 да · 🟡 частично · 🔴 нет · ? не знаю (недостаточно данных или разные сопоставимые ответы) · ○ не наблюдалось (исторически также неприменимо) · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.',
+    '',
+  ];
+  const substantive=new Set(['observed','partial','negative']);
+  const knownOld=new Set(['🟢','🟡','🔴']);
+  const conflicts=[];
+  const arcNumbers=items=>[...new Set(items.map(r=>Number(r.source.arc.slice(-6))))];
+  const header=order=>lines.push('| Проверяемая способность'+order.map(n=>' | '+n).join('')+' |','|---'+order.map(()=> '|---').join('')+'|');
+  const freshMatches=(pool,n,a,scope)=>pool.filter(r=>r.source.arc===arc(n)&&(!scope||identity(r)===scope)).flatMap(r=>r.abilities.filter(x=>scope?(x.id===a.id&&x.criterion===a.criterion&&x.actor===a.actor&&x.entity===a.entity):same(x,a)).map(x=>({a:x,r})));
+  const note=(repository,n,a,previous,observations)=>{
+    const answers=observations.map(({a,r})=>marks[a.verdict]+' (ревизия '+r.source.revision+', снимок '+r.source.snapshotSha256+')');
+    conflicts.push('- '+repository+', арка '+n+', '+escape(a.id)+': '+(previous?'исторически '+previous+'. ':'')+'Свежие ответы: '+answers.join('; ')+'. В таблице — ?; основания сохранены ниже.');
+  };
+  function cell(repository,n,a,pool,{previous,scope}={}){
+    const matches=freshMatches(pool,n,a,scope);
+    const measured=matches.filter(({a})=>substantive.has(a.verdict));
+    const actual=[...new Set(measured.map(({a})=>marks[a.verdict]))];
+    if(previous!==undefined){
+      if(actual.length>1||(knownOld.has(previous)&&actual.some(m=>m!==previous))){note(repository,n,a,previous,measured);return '?';}
+      // Preserve the reviewed historical observation; missing fresh data is
+      // not a negative result and historical combined ○ is not reinterpreted.
+      return previous;
+    }
+    if(actual.length>1){note(repository,n,a,null,measured);return '?';}
+    if(actual.length===1)return actual[0];
+    const other=[...new Set(matches.filter(({a})=>a.verdict!=='unknown').map(({a})=>marks[a.verdict]))];
+    if(other.length===1)return other[0];
+    if(other.length>1)return '?';
+    if(pool.some(r=>r.source.arc===arc(n)&&r.abilities.some(x=>x.id===a.id)))return '—';
+    return '?';
+  }
+  // The ordinary Arc Loop view is exactly its reviewed stable catalog.
+  // Detail episodes never become automatic rows.
+  if(includeBaseline&&(!fresh.length||own.length)){
+    const order=[...new Set([...baseline.order,...arcNumbers(own)])];
+    header(order);
+    for(const a of baseline.rows){
+      const q=display(a,baseline.repository);
+      const values=order.map(n=>{
+        const i=baseline.order.indexOf(n);return cell(baseline.repository,n,a,own,i>=0?{previous:a.marks[i]}:{});
+      });
+      lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
+    }
+    lines.push('','Исторические ответы сохраняются. Новые совпадающие свидетельства остаются в основаниях; при разных сопоставимых ответах показано «?».');
+    if(order.length>baseline.order.length)lines.push('Дополнительные арки приведены по номеру; исходная последовательность шести арок сохранена.');
+    lines.push('','[Исходная проверенная матрица]('+historicalUrl(1)+') · [Границы наблюдений]('+historicalUrl(baseline.limitations.boundariesLine)+').');
+  }else if(!includeBaseline){
+    // Explicit no-baseline use remains a scoped comparison of supplied
+    // predicates only. A local unknown actor/entity cannot be unified.
+    for(const repo of [...new Set(fresh.map(r=>r.source.repository))]){
+      const pool=fresh.filter(r=>r.source.repository===repo),order=arcNumbers(pool),rows=[];
+      for(const r of pool)for(const a of r.abilities){
+        const scope=comparable(a)?null:identity(r);
+        if(!rows.some(x=>x.scope===scope&&(scope?(x.a.id===a.id&&x.a.criterion===a.criterion&&x.a.actor===a.actor&&x.a.entity===a.entity):same(x.a,a))))rows.push({a,scope});
+      }
+      rows.sort((a,b)=>compare(a.a.stage,b.a.stage)||compare(a.a.id,b.a.id)||compare(questionKey(repo,a.a),questionKey(repo,b.a))||compare(a.scope??'',b.scope??''));
+      lines.push('','Проект: '+escape(repo),'');header(order);
+      for(const x of rows){
+        const q=display(x.a,repo),collisions=rows.filter(y=>display(y.a,repo)===q);
+        const qualifier=collisions.length>1?' ('+escape(x.a.id)+' · '+(collisions.indexOf(x)+1)+'/'+collisions.length+')':'';
+        lines.push('| '+q+qualifier+order.map(n=>' | '+cell(repo,n,x.a,pool,{scope:x.scope})).join('')+' |');
+      }
+    }
+  }
+  if(includeBaseline&&fresh.some(r=>r.source.repository!==baseline.repository))lines.push('','Другие проекты не сравниваются с Arc Loop; их основания сохранены отдельно ниже.');
+  if(conflicts.length)lines.push('','## Разные сопоставимые ответы','',...conflicts);
+  if(includeBaseline&&(!fresh.length||own.length)){
+    lines.push('','## Основания исторических строк','');
+    for(const r of baseline.rows)lines.push('- '+escape(r.id)+': '+escape(r.criterion)+' — [критерий]('+historicalUrl(r.criterionLine)+'), [точные основания и ограничения]('+historicalUrl(r.evidenceLine)+').');
+  }
   let group=null;
-  for(const x of extra){const a=x.ability;const g=x.repository+' / '+a.stage;if(g!==group){group=g;lines.push('',`### ${escape(g)}`,'');header();}
-    const collisions=extra.filter(y=>y.repository===x.repository&&y.ability.stage===a.stage&&display(y.ability,y.repository)===display(a,x.repository));
-    const sameId=collisions.filter(y=>y.ability.id===a.id);
-    const qualifier=collisions.length>1?` (${escape(a.id)}${sameId.length>1?`: ${escape(a.criterion)} / ${escape(a.actor)} / ${escape(a.entity)}${x.scope?' / '+labels[columns.findIndex(c=>identity(c)===x.scope)]:''}`:''})`:'';
-    lines.push(`| ${display(a,x.repository)}${qualifier}${columns.map(c=>` | ${cell(c,a,x.repository,x.scope)}`).join('')} |`);}
-  if(includeBaseline){lines.push('','## Основания исторических строк','');for(const r of baseline.rows)lines.push(`- ${r.number}. ${escape(r.criterion)} — [критерий](${historicalUrl(r.criterionLine)}), [точные основания и ограничения](${historicalUrl(r.evidenceLine)}).`);}
-  for(const [i,r] of fresh.entries()){
-    const offset=includeBaseline?baselineResults.length:0;
-    lines.push('','## '+labels[offset+i]+': основания свежего аудита','',`Проект: ${r.source.repository}; арка: ${r.source.arc}; ревизия: \`${r.source.revision}\`; SHA-256 снимка: \`${r.source.snapshotSha256}\`.`, '');
-    for(const a of r.abilities){lines.push(`### ${marks[a.verdict]} ${display(a,r.source.repository)}`,'',`Критерий (${a.id}): ${escape(a.criterion)}.`,escape(a.reason),'');for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]]){if(entries.length)for(const e of entries)lines.push(`- ${title}: ${escape(e.summary)} (\`${e.locator}\`)`);}lines.push('');}
+  for(const r of fresh){
+    const g=r.source.repository+' / '+r.source.arc;
+    if(g!==group){group=g;lines.push('','## Арка '+Number(r.source.arc.slice(-6))+' — свежие основания','');}
+    lines.push('','Проект: '+r.source.repository+'; ревизия: `'+r.source.revision+'`; SHA-256 снимка: `'+r.source.snapshotSha256+'`.','');
+    for(const a of r.abilities){
+      lines.push('### '+marks[a.verdict]+' '+escape(a.criterion),'','Критерий: '+escape(a.id)+'. Роль источника: '+escape(resolved('actors',a.actor,r.domainDefinitions)?.label??a.actor)+'; доменный объект: '+escape(resolved('entities',a.entity,r.domainDefinitions)?.label??a.entity)+'.',escape(a.reason),'');
+      for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]])if(entries.length)for(const e of entries)lines.push('- '+title+': '+escape(e.summary)+' (`'+e.locator+'`)');
+      lines.push('');
+    }
     renderToolUsage(lines,r);
-    if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push(`- ${escape(d.id)}: ${escape(d.label)} — ${escape(d.definition)} (\`${d.source}\`)`);}
+    if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push('- '+escape(d.id)+': '+escape(d.label)+' — '+escape(d.definition)+' (`'+d.source+'`).');}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}
   }
   return lines.join('\n').trimEnd()+'\n';
-}
-// The main view has one actual Arc per column. Historical marks remain the
-// source; exact new evidence is an annotation, not an extra product iteration.
-export function renderProductOverview(results,{detailFile='comparison.md'}={}){
-  if(!Array.isArray(results)||typeof detailFile!=='string'||!/^([a-z0-9][a-z0-9.-]*)\.md$/u.test(detailFile))throw invalid();
-  const fresh=results.map(validateResult).sort(freshOrder);
-  if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
-  const own=fresh.filter(r=>r.source.repository===baseline.repository);
-  const order=[...new Set([...baseline.order,...own.map(r=>Number(r.source.arc.slice(-6)))])];
-  const lines=[
-    '# Прогресс возможностей Arc Loop','',
-    '🟢 да · 🟡 частично · 🔴 нет · ○ не наблюдалось (исторически также неприменимо) · ? не знаю · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.',
-    '✓ — новый аудит подтвердил тот же ответ по точному критерию. † — отдельные результаты ниже. Исторический ответ не перезаписывается.','',
-    '| Проверяемая способность'+order.map(n=>' | '+n).join('')+' |','|---'+order.map(()=> '|---').join('')+'|'
-  ];
-  const notes=[];
-  const observedVerdicts=new Set(['observed','partial','negative']);
-  for(const {row,question} of overviewRows){
-    const cells=order.map(n=>{
-      const matches=own.filter(r=>r.source.arc===arc(n)).flatMap(r=>r.abilities.filter(a=>same(a,row)).map(a=>({a,r})));
-      const historicalCol=baseline.order.indexOf(n);
-      const note=(previous,entries)=>{
-        const answers=entries.map(({a,r})=>marks[a.verdict]+' (ревизия '+r.source.revision.slice(0,8)+', снимок '+r.source.snapshotSha256.slice(0,8)+')');
-        notes.push('- Арка '+n+', '+questionMarkup(question)+(previous?' Исторически: '+previous+'.':'')+' Свежие ответы: '+answers.join('; ')+'.');
-      };
-      if(historicalCol>=0){
-        const previous=row.marks[historicalCol];
-        const substantive=matches.filter(({a})=>observedVerdicts.has(a.verdict));
-        if(substantive.some(({a})=>marks[a.verdict]!==previous)){note(previous,substantive);return previous+'†';}
-        return substantive.some(({a})=>marks[a.verdict]===previous)?previous+'✓':previous;
-      }
-      const known=matches.filter(({a})=>a.verdict!=='unknown');
-      const values=[...new Set(known.map(({a})=>marks[a.verdict]))];
-      if(values.length>1){note(null,known);return '?†';}
-      return values[0]??'?';
-    });
-    lines.push('| '+questionMarkup(question)+cells.map(c=>' | '+c).join('')+' |');
-  }
-  if(notes.length)lines.push('','**Разные ответы по одному критерию**','',...notes);
-  if(fresh.length!==own.length)lines.push('','Другие проекты не сопоставляются с Arc Loop и не входят в этот обзор.');
-  lines.push('','[Подробная карта и основания]('+detailFile+') · [Историческая матрица]('+historicalUrl(1)+') · [Критерии и проверенные соответствия](https://github.com/'+baseline.reportRepository+'/blob/'+questionView.sources.overviewProposal+'/docs/research/2026-12-29/session-audit-real-flow-review/compact-product-capability-map-proposal.md).');
-  return lines.join('\n')+'\n';
 }
 // Caller supplies an authorized output directory. No source path discovery, no network.
 // A small directory lock prevents concurrent renders from omitting a just-persisted result.
@@ -202,7 +214,7 @@ export function persistResult({directory,result}){
   mkdirSync(directory,{recursive:true,mode:0o700});if(!lstatSync(directory).isDirectory())throw new Error('INVALID_OUTPUT_DIRECTORY');
   const lock=join(directory,'.comparison.lock');try{mkdirSync(lock,{mode:0o700});}catch{throw new Error('RESULT_DIRECTORY_BUSY');}
   try{
-    const filename=`result-${identity(incoming)}.json`,resultPath=join(directory,filename),comparisonPath=join(directory,'comparison.md'),overviewPath=join(directory,'overview.md');
+    const filename=`result-${identity(incoming)}.json`,resultPath=join(directory,filename),comparisonPath=join(directory,'comparison.md');
     const prior=[];
     for(const name of readdirSync(directory).sort(compare))if(/^result-[a-f0-9]{64}\.json$/u.test(name)){
       const p=join(directory,name);if(!lstatSync(p).isFile())throw invalid();
@@ -211,11 +223,9 @@ export function persistResult({directory,result}){
     }
     const existing=prior.find(r=>identity(r)===identity(incoming));
     if(existing&&json(existing)!==json(incoming))throw new Error('RESULT_IDENTITY_CONFLICT');
-    const results=existing?prior:[...prior,incoming];
-    const md=renderComparison(results),overview=renderProductOverview(results);
+    const md=renderComparison(existing?prior:[...prior,incoming]);
     if(!existing){const pendingResult=join(lock,'result.json');writeFileSync(pendingResult,json(incoming),{flag:'wx',mode:0o600});linkSync(pendingResult,resultPath);}
     const pending=join(lock,'comparison.md');writeFileSync(pending,md,{flag:'wx',mode:0o600});renameSync(pending,comparisonPath);
-    const pendingOverview=join(lock,'overview.md');writeFileSync(pendingOverview,overview,{flag:'wx',mode:0o600});renameSync(pendingOverview,overviewPath);
-    return {resultPath,comparisonPath,overviewPath};
+    return {resultPath,comparisonPath};
   }finally{rmSync(lock,{recursive:true,force:true});}
 }

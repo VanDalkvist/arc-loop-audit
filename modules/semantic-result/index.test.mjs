@@ -5,11 +5,12 @@ import { readFileSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
-import { baselineResults, criterionCatalog, validateResult, renderComparison, renderProductOverview, persistResult } from './index.mjs';
+import { baselineResults, criterionCatalog, validateResult, renderComparison, persistResult } from './index.mjs';
 
 const report = readFileSync(new URL('../../'+baseline.reportPath, import.meta.url), 'utf8').split('\n');
 const historicalRows = report.filter(line => /^\| \d+\. /.test(line));
-const renderedHistoricalRows=md=>md.split('\n').filter(line=>/^\| \d+\. /.test(line));
+const validMark=/^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u;
+const renderedHistoricalRows=md=>md.split('\n').filter(line=>line.startsWith('| ')&&rowMarks(line).every(x=>validMark.test(x)));
 const rowMarks=line=>line.split(' | ').slice(1).map(s=>s.replace(/ \|$/u,'')).map(s=>s.trim());
 function result(arc = 'arc-000051') {
   const old = baselineResults[0].abilities[0];
@@ -37,7 +38,7 @@ test('all 26 historical labels, criteria, evidence line addresses and 156 cells 
   const rendered=renderComparison([]);
   assert.deepEqual(renderedHistoricalRows(rendered).map(rowMarks),baseline.rows.map(r=>r.marks));
   assert.ok(renderedHistoricalRows(rendered).every(line=>line.split(' | ')[0].endsWith('?')));
-  assert.match(rendered,/не наблюдалось или неприменимо/);
+  assert.match(rendered,/не наблюдалось \(исторически также неприменимо\)/);
   assert.match(rendered,/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/);
 });
 test('append same criterion, preserve old cells; new and changed criterion separate; unknown distinct',()=>{
@@ -48,7 +49,7 @@ test('append same criterion, preserve old cells; new and changed criterion separ
   assert.equal(md,renderComparison([first,other]));
   assert.match(md,/\| 41 \| 43 \| 47 \| 44 \| 49 \| 48 \| 51 \| 52 \|/);
   assert.deepEqual(renderedHistoricalRows(md).map(l=>rowMarks(l).slice(0,6)),baseline.rows.map(r=>r.marks));
-  assert.match(md,/Новый вопрос.*\| \? \| \? \| \? \| \? \| \? \| \? \| \? \| \? \|/);
+  assert.equal(renderedHistoricalRows(md).length,26);assert.deepEqual(rowMarks(renderedHistoricalRows(md)[0]).slice(6),['🟢','—']);assert.match(md,/Другой вопрос/);
   assert.match(md,/Другое условие/); assert.match(md,/неприменимо/);assert.match(md,/session:123:456-457/);
 });
 test('reject invalid, unproven positive, unknown shape and unsafe raw field values',()=>{
@@ -74,24 +75,25 @@ test('unsupported/negative/correction are not positives; role or project change 
   assert.throws(()=>validateResult(n),/INVALID_SEMANTIC_RESULT/);
   n.abilities[0].negative=[{locator:'session:123:457',summary:'Проверка отклонила действие.'}];
   n.abilities[0].correction=[{locator:'session:123:458',summary:'Действие повторено.'}];
-  const md=renderComparison([r,n]);assert.match(md,/\*Сборщик\*.*\*\*Запчасть\*\*.*\| — \| — \| — \| — \| — \| — \| 🔴 \| — \|/);assert.match(md,/Отрицательное наблюдение:/);assert.match(md,/Исправление:/);
+  const md=renderComparison([r,n]);assert.equal(renderedHistoricalRows(md).length,26);assert.match(md,/Другие проекты не сравниваются/);assert.match(md,/Проект: Example\/Other/);assert.match(renderComparison([n],{includeBaseline:false}),/Сборщик проверяет \*\*Запчасть\*\*\?.*\| 🔴 \|/);assert.match(md,/Отрицательное наблюдение:/);assert.match(md,/Исправление:/);
   n.abilities[0].negative[0].locator='session:123:ghp_abcdabcdabcdabcdabcdabcd';assert.throws(()=>validateResult(n),/INVALID_SEMANTIC_RESULT/);
 });
 
-test('entity mismatch must not color the historical row; distinct identities stay legible',()=>{
-  const r=result();r.abilities[0].entity='Vision';r.abilities[0].label='*Исполнитель* отмечает проверяемое условие в **Vision**?';
-  const md=renderComparison([r]);
-  assert.match(md,/12\. 🛠 .*\| 🟢 \| 🟢 \| 🟢 \| 🟢 \| 🟢 \| 🟢 \| — \|/);
-  assert.match(md,/отмечает проверяемое условие.*\*\*Vision\*\*.*\| — \| — \| — \| — \| — \| — \| 🟢 \|/);
+test('entity mismatch leaves stable row uncolored; explicit scoped predicates stay distinct',()=>{
+  const r=result();r.abilities[0].entity='Vision';r.abilities[0].label='Агент проверяет условие в **Vision**?';
+  const md=renderComparison([r]);assert.equal(renderedHistoricalRows(md).length,26);
+  assert.deepEqual(rowMarks(renderedHistoricalRows(md)[0]),['🟢','🟢','🟢','🟢','🟢','🟢','—']);
+  assert.match(md,/доменный объект: Vision/);
   const a=result();a.abilities[0].id='row-one';a.abilities.push({...a.abilities[0],id:'row-two'});
-  const table=renderComparison([a]).split('\n').filter(l=>l.startsWith('|')&&l.includes('отмечает проверяемое условие'));
+  const table=renderedHistoricalRows(renderComparison([a],{includeBaseline:false}));
   assert.equal(table.length,2);assert.notEqual(table[0],table[1]);assert.ok(table.some(l=>l.includes('row-one')));assert.ok(table.some(l=>l.includes('row-two')));
+  assert.equal(renderedHistoricalRows(renderComparison([a])).length,26);
 });
 test('colliding short lineage hashes never yield identical column headers',()=>{
   const a=result(),b=result();b.source.revision='a'.repeat(39)+'c';b.source.snapshotSha256='b'.repeat(63)+'c';
   const md=renderComparison([b,a]);assert.equal(md,renderComparison([a,b]));
-  const header=md.split('\n').find(l=>l.startsWith('| Проверяемая способность: вопрос'));
-  const labels=header.split('|').slice(1,-1).map(s=>s.trim());assert.equal(new Set(labels).size,labels.length);
+  const header=md.split('\n').find(l=>l.startsWith('| Проверяемая способность'));
+  const labels=header.split('|').slice(1,-1).map(s=>s.trim());assert.equal(new Set(labels).size,labels.length);assert.deepEqual(labels,['Проверяемая способность','41','43','47','44','49','48','51']);assert.ok(!header.includes('aaaa'));
 });
 
 test('shared actor/entity dictionary maps stable source-backed keys, not arbitrary name matches',async()=>{
@@ -99,17 +101,17 @@ test('shared actor/entity dictionary maps stable source-backed keys, not arbitra
   for(const a of baselineResults.flatMap(r=>r.abilities)){assert.ok(domainMap.actors[a.actor]);assert.ok(domainMap.entities[a.entity]);}
   assert.equal(domainMap.actors.executor.label,'Исполнитель');assert.equal(domainMap.entities.Turn.label,'Turn');assert.match(domainMap.entities.Turn.source,/^git:/);
   const a=result(),b=result('arc-000052');a.abilities[0].actor='unknown';b.abilities[0].actor='unknown';for(const r of [a,b])r.abilities[0].label='Участник неизвестной роли отмечает проверяемое условие?';
-  const md=renderComparison([a,b]);const scoped=md.split('\n').filter(l=>l.startsWith('|')&&l.includes('отмечает проверяемое условие'));
+  const md=renderComparison([a,b],{includeBaseline:false});const scoped=renderedHistoricalRows(md);
   assert.equal(scoped.length,2);assert.ok(scoped.every(l=>l.includes('| — |')&&!l.includes('| 🟢 | 🟢 |')));
   a.abilities[0].actor='new-role';b.abilities[0].actor='new-role';
-  const md2=renderComparison([a,b]);assert.equal(md2.split('\n').filter(l=>l.startsWith('|')&&l.includes('отмечает проверяемое условие')).length,2);
+  const md2=renderComparison([a,b],{includeBaseline:false});assert.equal(renderedHistoricalRows(md2).length,2);
 });
 
 test('scoped actual definition may provide presentation without matching another audit',()=>{
   const a=result(),b=result('arc-000052');for(const r of [a,b]){
     r.abilities[0].actor='local-coordinator';r.abilities[0].label='*Координатор работы* отмечает проверяемое условие?';r.domainDefinitions={actors:[{id:'local-coordinator',label:'Координатор работы',icon:'👥',definition:'Передаёт поручение.',source:'session:123:456'}],entities:[]};
   }
-  assert.match(renderComparison([a,b]),/Координатор работы/);assert.equal(renderComparison([a,b]).split('\n').filter(l=>l.startsWith('|')&&l.includes('Координатор работы')).length,2);
+  assert.match(renderComparison([a,b]),/Координатор работы/);assert.equal(renderedHistoricalRows(renderComparison([a,b],{includeBaseline:false})).length,2);
   a.domainDefinitions.actors[0].id='executor';assert.throws(()=>validateResult(a),/INVALID_SEMANTIC_RESULT/);
 });
 
@@ -157,134 +159,94 @@ test('versioned schema artifacts are generated exactly from runtime Effect schem
   const extras=structuredClone(domainMap);extras.entities.Arc.raw='not allowed';assert.throws(()=>decode(domainMapV1Schema,extras));
 });
 
-test('admitted Arc48: question view preserves every exact historical and fresh verdict and immutable bytes',()=>{
-  const dir=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/arc48-admitted-semantic-audit/',import.meta.url);
-  const bytes=readFileSync(new URL('result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json',dir));
-  const old=readFileSync(new URL('comparison.md',dir));
-  const hash=v=>createHash('sha256').update(v).digest('hex');
-  assert.equal(hash(bytes),'d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465');
-  assert.equal(hash(old),'ef03be5ba6b16d38c546f4ab955198a8cd368e8d2827354f67ead546797ba32c');
-  const r=JSON.parse(bytes);const md=renderComparison([r]);assert.equal(md,renderComparison([r]));
-  const marks=/^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u;
-  const rows=s=>s.split('\n').filter(line=>line.startsWith('| ')&&rowMarks(line).length===7&&rowMarks(line).every(x=>marks.test(x)));
-  assert.equal(rows(md).length,45);
-  assert.deepEqual(rows(md).map(rowMarks),rows(old.toString('utf8')).map(rowMarks));
-  assert.ok(rows(md).every(l=>l.split(' | ')[0].endsWith('?')));
-  assert.equal(md.split('\n').filter(l=>/^### (?:🟢|🟡|🔴|○|\?|н\/п|не подд\.) /u.test(l)&&l.endsWith('?')).length,28);
-  assert.match(md,/когда|Когда/u);assert.match(md,/\*проверяющий\*[^\n]*\*\*Guide\*\*/u);
-  assert.match(md,/🟢 да · 🟡 частично[^\n]*🔴 нет[^\n]*\? не знаю/u);
-  assert.ok(!md.includes('⚠ Формулировка требует уточнения: Исправление'));
-});
-test('question mapping is exact: different role, entity, criterion or repository does not reuse legacy question',()=>{
-  for(const change of [r=>r.source.repository='Example/Other',r=>r.abilities[0].criterion='Другое условие',r=>r.abilities[0].actor='reviewer',r=>r.abilities[0].entity='Arc']){
-    const r=result();r.abilities[0].label='Старое название события';change(r);
-    const md=renderComparison([r],{includeBaseline:false});
-    assert.match(md,/⚠ Формулировка требует уточнения:/u);
-    assert.ok(!md.includes('какой результат подтвердит или опровергнет гипотезу?'));
-  }
-  const r=result();r.abilities[0].label='Старое название события';assert.match(renderComparison([r],{includeBaseline:false}),/какой результат подтвердит или опровергнет гипотезу\?/u);
-});
-test('new authored question preserves only safe inline actor/domain emphasis',()=>{
-  const r=result();r.abilities[0].id='fresh-question';r.abilities[0].label='*Исполнитель* проверяет **Turn** | [условие]?';
-  const md=renderComparison([r],{includeBaseline:false});
-  assert.ok(md.includes('*Исполнитель* проверяет **Turn** \\| \\[условие\\]?'));
-  assert.ok(!md.includes('**Turn** | [условие]?'));
-});
 
-test('combined admitted Arc48+49 questions preserve both immutable sources, exact cells and evidence',()=>{
-  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url);
-  const input=(arc,file,expectedJson,expectedMd)=>{
-    const dir=new URL('arc'+arc+'-admitted-semantic-audit/',base);
-    const bytes=readFileSync(new URL(file,dir)),md=readFileSync(new URL('comparison.md',dir));
-    const hash=v=>createHash('sha256').update(v).digest('hex');
-    assert.equal(hash(bytes),expectedJson);assert.equal(hash(md),expectedMd);
-    return {result:JSON.parse(bytes),old:md.toString('utf8')};
-  };
-  const a=input(48,'result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json','d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465','ef03be5ba6b16d38c546f4ab955198a8cd368e8d2827354f67ead546797ba32c');
-  const b=input(49,'result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json','ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f','81bbb62af91ef95f4def24e4f7dee33f51dda4cc6f177ff1ce835bbe6d68d86f');
-  const marks=/^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u;
-  const rows=(s,n)=>s.split('\n').filter(line=>line.startsWith('| ')&&rowMarks(line).length===n&&rowMarks(line).every(x=>marks.test(x)));
-  const soloA=rows(renderComparison([a.result]),7),soloB=rows(renderComparison([b.result]),7);
-  assert.equal(soloA.length,45);assert.equal(soloB.length,46);
-  assert.deepEqual(soloA.map(rowMarks),rows(a.old,7).map(rowMarks));
-  assert.deepEqual(soloB.map(rowMarks),rows(b.old,7).map(rowMarks));
-  const md=renderComparison([a.result,b.result]);assert.equal(md,renderComparison([b.result,a.result]));
-  const both=rows(md,8);
-  assert.equal(both.length,65);
-  assert.ok(both.every(line=>line.split(' | ')[0].endsWith('?')));
-  const byQuestion=new Map(both.map(l=>[l.split(' | ')[0],rowMarks(l)]));
-  assert.equal(byQuestion.size,65);
-  // 48/49 each have their own fresh column; the old six columns never change.
-  for(const l of soloA){const m=byQuestion.get(l.split(' | ')[0]);assert.deepEqual(m.slice(0,7),rowMarks(l));}
-  for(const l of soloB){const m=byQuestion.get(l.split(' | ')[0]);assert.deepEqual([...m.slice(0,6),m[7]],rowMarks(l));}
-  const keysA=new Set(soloA.map(l=>l.split(' | ')[0])),keysB=new Set(soloB.map(l=>l.split(' | ')[0]));
-  for(const [q,m] of byQuestion){if(!keysA.has(q))assert.equal(m[6],'?');if(!keysB.has(q))assert.equal(m[7],'?');}
-  assert.deepEqual(renderedHistoricalRows(md).map(l=>rowMarks(l).slice(0,6)),baseline.rows.map(r=>r.marks));
-  assert.equal(md.split('\n').filter(l=>/^### (?:🟢|🟡|🔴|○|\?|н\/п|не подд\.) /u.test(l)&&l.endsWith('?')).length,48);
-  for(const r of [a.result,b.result])for(const x of r.abilities)for(const e of [...x.artifactEvidence,...x.sessionEvidence,...x.negative,...x.correction])assert.ok(md.includes(e.locator));
-  assert.match(md,/Когда \*исполнитель\* выбирает несовпадающий инструмент, запись фактов \*\*Run\*\*/u);
-  assert.ok(!md.includes('⚠ Формулировка требует уточнения:'));
-});
-
-
-const compactIds=['capability-12','capability-02','capability-03','capability-05','capability-13','capability-15','capability-16','capability-17','capability-18','capability-21','capability-09','capability-10','capability-22','capability-24'];
-const overviewTable=md=>md.split('\n').filter(l=>l.startsWith('| ')).slice(1);
-const compactRow=(md,id)=>overviewTable(md)[compactIds.indexOf(id)];
 test('blind criterion catalog contains all 26 exact stable predicates without historical verdicts or evidence',()=>{
   assert.equal(criterionCatalog.length,26);
   assert.ok(Object.isFrozen(criterionCatalog)&&criterionCatalog.every(Object.isFrozen));
   assert.deepEqual(criterionCatalog,baseline.rows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
   assert.ok(criterionCatalog.every(r=>Object.keys(r).every(k=>['id','criterion','stage','actor','entity'].includes(k))));
 });
-test('compact product overview: exact admitted data, one Arc column, 84 historical marks, exact corroboration only, unchanged detail',()=>{
-  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url);
-  const a=JSON.parse(readFileSync(new URL('arc48-admitted-semantic-audit/result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json',base)));
-  const b=JSON.parse(readFileSync(new URL('arc49-admitted-semantic-audit/result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json',base)));
-  const md=renderProductOverview([b,a],{detailFile:'combined-comparison-questions.md'});
-  assert.equal(md,renderProductOverview([a,b],{detailFile:'combined-comparison-questions.md'}));
-  assert.match(md,/\| Проверяемая способность \| 41 \| 43 \| 47 \| 44 \| 49 \| 48 \|/u);
-  const rows=overviewTable(md);assert.equal(rows.length,14);
-  assert.ok(rows.every(l=>l.split(' | ')[0].endsWith('?')&&!l.split(' | ')[0].includes(' или ')));
-  assert.deepEqual(rows.map(l=>rowMarks(l).map(m=>m.replace(/[✓†]/gu,''))),compactIds.map(id=>baseline.rows.find(r=>r.id===id).marks));
-  // Exact fresh Arc48 has 6 selected stable predicates; Arc49's episode IDs are not aliases.
-  assert.equal(rows.filter(l=>rowMarks(l)[5]==='🟢✓').length,6);
-  assert.ok(rows.every(l=>!/[✓†]/u.test(rowMarks(l)[4])));
-  assert.ok(!md.includes('† — отредактированная отметка'));
-  assert.ok(md.includes('[Подробная карта и основания](combined-comparison-questions.md)'));
-  assert.equal(createHash('sha256').update(renderComparison([a,b])).digest('hex'),'cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd');
-});
-test('overview never merges same label, mismatched actor/entity/criterion/repository, or missing evidence',()=>{
-  const exact=result('arc-000048');
-  assert.equal(rowMarks(compactRow(renderProductOverview([exact]),'capability-12'))[5],'🟢✓');
-  for(const change of [r=>r.source.repository='Example/Other',r=>r.abilities[0].actor='reviewer',r=>r.abilities[0].entity='Arc',r=>r.abilities[0].criterion='Другое условие',r=>r.abilities[0].id='episode-label',r=>{r.abilities[0].verdict='unknown';r.abilities[0].artifactEvidence=[];r.abilities[0].sessionEvidence=[];}]){
-    const different=result('arc-000048');change(different);
-    assert.equal(rowMarks(compactRow(renderProductOverview([different]),'capability-12'))[5],'🟢');
+test('question mapping is exact: different role, entity, criterion or repository does not reuse stable question',()=>{
+  for(const change of [r=>r.source.repository='Example/Other',r=>r.abilities[0].criterion='Другое условие',r=>r.abilities[0].actor='reviewer',r=>r.abilities[0].entity='Arc']){
+    const r=result();r.abilities[0].label='Старое название события';change(r);
+    const md=renderComparison([r],{includeBaseline:false});
+    assert.match(md,/Критерий требует формулировки вопросом:/u);
+    assert.ok(!md.includes('До изменения в **Turn** записан проверяемый критерий гипотезы?'));
   }
-  assert.throws(()=>renderProductOverview([exact,exact]),/DUPLICATE_RESULT_IDENTITY/);
+  const r=result();r.abilities[0].label='Старое название события';assert.match(renderComparison([r],{includeBaseline:false}),/До изменения в \*\*Turn\*\* записан проверяемый критерий гипотезы\?/u);
 });
-test('different exact outcomes remain visible separately; new Arcs get one column, no averaging or retroactive recolor',()=>{
+test('explicit scoped questions escape Markdown structure and omit single-star actor emphasis',()=>{
+  const r=result();r.abilities[0].id='fresh-question';r.abilities[0].label='*Агент* проверяет **Turn** | [условие]?';
+  const md=renderComparison([r],{includeBaseline:false});
+  assert.ok(md.includes('Агент проверяет **Turn** \\| \\[условие\\]?'));
+  assert.ok(!md.includes('*Агент* проверяет'));
+  assert.ok(!md.includes('**Turn** | [условие]?'));
+});
+test('admitted Arc48+49: one 26-row primary table, original 156 cells and all source evidence unchanged',()=>{
+  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url);
+  const input=(arc,file,expectedJson,expectedMd)=>{
+    const dir=new URL('arc'+arc+'-admitted-semantic-audit/',base);
+    const bytes=readFileSync(new URL(file,dir)),md=readFileSync(new URL('comparison.md',dir));
+    const hash=v=>createHash('sha256').update(v).digest('hex');
+    assert.equal(hash(bytes),expectedJson);assert.equal(hash(md),expectedMd);
+    return JSON.parse(bytes);
+  };
+  const a=input(48,'result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json','d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465','ef03be5ba6b16d38c546f4ab955198a8cd368e8d2827354f67ead546797ba32c');
+  const b=input(49,'result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json','ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f','81bbb62af91ef95f4def24e4f7dee33f51dda4cc6f177ff1ce835bbe6d68d86f');
+  // The earlier admitted 65-row question view is not rewritten or regenerated.
+  assert.equal(createHash('sha256').update(readFileSync(new URL('combined-comparison-questions.md',base))).digest('hex'),'cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd');
+  const md=renderComparison([a,b]);assert.equal(md,renderComparison([b,a]));
+  assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,1);
+  assert.match(md,/\| Проверяемая способность \| 41 \| 43 \| 47 \| 44 \| 49 \| 48 \|/u);
+  const rows=renderedHistoricalRows(md);
+  assert.equal(rows.length,26);
+  assert.deepEqual(rows.map(rowMarks),baseline.rows.map(r=>r.marks));
+  assert.ok(rows.every(l=>l.split(' | ')[0].endsWith('?')&&!/🛠|🔎|👥|👓|🔁|\*[^*]+\*(?!\*)/u.test(l.split(' | ')[0].replace(/\*\*[^*]+\*\*/gu,''))&&!/[✓†]/u.test(l)));
+  assert.ok(rows.every(l=>!l.split(' | ')[0].includes(' или ')));
+  assert.equal(md.split('\n').filter(l=>/^### (?:🟢|🟡|🔴|○|\?|н\/п|не подд\.) /u.test(l)).length,48);
+  for(const r of [a,b])for(const x of r.abilities){
+    assert.ok(md.includes('Критерий: '+x.id+'.'));
+    for(const e of [...x.artifactEvidence,...x.sessionEvidence,...x.negative,...x.correction])assert.ok(md.includes(e.locator));
+  }
+  for(const r of [a,b])for(const t of r.toolUsage.tools){
+    assert.ok(md.includes(t.id));
+    for(const e of [...t.identityEvidence,...['mandate','availability','invocation','result','effect'].flatMap(k=>t[k].evidence)])assert.ok(md.includes(e.locator));
+  }
+});
+test('same Arc has one column; same predicate and verdict retain the mark; unknown or unavailable does not recolor history',()=>{
+  const exact=result('arc-000048');
+  const historical=renderComparison([exact]);assert.equal(rowMarks(renderedHistoricalRows(historical)[0])[5],'🟢');
+  for(const change of [r=>r.source.repository='Example/Other',r=>r.abilities[0].actor='reviewer',r=>r.abilities[0].entity='Arc',r=>r.abilities[0].criterion='Другое условие',r=>r.abilities[0].id='episode-label',r=>{r.abilities[0].verdict='unknown';r.abilities[0].artifactEvidence=[];r.abilities[0].sessionEvidence=[];},r=>{r.abilities[0].verdict='unsupported';r.abilities[0].artifactEvidence=[];r.abilities[0].sessionEvidence=[];},r=>{r.abilities[0].verdict='not-applicable';r.abilities[0].artifactEvidence=[];r.abilities[0].sessionEvidence=[];}]){
+    const different=result('arc-000048');change(different);
+    const md=renderComparison([exact,different.source.repository===exact.source.repository?{...different,source:{...different.source,snapshotSha256:'c'.repeat(64)}}:different]);
+    assert.equal(rowMarks(renderedHistoricalRows(md)[0])[5],'🟢');
+  }
+  assert.throws(()=>renderComparison([exact,exact]),/DUPLICATE_RESULT_IDENTITY/);
+});
+test('conflicting exact source marks become unknown with separate evidence and no extra columns',()=>{
   const a=result('arc-000048'),b=result('arc-000048');b.source.snapshotSha256='c'.repeat(64);b.abilities[0].verdict='negative';b.abilities[0].negative=[{locator:'session:123:457',summary:'Условие проверено с обратным исходом.'}];
-  const md=renderProductOverview([b,a]);
-  assert.equal(rowMarks(compactRow(md,'capability-12'))[5],'🟢†');
-  assert.match(md,/Исторически: 🟢\. Свежие ответы: 🟢[^\n]*🔴/u);
-  assert.equal(renderProductOverview([a,b]),md);
+  const md=renderComparison([b,a]);
+  assert.equal(rowMarks(renderedHistoricalRows(md)[0])[5],'?');
+  assert.match(md,/исторически 🟢\. Свежие ответы: 🟢[^\n]*🔴/u);
+  assert.equal(renderComparison([a,b]),md);assert.equal(rowMarks(renderedHistoricalRows(md)[0]).length,6);
   a.source.arc=b.source.arc='arc-000051';
-  const single=renderProductOverview([a]),conflict=renderProductOverview([a,b]);
+  const single=renderComparison([a]),conflict=renderComparison([a,b]);
   assert.match(single,/\| 49 \| 48 \| 51 \|/u);
-  assert.equal(rowMarks(compactRow(single,'capability-12'))[6],'🟢');
-  assert.equal(rowMarks(compactRow(conflict,'capability-12'))[6],'?†');
-  assert.match(conflict,/Арка 51[^\n]*Свежие ответы: 🟢[^\n]*🔴/u);
-  assert.ok(overviewTable(conflict).every(l=>rowMarks(l).length===7));
+  assert.equal(rowMarks(renderedHistoricalRows(single)[0])[6],'🟢');
+  assert.equal(rowMarks(renderedHistoricalRows(conflict)[0])[6],'?');
+  assert.match(conflict,/арка 51[^\n]*Свежие ответы: 🟢[^\n]*🔴/u);
+  assert.ok(renderedHistoricalRows(conflict).every(l=>rowMarks(l).length===7));
 });
-test('one persist operation creates immutable JSON, compact overview and complete detail together',()=>{
-  const dir=mkdtempSync(join(tmpdir(),'semantic-overview-'));try{
+test('persist operation writes immutable JSON and only one comparative report',async()=>{
+  const module=await import('./index.mjs');assert.equal(Object.hasOwn(module,'renderProductOverview'),false);
+  const dir=mkdtempSync(join(tmpdir(),'semantic-single-map-'));try{
     const r=result('arc-000048');
-    const p=persistResult({directory:dir,result:r});assert.equal(p.overviewPath,join(dir,'overview.md'));
-    assert.equal(readFileSync(p.overviewPath,'utf8'),renderProductOverview([r]));
+    const p=persistResult({directory:dir,result:r});assert.deepEqual(Object.keys(p).sort(),['comparisonPath','resultPath']);
     assert.equal(readFileSync(p.comparisonPath,'utf8'),renderComparison([r]));
+    assert.deepEqual(readdirSync(dir).filter(x=>x.endsWith('.md')),['comparison.md']);
     const old=readFileSync(p.resultPath);persistResult({directory:dir,result:r});assert.deepEqual(old,readFileSync(p.resultPath));
     const next=result('arc-000051');persistResult({directory:dir,result:next});
-    assert.equal(readFileSync(p.overviewPath,'utf8'),renderProductOverview([r,next]));
+    assert.equal(readFileSync(p.comparisonPath,'utf8'),renderComparison([r,next]));
     assert.deepEqual(old,readFileSync(p.resultPath));
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
