@@ -1,0 +1,40 @@
+{
+  "arcId": "arc-000015",
+  "assignmentSha256": "7c3b4d662e3c2220d215238079ee738d02b35128aeca9a059148ff1cdaf87198",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §§2-4; independent-review.md; commits 7380dd8,073815e,8b9a10b,e3dd46a,c9d3b78,c83f9df,48689ec,452665b,fd0b077,4dabbf3,5495c9d,80bf3e4,3d8146e; projects-home 9feaccf",
+      "id": "check-0001",
+      "observed": "Latest stable Arc Loop = Git tag v0.41.1, tag object = commit 946bac9f505ee7c0d9f06c649d82a656cc9e19dd; arc-loop main HEAD (41e035d/96645d5/later) still declares version 0.41.1 in package.json but is not a release and was not selected. Project-local install through shared helper projects-home 9feaccf (sha256 96e894b5...) into arc-loop-audit/.agent-tools only; .agent-tools/node_modules/.bin/arc-loop --version 0.41.1; check exit 0 with build sourceSha256 c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3 and treeSha256 52969b29c365a469bf41f10c27affe4e356e637a8c48f561294d62d3ff44df11 matching the tag archive (sha256 97f7a30da82456d0ffe7d2abb05954ac3038c3bfc7c590eb15a0304727f164d7); clean checkout on da6cc70 proved install/update, zero absolute links, relative top-level and nested .bin links; no global arc-loop, no other project's defaults changed; previous project CLI absent; shared cache keeps backups/preserved and verified restore; independent reviewer confirmed PASS on fd0b077 and closure on 9fd63a5.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §§3-4,8; AGENTS.md; README.md; modules/toolchain/index.mjs; modules/toolchain/index.test.mjs; commits 4dabbf3,80bf3e4; independent-review.md",
+      "id": "check-0002",
+      "observed": "AGENTS.md and README require latest stable tag (never main HEAD), check before new work, explicit update/repair between works, exact assigned instrument for assigned runs, no fallback, no runtime network/dependency. scripts/arc-loop.mjs + modules/toolchain/index.mjs are a thin adapter delegating tag/archive/identity/install/launch to shared helper (no own installer or identity code); cwd must belong to this project root and shared run executes CLI with cwd=project root; default on status 3/4/5 fails closed with empty CLI stdout and instruction 'npm run arc-loop -- update' (no silent mid-call switch); tampered build check 5, stale preserved 0.32.0 check 3, absent check 4, error 1 fail-closed; explicit update installs/repairs via shared helper; assigned <assignment.json> delegates to shared run --assigned verifying assignment.instrument.sourceSha256 (and tree when record exists) without network (wrong sha exit 5, no CLI output; no --pinned bypass); 9 wrapper unit tests; toolchain absent from package exports/files; import-boundary tests pass. Independent reviewer PASS (fd0b077), re-review closure PASS on 9fd63a5.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §5; tool-calls/*.json; arc-loop.tools.json; commits 073815e,3d8146e; independent-review.md",
+      "id": "check-0003",
+      "observed": "arc-loop.tools.json has 9 active connections = 4 requested ready tools + 5 inherited defaults; requested: experience-guide (@arc-loop/experience-guide 0.1.1 rev 363eabbad00a...), repeated-work-guide, harness-change-guide, harness-repetition-sensor (@arc-loop/harness-improvement 0.2.1 rev ad9d7c472058...); no third-party packages. All 4 really called with safe synthetic payloads through wrapper; outputs archived in tool-calls/*.json: experience-guide scope candidate-lessons-not-transfer-decision total 1 matched lesson-000001; harness-change-guide mechanisms absence=consistent others contradicted; repeated-work-guide use-ready=consistent others not-indicated; harness-repetition-sensor comparison-input-not-judgement compared suppliedPast 1/arcRuns 1. Final clean checkout reproduced 9 active tools and 4 calls. .agents/skills/arc-loop/SKILL.md sha256 43989c53... equals installed CLI skill; session-audit and semantic-progress are Git symlinks resolving to skills/ with SKILL.md. Independent reviewer PASS.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/verification.md §§4,6,8; independent-review.md; commits 3d8146e",
+      "id": "check-0004",
+      "observed": "After ff-only sync b0ac4ce->722177bb (83 commits) and merges of concurrent upstream work, npm test = 105 tests, 104 pass, 0 fail, 1 skipped (historical clean-consumer pinned to v0.40.1 archive unchanged); npm pack --dry-run 16 allowlisted files no private/test/fixture paths; clean-consumer smoke with latest stable host v0.41.1 archive and producer 0.3.3 sha 2cf8eea45bc046f62d0bf1d6d6e7534d6504d86a8b3b30a4c210d1d78692a7ba: host --version 0.41.1, tools add/list/prepare include audit-atif, call audit-atif on synthetic producer-narrow.atif.jsonl returns schema arc-loop-audit.atif-sensor-result status ok audit.status ok with metrics/thread, disable makes call exit 2; skill files present and discoverable via .agents/skills; clean checkout tests 105/104/0/1, pack 16, wrapper/tools/assigned/fail-closed/stale/tamper/update/cwd probes pass; historical pins/fixtures/producer hashes/old arc records untouched; no network/dependency added to runtime/sensors/offline pipeline. Independent reviewer verified npm test/pack/history pins PASS; it did not re-run the full clean-consumer smoke (bounded unknown recorded).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/harness-update/independent-review.md; verification.md §§7-8; commits 7380dd8,80bf3e4,3d8146e; reviewer reports 2026-12-29",
+      "id": "check-0005",
+      "observed": "Promise/criteria/plan and assignment committed before edits (7380dd8 at 722177bb); changes committed main-first and pushed with readback (073815e,8b9a10b,e3dd46a,c9d3b78,c83f9df,48689ec,452665b,fd0b077,4dabbf3,5495c9d,80bf3e4,3d8146e), concurrent remote commits preserved via merge; no foreign repo edits, deploy, npm publish, global install, or private data; addressable evidence in verification.md/tool-calls. Independent reviewer arc-current-review-high performed read-only review of fd0b077 (PASS on tag/install, thin wrapper/rule, tools, checked artifacts and process; bounded unknown for independent clean-consumer re-run and registry), reported negatives (uncommitted helper/transient tree mismatch, auto-switch mid-call, nested semver dangling link, tree/bin coverage gap, restore --list empty-exit), all fixed/documented; bounded re-review of 9fd63a5/3d8146e closed all four negatives PASS with no regressions and recorded residual helper limits (sibling dependencies outside helper digest, discipline/direct-binary/offline, assigned tree requires cached record).",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
