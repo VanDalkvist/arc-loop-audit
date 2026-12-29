@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "7086ed625e8514df43b13cacbe99ff8ad911170de2b321040f9dfee3c5279c40",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/67db07483fd85f52bc80019da12e29153444bb7a",
+      "id": "check-0001",
+      "observed": "Author addressed one exact arc49-native-plan question: assignment no longer contains future returned result; now explicitly asks address/candidate in Run assignment and result linked to it. Exact independent delta semantic review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/67db07483fd85f52bc80019da12e29153444bb7a",
+      "id": "check-0002",
+      "observed": "Author18/18 targeted tests, one map line changed, two rendered question occurrences changed only; all 520 marks/evidence and both source files unchanged. Exact private derived SHA cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd; independent delta verification pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact delta admission pending, no public derived output."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
