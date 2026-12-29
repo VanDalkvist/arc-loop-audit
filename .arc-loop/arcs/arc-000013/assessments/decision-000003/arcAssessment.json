@@ -1,0 +1,54 @@
+{
+  "arcId": "arc-000013",
+  "decisionId": "decision-000003",
+  "evidence": [
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "0cd09b1fc0276bb5be42d648db6717ba50932a35b3bc419d59e983fbf702e239",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "7422b88f2c5262e314c273d3a6cac06b1e912691c537347934f943a3a4cff412",
+      "runId": "run-000002",
+      "turnId": "turn-000003"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "7422b88f2c5262e314c273d3a6cac06b1e912691c537347934f943a3a4cff412",
+      "runId": "run-000002",
+      "turnId": "turn-000003"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000002",
+      "resultSha256": "ab08cef239a917b99433b4416ec6dcb2f1b3d92f4d9b156429a4d8959292d1a2",
+      "runId": "run-000001",
+      "turnId": "turn-000003"
+    },
+    {
+      "arcId": "arc-000013",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "7422b88f2c5262e314c273d3a6cac06b1e912691c537347934f943a3a4cff412",
+      "runId": "run-000002",
+      "turnId": "turn-000003"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Final prompt-only trial preserves bounded granularity and improves some negative prose/locator precision but strict evidence admission and specific initial/corrected/unknown semantics again fail. Independent review confirms repeated false green, re-aggregation, lost failed restoration and lost timely Vision review. Separate reviewed-matrix presentation correction passed its bounded independent re-review without owner/mobile acceptance; no general semantic PASS. All frozen test scope and old records retained. Leave Arc13 open; stop prompt-only tuning as predeclared. Next candidate hypothesis only, not authorized or implemented: explicit evidence assertion records, exact deterministic locator and cell-link checks, bounded independent semantic review of ambiguous/disputed claims, then render. No project Vision exists; no new arc, release or trial.",
+  "verdict": "open"
+}

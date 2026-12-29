@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "assignmentSha256": "9408a4053be656d756cce9e9952642a87a336dc2db4d37151eb1e1526a017b71",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#вердикт; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#разбор-матрицы; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#отрицательные-факты-и-локаторы",
+      "id": "check-0001",
+      "observed": "Independent final evaluator: Final evidence-first first response has 20 rows; independent reviewer confirms bounded granularity improvement vs Ivory, but strict cell fidelity fails. Row 7 recombines address/publication and hides 48 2/2 addresses vs 0/2 publication, 49 1/2 vs 2/2. Row8 conflates guard/identity/restoration: known three 47 returns marked ?, failed restore 48 marked ○; row3 uses O49 deduplication for repeat delivery, row16 mislabels status/archive as changed criterion and loses autonomous Vision review. Other actor/action substitutions in rows1,5,10,15. Exact /summary defect mostly corrected, but shorthand range/multiple indices not one executable JSON Pointer. Count is not success criterion.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#отрицательные-факты-и-локаторы; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#предел-и-изменение-не-основанное-на-ещё-одном-промпте",
+      "id": "check-0002",
+      "observed": "Independent final evaluator: Multiple concrete negatives improved, Arc43 false-warning/unknown/repeat delivery, Arc41 timing, Arc47 unnecessary skill, two Arc48 Guide Major now distinguishable in prose. Yet independent reviewer finds initial 48 failed return disappears, 47 3 successful original returns lost, separate Vision completion removed, repeated-work Guide stale lint and no working sensor boundary lost; distinct Major observations not retained as separate supports in matrix, owner-directed 47 continuation omitted. Source actor/condition not consistently preserved from initial to correction; no strict negative coverage.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first.md; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#независимый-протокол; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#представление; docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/reader-evidence-first-independent-review.md#предел-и-изменение-не-основанное-на-ещё-одном-промпте; 86be9976818ce6aded8de355e62f2d9f645e7ae1; 5004598a598827c9e17e340d193ac1e843dca2b1; 6200e32fe24bbaf9c253434a84408fc8f9eb2aca",
+      "id": "check-0003",
+      "observed": "Independent final evaluator: Same pinned manifest and exact Arc Loop source, candidate changed only SKILL (86be997, 206 chars shorter); assignments 5004598 published before handoff; report 6200e32 states 94 allowed source paths and four control docs, not entire 196; copy archived exact submitted copy, not independently byte-verified against original final. Full sections, one grouped matrix/one decision, structural qualitative gain; independent reviewer 42 allowed paths only, no new runtime/collector/core/schema or owner action. Presentation partial PASS, user/mobile UX not tested. Repeated evidence-first failure is explicitly recorded, no further prompt-only experiment and no reached.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
