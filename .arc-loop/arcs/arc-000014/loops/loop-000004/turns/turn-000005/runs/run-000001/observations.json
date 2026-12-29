@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "84bfb3cb8d8eadb1223ba1b3dd0de96391f0273736745066cf43df7d01cfe1da",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/a50004689b1ee8611ed71a551beea48d68a5c2c3",
+      "id": "check-0001",
+      "observed": "Author added 20 Arc49 exact-key questions and repaired 3 Arc48 wording findings; 65 total questions, independent equivalence review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/a50004689b1ee8611ed71a551beea48d68a5c2c3",
+      "id": "check-0002",
+      "observed": "Author 520/520 combined cell marks retained including old156 and both admitted actual columns; 48 evidence headings/locators intact, immutable JSON/MD source hashes unchanged; 18/18 targeted and 108 PASS/1 configured archive SKIP; deterministic private derived SHA6356ee9328f1715f0a33bc4ceacea722e0a3cc4e311633e945f81de672cac119, independent rerender pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact combined view admission pending; only private candidate, no public derived output."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
