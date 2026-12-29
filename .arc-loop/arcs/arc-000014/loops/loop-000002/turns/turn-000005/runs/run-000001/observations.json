@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "accc03860e088185e160fef3ba6db88b7ebb32536e03e9d372143dfaa00133a2",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/07b83e277efc1848d925d0ef7d8c05b7a1cfd2a2",
+      "id": "check-0001",
+      "observed": "Author stable criterionCatalog export and skill criteria-first exact07b83e2, 26 definitions without verdict/reason, stable id/actor/entity/criterion, explicit unknown and justified novel capability only. Independent leakage/contract review pending; no fresh reader yet.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh ordinary criteria-first audit pending exact English translation and independent review."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Actual fresh comparable result and independent semantic review pending; compact view technical separately."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}

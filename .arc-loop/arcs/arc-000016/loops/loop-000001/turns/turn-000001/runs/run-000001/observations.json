@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000016",
+  "assignmentSha256": "c6e6f59238419273d9c63f8ced473780ccdc09fd816fdd4af8049dc3e495b427",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/cca21cf609a0f3024c8115e232f377cd3f618cd6",
+      "id": "check-0001",
+      "observed": "Author README evergreen, separate CHANGELOG exact history and links, three changed docs remote byte-identical; independent review pending. Existing release test pins README version rather than CHANGELOG, must preserve test purpose and owner evergreen instruction in separate Run.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/cca21cf609a0f3024c8115e232f377cd3f618cd6",
+      "id": "check-0002",
+      "observed": "Author official native 0.41.1 generator actual ROADMAP: 11/15 reached,4 open (4,13,14,16), no fake Vision/status. Snapshot correct at exact source; independent regeneration and refresh after Arc16 assessment pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "English active skill translation separate Run2 after catalog patch."
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

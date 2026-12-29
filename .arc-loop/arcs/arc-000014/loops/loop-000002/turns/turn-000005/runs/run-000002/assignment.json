@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "checks": [
+    {
+      "criterion": "Generated stable criteria-only catalog projection includes actual id/criterion/actor/entity without historical marks/reasons or oracle; exact schema/comparator unchanged, atomic questions and unknown boundary, no extra owner step.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Independent fresh ordinary ArcN+SQLite evaluates applicable exact stable questions with actual evidence; unsupported unknown explicit and novel source-grounded separate, same rubric and actual negative/correction/tool facts retained; no forced matching.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Deterministic compact overview can compare same stable capability across actual arcs without fuzzy mapping or reinterpretation; independent semantic review, old detailed/156 marks preserved. Existing08e30d3 trial evaluated separately.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "a2d3a0deed83c6e1ffba78e382bf2d7104dbe45ea62f8a02f6ab09676b42b777",
+  "revision": "07b83e277efc1848d925d0ef7d8c05b7a1cfd2a2",
+  "runId": "run-000002",
+  "sample": "independent-criteria-only-catalog26-no-historical-verdicts-renderer5c10fa4",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-session-audit/SKILL.md",
+  "turnId": "turn-000005"
+}

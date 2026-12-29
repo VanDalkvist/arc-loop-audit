@@ -1,0 +1,27 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "4e4d5295e1949fae28dc0b043013e1c05bed68d9da62d4d6728dd89b159b93b0",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/5c10fa4f5c1b87c2a7b648a677526053a9f0da15",
+      "id": "check-0001",
+      "observed": "Author implements reviewer-selected14 questions and 26 criteria-only catalog, exact comparator, 6 exact Arc48 corroborations, no Arc49 alias. Independent source/predicate review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/commit/5c10fa4f5c1b87c2a7b648a677526053a9f0da15",
+      "id": "check-0002",
+      "observed": "Author compact14x6 historical84 marks, detail65x8/156 exact previous SHAcd51cb5f untouched, 23/23 focused,128 PASS1 configured archive SKIP; clean pack/public imports/persist PASS. Private overview SHA1489d050de39593ba583e66e0b6b0cf427a75152d5a8678eb3af37c7213496ad. Independent exact review pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent exact overview/catalog review and actual fresh criteria-first comparison pending."
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000006"
+}
