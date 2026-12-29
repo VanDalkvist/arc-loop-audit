@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "checks": [
+    {
+      "criterion": "26/26 original criteria and 156/156 cells same, identical column order and source-addressed evidence section; diff confined to presentation replay, no current skill or old records changed.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Independent re-review confirms 10 specific corrected labels preserve the original actor/object, qualifier, exact temporal cutoff and sense; legend before first block, definitions at use, limited consistent icons. No new unsupported semantic interpretation.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Only presentation replay; no new semantic assessment or human UX claim, new reader report and skill pinned at b074838 remain unchanged, plan/assignment published before edit/handoff.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "67e5ec369ce146cdb47c8305b61221abdd849e09af4832d2b3f5736f783f8440",
+  "revision": "14a4a464f03e7d73ce8c05d539ffea2a0d6520f9",
+  "runId": "run-000001",
+  "sample": "correct-visible-labels-and-independent-recheck",
+  "schemaVersion": 2,
+  "target": "docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-presentation-replay.md",
+  "turnId": "turn-000003"
+}

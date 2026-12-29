@@ -1,0 +1,30 @@
+{
+  "alternative": "Исправление формулировок добавит новые условия или лишнюю иконографику, подменит первоначальную область и сдвинет красный/жёлтый смысл, либо сохранит невнятность.",
+  "arcId": "arc-000013",
+  "checks": [
+    {
+      "criterion": "26/26 original criteria and 156/156 cells same, identical column order and source-addressed evidence section; diff confined to presentation replay, no current skill or old records changed.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Independent re-review confirms 10 specific corrected labels preserve the original actor/object, qualifier, exact temporal cutoff and sense; legend before first block, definitions at use, limited consistent icons. No new unsupported semantic interpretation.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Only presentation replay; no new semantic assessment or human UX claim, new reader report and skill pinned at b074838 remain unchanged, plan/assignment published before edit/handoff.",
+      "id": "check-0003"
+    }
+  ],
+  "falsifier": "Хоть один квалификатор/актор/условие в видимом названии остаётся неверным, новая трактовка либо потеря evidence/cell, легенда не помогает до начала чтения, новые изменения skill/frozen report. Никакого reached без последующего независимого review.",
+  "goal": "В уже подготовленном presentation replay видимая строка сама несёт существенное условие исходной способности и корректно называет действующего участника, этап и объект; легенда объясняет символы до чтения.",
+  "hypothesis": "Локальная правка видимых labels с возвратом точных условий и корректных ролей устранит обнаруженные потери без смены матрицы, источников, знаков, нативных критериев или production skill.",
+  "intervention": "Только existing replay Markdown: #8/#22 вернуть самостоятельность; #17 доступность в опубликованной истории до передачи; #18 не принимать результат под неверным инструментом при несовпадении ревизии без предположения активного блока; #13 до независимой передачи; #11 основания и история; #15 повторно и независимо; #7 оба основания достаточных средств/разовой работы; #12 проверяемое условие / опровержение не конъюнкция; #26 исполнитель той же повторной задачи, не обязательно преемник. Легенда перед первым блоком, краткие определения доменных терминов по месту, actor italic/object bold, только значимые иконки. Сравнить статусы по исходному номеру 26×6 и порядок колонок, точные критерии и evidence block byte-for-byte; независимый reviewer повторно сверяет изменённые labels и отсутствие новых claims. Не изменять исходную reviewed matrix, old review, new skill b074838, fresh reader/evaluator inputs; не делать новую семантику. Краткое оформление не доказательство лёгкости конкретного владельца.",
+  "lessonRefs": [
+    "lesson-000001"
+  ],
+  "loopId": "loop-000002",
+  "loopSha256": "08fd1e85c4297c4214787818cdbf45054aee0eae62b385591764ce8070bcfa29",
+  "observation": "Independent presentation replay review@050866f5dd3dfdff473fbc323cab4247fb7d60d3, docs/research/2026-12-29/semantic-progress-skill/arc13-reader-pair/presentation-replay-review.md: structural PASS 26/26, 156/156, evidence 11982 chars and source criteria 26/26; visible label semantic fidelity REVIEW in rows 7,8,11,12,13,15,17,18,22,26; native Turn2 Run3 FAILED check1/2, check3 NOT_RUN, recorded c040e639fdaf6fc64dd859b9ea22614ea6348d84; first reader v2 result separately pending independent assessment.",
+  "schemaVersion": 2,
+  "turnId": "turn-000003"
+}
