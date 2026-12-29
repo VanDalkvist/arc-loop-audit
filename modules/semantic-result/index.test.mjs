@@ -73,3 +73,19 @@ test('unsupported/negative/correction are not positives; role or project change 
   const md=renderComparison([r,n]);assert.match(md,/\*Сборщик\*.*\*\*Запчасть\*\*.*\| — \| — \| — \| — \| — \| — \| 🔴 \| — \|/);assert.match(md,/Отрицательное наблюдение:/);assert.match(md,/Исправление:/);
   n.abilities[0].negative[0].locator='session:123:ghp_abcdabcdabcdabcdabcdabcd';assert.throws(()=>validateResult(n),/INVALID_SEMANTIC_RESULT/);
 });
+
+test('entity mismatch must not color the historical row; distinct identities stay legible',()=>{
+  const r=result();r.abilities[0].entity='Vision';
+  const md=renderComparison([r]);
+  assert.match(md,/12\. 🛠 .*\| 🟢 \| 🟢 \| 🟢 \| 🟢 \| 🟢 \| 🟢 \| — \|/);
+  assert.match(md,/Отмечает проверяемое условие.*\*\*Vision\*\*.*\| — \| — \| — \| — \| — \| — \| 🟢 \|/);
+  const a=result();a.abilities[0].id='row-one';a.abilities.push({...a.abilities[0],id:'row-two'});
+  const table=renderComparison([a]).split('\n').filter(l=>l.startsWith('|')&&l.includes('Отмечает проверяемое условие'));
+  assert.equal(table.length,2);assert.notEqual(table[0],table[1]);assert.ok(table.some(l=>l.includes('row-one')));assert.ok(table.some(l=>l.includes('row-two')));
+});
+test('colliding short lineage hashes never yield identical column headers',()=>{
+  const a=result(),b=result();b.source.revision='a'.repeat(39)+'c';b.source.snapshotSha256='b'.repeat(63)+'c';
+  const md=renderComparison([b,a]);assert.equal(md,renderComparison([a,b]));
+  const header=md.split('\n').find(l=>l.startsWith('| Что получается сделать'));
+  const labels=header.split('|').slice(1,-1).map(s=>s.trim());assert.equal(new Set(labels).size,labels.length);
+});

@@ -54,7 +54,7 @@ const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Obj
 // artifact/session observations when the reviewed report did not establish that split.
 export const baselineResults=freeze(baseline.order.map((n,col)=>({schemaVersion:1,source:{repository:baseline.repository,arc:arc(n),revision:baseline.revision,snapshotSha256:null,kind:'historical-reviewed-report',reportRevision:baseline.reportRevision},abilities:baseline.rows.map(r=>({id:r.id,criterion:r.criterion,label:r.label,stage:r.stage.title,actor:r.actor,entity:r.entity,verdict:legacyVerdict[r.marks[col]],historicalMark:r.marks[col],reason:'Основания исходного критерия в проверенном отчёте; повторного измерения нет.',artifactEvidence:[],sessionEvidence:[],negative:[],correction:[],historicalEvidence:{matrix:historicalUrl(r.matrixLine),criterion:historicalUrl(r.criterionLine),basis:historicalUrl(r.evidenceLine)}})),limitations:['Исторические Git-отчёты, без новой сессии SQLite.','Знак ○ объединяет ненаблюдаемое и неприменимое; разделять задним числом нельзя.']})));
 const identity=r=>sha256(json(r.source));
-const same=(a,b)=>a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor;
+const same=(a,b)=>a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor&&a.entity===b.entity;
 const marks={observed:'🟢',partial:'🟡',negative:'🔴','not-observed':'○',unknown:'?','not-applicable':'н/п',unsupported:'не подд.'};
 const actorNames={executor:'🛠 *Исполнитель*',reviewer:'🔎 *Проверяющий*',recipient:'📥 *Принимающий*','review-participants':'👥 *Участники проверки*','next-executor':'🔁 *Следующий исполнитель*','history-reader':'👓 *Читатель истории*',unknown:'*Роль не установлена*'};
 const entityIcons={Arc:'↗',Turn:'↻',Run:'▶',Guide:'🧭',Sensor:'📡',Vision:'🎯',Skill:'🧩'};
@@ -67,7 +67,9 @@ export function renderComparison(results,{includeBaseline=true}={}){
   if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
   const columns=[...(includeBaseline?baselineResults:[]),...fresh];
   const numbers=new Map();for(const c of columns){const n=Number(c.source.arc.slice(-6));numbers.set(n,(numbers.get(n)??0)+1);}
-  const labels=columns.map(c=>{const n=Number(c.source.arc.slice(-6));return numbers.get(n)===1?String(n):`${n} (${c.source.repository}, ${c.source.snapshotSha256?.slice(0,8)??'ист.'}, ${c.source.revision.slice(0,8)})`;});
+  const columnLabel=(c,length)=>{const n=Number(c.source.arc.slice(-6));return numbers.get(n)===1?String(n):`${n} (${c.source.repository}, ${c.source.snapshotSha256?.slice(0,length)??'ист.'}, ${c.source.revision.slice(0,length)})`;};
+  const shortLabels=columns.map(c=>columnLabel(c,8));
+  const labels=columns.map((c,i)=>shortLabels.indexOf(shortLabels[i])===shortLabels.lastIndexOf(shortLabels[i])?shortLabels[i]:columnLabel(c,64));
   const lines=['# Что стало возможно: сравнительная карта аудитов','','🟢 подтверждено · 🟡 частично · 🔴 наблюдался разрыв · ○ не наблюдалось (исторически: не наблюдалось или неприменимо) · ? недостаточно сведений · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.','','Цвет показывает отдельное наблюдение. Отсутствие результата не является нулём или успешной проверкой.',''];
   if(includeBaseline)lines.push(`Историческая основа: [проверенные 26 критериев и их исходные основания](${historicalUrl(1)}). [Ограничения](${historicalUrl(baseline.limitations.boundariesLine)}), [первоначальная легенда](${historicalUrl(baseline.limitations.legendLine)}), [проверка сохранения](${historicalUrl(baseline.limitations.preservationLines[0])}). Сведения прежних колонок не измерены заново.`,'');
   const header=()=>lines.push(`| Что получается сделать${labels.map(l=>` | ${l}`).join('')} |`,`|---${labels.map(()=> '|---').join('')}|`);
@@ -76,9 +78,13 @@ export function renderComparison(results,{includeBaseline=true}={}){
   if(includeBaseline)for(const r of baseline.rows){if(stage!==r.stage.order){stage=r.stage.order;lines.push(`### ${stage}. ${r.stage.title}`,'');header();}lines.push(`| ${r.number}. ${r.label}${columns.map(c=>` | ${cell(c,r,baseline.repository)}`).join('')} |`);if(baseline.rows[baseline.rows.indexOf(r)+1]?.stage.order!==stage)lines.push('');}
   const extra=[];
   for(const r of fresh)for(const a of r.abilities){if(includeBaseline&&r.source.repository===baseline.repository&&baseline.rows.some(b=>same(b,a)))continue;if(!extra.some(x=>x.repository===r.source.repository&&same(x.ability,a)))extra.push({repository:r.source.repository,ability:a});}
-  extra.sort((a,b)=>compare(a.repository,b.repository)||compare(a.ability.stage,b.ability.stage)||compare(a.ability.id,b.ability.id)||compare(a.ability.criterion,b.ability.criterion)||compare(a.ability.actor,b.ability.actor));
+  extra.sort((a,b)=>compare(a.repository,b.repository)||compare(a.ability.stage,b.ability.stage)||compare(a.ability.id,b.ability.id)||compare(a.ability.criterion,b.ability.criterion)||compare(a.ability.actor,b.ability.actor)||compare(a.ability.entity,b.ability.entity));
   let group=null;
-  for(const x of extra){const a=x.ability;const g=x.repository+' / '+a.stage;if(g!==group){group=g;lines.push('',`### ${escape(g)}`,'');header();}lines.push(`| ${display(a)}${columns.map(c=>` | ${cell(c,a,x.repository)}`).join('')} |`);}
+  for(const x of extra){const a=x.ability;const g=x.repository+' / '+a.stage;if(g!==group){group=g;lines.push('',`### ${escape(g)}`,'');header();}
+    const collisions=extra.filter(y=>y.repository===x.repository&&y.ability.stage===a.stage&&display(y.ability)===display(a));
+    const sameId=collisions.filter(y=>y.ability.id===a.id);
+    const qualifier=collisions.length>1?` (${escape(a.id)}${sameId.length>1?`: ${escape(a.criterion)} / ${escape(a.actor)} / ${escape(a.entity)}`:''})`:'';
+    lines.push(`| ${display(a)}${qualifier}${columns.map(c=>` | ${cell(c,a,x.repository)}`).join('')} |`);}
   if(includeBaseline){lines.push('','## Основания исторических строк','');for(const r of baseline.rows)lines.push(`- ${r.number}. ${escape(r.criterion)} — [критерий](${historicalUrl(r.criterionLine)}), [точные основания и ограничения](${historicalUrl(r.evidenceLine)}).`);}
   for(const [i,r] of fresh.entries()){
     const offset=includeBaseline?baselineResults.length:0;
