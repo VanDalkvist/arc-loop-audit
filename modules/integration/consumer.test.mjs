@@ -97,6 +97,7 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
       "modules/semantic-result/domain-map-v1.schema.json",
       "modules/semantic-result/domain-map.json",
       "modules/semantic-result/index.mjs",
+      "modules/semantic-result/question-view.json",
       "modules/semantic-result/result-v1.schema.json",
       "modules/semantic-result/schema-v1.mjs",
       "modules/semantics/index.mjs",

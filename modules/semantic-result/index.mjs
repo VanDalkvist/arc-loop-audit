@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, linkSy
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
 import dictionaryJson from './domain-map.json' with { type: 'json' };
+import questionView from './question-view.json' with { type: 'json' };
 import { semanticResultV1Schema, domainMapV1Schema } from './schema-v1.mjs';
 export { semanticResultV1Schema, domainMapV1Schema, semanticResultV1JsonSchema, domainMapV1JsonSchema } from './schema-v1.mjs';
 const dictionary=Schema.decodeUnknownSync(domainMapV1Schema,{onExcessProperty:'error'})(dictionaryJson);
@@ -75,7 +76,26 @@ const marks={observed:'🟢',partial:'🟡',negative:'🔴','not-observed':'○'
 const escape=s=>s.replace(/[\\|*_`\[\]<>]/gu,'\\$&');
 const badge=(entry, fallback, emphasis)=>`${entry?.icon?entry.icon+' ':''}${emphasis}${escape(entry?.label??fallback)}${emphasis}`;
 const resolved=(kind,id,defs)=>mapped(kind,id)??defs?.[kind]?.find(d=>d.id===id);
-const display=(a,defs)=>`${badge(resolved('actors',a.actor,defs),a.actor,'*')} ${escape(a.label)}${a.entity==='none'?'':` ${badge(resolved('entities',a.entity,defs),a.entity,'**')}`}`;
+// The reviewed presentation map applies only to the same repository and exact
+// semantic identity. Existing result/baseline labels and verdicts stay immutable.
+const questionKey=(repository,a)=>JSON.stringify([repository,a.id,a.criterion,a.actor,a.entity]);
+const isQuestion=s=>s.endsWith('?');
+const questions=new Map(questionView.rows.map(a=>[questionKey(questionView.repository,a),a.question]));
+if(questions.size!==questionView.rows.length||![...questions.values()].every(s=>safeProse(s)&&isQuestion(s)))throw invalid();
+// Allow only simple inline emphasis for grammatical actor/DDD words. Escape
+// all Markdown structure (including pipes and links) rather than rendering it.
+function questionMarkup(s){
+  const parts=[];let end=0;
+  for(const m of s.matchAll(/\*\*([^*|]+)\*\*|\*([^*|]+)\*/gu)){
+    parts.push(escape(s.slice(end,m.index)),m[1]!==undefined?'**'+escape(m[1])+'**':'*'+escape(m[2])+'*');
+    end=m.index+m[0].length;
+  }
+  parts.push(escape(s.slice(end)));return parts.join('');
+}
+function display(a,repository){
+  const q=questions.get(questionKey(repository,a))??(isQuestion(a.label)?a.label:isQuestion(a.criterion)?a.criterion:null);
+  return q===null?'⚠ Формулировка требует уточнения: '+escape(a.criterion):questionMarkup(q);
+}
 const usageLabels={mandate:'Мандат',availability:'Доступность',invocation:'Вызов',result:'Ответ/сигнал',effect:'Последующее действие / результат получателя'};
 const usageStates={directed:'По поручению','self-selected':'Самостоятельный выбор',listed:'Перечислен',configured:'Настроен',available:'Доступен',discovered:'Обнаружен',unavailable:'Недоступен',invoked:'Вызван','not-invoked':'Не наблюдался вызов',signal:'Сигнал получен',ok:'Ответ получен',negative:'Отрицательный сигнал / отказ',verified:'Подтверждено','not-verified':'Не подтверждено',ignored:'Проигнорировано','unnecessary-duplicate':'Ненужный повтор доказан',unknown:'Неизвестно'};
 const evidenceText=entries=>entries.map(e=>`${escape(e.summary)} (\`${e.locator}\`)`).join('; ');
@@ -97,26 +117,26 @@ export function renderComparison(results,{includeBaseline=true}={}){
   const columnLabel=(c,length)=>{const n=Number(c.source.arc.slice(-6));return numbers.get(n)===1?String(n):`${n} (${c.source.repository}, ${c.source.snapshotSha256?.slice(0,length)??'ист.'}, ${c.source.revision.slice(0,length)})`;};
   const shortLabels=columns.map(c=>columnLabel(c,8));
   const labels=columns.map((c,i)=>shortLabels.indexOf(shortLabels[i])===shortLabels.lastIndexOf(shortLabels[i])?shortLabels[i]:columnLabel(c,64));
-  const lines=['# Что стало возможно: сравнительная карта аудитов','','🟢 подтверждено · 🟡 частично · 🔴 наблюдался разрыв · ○ не наблюдалось (исторически: не наблюдалось или неприменимо) · ? недостаточно сведений · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.','','Цвет показывает отдельное наблюдение. Отсутствие результата не является нулём или успешной проверкой.',''];
+  const lines=['# Что стало возможно: сравнительная карта аудитов','','🟢 да · 🟡 частично (названа недостающая часть) · 🔴 нет (наблюдалось обратное) · ? не знаю (недостаточно сведений) · ○ не наблюдалось (исторически: не наблюдалось или неприменимо) · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.','','Каждая строка задаёт один проверяемый вопрос о способности. Цвет отвечает на этот вопрос в пределах фактических источников; отсутствие наблюдения не означает «нет». ⚠ Неоднозначная старая формулировка требует уточнения и не превращается автоматически в вопрос.',''];
   if(includeBaseline)lines.push(`Историческая основа: [проверенные 26 критериев и их исходные основания](${historicalUrl(1)}). [Ограничения](${historicalUrl(baseline.limitations.boundariesLine)}), [первоначальная легенда](${historicalUrl(baseline.limitations.legendLine)}), [проверка сохранения](${historicalUrl(baseline.limitations.preservationLines[0])}). Сведения прежних колонок не измерены заново.`,'');
-  const header=()=>lines.push(`| Что получается сделать${labels.map(l=>` | ${l}`).join('')} |`,`|---${labels.map(()=> '|---').join('')}|`);
+  const header=()=>lines.push(`| Проверяемая способность: вопрос${labels.map(l=>` | ${l}`).join('')} |`,`|---${labels.map(()=> '|---').join('')}|`);
   const cell=(c,a,repository,scope)=>{if(scope)return identity(c)===scope?marks[a.verdict]:'—';if(c.source.repository!==repository)return '—';const match=c.abilities.find(x=>same(x,a));return match?(match.historicalMark??marks[match.verdict]):c.abilities.some(x=>x.id===a.id)?'—':'?';};
   let stage=null;
-  if(includeBaseline)for(const r of baseline.rows){if(stage!==r.stage.order){stage=r.stage.order;lines.push(`### ${stage}. ${r.stage.title}`,'');header();}lines.push(`| ${r.number}. ${r.label}${columns.map(c=>` | ${cell(c,r,baseline.repository)}`).join('')} |`);if(baseline.rows[baseline.rows.indexOf(r)+1]?.stage.order!==stage)lines.push('');}
+  if(includeBaseline)for(const r of baseline.rows){if(stage!==r.stage.order){stage=r.stage.order;lines.push(`### ${stage}. ${r.stage.title}`,'');header();}lines.push(`| ${r.number}. ${display(r,baseline.repository)}${columns.map(c=>` | ${cell(c,r,baseline.repository)}`).join('')} |`);if(baseline.rows[baseline.rows.indexOf(r)+1]?.stage.order!==stage)lines.push('');}
   const extra=[];
-  for(const r of fresh)for(const a of r.abilities){if(includeBaseline&&r.source.repository===baseline.repository&&baseline.rows.some(b=>same(b,a)))continue;if(!extra.some(x=>x.repository===r.source.repository&&same(x.ability,a)))extra.push({repository:r.source.repository,ability:a,scope:comparable(a)?null:identity(r),defs:r.domainDefinitions});}
+  for(const r of fresh)for(const a of r.abilities){if(includeBaseline&&r.source.repository===baseline.repository&&baseline.rows.some(b=>same(b,a)))continue;if(!extra.some(x=>x.repository===r.source.repository&&same(x.ability,a)))extra.push({repository:r.source.repository,ability:a,scope:comparable(a)?null:identity(r)});}
   extra.sort((a,b)=>compare(a.repository,b.repository)||compare(a.ability.stage,b.ability.stage)||compare(a.ability.id,b.ability.id)||compare(a.ability.criterion,b.ability.criterion)||compare(a.ability.actor,b.ability.actor)||compare(a.ability.entity,b.ability.entity)||compare(a.scope??'',b.scope??''));
   let group=null;
   for(const x of extra){const a=x.ability;const g=x.repository+' / '+a.stage;if(g!==group){group=g;lines.push('',`### ${escape(g)}`,'');header();}
-    const collisions=extra.filter(y=>y.repository===x.repository&&y.ability.stage===a.stage&&display(y.ability,y.defs)===display(a,x.defs));
+    const collisions=extra.filter(y=>y.repository===x.repository&&y.ability.stage===a.stage&&display(y.ability,y.repository)===display(a,x.repository));
     const sameId=collisions.filter(y=>y.ability.id===a.id);
     const qualifier=collisions.length>1?` (${escape(a.id)}${sameId.length>1?`: ${escape(a.criterion)} / ${escape(a.actor)} / ${escape(a.entity)}${x.scope?' / '+labels[columns.findIndex(c=>identity(c)===x.scope)]:''}`:''})`:'';
-    lines.push(`| ${display(a,x.defs)}${qualifier}${columns.map(c=>` | ${cell(c,a,x.repository,x.scope)}`).join('')} |`);}
+    lines.push(`| ${display(a,x.repository)}${qualifier}${columns.map(c=>` | ${cell(c,a,x.repository,x.scope)}`).join('')} |`);}
   if(includeBaseline){lines.push('','## Основания исторических строк','');for(const r of baseline.rows)lines.push(`- ${r.number}. ${escape(r.criterion)} — [критерий](${historicalUrl(r.criterionLine)}), [точные основания и ограничения](${historicalUrl(r.evidenceLine)}).`);}
   for(const [i,r] of fresh.entries()){
     const offset=includeBaseline?baselineResults.length:0;
     lines.push('','## '+labels[offset+i]+': основания свежего аудита','',`Проект: ${r.source.repository}; арка: ${r.source.arc}; ревизия: \`${r.source.revision}\`; SHA-256 снимка: \`${r.source.snapshotSha256}\`.`, '');
-    for(const a of r.abilities){lines.push(`### ${marks[a.verdict]} ${display(a,r.domainDefinitions)}`,'',`Критерий (${a.id}): ${escape(a.criterion)}.`,escape(a.reason),'');for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]]){if(entries.length)for(const e of entries)lines.push(`- ${title}: ${escape(e.summary)} (\`${e.locator}\`)`);}lines.push('');}
+    for(const a of r.abilities){lines.push(`### ${marks[a.verdict]} ${display(a,r.source.repository)}`,'',`Критерий (${a.id}): ${escape(a.criterion)}.`,escape(a.reason),'');for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]]){if(entries.length)for(const e of entries)lines.push(`- ${title}: ${escape(e.summary)} (\`${e.locator}\`)`);}lines.push('');}
     renderToolUsage(lines,r);
     if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push(`- ${escape(d.id)}: ${escape(d.label)} — ${escape(d.definition)} (\`${d.source}\`)`);}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}

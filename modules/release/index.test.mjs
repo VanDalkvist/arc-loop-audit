@@ -38,6 +38,7 @@ test("release 0.5.4 is synchronized across root, ATIF adapter, report, semantics
   assert.equal(pkg.exports["./semantics"], "./modules/semantics/index.mjs");
   assert.equal(pkg.exports["./semantic-result"], "./modules/semantic-result/index.mjs");
   assert.ok(pkg.files.includes("modules/semantic-result/baseline.json"));
+  assert.ok(pkg.files.includes("modules/semantic-result/question-view.json"));
   assert.ok(pkg.files.includes("modules/semantic-result/domain-map.json"));
   assert.ok(pkg.files.includes("modules/semantic-result/schema-v1.mjs"));
   for (const file of ["result-v1.schema.json", "domain-map-v1.schema.json"]) {
