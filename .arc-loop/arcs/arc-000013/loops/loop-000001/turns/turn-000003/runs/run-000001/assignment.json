@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000013",
+  "checks": [
+    {
+      "criterion": "Independent source review of fresh output: actor/action/object/qualifiers correspond to admitted assertions, no material false colour or invented locator, AND conditions all support or visibly split/narrow/unknown, meaningful granularity retained. Evaluator independently verifies prior disputed classes from actual files, not merely labels.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Material initial negative facts preserved as distinct events with actual source field and correction/remaining gap. Reviewer checks the exact earlier failures, including absent/late distinction where applicable, actual receipt vs published/address, and both separate erroneous Guide decisions; no hardcoded expected case to reader.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Same frozen input, ordinary short task, no new data collection/manual work, scope/manifest/schema/collector/core unchanged, complete §§1–6 and one logical grouped matrix/one decision, candidate and assignment published before handoff, old runs intact. If repeated fidelity failure, no reached: record prompt-only limit, do not continue infinite prompt tuning.",
+      "id": "check-0003"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "5cbc65894689240ee0a201d3a01b6f31c3ac43023bfb24be76a2f3a0b9607349"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "35185734fcddeb3edeb8c268c63f4e5c78cd117a369bf453edfbbb47f2c2aa4a",
+  "revision": "86be9976818ce6aded8de355e62f2d9f645e7ae1",
+  "runId": "run-000001",
+  "sample": "fresh-evidence-first-reader",
+  "schemaVersion": 2,
+  "target": "skills/arc-loop-semantic-progress/SKILL.md",
+  "turnId": "turn-000003"
+}
