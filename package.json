@@ -12,7 +12,9 @@
     "./sensor": "./modules/project-tool/index.mjs",
     "./report": "./modules/report/index.mjs",
     "./semantics": "./modules/semantics/index.mjs",
-    "./semantic-result": "./modules/semantic-result/index.mjs"
+    "./semantic-result": "./modules/semantic-result/index.mjs",
+    "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
+    "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json"
   },
   "files": [
     "tools.json",
@@ -25,7 +27,10 @@
     "modules/semantics/schema.mjs",
     "modules/semantic-result/index.mjs",
     "modules/semantic-result/baseline.json",
-    "modules/semantic-result/domain-map.json"
+    "modules/semantic-result/domain-map.json",
+    "modules/semantic-result/schema-v1.mjs",
+    "modules/semantic-result/result-v1.schema.json",
+    "modules/semantic-result/domain-map-v1.schema.json"
   ],
   "scripts": {
     "test": "node --test modules/project-tool/*.test.mjs modules/report/*.test.mjs modules/semantics/*.test.mjs modules/release/*.test.mjs modules/integration/*.test.mjs modules/semantic-result/*.test.mjs"

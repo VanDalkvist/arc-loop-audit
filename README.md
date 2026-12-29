@@ -33,9 +33,9 @@ Root package `@arc-loop/audit` 0.5.4 is ESM (`"type": "module"`), private, with 
 - `@arc-loop/audit/sensor` → `modules/project-tool/index.mjs`
 - `@arc-loop/audit/report` → `modules/report/index.mjs`
 - `@arc-loop/audit/semantics` → `modules/semantics/index.mjs`
-- `@arc-loop/audit/semantic-result` → `modules/semantic-result/index.mjs` (additive development candidate; release pending)
+- `@arc-loop/audit/semantic-result` → `modules/semantic-result/index.mjs` (additive development candidate; release pending). Version 1 Effect schemas and generated Draft 2020-12 contracts: `@arc-loop/audit/semantic-result/result-v1.schema.json` and `@arc-loop/audit/semantic-result/domain-map-v1.schema.json`; [schema source and regeneration](modules/semantic-result/README.md).
 
-Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`, `modules/semantics/{index,schema}.mjs`, `modules/semantic-result/{index.mjs,baseline.json,domain-map.json}`. Tests, other fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
+Package files are an explicit runtime allowlist: `tools.json`, `modules/project-tool/index.mjs`, `modules/report/{index,frozen,render,metrics}.mjs`, `modules/semantics/{index,schema}.mjs`, `modules/semantic-result/{index.mjs,baseline.json,domain-map.json,schema-v1.mjs,result-v1.schema.json,domain-map-v1.schema.json}`. Tests, other fixtures, locks, node_modules, databases, transcripts, docs and the removed Pi reader/analytics are not packed.
 
 ## Strict adapter sensor (`audit-atif`)
 

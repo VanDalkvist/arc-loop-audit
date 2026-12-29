@@ -39,6 +39,12 @@ test("release 0.5.4 is synchronized across root, ATIF adapter, report, semantics
   assert.equal(pkg.exports["./semantic-result"], "./modules/semantic-result/index.mjs");
   assert.ok(pkg.files.includes("modules/semantic-result/baseline.json"));
   assert.ok(pkg.files.includes("modules/semantic-result/domain-map.json"));
+  assert.ok(pkg.files.includes("modules/semantic-result/schema-v1.mjs"));
+  for (const file of ["result-v1.schema.json", "domain-map-v1.schema.json"]) {
+    assert.equal(pkg.exports[`./semantic-result/${file}`], `./modules/semantic-result/${file}`);
+    assert.ok(pkg.files.includes(`modules/semantic-result/${file}`));
+  }
+  assert.ok(!pkg.files.includes("modules/semantic-result/generate-schemas.mjs"));
   assert.ok(pkg.scripts.test.includes("modules/semantic-result/*.test.mjs"));
   assert.equal(pkg.exports["./pi-reader"], undefined);
   assert.equal(pkg.exports["./projection"], undefined);
