@@ -326,6 +326,7 @@ test('integrity counts honest catalog coverage, all changed historical cells and
  const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url);
  const r=JSON.parse(readFileSync(p));
  const summary=reportIntegrity([r],{currentSources:[r.source]});
+ assert.equal(Object.isFrozen(summary),true);assert.equal(Object.isFrozen(summary.arcs[0].transport),true);
  assert.deepEqual(reportIntegrity([r]),summary);assert.equal(summary.arcs.length,1);
  const [arc]=summary.arcs;assert.equal(arc.arc,'arc-000048');assert.equal(arc.assessedCount,26);assert.equal(arc.total,32);
  assert.deepEqual(arc.unassessed,['native-tool-availability','repeated-work-guide-fit','sensor-criterion-discrimination','sensor-native-run-measurement','disabled-tool-interface-denial','historical-run-reverification']);

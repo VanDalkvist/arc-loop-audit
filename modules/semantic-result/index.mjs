@@ -244,7 +244,7 @@ export function reportIntegrity(results,{currentSources=[]}={}){
   const fresh=results.map(validateResult).sort(freshOrder);
   if(new Set(fresh.map(identity)).size!==fresh.length)throw new Error('DUPLICATE_RESULT_IDENTITY');
   const {selected}=selectCurrent(fresh,currentSources);
-  return buildIntegrity(fresh,selected);
+  return freeze(buildIntegrity(fresh,selected));
 }
 export function renderComparison(results,{includeBaseline=true,currentSources=[]}={}){
   if(!Array.isArray(results))throw invalid();
