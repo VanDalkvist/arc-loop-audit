@@ -145,3 +145,9 @@ test("npm pack contains only the reviewed allowlist and passes privacy canary sc
   assert.ok(!/\beval\s*\(|new Function/.test(entry));
   assert.equal(entry.includes("@earendil-works"), false);
 });
+
+test('current owning checkout activates its exact package version before release',()=>{
+  const pkg=JSON.parse(read('package.json')),connections=JSON.parse(read('arc-loop.tools.json')).connections;
+  const selected=connections.filter(t=>t.package==='@arc-loop/audit'&&t.id==='audit-evidence-binding');
+  assert.equal(selected.length,1);assert.equal(selected[0].state,'active');assert.equal(selected[0].version,pkg.version);assert.match(selected[0].revision,/^[a-f0-9]{64}$/);
+});

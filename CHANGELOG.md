@@ -4,6 +4,10 @@ Release tags are immutable. Rejected or premature tags are historical evidence o
 
 ## Released versions
 
+### [v0.6.3](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.3) — compact map and native activation (structural release)
+
+Compact unified product map; correct existing checkout native evidence-binding activation to the candidate package version. Regression: existing selected provider must be discoverable and callable after owning release reattachment; stale pin fails. Exact stable runtime/producer full suite passed including existing-project upgrade and safe pack boundary. Independent cold semantic admission failed; no claim of automatic audit success. Arc14 remains open.
+
 ### [v0.6.2](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.2) — premature automatic intermediate tag (not accepted)
 
 Automatic tag points at a0211d095a2dbe0fc8688fabad758950c69c8eed, before the compact wall correction and cold semantic admission. Immutable and not used for ordinary audits. Exact compact candidate d9caa77bf76b1fc3e34fca8d5140a24488d200a5 uses a single sectional map with compact color/linked evidence, concrete product criteria and exact named tool questions; cold evaluation pending. Local source-episode aid remains outside the metadata package runtime. No npm publication or deploy.

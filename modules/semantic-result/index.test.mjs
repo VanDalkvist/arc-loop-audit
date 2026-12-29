@@ -299,3 +299,13 @@ test('new real semantic predicates and named tool facts are first-class rows, on
   assert.ok(named.every(l=>{const anchor=/#(tool-[a-f0-9]{20})/u.exec(l)?.[1];return anchor&&md.includes('#### '+anchor)&&!l.includes('мандат:');}));
   assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,6);
 });
+
+
+test('named next-action question survives across selected sources, unknown effect stays unknown',()=>{
+ const p=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json',import.meta.url),a=JSON.parse(readFileSync(p)),b=structuredClone(a);
+ b.source.arc='arc-000049';b.source.snapshotSha256='e'.repeat(64);
+ for(const t of b.toolUsage.tools.filter(x=>x.id==='repeated-work-guide'))t.effect={state:'unknown',evidence:[]};
+ const md=renderComparison([b,a]);assert.equal(md,renderComparison([a,b]));
+ const row=md.split('\n').find(l=>l.startsWith('| После ответа **Guide** repeated-work-guide подтверждено'));assert.ok(row);
+ assert.match(row,/\| \[\?\]\(#tool-[a-f0-9]{20}\) \| \[🟢\]\(#tool-[a-f0-9]{20}\) \|$/u);
+});

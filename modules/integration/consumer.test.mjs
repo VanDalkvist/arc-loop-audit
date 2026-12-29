@@ -192,6 +192,41 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   assert.ok(historyBefore.runs.counts.runs >= 1);
   assert.equal(historyBefore.case.arc.arcId, arc.arcId);
 
+  const historySignature = (h) => ({
+    runs: h.runs.runs,
+    counts: h.runs.counts,
+    integrity: h.runs.integrity,
+    arc: h.case.arc,
+    assessments: h.case.assessments,
+    linked: h.case.linkedCriteria,
+    caseIntegrity: h.case.integrity,
+  });
+
+  // Existing-project release upgrade: the actual owned descriptor must
+  // activate with this exact packed candidate, not merely a clean add later.
+  const ownedConfig=JSON.parse(readFileSync(join(repoRoot,"arc-loop.tools.json"),"utf8"));
+  const selected=ownedConfig.connections.find(t=>t.package==="@arc-loop/audit"&&t.id==="audit-evidence-binding");
+  assert.ok(selected&&selected.state==="active");assert.equal(selected.version,auditManifest.version);
+  const configFile=join(consumer,"arc-loop.tools.json");
+  const setOwn=connection=>writeFileSync(configFile,JSON.stringify({schemaVersion:ownedConfig.schemaVersion,connections:[connection]})+"\n");
+  setOwn(selected);
+  const ownedPrepare=cliJson("prepare","--moment","handover","--json");
+  assert.equal(byId(ownedPrepare.momentTools.items,"audit-evidence-binding")?.revision,selected.revision);
+  // Reproduce the actual stale own package version failure, then exercise the
+  // canonical release-author refresh. No user/reader-side automatic repin.
+  setOwn({...selected,version:"0.6.1",revision:"8da94a5367147341a84752ce5d218afa80ef3ce18a372b1b097e4849a685f050"});
+  const stale=cliJson("prepare","--moment","handover","--json");
+  assert.equal(byId(stale.momentTools.items,"audit-evidence-binding"),undefined);
+  assert.ok(stale.tools.issues.some(x=>x.id==="audit-evidence-binding"&&x.code==="READ_FAILED"));
+  const duplicate=cliResult("tools","add","@arc-loop/audit","--tool","audit-evidence-binding","--json");
+  assert.notEqual(duplicate.status,0);assert.match(duplicate.stdout,/TOOL_ID_ALREADY_CONNECTED/u);
+  cliJson("tools","remove","@arc-loop/audit","--tool","audit-evidence-binding","--json");
+  const freshOwn=cliJson("tools","add","@arc-loop/audit","--tool","audit-evidence-binding","--json")[0];
+  assert.equal(freshOwn.revision,selected.revision);assert.equal(freshOwn.version,auditManifest.version);
+  assert.ok(byId(cliJson("prepare","--moment","handover","--json").momentTools.items,"audit-evidence-binding"));
+  assert.deepEqual(historySignature({runs:cliJson("history","runs","--json"),case:cliJson("history","case",arc.arcId,"--json")}),historySignature(historyBefore));
+  cliJson("tools","remove","@arc-loop/audit","--tool","audit-evidence-binding","--json");
+
   const toolsBefore = cliJson("tools", "list", "--json");
   assert.equal(byId(toolsBefore, "audit-atif"), undefined);
   const prepareBefore = cliJson("prepare", "--all-tools", "--json");
@@ -355,15 +390,6 @@ test("clean consumer: ATIF adapter add/discover/CLI/MCP/disable/history/tamper b
   freshMcp.stdin.destroy();
   freshMcp.kill();
 
-  const historySignature = (h) => ({
-    runs: h.runs.runs,
-    counts: h.runs.counts,
-    integrity: h.runs.integrity,
-    arc: h.case.arc,
-    assessments: h.case.assessments,
-    linked: h.case.linkedCriteria,
-    caseIntegrity: h.case.integrity,
-  });
   const historyAfter = {
     runs: cliJson("history", "runs", "--json"),
     case: cliJson("history", "case", arc.arcId, "--json"),
