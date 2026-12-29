@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "304a82fc61c0ae706550ed71d345cf7401dcbc6a4cbdcf593e7ca81322f70661",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/pi-durable-audit/commit/89cb73e6a3ce0d3ebacc7073d535a8de67920311 ; https://github.com/VanDalkvist/pi-durable-audit/tree/v0.4.0",
+      "id": "check-0001",
+      "observed": "Producer additive new API release v0.4.0 actual current main89cb73e6; immutable remote tag observed package version0.4.0; author107/107 full release suite, reproducible package archive. Previous0.3.3 archive lacked export, no old tags moved. Independent exact release cross-package readback pending.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Consumer final version correction separate assignment."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Independent current installable Git pair verification pending."
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000004"
+}

@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "7e607a1df20f4a519faf0b013a4dd2166ff02d07a2914f1ed2728c51c9f6a619",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/c12b71a28c593abf35873e3360befa029b88650b/docs/research/2026-12-29/session-audit-real-flow-review/self-harness-semantic-coverage-native-probe.json ; https://github.com/VanDalkvist/arc-loop-audit/blob/ebf1ac08b1b15592475bf327650f5228b0b7f0ce/docs/research/2026-12-29/session-audit-real-flow-review/self-harness-semantic-coverage-review.md",
+      "id": "check-0001",
+      "observed": "Actual native repetition sensor new_independent_case, change guide late-delivery relative to draft composition and move-moment consistent, create not indicated; experience-guide/lesson000002 reconsideration, exact actual previous omissions. This supports hypothesis only, no early return has yet occurred or causal finding.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "One fresh pilot not yet performed."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh independent actual pilot admission pending."
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000007"
+}
