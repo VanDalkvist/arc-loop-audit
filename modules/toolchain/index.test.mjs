@@ -1,88 +1,154 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  canonicalBytes, digest, evaluateToolchain, parseAssignmentInstrument, parseLatest, parseReleaseRecord,
-  packageSourceSha256, pathInsideProject, sha256Hex, ToolchainError,
-} from "./index.mjs";
+import { assignmentInsideProject, main, sharedScriptPath, ToolchainError } from "./index.mjs";
 
-const TAG = "v0.41.1";
-const OBJECT = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd";
-const SHA = "97f7a30da82456d0ffe7d2abb05954ac3038c3bfc7c590eb15a0304727f164d7";
-const IDENTITY = "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3";
+const stream = () => { let text = ""; return { write: (chunk) => { text += chunk; }, get text() { return text; } }; };
 
-const latest = { tag: TAG, tagObject: OBJECT, tagCommit: OBJECT };
-const record = { tag: TAG, tagObject: OBJECT, tagCommit: OBJECT, version: "0.41.1", archive: "/cache/archives/arc-loop-v0.41.1.tgz", sha256: SHA };
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), "toolchain-wrapper-"));
+  const root = realpathSync(dir);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const script = join(root, "shared", "arc-loop-cli.sh");
+  mkdirSync(join(root, "shared"), { recursive: true });
+  writeFileSync(script, "#!/bin/sh\n");
+  return { root, env: { ARC_LOOP_CLI_SCRIPT: script } };
+}
 
-test("parseLatest accepts only three lines with a stable vMAJOR.MINOR.PATCH tag", () => {
-  assert.deepEqual(parseLatest(TAG + "\n" + OBJECT + "\n" + OBJECT + "\n"), latest);
-  for (const bad of ["", "v0.41.1\n" + OBJECT, "v0.41.1-rc.1\n" + OBJECT + "\n" + OBJECT, "0.41.1\n" + OBJECT + "\n" + OBJECT, "v0.41.1\nabc\n" + OBJECT]) {
-    assert.throws(() => parseLatest(bad), (error) => error instanceof ToolchainError && error.code === "INVALID_LATEST_OUTPUT");
+function fakeRun(calls, responses = {}) {
+  return (command, args, options = {}) => {
+    calls.push({ command, args, options });
+    if (command === "git" && args[0] === "rev-parse") return { status: 0, stdout: options.cwd_override ?? calls.top ?? calls.root, stderr: "" };
+    const key = args.slice(1).find((part) => ["latest", "check", "install", "run", "restore"].includes(part));
+    const response = typeof responses[key] === "function" ? responses[key](args) : responses[key];
+    return response ?? { status: 0, stdout: "", stderr: "" };
+  };
+}
+
+test("sharedScriptPath prefers explicit override and otherwise resolves the workspace sibling", () => {
+  assert.equal(sharedScriptPath("/w/arc-loop-audit", { ARC_LOOP_CLI_SCRIPT: "/x/arc-loop-cli.sh" }), "/x/arc-loop-cli.sh");
+  assert.equal(sharedScriptPath("/w/arc-loop-audit", {}), "/w/tools/setup/arc-loop-cli.sh");
+});
+
+test("assignmentInsideProject rejects escapes", () => {
+  assert.equal(assignmentInsideProject("/proj", ".arc-loop/a.json"), "/proj/.arc-loop/a.json");
+  assert.throws(() => assignmentInsideProject("/proj", "../other/a.json"), (error) => error instanceof ToolchainError && error.code === "OUTSIDE_PROJECT");
+});
+
+test("cwd in another repository is refused before any shared helper call", (t) => {
+  const { root, env } = fixture(t);
+  const calls = [];
+  const other = realpathSync(tmpdir());
+  const run = (command, args, options) => {
+    calls.push({ command, args });
+    if (command === "git") return { status: 0, stdout: other, stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const stderr = stream();
+  const code = main(["check"], { cwd: other, root, env, stdout: stream(), stderr, run });
+  assert.equal(code, 1);
+  assert.match(stderr.text, /OUTSIDE_PROJECT/);
+  assert.equal(calls.some((call) => call.command === "bash"), false);
+});
+
+test("missing shared helper fails closed", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "toolchain-missing-"));
+  const root = realpathSync(dir);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const run = (command, args) => {
+    calls.push({ command, args });
+    if (command === "git") return { status: 0, stdout: root, stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const stderr = stream();
+  const code = main(["check"], { cwd: root, root, env: {}, stdout: stream(), stderr, run });
+  assert.equal(code, 1);
+  assert.match(stderr.text, /shared Arc Loop CLI helper not found/);
+  assert.equal(calls.some((call) => call.command === "bash"), false);
+});
+
+test("check/update/latest/restore delegate to the shared helper with the anchored project root", (t) => {
+  const { root, env } = fixture(t);
+  const run = (command, args) => {
+    if (command === "git") return { status: 0, stdout: root, stderr: "" };
+    return { status: args.includes("check") ? 0 : 0, stdout: "ok\n", stderr: "" };
+  };
+  for (const [argv, expected] of [[["check"], ["check", root]], [["check", "--no-network"], ["check", root, "--no-network"]], [["update"], ["install", root]], [["latest"], ["latest"]], [["restore", "--list"], ["restore", root, "--list"]]]) {
+    const calls = [];
+    const recording = (command, args) => {
+      if (command !== "git") calls.push(args.slice(1));
+      return run(command, args);
+    };
+    const code = main(argv, { cwd: root, root, env, stdout: stream(), stderr: stream(), run: recording });
+    assert.equal(code, 0);
+    assert.deepEqual(calls, [expected]);
   }
 });
 
-test("parseReleaseRecord binds tag, commit, version, archive and sha256", () => {
-  assert.deepEqual(parseReleaseRecord(JSON.stringify(record)), record);
-  for (const bad of [
-    "not json",
-    JSON.stringify({ ...record, version: "0.41.2" }),
-    JSON.stringify({ ...record, tagCommit: "abc" }),
-    JSON.stringify({ ...record, sha256: "not-a-hash" }),
-    JSON.stringify({ ...record, archive: "" }),
-  ]) assert.throws(() => parseReleaseRecord(bad), (error) => error instanceof ToolchainError && error.code === "INVALID_RELEASE_RECORD");
-});
-
-test("parseAssignmentInstrument requires a 64-hex instrument.sourceSha256", () => {
-  assert.equal(parseAssignmentInstrument(JSON.stringify({ instrument: { sourceSha256: IDENTITY } })), IDENTITY);
-  for (const bad of ["not json", "{}", JSON.stringify({ instrument: {} }), JSON.stringify({ instrument: { sourceSha256: "abc" } })]) {
-    assert.throws(() => parseAssignmentInstrument(bad), (error) => error instanceof ToolchainError && error.code === "INVALID_ASSIGNMENT");
+test("new work checks first and installs before running when stale or absent", (t) => {
+  const { root, env } = fixture(t);
+  for (const staleCode of [3, 4, 5]) {
+    const calls = [];
+    const run = (command, args) => {
+      if (command === "git") return { status: 0, stdout: root, stderr: "" };
+      calls.push(args.slice(1));
+      if (args[1] === "check") return { status: staleCode, stdout: "stale\n", stderr: "" };
+      return { status: 0, stdout: "", stderr: "" };
+    };
+    const code = main(["arc", "show", "arc-000015"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
+    assert.equal(code, 0);
+    assert.deepEqual(calls, [["check", root], ["install", root], ["run", root, "--", "arc", "show", "arc-000015"]]);
   }
 });
 
-test("canonical bytes and digest are deterministic with sorted keys", () => {
-  assert.equal(canonicalBytes({ b: 1, a: 2 }), '{\n  "a": 2,\n  "b": 1\n}\n');
-  assert.equal(digest({ b: 1, a: 2 }), sha256Hex('{\n  "a": 2,\n  "b": 1\n}\n'));
+test("new work does not run when freshness check fails for a non-stale reason", (t) => {
+  const { root, env } = fixture(t);
+  for (const failure of [1, 6, 2]) {
+    const calls = [];
+    const run = (command, args) => {
+      if (command === "git") return { status: 0, stdout: root, stderr: "" };
+      calls.push(args.slice(1));
+      return { status: failure, stdout: "", stderr: "network down\n" };
+    };
+    const stderr = stream();
+    const code = main(["--version"], { cwd: root, root, env, stdout: stream(), stderr, run });
+    assert.equal(code, failure);
+    assert.equal(calls.length, 1);
+    assert.match(stderr.text, /refusing to run/);
+  }
 });
 
-test("packageSourceSha256 matches the arc-loop build identity scope and changes with dist bytes", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "toolchain-fixture-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  mkdirSync(join(root, "dist", "nested"), { recursive: true });
-  mkdirSync(join(root, "dist", "fixtures"), { recursive: true });
-  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "arc-loop", version: "0.41.1" }));
-  writeFileSync(join(root, "dist", "dependency-input.json"), "{}");
-  writeFileSync(join(root, "dist", "a.js"), "export const a = 1;\n");
-  writeFileSync(join(root, "dist", "nested", "b.js"), "export const b = 2;\n");
-  writeFileSync(join(root, "dist", "skip.test.js"), "ignored test\n");
-  writeFileSync(join(root, "dist", "fixtures", "c.js"), "ignored fixture\n");
-  const files = ["dist/a.js", "dist/dependency-input.json", "dist/nested/b.js", "package.json"]
-    .map((path) => ({ path, sha256: sha256Hex(readFileSync(join(root, path))) }));
-  const expected = digest(files);
-  assert.equal(packageSourceSha256(root), expected);
-  writeFileSync(join(root, "dist", "nested", "b.js"), "export const b = 3;\n");
-  assert.notEqual(packageSourceSha256(root), expected);
+test("current CLI runs directly without install", (t) => {
+  const { root, env } = fixture(t);
+  const calls = [];
+  const run = (command, args) => {
+    if (command === "git") return { status: 0, stdout: root, stderr: "" };
+    calls.push(args.slice(1));
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const code = main(["tools", "list", "--json"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
+  assert.equal(code, 0);
+  assert.deepEqual(calls, [["check", root], ["run", root, "--", "tools", "list", "--json"]]);
 });
 
-const base = { latest, record, archiveSha256: SHA, archiveIdentity: IDENTITY };
-const installed = { version: "0.41.1", identity: IDENTITY, cliVersion: "0.41.1" };
-
-test("evaluateToolchain: current, absent, stale, identity mismatch, CLI mismatch, record/archive errors", () => {
-  assert.equal(evaluateToolchain({ ...base, installed }).code, 0);
-  assert.equal(evaluateToolchain({ ...base, installed }).status, "current");
-  assert.equal(evaluateToolchain({ ...base, installed: null }).code, 4);
-  assert.equal(evaluateToolchain({ ...base, installed: { ...installed, version: "0.32.0" } }).code, 3);
-  const headBuild = evaluateToolchain({ ...base, installed: { ...installed, identity: "a".repeat(64) } });
-  assert.equal(headBuild.code, 5);
-  assert.match(headBuild.message, /differs from the v0.41.1 archive build/);
-  assert.equal(evaluateToolchain({ ...base, installed: { ...installed, cliVersion: "0.32.0" } }).code, 5);
-  assert.equal(evaluateToolchain({ ...base, record: { ...record, tagCommit: "f".repeat(40) }, installed }).code, 1);
-  assert.equal(evaluateToolchain({ ...base, archiveSha256: "0".repeat(64), installed }).code, 1);
-  assert.equal(evaluateToolchain({ ...base, installed: { ...installed, identity: "b".repeat(64) } }).status, "mismatch");
-});
-
-test("pathInsideProject rejects escapes", () => {
-  assert.equal(pathInsideProject("/proj", ".arc-loop/a.json"), "/proj/.arc-loop/a.json");
-  assert.throws(() => pathInsideProject("/proj", "../other/a.json"), (error) => error instanceof ToolchainError && error.code === "OUTSIDE_PROJECT");
+test("assigned mode passes the exact assignment file to shared run --assigned", (t) => {
+  const { root, env } = fixture(t);
+  const assignment = join(root, ".arc-loop", "assignment.json");
+  mkdirSync(join(root, ".arc-loop"), { recursive: true });
+  writeFileSync(assignment, "{}");
+  const calls = [];
+  const run = (command, args) => {
+    if (command === "git") return { status: 0, stdout: root, stderr: "" };
+    calls.push(args.slice(1));
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const code = main(["assigned", ".arc-loop/assignment.json", "--", "arc", "show", "arc-000015"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
+  assert.equal(code, 0);
+  assert.deepEqual(calls, [["run", root, "--assigned", assignment, "--", "arc", "show", "arc-000015"]]);
+  const outside = main(["assigned", "../assignment.json", "--", "--version"], { cwd: root, root, env, stdout: stream(), stderr: stream(), run });
+  assert.equal(outside, 1);
+  assert.equal(calls.length, 1);
 });

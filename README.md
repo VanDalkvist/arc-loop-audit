@@ -114,7 +114,7 @@ MCP uses `arc-loop --mcp`: `tools/call` name `tools_call_audit-atif`, arguments 
 
 ## Development harness: latest stable Arc Loop CLI and project tools
 
-Development and new audits in this checkout use the latest stable Arc Loop Git tag (never `main` HEAD) through the shared workspace helper (`tools/setup/arc-loop-cli.sh`, cache `.arc-loop-cli`), installed only into this project's gitignored `.agent-tools/`. Before new work run `npm run arc-loop -- check`; update between works with `npm run arc-loop -- update`; run CLI commands with `npm run arc-loop -- <args>`; continue an assigned run with the exact recorded instrument via `npm run arc-loop -- assigned <assignment.json> -- <args>`. The ready project tools `@arc-loop/experience-guide` and `@arc-loop/harness-improvement` are attached in `arc-loop.tools.json`; agent skills are exposed in `.agents/skills/`. This is development tooling only: it adds no network, runtime dependency or Pi requirement to the sensor, report, semantics or semantic-result modules and offline pipeline. The historical acceptance archive v0.40.1 above stays pinned and unchanged; verification on the latest stable host v0.41.1 is recorded in [`docs/research/2026-12-29/harness-update/verification.md`](docs/research/2026-12-29/harness-update/verification.md).
+Development and new audits in this checkout use the latest stable Arc Loop Git tag (never `main` HEAD) through the shared workspace helper (`tools/setup/arc-loop-cli.sh`, cache `.arc-loop-cli`), installed only into this project's gitignored `.agent-tools/`. Before new work run `npm run arc-loop -- check` (the shared helper verifies both the latest stable tag and the installed build `sourceSha256` against that tag's archive); update or repair between works with `npm run arc-loop -- update`; run CLI commands with `npm run arc-loop -- <args>`; continue an assigned run with the exact recorded instrument via `npm run arc-loop -- assigned <assignment.json> -- <args>` (verifies `assignment.instrument.sourceSha256`, no network). The ready project tools `@arc-loop/experience-guide` and `@arc-loop/harness-improvement` are attached in `arc-loop.tools.json`; agent skills are exposed in `.agents/skills/`. This is development tooling only: it adds no network, runtime dependency or Pi requirement to the sensor, report, semantics or semantic-result modules and offline pipeline. The historical acceptance archive v0.40.1 above stays pinned and unchanged; verification on the latest stable host v0.41.1 is recorded in [`docs/research/2026-12-29/harness-update/verification.md`](docs/research/2026-12-29/harness-update/verification.md).
 
 ## Controls and tests
 
@@ -125,7 +125,7 @@ Only the main-approved aggregate real observation is recorded with controls: bot
 ```sh
 npm ci --ignore-scripts
 # install producer package for tests (tar or local link); no Pi peers are installed
-npm install --no-save /path/to/pi-durable-audit-0.3.3.tgz
+npm install --no-save --save-peer --ignore-scripts /path/to/pi-durable-audit-0.3.3.tgz   # plain --no-save is a no-op for this optional peer under npm 12
 npm test
 # full clean-consumer acceptance with reviewed host and producer archives (run 0.3.3, 0.3.2, 0.3.1 and 0.2.3 separately):
 ARC_TGZ=/path/to/arc-loop-0.40.1.tgz \
