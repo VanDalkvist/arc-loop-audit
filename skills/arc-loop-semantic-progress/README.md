@@ -35,9 +35,19 @@
 
 Пример входа можно открыть прямо из этого каталога: `examples/orbit-notes/manifest.json` + разбор `examples/orbit-notes/analysis.md`.
 
+## Реальный уже выполненный аудит (без копирования архива)
+
+Для шести сопоставимых арок Arc Loop `41→43→47→44→49→48` готовая карта входа и минимальный рецепт подготовителя лежат в [`docs/research/2026-12-29/semantic-progress-skill/real-audit-input/`](../../docs/research/2026-12-29/semantic-progress-skill/real-audit-input/):
+
+- `manifest.json` — схема `arc-loop-semantic-progress.input` v1, `sourceRoot` = `VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9`, 196 явных путей из checkout (нативные арки, Vision-записи, прошлые аудиты, выполненные детерминированные артефакты `plugin-audit-replay`). Готовые смысловые разборы/синтезы в allowlist не входят.
+- `preparer-recipe.md` — как проверить ревизию и адреса через `git cat-file`, воспроизвести карту и передать читателю локальный путь checkout (`ARC_LOOP_CHECKOUT`) при чтении; путь в Git не хранится.
+- `verification.md` — фактический прогон проверки и SHA-256.
+
+Читателю передаются навык, путь к `manifest.json` и локальный путь checkout как `sourceRoot.path`; читатель открывает только манифест и перечисленные в `sources` файлы относительно корня checkout.
+
 ## Границы
 
 - Читатель не собирает данные, не открывает SQLite/базы/сеть/чат и не запускает код проекта.
 - Навык не доказывает причинность, не объявляет reached/confirm от имени Arc Loop, не заменяет независимую проверку и не является метрикой или композитным score.
 - Пакет `@arc-loop/audit` остаётся рантайм-пакетом с прежним allowlist; этот навык распространяется через Git как переносимый комплект и в npm-пакет не входит (LLM/читателя в пакете нет). Review allowlist: `package.json` `files` не изменялся, release-тест allowlist проходит без изменений.
-- Проверка переноса на свежем независимом читателе и её пределы описаны в `docs/research/2026-12-29/semantic-progress-skill/`.
+- Проверка переноса на свежем независимом читателе и её пределы описаны в `docs/research/2026-12-29/semantic-progress-skill/result.md`; проба — 14/14 и 8/8 на синтетических `probe-relay` и `probe-lookalike`. Реальный вход — `docs/research/2026-12-29/semantic-progress-skill/real-audit-input/` (проверены адреса и воспроизводимость подготовки; готовый смысловой ответ на реальных арках не создавался).

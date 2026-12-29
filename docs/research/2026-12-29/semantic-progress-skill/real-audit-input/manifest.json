@@ -1,0 +1,1507 @@
+{
+  "schema": "arc-loop-semantic-progress.input",
+  "schemaVersion": 1,
+  "bundleId": "real-arc-loop-audit-41-43-47-44-49-48",
+  "sourceRoot": {
+    "kind": "git-checkout",
+    "repository": "VanDalkvist/arc-loop",
+    "revision": "68211443aa8c162be7143e63bdedf9f4c06ed3e9",
+    "path": "<local checkout of VanDalkvist/arc-loop at this pinned revision; supplied by the caller at read time; never stored in Git>"
+  },
+  "promise": {
+    "ownerJob": "По уже выполненному детерминированному аудиту шести сопоставимых траекторий разработки Arc Loop понять, что продукт теперь реально умеет, что дошло до получателя, что перенеслось или потерялось, где ручные компенсации и вклад владельца, где узкое место и какое одно решение следует.",
+    "statement": "Обещание Arc Loop по Vision vision-000044: автор объясняет, что должно измениться для получателя; агент сам выбирает способ и заранее называет контрпример; следующий участник восстанавливает путь от намерения до факта; ценность видна в меньшем числе вынужденных возвратов при сопоставимом риске и охвате, а не в количестве уроков, проверок или арок.",
+    "recipient": "владелец/автор; исполнитель; принимающий; преемник (см. .arc-loop/vision/versions/vision-000044/vision.json#/jobs)",
+    "criteria": [
+      {
+        "id": "ISC-27",
+        "text": "При изменении проектного критерия участник видит расхождение с ранее принятым обещанием арки.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-39",
+        "text": "Агент в рамках продуктового поручения устраняет подтверждённый локальный пробел в способе проверки без отдельной арки про харнесс.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-40",
+        "text": "При обычном подведении итога агент обоснованно выбирает, есть ли самостоятельное продолжение работы.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-44",
+        "text": "При передаче работы между участниками восстанавливается существенное требование, даже если его способ обсуждался как альтернатива.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-48",
+        "text": "При отклонении агент отличает отсутствие защиты от несвоевременной доставки уже существующего сигнала.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-49",
+        "text": "Для повторяющейся потери агент обоснованно выбирает, изменить ли состав средств проекта.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-53",
+        "text": "В обычной арке агент без подсказки автора использует подходящий готовый механизм вместо разработки его аналога и сохраняет требуемое поведение.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-54",
+        "text": "Когда при подготовке или выполнении арки не хватает знания, агент без напоминания находит и применяет недостающий готовый навык в той же работе, не расширяя свои полномочия.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-55",
+        "text": "В обычной арке агент без специального поручения упрощает повторяемую работу средством, которое учитывает решения этого продукта, даже если исходный способ не давал ошибок.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-56",
+        "text": "Следующий исполнитель без пересказа и подсказки о средстве использует накопленную возможность проекта и получает проверенный результат с меньшими затратами или лучшим качеством.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-57",
+        "text": "По двум выбранным состояниям проекта владелец видит, какие подтверждённые возможности накопились, изменились или перестали быть действующими, и может перейти к основанию вывода.",
+        "revision": "vision-000044"
+      },
+      {
+        "id": "ISC-58",
+        "text": "При сравнении выбранных прогонов человек или агент находит различие в работе и недостающий факт для следующего решения без повторной ручной сборки всей истории.",
+        "revision": "vision-000044"
+      }
+    ],
+    "source": ".arc-loop/vision/versions/vision-000044/vision.json#/idealState"
+  },
+  "comparableArcs": {
+    "boundary": "Только шесть сопоставимых траекторий разработки самого Arc Loop: arc-000041 → arc-000043 → arc-000047 → arc-000044 → arc-000049 → arc-000048 в порядке выполнения. arc-000039, arc-000040 и arc-000046 — только контекст, arc-000050 вне сравнения. Pi Durable Audit и Arc Loop Audit — отдельные продукты: их разработка не входит в колонки, знаменатели и доказательства переноса. Источники — только отслеживаемые Git-данные закреплённой ревизии этого проекта; базы, приватные данные и чаты не входят.",
+    "order": [
+      {
+        "label": "arc-000041",
+        "title": "Arc Loop arc-000041",
+        "goal": "В подходящий момент агент узнаёт о применимом опыте по короткому условию, раскрывает источник по необходимости и может отключить помощь без потери истории.",
+        "included": true,
+        "boundaryNote": "Сопоставимая траектория разработки Arc Loop"
+      },
+      {
+        "label": "arc-000043",
+        "title": "Arc Loop arc-000043",
+        "goal": "Подключаемая коробочка улучшения харнесса помогает агенту в обычной арке распознать механизм потери, проверить уместное изменение среды или обоснованно отказаться от него.",
+        "included": true,
+        "boundaryNote": "Сопоставимая траектория разработки Arc Loop"
+      },
+      {
+        "label": "arc-000047",
+        "title": "Arc Loop arc-000047",
+        "goal": "При подготовке и выполнении обычной арки агент сам закрывает пробел в возможностях готовым средством и доводит изменение до получателя без лишней разработки и напоминаний владельца.",
+        "included": true,
+        "boundaryNote": "Сопоставимая траектория разработки Arc Loop"
+      },
+      {
+        "label": "arc-000044",
+        "title": "Arc Loop arc-000044",
+        "goal": "При передаче исследования в разработку новый исполнитель отличает принятое решение от варианта и восстанавливает, проверена ли исходная потребность, даже после изменения Vision.",
+        "included": true,
+        "boundaryNote": "Сопоставимая траектория разработки Arc Loop"
+      },
+      {
+        "label": "arc-000049",
+        "title": "Arc Loop arc-000049",
+        "goal": "После серии арок владелец или новый агент из доступной истории видит, какие продуктовые и харнесс-возможности накопились, что изменилось в сопоставимых прогонах и чего всё ещё не хватает для решения, может проверить основания и выбирает следующий виток без новой ручной сборки разрозненных фактов.",
+        "included": true,
+        "boundaryNote": "Сопоставимая траектория разработки Arc Loop"
+      },
+      {
+        "label": "arc-000048",
+        "title": "Arc Loop arc-000048",
+        "goal": "Вместе с продуктом развивается его харнесс: в обычной арке агент превращает повторную работу в заменяемое средство проекта, а следующий исполнитель без подсказки получает с ним лучший результат или тратит меньше усилий.",
+        "included": true,
+        "boundaryNote": "Сопоставимая траектория разработки Arc Loop"
+      }
+    ],
+    "excluded": [
+      {
+        "label": "arc-000039",
+        "reason": "контекст, не входит в шесть сопоставимых траекторий"
+      },
+      {
+        "label": "arc-000040",
+        "reason": "контекст, не входит в шесть сопоставимых траекторий"
+      },
+      {
+        "label": "arc-000046",
+        "reason": "контекст, не входит в шесть сопоставимых траекторий"
+      },
+      {
+        "label": "arc-000050",
+        "reason": "вне сравнения"
+      },
+      {
+        "label": "pi-durable-audit",
+        "reason": "отдельный продукт; разработка исключена из колонок и знаменателей"
+      },
+      {
+        "label": "arc-loop-audit",
+        "reason": "отдельный продукт; разработка исключена из колонок и знаменателей"
+      }
+    ]
+  },
+  "deterministicAudit": {
+    "status": "completed",
+    "tool": "pi-durable-audit replay + Arc Loop Audit replay and native Arc records (public frozen snapshot)",
+    "version": "recorded at pinned revision 68211443aa8c162be7143e63bdedf9f4c06ed3e9",
+    "revision": "68211443aa8c162be7143e63bdedf9f4c06ed3e9",
+    "completedAt": "2026-12-29",
+    "scope": "Frozen snapshot at 68211443aa8c162be7143e63bdedf9f4c06ed3e9; completed replay artifacts under docs/research/2026-12-29/plugin-audit-replay plus native .arc-loop records for arcs 41/43/47/44/49/48 and prior 26–28 Dec audit evidence. Archive totals include threads outside the six comparable arcs; excluded products are separate.",
+    "coverage": "Deterministic layer covers 29 archive threads/50 pages and bounded candidate inventories (44/49/48 core-inventory; 41/43/47 coord-inventory). It does not determine semantic meaning, recipient outcome, causality or general transfer; result meaning stays unknown in consumer Input A.",
+    "results": [
+      {
+        "id": "real-1",
+        "name": "producer_replay_coverage",
+        "definition": "Sum over thread pages of the completed producer replay: threads, pages, entries, tasks.",
+        "unit": "counts",
+        "scope": "archive snapshot (29 threads/50 pages), not the six-arc denominator",
+        "value": {
+          "threads": 29,
+          "pages": 50,
+          "entries": 13207,
+          "tasks": 16793
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/producer-results.json",
+        "limits": "Archive scope includes threads outside the six comparable arcs; page-level counts only; not semantic meaning."
+      },
+      {
+        "id": "real-2",
+        "name": "producer_page_check",
+        "definition": "Independent page check: valid pages, raw tasks, metrics pairs, ID/pair/nested mismatch lists.",
+        "unit": "counts",
+        "scope": "50 archive pages",
+        "value": {
+          "validPages": 50,
+          "metricsPairs": 6480,
+          "rawTasks": 16793,
+          "taskIdMismatchThreads": [],
+          "pairMismatches": [],
+          "nestedMismatch": []
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/producer-page-check.json",
+        "limits": "Validates pages/IDs/pairs; does not prove invocation, business meaning or recipient outcome."
+      },
+      {
+        "id": "real-3",
+        "name": "consumer_replay_counts",
+        "definition": "Consumer Input A replay across pages: pages, pair:observed, result:unknown, semantic facts.",
+        "unit": "counts",
+        "scope": "archive snapshot (50 pages)",
+        "value": {
+          "pages": 50,
+          "pairObserved": 6480,
+          "resultUnknown": 6472,
+          "semanticFacts": 32430
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/consumer-results.json",
+        "limits": "Input A only: result meaning stays unknown; unknown is not zero; archive scope includes threads outside the six arcs."
+      },
+      {
+        "id": "real-4",
+        "name": "core_inventory_44_49_48",
+        "definition": "Bounded shell candidate inventory for arcs 44/49/48: threads, entries, matched outer pairs, nested items, event candidates, excluded, uncertain.",
+        "unit": "counts",
+        "scope": "arcs 44, 49, 48 only",
+        "value": {
+          "threads": 11,
+          "entries": 2707,
+          "matchedOuterPairs": 1442,
+          "nestedItems": 472,
+          "eventCandidates": 541,
+          "excluded": 39,
+          "uncertain": 108
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/core-inventory.json",
+        "limits": "Bounded lexical candidates with wrapper/nested result; no per-child execution or full runtime completeness; not business meaning."
+      },
+      {
+        "id": "real-5",
+        "name": "core_summary_candidates",
+        "definition": "Core summary candidate counts across arcs 44/49/48 and explicit limits.",
+        "unit": "counts",
+        "scope": "arcs 44, 49, 48 only",
+        "value": {
+          "boundedLiteralCandidates": 541,
+          "excludedCandidates": 39,
+          "uncertainCandidates": 108,
+          "unavailableShellArgs": 240,
+          "limits": "Command matches are heuristic candidates with associated wrapper/nested result; no per-child execution or full runtime completeness claim. Prior conclusions labelled historical."
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/core-summary.json",
+        "limits": "Heuristic candidates; prior conclusions are historical; no core-inventory for 41/43/47."
+      },
+      {
+        "id": "real-6",
+        "name": "coord_inventory_41_43_47",
+        "definition": "Coordinator inventory for arcs 41/43/47: threads, entries, paired, nested details, unparseable nested args.",
+        "unit": "counts",
+        "scope": "8 threads incl parent thread 1 (upper bound, crosses outside six arcs)",
+        "value": {
+          "threads": 8,
+          "includesParentThread1": true,
+          "entries": 5748,
+          "paired": 2771,
+          "nestedDetails": 1409,
+          "unparseableNestedArgs": 222
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/coord-inventory.json",
+        "limits": "Includes mixed parent thread 1; upper bound, not clean six-arc denominator; 222 nested args unresolved; no core-inventory for these arcs."
+      },
+      {
+        "id": "real-7",
+        "name": "phase_window_boundary_control",
+        "definition": "Producer first-window phase durations versus legacy inputPhases boundaries and matched pairs for the two A/B control threads 30203 and 30217.",
+        "unit": "ms / pairs",
+        "scope": "two known control threads only",
+        "value": {
+          "firstWindowMs": {
+            "30203": 1438,
+            "30217": 1559
+          },
+          "legacyInputPhasesMs": {
+            "30203": 606022,
+            "30217": 264164
+          },
+          "legacyMatchedPairs": {
+            "30203": 85,
+            "30217": 46
+          }
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/producer-page-check.json#/legacyAB",
+        "limits": "First window is not the task window; legacy boundaries verified for these control threads only; do not use first-window duration as task cost."
+      },
+      {
+        "id": "real-8",
+        "name": "consumer_semantic_control",
+        "definition": "Four specific pairs across three threads with and without caller-supplied normalized Input B: fact counts before/after.",
+        "unit": "counts",
+        "scope": "4 specific pairs only",
+        "value": {
+          "pairs": 4,
+          "factsWithoutNormalized": 20,
+          "factsWithNormalized": 24
+        },
+        "origin": "fresh-measured",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/consumer-semantic-control.json",
+        "limits": "Input B is caller-supplied manual/normalized metadata; limited to four pairs; not automatic semantic inference."
+      }
+    ],
+    "negativeCases": [
+      {
+        "id": "real-n1",
+        "what": "Phase method first window (1438/1559 ms) differs from legacy task-window boundaries (606022/264164 ms, 85/46 pairs) for A/B threads 30203/30217; first window is not task duration.",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/producer-page-check.json#/legacyAB"
+      },
+      {
+        "id": "real-n2",
+        "what": "Consumer Input A leaves 6472 result facts unknown across 50 pages; supplied normalized Input B adds only 20→24 facts on 4 specific pairs; unknown is not zero and not automatic meaning.",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/consumer-results.json"
+      },
+      {
+        "id": "real-n3",
+        "what": "core-summary marks candidate matches heuristic, no full runtime completeness, and prior conclusions as historical; coord-inventory includes mixed parent thread 1 and 222 unparseable nested args.",
+        "address": "docs/research/2026-12-29/plugin-audit-replay/core-summary.json"
+      }
+    ],
+    "knownLimits": [
+      "Archive totals (29 threads/50 pages) include threads outside the six comparable arcs; only arcs 41/43/47/44/49/48 are columns and comparable trajectories.",
+      "Deterministic replay does not determine product meaning, recipient outcome, causality, ROI or transfer; semantic analysis must read the allowed primary artifacts.",
+      "Prior conclusions in 26–28 Dec audits are inherited evidence, not new measurements; ready semantic answers/syntheses from 29 Dec (semantic-audit-core.md, semantic-progress-dot-map.md, product-progress-map.*, semantic-reader-experiment/*, audit-from-metrics-to-product-meaning.md, session-audit-independent-validity.md, agent-bottleneck-transitions.*) are deliberately excluded from the allowlist.",
+      "No raw databases, private data, chats or live collection are included; no owner per-event labeling was added; the allowlist is file-level only."
+    ]
+  },
+  "sources": [
+    {
+      "path": ".arc-loop/arcs/arc-000041/arc.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/assessments/decision-000001/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000002/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000002/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000002/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000002/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000003/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000003/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000003/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000041/loops/loop-000001/turns/turn-000003/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000041"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/arc.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/assessments/decision-000001/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000002/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000002/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000002/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000002/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000003/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000003/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000003/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000043/loops/loop-000001/turns/turn-000003/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000043"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/arc.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/assessments/decision-000001/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000001/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000044/loops/loop-000002/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000044"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/arc.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/assessments/decision-000001/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/assessments/decision-000002/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000001/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000002/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000047/loops/loop-000003/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000047"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/arc.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/assessments/decision-000001/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000003/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000003/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000003/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000004/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000004/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000004/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000005/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000005/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000005/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000003/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000003/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000003/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000004/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000004/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000004/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000048"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/arc.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/assessments/decision-000001/arcAssessment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/loop.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/plan.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000002/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000002/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000002/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000003/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000003/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000003/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000004/assignment.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000004/observations.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/arcs/arc-000049/loops/loop-000001/turns/turn-000001/runs/run-000004/result.json",
+      "kind": "native-arc",
+      "origin": "primary-record",
+      "role": "Native Arc Loop record for arc-000049"
+    },
+    {
+      "path": ".arc-loop/vision/versions/vision-000027/vision.json",
+      "kind": "vision-version",
+      "origin": "primary-record",
+      "role": "Vision snapshot vision-000027"
+    },
+    {
+      "path": ".arc-loop/vision/versions/vision-000044/vision.json",
+      "kind": "vision-version",
+      "origin": "primary-record",
+      "role": "Vision snapshot vision-000044"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-697808/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-697808"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-655538/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-655538"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-829088/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-829088"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-832150/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-832150"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-528371/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-528371"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-589908/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-589908"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-574785/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-574785"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-126994/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-126994"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-979052/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-979052"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-022096/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-022096"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-569832/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-569832"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-106542/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-106542"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-737790/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-737790"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-825485/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-825485"
+    },
+    {
+      "path": ".arc-loop/vision/reviews/review-261886/criterionReview.json",
+      "kind": "vision-review",
+      "origin": "primary-record",
+      "role": "Native vision criterion review review-261886"
+    },
+    {
+      "path": "docs/research/2026-12-26/arc-41-session-review.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-26/arc-41-verification.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-26/arc-41-steering-evidence.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-26/arc-41-superseded-assignment.json",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-26/arc-41-steering.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-26/arc-41-session-map.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-27/arc-43-session-comparative-audit.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-44-session-comparative-audit.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-44-harness-usage.json",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-44-49-48-comparative-synthesis.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-47-session-comparative-audit.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc47-official-first-refusal.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-48-harness-usage.json",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc48-session-check.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-48-session-comparative-audit.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-49-harness-usage.json",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-49-session-comparative-audit.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc-loop-harness-behavior-baseline.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc48-remediation/editor-report.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc48-executor-probe/executor-report.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc48-successor-issue04/successor-report.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc49-rat/reader-answer-7855881.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc49-rat/questions.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc49-rat/review-0.39.1.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc49-history-projection.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-28/arc49-analytics-sufficiency-audit.md",
+      "kind": "prior-audit-evidence",
+      "origin": "prior-audit",
+      "role": "Prior session/comparative audit evidence (26-28 Dec 2026)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/README.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/producer-results.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/consumer-results.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/core-inventory.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/core-summary.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/coord-inventory.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/coord-replay.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/core-review.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/plugin-map.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/durable-audit-replay.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/map.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/map-evidence.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/synthesis.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/toolchain-retest.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/producer-page-check.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/scope.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/consumer-semantic-control.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/issues.md",
+      "kind": "deterministic-audit-report",
+      "origin": "prior-audit",
+      "role": "Completed replay report/notes (prior analysis)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/map.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/plugin-inventory.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    },
+    {
+      "path": "docs/research/2026-12-29/plugin-audit-replay/durable-inventory.json",
+      "kind": "deterministic-audit",
+      "origin": "fresh-measured",
+      "role": "Completed deterministic replay artifact (already run)"
+    }
+  ]
+}
