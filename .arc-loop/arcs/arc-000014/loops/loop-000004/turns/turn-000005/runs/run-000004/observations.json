@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "d912a38e0a33c35a02fc3a333208a53d9c5f983d885b4953f16800586375ce09",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6d98f54bc674cde5e2d1785a8fa7ba09208a9380/docs/research/2026-12-29/session-audit-real-flow-review/combined-arc48-49-question-view-final-admission.md",
+      "id": "check-0001",
+      "observed": "Independent final exact map reviewed: corrected assignment precedes result, returned result linked, no future result inside assignment. Prior 19/20 new Arc49 and three previous Arc48 corrections retained; all65/65 identities and predicates equivalent, original role/entity/criterion/green unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6d98f54bc674cde5e2d1785a8fa7ba09208a9380/docs/research/2026-12-29/session-audit-real-flow-review/combined-arc48-49-question-view-final-admission.md",
+      "id": "check-0002",
+      "observed": "Exact map blob61f58ea; two visible occurrences only differ, all520/520 marks including156 historical, all other texts and detail evidence unchanged; actual deterministic renderer byte-identical cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd with reverse input order also identical, original Arc48/49 source hashes unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/6d98f54bc674cde5e2d1785a8fa7ba09208a9380/docs/research/2026-12-29/session-audit-real-flow-review/combined-arc48-49-question-view-final-admission.md",
+      "id": "check-0003",
+      "observed": "Independent exact derived Markdown approved only at cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd; prior exact 18/18 targeted tests and final direct equality assertion. Original admitted files and prior rejected wordings unchanged. Presentation-only acceptance, no new source audit or blind skill generalization or raw publication.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000004",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
