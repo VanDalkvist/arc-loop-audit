@@ -1,0 +1,26 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "94acfbdcac40d3954bac53558e95291f7be30fcd9d650a02b60cdda99bb0c616",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Earlier actual guide/sensor signals separately recorded in Run1."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/1239f6a99f7475b59890119b14927c659d522e59/docs/research/2026-12-29/session-audit-real-flow-review/evidence-binding-sensor-correction-rereview.md",
+      "id": "check-0002",
+      "observed": "Corrected computation exact0bff66e source independently verified 3/3 blobs,11/11 focused,13/13 frozen-source comparisons (7 matched,6 mismatch), including all4 Arc49 wrong joins. Supplemental evidence unbound and null/orphan/ambiguous explicit unknown; distinct actual same-thread matched result alone mismatch. Author full118 PASS/1 configured archive SKIP; independent delta reviewer focused and real13 only. Exact corrected package self-attachment and ordinary workflow pending; no full check2 PASS.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Fresh ordinary native prehandoff Sensor and independent semantic admission not yet performed."
+    }
+  ],
+  "loopId": "loop-000005",
+  "runId": "run-000006",
+  "schemaVersion": 2,
+  "turnId": "turn-000005"
+}
