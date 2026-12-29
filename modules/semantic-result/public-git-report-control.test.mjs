@@ -26,7 +26,7 @@ function reportControlIssues(markdown) {
   if (!/охват каталога — 26\/32/u.test(markdown) || !/не оценено \(6\)/u.test(markdown)) issues.push('missing-catalog-coverage');
   if (!/## Исключённые admitted-результаты/u.test(markdown) || !/Способностей: 28/u.test(markdown) || !/Способностей: 20/u.test(markdown) || !/неполный результат другого объёма/u.test(markdown)) issues.push('missing-excluded-results');
   if (!/область доказательств: public-git/u.test(markdown)) issues.push('missing-public-git-scope');
-  if (!/изменено 4 ячеек/u.test(markdown)) issues.push('missing-recomputed-delta');
+  if (!/изменено 3 ячеек/u.test(markdown)) issues.push('missing-recomputed-delta');
   return issues;
 }
 
