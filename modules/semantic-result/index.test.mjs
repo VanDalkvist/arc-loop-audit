@@ -183,18 +183,15 @@ test('explicit scoped questions escape Markdown structure and omit single-star a
   assert.ok(!md.includes('**Turn** | [условие]?'));
 });
 test('admitted Arc48+49: one 26-row primary table, original 156 cells and all source evidence unchanged',()=>{
-  const base=new URL('../../docs/research/2026-12-29/session-audit-real-flow-review/',import.meta.url);
-  const input=(arc,file,expectedJson,expectedMd)=>{
-    const dir=new URL('arc'+arc+'-admitted-semantic-audit/',base);
-    const bytes=readFileSync(new URL(file,dir)),md=readFileSync(new URL('comparison.md',dir));
-    const hash=v=>createHash('sha256').update(v).digest('hex');
-    assert.equal(hash(bytes),expectedJson);assert.equal(hash(md),expectedMd);
+  // Historical admitted data is a regression fixture only, never a current audit input.
+  // Original reports and provenance are immutable in Git at 3f10180f230b89e7c4c009a0a4e71e5203c38b66.
+  const input=(file,expectedJson)=>{
+    const bytes=readFileSync(new URL('./fixtures/'+file,import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),expectedJson);
     return JSON.parse(bytes);
   };
-  const a=input(48,'result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json','d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465','ef03be5ba6b16d38c546f4ab955198a8cd368e8d2827354f67ead546797ba32c');
-  const b=input(49,'result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json','ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f','81bbb62af91ef95f4def24e4f7dee33f51dda4cc6f177ff1ce835bbe6d68d86f');
-  // The earlier admitted 65-row question view is not rewritten or regenerated.
-  assert.equal(createHash('sha256').update(readFileSync(new URL('combined-comparison-questions.md',base))).digest('hex'),'cd51cb5f111ff03fb3a7067039349d8b3d1452a49a9de693bf46fa398e34fecd');
+  const a=input('historical-arc48.json','d387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465');
+  const b=input('historical-arc49.json','ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f');
   const md=renderComparison([a,b]);assert.equal(md,renderComparison([b,a]));
   assert.equal(md.split('\n').filter(l=>l.startsWith('| Проверяемая способность')).length,6);
   assert.match(md,/\| Проверяемая способность \| 41 \| 43 \| 47 \| 44 \| 49 \| 48 \|/u);
