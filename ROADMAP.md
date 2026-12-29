@@ -2,11 +2,11 @@
 
 Что уже умеет Arc Loop Audit и какую часть работы ещё предстоит сделать.
 
-**12 из 15 арок достигнуто**
+**13 из 16 арок достигнуто**
 
 | 🟡 В работе или открыто | ⚪ Запланировано | 🔴 Не достигнуто | 🟢 Достигнуто |
 |:---:|:---:|:---:|:---:|
-| **3** | **0** | **0** | **12** |
+| **3** | **0** | **0** | **13** |
 
 ## 🟡 В работе или открыто · 3
 
@@ -33,7 +33,7 @@
 Пока нет.
 
 
-## 🟢 Достигнуто · 12
+## 🟢 Достигнуто · 13
 
 Оценка подтверждает результат самой арки. По ссылкам — исходное обещание и основания решения.
 
@@ -61,6 +61,8 @@
   [Решение 1](.arc-loop/arcs/arc-000015/assessments/decision-000001/arcAssessment.json)
 - **[Арка 16](.arc-loop/arcs/arc-000016/arc.json)** — A new auditor or maintainer can orient from a concise evergreen English product README, find release history and current native roadmap separately, and use English production skills without losing the exact operational contracts or historical evidence.  
   [Решение 1](.arc-loop/arcs/arc-000016/assessments/decision-000001/arcAssessment.json)
+- **[Арка 17](.arc-loop/arcs/arc-000017/arc.json)** — Research tree has one discoverable current audit map, reusable controls and clear current research entrypoints; superseded presentation and experiment copies are removed from main while active data, tests and pinned primary evidence remain resolvable.  
+  [Решение 1](.arc-loop/arcs/arc-000017/assessments/decision-000001/arcAssessment.json)
 
 ---
 
