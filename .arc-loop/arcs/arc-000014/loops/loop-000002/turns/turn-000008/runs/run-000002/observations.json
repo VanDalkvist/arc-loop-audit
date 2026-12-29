@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "66333d3d72a99ce5071dcf682e8117a6e56b82c7891d044f650bc4d338082f2e",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Intermediate wide-map candidate superseded after owner presentation feedback before independent assignment execution."
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "Superseded candidate not assigned for separate actual source probe."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "No cold reader dispatched for this candidate; exact compact candidate Run3 supersedes without rewriting."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/a0211d095a2dbe0fc8688fabad758950c69c8eed/docs/research/2026-12-29/session-audit-real-flow-review/comparison.md",
+      "id": "check-0004",
+      "observed": "The a0211d0 candidate was automatically tagged v0.6.2 before cold acceptance and was rejected by owner for wide prose cells; immutable tag is not accepted.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000008"
+}

@@ -1,0 +1,33 @@
+{
+  "arcId": "arc-000014",
+  "assignmentSha256": "c4a476a0407ae6cea030e6310d7a78c1fd98ff2d13c3786384c7510c405c8492",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/d9caa77bf76b1fc3e34fca8d5140a24488d200a5/modules/source-episode/index.test.mjs",
+      "id": "check-0001",
+      "observed": "Structural tests at final compact d9caa77 7/7 source helper and package boundary, but assignment revision was pre-intervention 33fa610; not an exact measurement of that revision. Exact cold candidate separately assigned Run3.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/blob/431208dbcce4dfc5316afcad5a0de3f43d386c17/docs/research/2026-12-29/source-episode-triz.md",
+      "id": "check-0002",
+      "observed": "Actual original source counterprobes caught 3 wrapper-green negatives; repeated 20 exact references caused 0 new SDK reads. This is post-intervention, not assigned base revision, and does not establish semantic admission.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "Cold exact candidate reserved separately Run3; no first-pass audit occurred under base assignment."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.2",
+      "id": "check-0004",
+      "observed": "Remote automatic v0.6.2 tag points to intermediate a0211d0 wide map before independent compact acceptance; tag retained immutable, not claimed accepted stable release.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000008"
+}

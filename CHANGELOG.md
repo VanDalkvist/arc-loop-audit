@@ -4,9 +4,9 @@ Release tags are immutable. Rejected or premature tags are historical evidence o
 
 ## Released versions
 
-### v0.6.2 — candidate pending exact Git release verification
+### [v0.6.2](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.2) — premature automatic intermediate tag (not accepted)
 
-Current admitted audit exclusively supplies its column, preserving other historic columns; one six-section product map extends the old 26 predicates with concrete source-backed product questions and primary factual Tool/Guide/Sensor/Gate rows. Local source-episode aid reuses producer 0.4.0 pair index and injected authorized native Pi SDK; no database reader or raw capture in package runtime. Mechanical correctness and map presentation are separate from a fresh semantic audit's independent acceptance. No npm publication or deploy.
+Automatic tag points at a0211d095a2dbe0fc8688fabad758950c69c8eed, before the compact wall correction and cold semantic admission. Immutable and not used for ordinary audits. Exact compact candidate d9caa77bf76b1fc3e34fca8d5140a24488d200a5 uses a single sectional map with compact color/linked evidence, concrete product criteria and exact named tool questions; cold evaluation pending. Local source-episode aid remains outside the metadata package runtime. No npm publication or deploy.
 
 ### [v0.6.1](https://github.com/VanDalkvist/arc-loop-audit/tree/v0.6.1)
 

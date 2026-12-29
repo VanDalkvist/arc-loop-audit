@@ -20,7 +20,7 @@ The skill is distributed through Git, not packed with the runtime package. Use i
 
 ## Development and installation
 
-This is a private npm package built from the Git source/reviewed archives. For new audits, use the current stable Git release (0.6.2), with the latest stable producer release exposing `indexToolPairs` (0.4.0 at this release). Historical tags are reproducibility references. See [Changelog](CHANGELOG.md) for release history. New development requires the latest stable Arc Loop Git tag (not branch main), resolved and installed by the existing workspace helper.
+This is a private npm package built from the Git source/reviewed archives. For new ordinary audits, use an independently accepted stable Git release (0.6.1 remains accepted while 0.6.2 is an unaccepted automatic checkpoint), with the latest stable producer release exposing `indexToolPairs` (0.4.0 at this release). Historical tags are reproducibility references. See [Changelog](CHANGELOG.md) for release history. New development requires the latest stable Arc Loop Git tag (not branch main), resolved and installed by the existing workspace helper.
 
 From the project checkout:
 
