@@ -89,3 +89,22 @@ test('colliding short lineage hashes never yield identical column headers',()=>{
   const header=md.split('\n').find(l=>l.startsWith('| Что получается сделать'));
   const labels=header.split('|').slice(1,-1).map(s=>s.trim());assert.equal(new Set(labels).size,labels.length);
 });
+
+test('shared actor/entity dictionary maps stable source-backed keys, not arbitrary name matches',async()=>{
+  const {domainMap}=await import('./index.mjs');assert.equal(domainMap.schemaVersion,1);
+  for(const a of baselineResults.flatMap(r=>r.abilities)){assert.ok(domainMap.actors[a.actor]);assert.ok(domainMap.entities[a.entity]);}
+  assert.equal(domainMap.actors.executor.label,'Исполнитель');assert.equal(domainMap.entities.Turn.label,'Turn');assert.match(domainMap.entities.Turn.source,/^git:/);
+  const a=result(),b=result('arc-000052');a.abilities[0].actor='unknown';b.abilities[0].actor='unknown';
+  const md=renderComparison([a,b]);const scoped=md.split('\n').filter(l=>l.startsWith('|')&&l.includes('Отмечает проверяемое условие'));
+  assert.equal(scoped.length,2);assert.ok(scoped.every(l=>l.includes('| — |')&&!l.includes('| 🟢 | 🟢 |')));
+  a.abilities[0].actor='new-role';b.abilities[0].actor='new-role';
+  const md2=renderComparison([a,b]);assert.equal(md2.split('\n').filter(l=>l.startsWith('|')&&l.includes('Отмечает проверяемое условие')).length,2);
+});
+
+test('scoped actual definition may provide presentation without matching another audit',()=>{
+  const a=result(),b=result('arc-000052');for(const r of [a,b]){
+    r.abilities[0].actor='local-coordinator';r.domainDefinitions={actors:[{id:'local-coordinator',label:'Координатор работы',icon:'👥',definition:'Передаёт поручение.',source:'session:123:456'}],entities:[]};
+  }
+  assert.match(renderComparison([a,b]),/Координатор работы/);assert.equal(renderComparison([a,b]).split('\n').filter(l=>l.startsWith('|')&&l.includes('Координатор работы')).length,2);
+  a.domainDefinitions.actors[0].id='executor';assert.throws(()=>validateResult(a),/INVALID_SEMANTIC_RESULT/);
+});

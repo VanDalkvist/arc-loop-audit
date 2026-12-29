@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "actors": {
+    "executor": {
+      "label": "Исполнитель",
+      "icon": "🛠",
+      "definition": "Выполняет порученную работу в рассматриваемом эпизоде.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L17",
+      "kind": "actor"
+    },
+    "reviewer": {
+      "label": "Проверяющий",
+      "icon": "🔎",
+      "definition": "Проверяет результат и его основание.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L39",
+      "kind": "actor"
+    },
+    "recipient": {
+      "label": "Принимающий",
+      "icon": "📥",
+      "definition": "Принимает проверку или полученный результат.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L47",
+      "kind": "actor"
+    },
+    "review-participants": {
+      "label": "Участники проверки",
+      "icon": "👥",
+      "definition": "Участники передачи и возврата конкретной проверки.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L48",
+      "kind": "actor"
+    },
+    "next-executor": {
+      "label": "Следующий исполнитель",
+      "icon": "🔁",
+      "definition": "Выполняет новую задачу с ранее накопленным средством.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L57",
+      "kind": "actor"
+    },
+    "history-reader": {
+      "label": "Читатель истории",
+      "icon": "👓",
+      "definition": "Восстанавливает смысл решений из истории.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L66",
+      "kind": "actor"
+    },
+    "unknown": {
+      "label": "Роль не установлена",
+      "icon": "",
+      "definition": "Роль не подтверждена источником; не сопоставляется.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "unknown"
+    },
+    "owner": {
+      "label": "Владелец",
+      "icon": "👤",
+      "definition": "Определяет допустимость предоставленных средств и границы работы.",
+      "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:src/modules/tool-sdk/index.ts#L8-L10",
+      "kind": "actor"
+    }
+  },
+  "entities": {
+    "Arc": {
+      "label": "Arc",
+      "icon": "↗",
+      "definition": "Самостоятельный желаемый результат.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "domain"
+    },
+    "Turn": {
+      "label": "Turn",
+      "icon": "↻",
+      "definition": "Гипотеза и условия проверки.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "domain"
+    },
+    "Run": {
+      "label": "Run",
+      "icon": "▶",
+      "definition": "Конкретное выполнение проверки.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "domain"
+    },
+    "Guide": {
+      "label": "Guide",
+      "icon": "🧭",
+      "definition": "Подсказка до действия.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "harness-role"
+    },
+    "Sensor": {
+      "label": "Sensor",
+      "icon": "📡",
+      "definition": "Получение наблюдения.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "harness-role"
+    },
+    "Vision": {
+      "label": "Vision",
+      "icon": "🎯",
+      "definition": "Условия желаемого состояния.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "domain"
+    },
+    "Skill": {
+      "label": "Skill",
+      "icon": "🧩",
+      "definition": "Навык агента.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "agent-skill"
+    },
+    "Loop": {
+      "label": "Loop",
+      "icon": "↻",
+      "definition": "Отдельный вопрос арки.",
+      "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:src/modules/records/schema.ts#L143-L144",
+      "kind": "domain"
+    },
+    "Observation": {
+      "label": "Observation",
+      "icon": "📍",
+      "definition": "Зафиксированный исход и основание конкретной проверки.",
+      "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:src/modules/records/schema.ts#L61-L73",
+      "kind": "domain"
+    },
+    "Assessment": {
+      "label": "Assessment",
+      "icon": "📋",
+      "definition": "Оценка арки на основе её проверяемых условий.",
+      "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:src/modules/records/schema.ts#L221-L225",
+      "kind": "domain"
+    },
+    "Tool": {
+      "label": "Tool",
+      "icon": "🛠",
+      "definition": "Объявленное вызываемое средство.",
+      "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:src/modules/tool-sdk/index.ts#L40-L53",
+      "kind": "harness-tool"
+    },
+    "Gate": {
+      "label": "Gate",
+      "icon": "🚦",
+      "definition": "Договор роли допуска по фактам.",
+      "source": "git:VanDalkvist/arc-loop@6803aae772fba1eeb5b18766b525d18b530d766d:docs/research/tool-sdk-published-language.md#L7",
+      "kind": "harness-role"
+    },
+    "none": {
+      "label": "Нет выделенной сущности",
+      "icon": "",
+      "definition": "В исходном критерии не выделена отдельная именованная сущность.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L18-L19",
+      "kind": "none"
+    },
+    "unknown": {
+      "label": "Сущность не установлена",
+      "icon": "",
+      "definition": "Источник не позволяет определить сущность; не сопоставляется.",
+      "source": "git:VanDalkvist/arc-loop-audit@9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a:docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L73",
+      "kind": "unknown"
+    }
+  }
+}

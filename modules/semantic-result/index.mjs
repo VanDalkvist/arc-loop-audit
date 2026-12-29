@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, linkSync, rmSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
+import dictionary from './domain-map.json' with { type: 'json' };
 
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const sha256=s=>createHash('sha256').update(s).digest('hex');
@@ -18,7 +19,8 @@ const list=(schema,max)=>Schema.Array(schema).check(Schema.isMaxLength(max));
 const evidence=Schema.Struct({locator:text(500),summary:text(750)});
 const verdicts=['observed','partial','negative','not-observed','unknown','not-applicable','unsupported'];
 const ability=Schema.Struct({id:token,criterion:text(600),label:text(400),stage:text(150),actor:text(100),entity:text(100),verdict:Schema.Literals(verdicts),reason:text(900),artifactEvidence:list(evidence,32),sessionEvidence:list(evidence,32),negative:list(evidence,32),correction:list(evidence,32)});
-const resultSchema=Schema.Struct({schemaVersion:Schema.Literal(1),source:Schema.Struct({repository:Schema.String.check(Schema.isPattern(repoPattern)),arc:Schema.String.check(Schema.isPattern(/^arc-\d{6}$/u)),revision,snapshotSha256:digest}),abilities:list(ability,250),limitations:list(text(600),40)});
+const definition=Schema.Struct({id:token,label:text(100),icon:Schema.optionalKey(text(20)),definition:text(400),source:text(500)});
+const resultSchema=Schema.Struct({domainDefinitions:Schema.optionalKey(Schema.Struct({actors:list(definition,30),entities:list(definition,30)})),schemaVersion:Schema.Literal(1),source:Schema.Struct({repository:Schema.String.check(Schema.isPattern(repoPattern)),arc:Schema.String.check(Schema.isPattern(/^arc-\d{6}$/u)),revision,snapshotSha256:digest}),abilities:list(ability,250),limitations:list(text(600),40)});
 const invalid=()=>new Error('INVALID_SEMANTIC_RESULT');
 // Closed shape rejects raw fields. Original human-written conclusions are expected; the
 // boundary screens common secret/local-path markers, not semantic transcript detection.
@@ -36,6 +38,9 @@ function sortEvidence(a){return [...a].sort((a,b)=>compare(json(a),json(b)));}
 export function validateResult(value){
   let r;try{r=Schema.decodeUnknownSync(resultSchema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
   if(r.abilities.length===0||new Set(r.abilities.map(a=>a.id)).size!==r.abilities.length||!r.limitations.every(safeProse))throw invalid();
+  for(const [kind,defs] of Object.entries(r.domainDefinitions??{})){
+    if(new Set(defs.map(d=>d.id)).size!==defs.length||defs.some(d=>Object.hasOwn(dictionary[kind],d.id)||![d.label,d.definition,...(d.icon?[d.icon]:[])].every(safeProse)||!locatorType(d.source)||!r.abilities.some(a=>(kind==='actors'?a.actor:a.entity)===d.id)))throw invalid();
+  }
   for(const a of r.abilities){
     if(![a.label,a.criterion,a.stage,a.actor,a.entity,a.reason].every(safeProse))throw invalid();
     for(const [entries,kind] of [[a.artifactEvidence,'artifact'],[a.sessionEvidence,'session'],[a.negative,null],[a.correction,null]]){
@@ -44,22 +49,25 @@ export function validateResult(value){
     if(['observed','partial','negative','not-observed'].includes(a.verdict)&&a.artifactEvidence.length+a.sessionEvidence.length===0)throw invalid();
     if(a.verdict==='negative'&&a.negative.length===0)throw invalid();
   }
-  return canonical({...r,abilities:[...r.abilities].sort((a,b)=>compare(a.id,b.id)).map(a=>({...a,artifactEvidence:sortEvidence(a.artifactEvidence),sessionEvidence:sortEvidence(a.sessionEvidence),negative:sortEvidence(a.negative),correction:sortEvidence(a.correction)})),limitations:[...r.limitations].sort(compare)});
+  return canonical({...r,...(r.domainDefinitions?{domainDefinitions:Object.fromEntries(Object.entries(r.domainDefinitions).map(([k,v])=>[k,[...v].sort((a,b)=>compare(a.id,b.id))]))}:{}),abilities:[...r.abilities].sort((a,b)=>compare(a.id,b.id)).map(a=>({...a,artifactEvidence:sortEvidence(a.artifactEvidence),sessionEvidence:sortEvidence(a.sessionEvidence),negative:sortEvidence(a.negative),correction:sortEvidence(a.correction)})),limitations:[...r.limitations].sort(compare)});
 }
 const historicalUrl=(line)=>`https://github.com/${baseline.reportRepository}/blob/${baseline.reportRevision}/${baseline.reportPath}#L${line}`;
 const legacyVerdict={'🟢':'observed','🟡':'partial','🔴':'negative','○':'historical-not-observed-or-not-applicable','?':'unknown'};
 const arc=n=>'arc-'+String(n).padStart(6,'0');
 const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+export const domainMap=freeze(dictionary);
+const mapped=(kind,id)=>Object.hasOwn(domainMap[kind],id)?domainMap[kind][id]:null;
+const comparable=a=>!!mapped('actors',a.actor)&&a.actor!=='unknown'&&!!mapped('entities',a.entity)&&a.entity!=='unknown';
 // Old cells explicitly carry inherited evidence; no invented snapshot SHA or split into
 // artifact/session observations when the reviewed report did not establish that split.
 export const baselineResults=freeze(baseline.order.map((n,col)=>({schemaVersion:1,source:{repository:baseline.repository,arc:arc(n),revision:baseline.revision,snapshotSha256:null,kind:'historical-reviewed-report',reportRevision:baseline.reportRevision},abilities:baseline.rows.map(r=>({id:r.id,criterion:r.criterion,label:r.label,stage:r.stage.title,actor:r.actor,entity:r.entity,verdict:legacyVerdict[r.marks[col]],historicalMark:r.marks[col],reason:'Основания исходного критерия в проверенном отчёте; повторного измерения нет.',artifactEvidence:[],sessionEvidence:[],negative:[],correction:[],historicalEvidence:{matrix:historicalUrl(r.matrixLine),criterion:historicalUrl(r.criterionLine),basis:historicalUrl(r.evidenceLine)}})),limitations:['Исторические Git-отчёты, без новой сессии SQLite.','Знак ○ объединяет ненаблюдаемое и неприменимое; разделять задним числом нельзя.']})));
 const identity=r=>sha256(json(r.source));
-const same=(a,b)=>a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor&&a.entity===b.entity;
+const same=(a,b)=>comparable(a)&&comparable(b)&&a.id===b.id&&a.criterion===b.criterion&&a.actor===b.actor&&a.entity===b.entity;
 const marks={observed:'🟢',partial:'🟡',negative:'🔴','not-observed':'○',unknown:'?','not-applicable':'н/п',unsupported:'не подд.'};
-const actorNames={executor:'🛠 *Исполнитель*',reviewer:'🔎 *Проверяющий*',recipient:'📥 *Принимающий*','review-participants':'👥 *Участники проверки*','next-executor':'🔁 *Следующий исполнитель*','history-reader':'👓 *Читатель истории*',unknown:'*Роль не установлена*'};
-const entityIcons={Arc:'↗',Turn:'↻',Run:'▶',Guide:'🧭',Sensor:'📡',Vision:'🎯',Skill:'🧩'};
 const escape=s=>s.replace(/[\\|*_`\[\]<>]/gu,'\\$&');
-const display=a=>`${actorNames[a.actor]??`*${escape(a.actor)}*`} ${escape(a.label)}${a.entity==='none'?'':` ${entityIcons[a.entity]??'◇'} **${escape(a.entity)}**`}`;
+const badge=(entry, fallback, emphasis)=>`${entry?.icon?entry.icon+' ':''}${emphasis}${escape(entry?.label??fallback)}${emphasis}`;
+const resolved=(kind,id,defs)=>mapped(kind,id)??defs?.[kind]?.find(d=>d.id===id);
+const display=(a,defs)=>`${badge(resolved('actors',a.actor,defs),a.actor,'*')} ${escape(a.label)}${a.entity==='none'?'':` ${badge(resolved('entities',a.entity,defs),a.entity,'**')}`}`;
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256);}
 export function renderComparison(results,{includeBaseline=true}={}){
   if(!Array.isArray(results))throw invalid();
@@ -73,23 +81,24 @@ export function renderComparison(results,{includeBaseline=true}={}){
   const lines=['# Что стало возможно: сравнительная карта аудитов','','🟢 подтверждено · 🟡 частично · 🔴 наблюдался разрыв · ○ не наблюдалось (исторически: не наблюдалось или неприменимо) · ? недостаточно сведений · н/п неприменимо · не подд. источник не поддерживается · — не сопоставимо.','','Цвет показывает отдельное наблюдение. Отсутствие результата не является нулём или успешной проверкой.',''];
   if(includeBaseline)lines.push(`Историческая основа: [проверенные 26 критериев и их исходные основания](${historicalUrl(1)}). [Ограничения](${historicalUrl(baseline.limitations.boundariesLine)}), [первоначальная легенда](${historicalUrl(baseline.limitations.legendLine)}), [проверка сохранения](${historicalUrl(baseline.limitations.preservationLines[0])}). Сведения прежних колонок не измерены заново.`,'');
   const header=()=>lines.push(`| Что получается сделать${labels.map(l=>` | ${l}`).join('')} |`,`|---${labels.map(()=> '|---').join('')}|`);
-  const cell=(c,a,repository)=>{if(c.source.repository!==repository)return '—';const match=c.abilities.find(x=>same(x,a));return match?(match.historicalMark??marks[match.verdict]):c.abilities.some(x=>x.id===a.id)?'—':'?';};
+  const cell=(c,a,repository,scope)=>{if(scope)return identity(c)===scope?marks[a.verdict]:'—';if(c.source.repository!==repository)return '—';const match=c.abilities.find(x=>same(x,a));return match?(match.historicalMark??marks[match.verdict]):c.abilities.some(x=>x.id===a.id)?'—':'?';};
   let stage=null;
   if(includeBaseline)for(const r of baseline.rows){if(stage!==r.stage.order){stage=r.stage.order;lines.push(`### ${stage}. ${r.stage.title}`,'');header();}lines.push(`| ${r.number}. ${r.label}${columns.map(c=>` | ${cell(c,r,baseline.repository)}`).join('')} |`);if(baseline.rows[baseline.rows.indexOf(r)+1]?.stage.order!==stage)lines.push('');}
   const extra=[];
-  for(const r of fresh)for(const a of r.abilities){if(includeBaseline&&r.source.repository===baseline.repository&&baseline.rows.some(b=>same(b,a)))continue;if(!extra.some(x=>x.repository===r.source.repository&&same(x.ability,a)))extra.push({repository:r.source.repository,ability:a});}
-  extra.sort((a,b)=>compare(a.repository,b.repository)||compare(a.ability.stage,b.ability.stage)||compare(a.ability.id,b.ability.id)||compare(a.ability.criterion,b.ability.criterion)||compare(a.ability.actor,b.ability.actor)||compare(a.ability.entity,b.ability.entity));
+  for(const r of fresh)for(const a of r.abilities){if(includeBaseline&&r.source.repository===baseline.repository&&baseline.rows.some(b=>same(b,a)))continue;if(!extra.some(x=>x.repository===r.source.repository&&same(x.ability,a)))extra.push({repository:r.source.repository,ability:a,scope:comparable(a)?null:identity(r),defs:r.domainDefinitions});}
+  extra.sort((a,b)=>compare(a.repository,b.repository)||compare(a.ability.stage,b.ability.stage)||compare(a.ability.id,b.ability.id)||compare(a.ability.criterion,b.ability.criterion)||compare(a.ability.actor,b.ability.actor)||compare(a.ability.entity,b.ability.entity)||compare(a.scope??'',b.scope??''));
   let group=null;
   for(const x of extra){const a=x.ability;const g=x.repository+' / '+a.stage;if(g!==group){group=g;lines.push('',`### ${escape(g)}`,'');header();}
-    const collisions=extra.filter(y=>y.repository===x.repository&&y.ability.stage===a.stage&&display(y.ability)===display(a));
+    const collisions=extra.filter(y=>y.repository===x.repository&&y.ability.stage===a.stage&&display(y.ability,y.defs)===display(a,x.defs));
     const sameId=collisions.filter(y=>y.ability.id===a.id);
-    const qualifier=collisions.length>1?` (${escape(a.id)}${sameId.length>1?`: ${escape(a.criterion)} / ${escape(a.actor)} / ${escape(a.entity)}`:''})`:'';
-    lines.push(`| ${display(a)}${qualifier}${columns.map(c=>` | ${cell(c,a,x.repository)}`).join('')} |`);}
+    const qualifier=collisions.length>1?` (${escape(a.id)}${sameId.length>1?`: ${escape(a.criterion)} / ${escape(a.actor)} / ${escape(a.entity)}${x.scope?' / '+labels[columns.findIndex(c=>identity(c)===x.scope)]:''}`:''})`:'';
+    lines.push(`| ${display(a,x.defs)}${qualifier}${columns.map(c=>` | ${cell(c,a,x.repository,x.scope)}`).join('')} |`);}
   if(includeBaseline){lines.push('','## Основания исторических строк','');for(const r of baseline.rows)lines.push(`- ${r.number}. ${escape(r.criterion)} — [критерий](${historicalUrl(r.criterionLine)}), [точные основания и ограничения](${historicalUrl(r.evidenceLine)}).`);}
   for(const [i,r] of fresh.entries()){
     const offset=includeBaseline?baselineResults.length:0;
     lines.push('','## '+labels[offset+i]+': основания свежего аудита','',`Проект: ${r.source.repository}; арка: ${r.source.arc}; ревизия: \`${r.source.revision}\`; SHA-256 снимка: \`${r.source.snapshotSha256}\`.`, '');
-    for(const a of r.abilities){lines.push(`### ${marks[a.verdict]} ${display(a)}`,'',`Критерий (${a.id}): ${escape(a.criterion)}.`,escape(a.reason),'');for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]]){if(entries.length)for(const e of entries)lines.push(`- ${title}: ${escape(e.summary)} (\`${e.locator}\`)`);}lines.push('');}
+    for(const a of r.abilities){lines.push(`### ${marks[a.verdict]} ${display(a,r.domainDefinitions)}`,'',`Критерий (${a.id}): ${escape(a.criterion)}.`,escape(a.reason),'');for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]]){if(entries.length)for(const e of entries)lines.push(`- ${title}: ${escape(e.summary)} (\`${e.locator}\`)`);}lines.push('');}
+    if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push(`- ${escape(d.id)}: ${escape(d.label)} — ${escape(d.definition)} (\`${d.source}\`)`);}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}
   }
   return lines.join('\n').trimEnd()+'\n';
