@@ -2,9 +2,10 @@
 
 ## Current audit
 
-- [Current comparison](2026-12-29/session-audit-real-flow-review/comparison.md) — the single owner-facing map. Its current accepted JSON results and provenance are kept alongside it. Older audit candidates and presentation experiments are not inputs to a new blind audit.
-- [Arc48 public-Git semantic audit](2026-12-30/arc48-public-git-audit/evidence-matrix.md) — new active public-Git result `b5ed6f5f…` for the Arc48 column; old session result and other-scope admitted 48/49 results remain excluded and visible.
-- [Arc48 public-Git audit result](2026-12-30/arc48-public-git-audit/result.md) — Arc 20 result: corrected active map, independent substantive review, fresh reader FAIL→fix→PASS, control distinction and remaining limits.
+- [Current comparison](2026-12-29/session-audit-real-flow-review/comparison.md) — the single owner-facing map with explicit columns `48 · сессия` (real SQLite+WAL session audit corrected in `result-56a7dddc…`, `evidenceScope: mixed`, `auditId: arc48-session-corrected-2026-12-30`) and `48 · Git` (corrected public-Git `result-50d84616…`, `evidenceScope: public-git`, `auditId: arc48-public-git-corrected-2026-12-30`). Column selection is data in [comparison-columns.json](2026-12-29/session-audit-real-flow-review/comparison-columns.json); old `0b4d3b9c…`, old `b5ed6f5f…` and other-scope admitted 48/49 results remain excluded with reasons.
+- [Real primary evidence Arc 48/51/54/19/20](2026-12-30/real-arc-audit/primary-evidence.md) — safe derived facts and locators from frozen archives and the worker snapshot; source for corrected codes 30300–30338, Run006 and A/B measures.
+- [Arc48 public-Git semantic audit](2026-12-30/arc48-public-git-audit/evidence-matrix.md) — historical evidence matrix for the corrected public-Git column.
+- [Arc48 public-Git audit result](2026-12-30/arc48-public-git-audit/result.md) — Arc 20 record: corrected public-Git map, independent substantive review, fresh reader FAIL→fix→PASS and remaining limits.
 - [Arc48 pilot: actual scope and admission](2026-12-29/session-audit-real-flow-review/arc48-pilot-v061-provenance.md).
 - [Independent review of the current Arc48 comparison report](2026-12-30/arc48-comparison-report-independent-review.md) — audit of the origin/main report at `1b7668ee`; no product, report or history edit.
 - [Audit × evolution-testing decision map](2026-12-30/arc48-audit-evolution-decision-map.md) — historical decision map; its synthetic control proposals are not counted.

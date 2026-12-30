@@ -28,30 +28,52 @@ const sha256 = value => createHash('sha256').update(value).digest('hex');
 const read = path => readFileSync(join(root, path));
 const readJson = path => JSON.parse(read(path));
 const readText = path => read(path).toString('utf8');
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value !== null && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort(compare).map(key => [key, canonical(value[key])])) : value;
+const sourceIdentity = result => sha256(JSON.stringify(canonical(result.source), null, 2) + '\n');
 
 const REAL_RESULTS = {
   'result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json': { sha256: '0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb', arc: 'arc-000048', abilities: 26, tools: 94 },
   'result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json': { sha256: 'ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f', arc: 'arc-000049', abilities: 20, tools: 57 },
+  'result-50d84616a40e2cd1f9d5c2c8ce5133e699e149f1d0488944de5d2836ca6f513e.json': { sha256: 'b6c107d88707e9b545d1161166d2ee6a6bee0516256250c89142ca5b9f82a74e', arc: 'arc-000048', abilities: 26, tools: 0 },
+  'result-56a7dddcbb9c400ed58add3e61c38d6a375f8958ea1dc0e4f7238a9435036ea2.json': { sha256: 'a999ce28ab3992cf18c40b936c9497b962f57a5424612ddb38afb667c91168e5', arc: 'arc-000048', abilities: 26, tools: 94 },
   'result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json': { sha256: 'd387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465', arc: 'arc-000048', abilities: 28, tools: 44 },
   'result-b5ed6f5f7dccdd6e99658e497b729a0a34c188a2ed7aba5afd1fbcedf7ed7378.json': { sha256: 'b8015b4a968bdec144736ca4b93ae4b6f21f328527d34b1ba542637d3552aa57', arc: 'arc-000048', abilities: 26, tools: 0 },
 };
-const COMPARISON_SHA256 = 'bd48f1b5141b02ea7afd5b78b2869ce126281d247eb6b7b4e6a9d8aa0e3af21b';
+const COMPARISON_SHA256 = '426180b59154bae2f9570edf636235902b003e05dda8bc0c32c8a140717e1001';
 const HISTORICAL_BASELINE_SHA256 = '973100aff02e14457c9e1474712e2e096ffa488d282e06a5ecb134c00ff5c08c';
 const BASELINE_SHA256 = '2eb75f817403cd975a193dc4fd566241ffc5d11220e22e8dcf50b03023bd909f';
 const QUESTION_VIEW_SHA256 = '61b47694815dab2f1b77bcf70107007011b5ff42154407308b26aedf1dd99a03';
+const SESSION_RESULT = 'result-56a7dddcbb9c400ed58add3e61c38d6a375f8958ea1dc0e4f7238a9435036ea2.json';
+const GIT_RESULT = 'result-50d84616a40e2cd1f9d5c2c8ce5133e699e149f1d0488944de5d2836ca6f513e.json';
+const OLD_RESULT = 'result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json';
+const OLD_PUBLIC_GIT_RESULT = 'result-b5ed6f5f7dccdd6e99658e497b729a0a34c188a2ed7aba5afd1fbcedf7ed7378.json';
 const UNSASSESSED = ['native-tool-availability', 'repeated-work-guide-fit', 'sensor-criterion-discrimination', 'sensor-native-run-measurement', 'disabled-tool-interface-denial', 'historical-run-reverification'];
 const CHANGED = [
   { id: 'capability-12', before: '🟢', after: '🟡' },
   { id: 'capability-18', before: '🟢', after: '🟡' },
   { id: 'capability-23', before: '○', after: '?' },
 ];
+const FORBIDDEN_CLAIMS = [
+  'INSTRUMENT_MISMATCH 30300/30320/30328',
+  'INSTRUMENT_MISMATCH 30300→30302, 30320→30322, 30328→30330',
+  'mismatch авторского Run006',
+  'Старый авторский Run006 не завершился из-за инструмента',
+];
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); console.log('ok - ' + name); };
+const resultNames = () => readdirSync(resultDir).filter(name => /^result-[a-f0-9]{64}\.json$/u.test(name)).sort();
+const loadResults = () => resultNames().map(name => JSON.parse(readFileSync(join(resultDir, name), 'utf8')));
+const loadColumns = () => {
+  const config = readJson('docs/research/2026-12-29/session-audit-real-flow-review/comparison-columns.json');
+  assert.equal(config.schemaVersion, 1);
+  assert.ok(Array.isArray(config.columns));
+  return config.columns;
+};
 
 check('real immutable result files: exact names, hashes, shape and counts', () => {
-  const names = readdirSync(resultDir).filter(name => /^result-[a-f0-9]{64}\.json$/u.test(name)).sort();
-  assert.deepEqual(names, Object.keys(REAL_RESULTS).sort());
-  for (const name of names) {
+  assert.deepEqual(resultNames(), Object.keys(REAL_RESULTS).sort());
+  for (const name of resultNames()) {
     const bytes = readFileSync(join(resultDir, name));
     const expected = REAL_RESULTS[name];
     assert.equal(sha256(bytes), expected.sha256, name);
@@ -62,6 +84,27 @@ check('real immutable result files: exact names, hashes, shape and counts', () =
     assert.equal(clean.abilities.length, expected.abilities);
     assert.equal(clean.toolUsage?.tools?.length ?? 0, expected.tools);
   }
+});
+
+check('session and public-Git corrected sources carry explicit audit identity and scope', () => {
+  const results = loadResults();
+  const session = results.find(result => result.source.auditId === 'arc48-session-corrected-2026-12-30');
+  const git = results.find(result => result.source.auditId === 'arc48-public-git-corrected-2026-12-30');
+  assert.ok(session && git);
+  assert.equal(session.source.evidenceScope, 'mixed');
+  assert.equal(session.source.revision, '1a999641ef9c6c6a2737f2a34cf46358ea64f362');
+  assert.equal(session.source.snapshotSha256, '59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b');
+  assert.equal(session.abilities.length, 26);
+  assert.equal(session.toolUsage?.tools?.length, 94);
+  assert.equal(git.source.evidenceScope, 'public-git');
+  assert.equal(git.source.revision, '94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a');
+  assert.equal(git.source.snapshotSha256, '59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b');
+  assert.equal(git.abilities.length, 26);
+  assert.equal(git.toolUsage, undefined);
+  const old = results.find(result => JSON.stringify(result.source) === JSON.stringify({ arc: 'arc-000048', repository: 'VanDalkvist/arc-loop', revision: '1a999641ef9c6c6a2737f2a34cf46358ea64f362', snapshotSha256: '59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b' }));
+  assert.ok(old);
+  assert.equal(sha256(readFileSync(join(resultDir, OLD_RESULT))), REAL_RESULTS[OLD_RESULT].sha256);
+  assert.equal(sha256(readFileSync(join(resultDir, OLD_PUBLIC_GIT_RESULT))), REAL_RESULTS[OLD_PUBLIC_GIT_RESULT].sha256);
 });
 
 check('historical baseline 26 rows / 156 cells matches saved reviewed report', () => {
@@ -100,103 +143,135 @@ check('real criterion catalog and versioned schemas match runtime definitions', 
   assert.equal(readText('modules/semantic-result/domain-map-v1.schema.json'), JSON.stringify(domainMapV1JsonSchema(), null, 2) + '\n');
   const decodeResult = Schema.decodeUnknownSync(semanticResultV1Schema, { onExcessProperty: 'error' });
   const decodeDomain = Schema.decodeUnknownSync(domainMapV1Schema, { onExcessProperty: 'error' });
-  for (const name of Object.keys(REAL_RESULTS)) decodeResult(JSON.parse(readFileSync(join(resultDir, name), 'utf8')));
+  for (const name of resultNames()) decodeResult(JSON.parse(readFileSync(join(resultDir, name), 'utf8')));
   assert.doesNotThrow(() => decodeDomain(domainMap));
 });
 
-check('actual comparison is byte-identical deterministic render and discloses real coverage/deltas', () => {
-  const results = Object.keys(REAL_RESULTS).sort().map(name => JSON.parse(readFileSync(join(resultDir, name), 'utf8')));
-  const current = results.find(result => result.source.evidenceScope === 'public-git');
-  assert.ok(current);
-  assert.equal(current.source.arc, 'arc-000048');
-  assert.equal(current.source.revision, '94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a');
-  assert.equal(current.source.snapshotSha256, '59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b');
-  const summary = reportIntegrity(results, { currentSources: [current.source] });
+check('saved comparison columns are data-driven and selected explicitly', () => {
+  const columns = loadColumns();
+  assert.equal(columns.length, 2);
+  assert.deepEqual(columns.map(column => ({ key: column.key, role: column.role, label: column.label, evidenceScope: column.evidenceScope })), [
+    { key: 'arc-000048/session', role: 'session', label: '48 · сессия', evidenceScope: 'mixed' },
+    { key: 'arc-000048/corrected-git', role: 'public-git', label: '48 · Git', evidenceScope: 'public-git' },
+  ]);
+  for (const column of columns) {
+    assert.equal(column.arc, 'arc-000048');
+    assert.ok(column.provenance.length > 0);
+    assert.equal(column.source.arc, 'arc-000048');
+  }
+  const results = loadResults();
+  const sources = results.map(result => JSON.stringify(canonical(result.source)));
+  for (const column of columns) assert.ok(sources.includes(JSON.stringify(canonical(column.source))));
+  assert.equal(JSON.stringify(canonical(columns[0].source)), JSON.stringify(canonical(results.find(result => result.source.auditId === 'arc48-session-corrected-2026-12-30').source)));
+  assert.equal(JSON.stringify(canonical(columns[1].source)), JSON.stringify(canonical(results.find(result => result.source.auditId === 'arc48-public-git-corrected-2026-12-30').source)));
+});
+
+check('actual comparison is byte-identical deterministic render of explicit columns and discloses coverage/deltas/exclusions', () => {
+  const results = loadResults();
+  const columns = loadColumns();
+  const summary = reportIntegrity(results, { columns });
   assert.equal(Object.isFrozen(summary), true);
-  assert.equal(Object.isFrozen(summary.arcs[0].transport), true);
-  assert.equal(summary.arcs.length, 1);
-  const [arc] = summary.arcs;
-  assert.equal(arc.arc, 'arc-000048');
-  assert.equal(arc.assessedCount, 26);
-  assert.equal(arc.total, 32);
-  assert.deepEqual(arc.unassessed, UNSASSESSED);
-  assert.deepEqual(arc.changed, CHANGED);
-  assert.deepEqual(arc.transport, { records: 0, locators: 0, notVisible: 0 });
-  const markdown = renderComparison(results, { currentSources: [current.source] });
+  assert.equal(summary.arcs.length, 0);
+  assert.equal(summary.columns.length, 2);
+  for (const [index, entry] of summary.columns.entries()) {
+    assert.equal(entry.key, columns[index].key);
+    assert.equal(Object.isFrozen(entry), true);
+    assert.equal(entry.arc, 'arc-000048');
+    assert.equal(entry.evidenceScope, columns[index].evidenceScope);
+    assert.equal(entry.assessedCount, 26);
+    assert.equal(entry.total, 32);
+    assert.deepEqual(entry.unassessed, UNSASSESSED);
+    assert.deepEqual(entry.changed, CHANGED);
+  }
+  assert.deepEqual(summary.columns[0].transport, { records: 21, locators: 81, notVisible: 54 });
+  assert.deepEqual(summary.columns[1].transport, { records: 0, locators: 0, notVisible: 0 });
+  assert.equal(summary.columns[0].auditId, 'arc48-session-corrected-2026-12-30');
+  assert.equal(summary.columns[1].auditId, 'arc48-public-git-corrected-2026-12-30');
+  const markdown = renderComparison(results, { columns });
   const saved = readFileSync(join(resultDir, 'comparison.md'), 'utf8');
   assert.equal(markdown, saved);
   assert.equal(sha256(saved), COMPARISON_SHA256);
-  assert.match(saved, /охват каталога — 26\/32; неполный охват, не оценено \(6\): `native-tool-availability`, `repeated-work-guide-fit`, `sensor-criterion-discrimination`, `sensor-native-run-measurement`, `disabled-tool-interface-denial`, `historical-run-reverification`/u);
-  for (const change of CHANGED) assert.ok(saved.includes(change.id + ': ' + change.before + ' → ' + change.after));
+  assert.ok(saved.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 · сессия | 48 · Git |'));
+  assert.ok(saved.includes('## Арка 48 — свежие основания (колонка «48 · сессия», mixed)'));
+  assert.ok(saved.includes('## Арка 48 — свежие основания (колонка «48 · Git», public-git)'));
+  assert.ok(!saved.includes('\n## Арка 48 — свежие основания\n'));
+  for (const column of columns) {
+    const line = saved.split('\n').find(item => item.includes('колонка «' + column.label + '» (ключ'));
+    assert.ok(line && line.includes(column.source.revision) && line.includes(column.source.snapshotSha256) && line.includes(column.evidenceScope) && line.includes(column.provenance) && line.includes(column.source.auditId));
+    assert.ok(saved.includes('колонка «' + column.label + '»: охват каталога — 26/32; неполный охват, не оценено (6): `native-tool-availability`, `repeated-work-guide-fit`, `sensor-criterion-discrimination`, `sensor-native-run-measurement`, `disabled-tool-interface-denial`, `historical-run-reverification`'));
+  }
+  const changesSection = saved.split('## Изменения относительно исторической колонки')[1].split('**Термины Arc Loop:**')[0];
+  for (const column of columns) {
+    assert.ok(changesSection.includes('колонка «' + column.label + '»: изменено 3 ячеек'));
+    for (const change of CHANGED) assert.ok(changesSection.includes(column.label) || changesSection.includes(change.id + ': ' + change.before + ' → ' + change.after));
+  }
+  for (const change of CHANGED) assert.ok(changesSection.includes(change.id + ': ' + change.before + ' → ' + change.after));
   assert.doesNotMatch(saved, /полным новым аудитом/u);
   assert.ok(saved.includes('## Исключённые admitted-результаты'));
-  const excluded = results.filter(result => result !== current);
+  const activeIdentities = new Set(columns.map(column => sourceIdentity({ source: column.source })));
+  const excluded = results.filter(result => !activeIdentities.has(sourceIdentity(result)));
+  assert.equal(excluded.length, 4);
+  assert.deepEqual(new Set(excluded.map(result => result.source.revision)), new Set(['1a999641ef9c6c6a2737f2a34cf46358ea64f362', '94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a', 'af3f194c87fbfb82f0051346c5d29a2ae91ea642', '1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8']));
+  const excludedSection = saved.split('## Исключённые admitted-результаты')[1];
   for (const result of excluded) {
-    assert.ok(saved.includes(`### Арка ${Number(result.source.arc.slice(-6))} — исключённый результат (ревизия ${result.source.revision}, снимок ${result.source.snapshotSha256})`));
+    assert.ok(excludedSection.includes('### Арка ' + Number(result.source.arc.slice(-6)) + ' — исключённый результат (ревизия ' + result.source.revision + ', снимок ' + result.source.snapshotSha256 + ')'));
+    assert.ok(excludedSection.includes('Source identity: `' + sourceIdentity(result) + '`'));
   }
-  for (const ability of current.abilities) {
-    assert.ok(saved.includes(`Критерий: ${ability.id}.`));
-    for (const entry of [...ability.artifactEvidence, ...ability.sessionEvidence, ...ability.negative, ...ability.correction]) assert.ok(saved.includes(entry.locator));
+  for (const identity of activeIdentities) assert.equal(excludedSection.includes('Source identity: `' + identity + '`'), false);
+  assert.ok(excludedSection.includes('неполный результат другого объёма (9/26 базовых критериев)'));
+  assert.ok(excludedSection.includes('неполный результат другого объёма (0/26 базовых критериев)'));
+  assert.ok(excludedSection.includes('другой результат той же арки; выбраны явные колонки-источники columns'));
+  for (const id of UNSASSESSED) {
+    const row = questionView.rows.find(entry => entry.id === id);
+    const line = saved.split('\n').find(item => item.startsWith('| ' + row.question + ' |'));
+    assert.ok(line, id);
+    const parts = line.split(' | ').slice(1).map(part => part.replace(/\s*\|\s*$/u, '').trim());
+    assert.deepEqual(parts.slice(5), ['?', '?'], id);
   }
 });
 
-check('real session and public-Git columns render separately without replacing each other', () => {
-  const results = Object.keys(REAL_RESULTS).sort().map(name => JSON.parse(readFileSync(join(resultDir, name), 'utf8')));
-  const session = results.find(result => result.source.arc === 'arc-000048' && result.abilities.length === 26 && !result.source.evidenceScope);
-  const git = results.find(result => result.source.evidenceScope === 'public-git');
-  assert.ok(session && git);
-  const columns = [
-    { key: 'arc-000048/session', arc: 'arc-000048', role: 'session', label: '48 · сессия', evidenceScope: 'authorized-session', source: session.source, provenance: 'result-0b4d3b9c — реальный session-аудит Arc 48 (manual-assisted)' },
-    { key: 'arc-000048/public-git', arc: 'arc-000048', role: 'public-git', label: '48 · Git', evidenceScope: 'public-git', source: git.source, provenance: 'result-b8015b4a — реальный public-Git аудит Arc 48' },
-  ];
-  const summary = reportIntegrity(results, { columns });
-  assert.equal(summary.arcs.length, 0);
-  assert.equal(summary.columns.length, 2);
-  const [sessionColumn, gitColumn] = summary.columns;
-  assert.equal(sessionColumn.key, columns[0].key);
-  assert.equal(sessionColumn.assessedCount, 26);
-  assert.equal(sessionColumn.total, 32);
-  assert.deepEqual(sessionColumn.unassessed, UNSASSESSED);
-  assert.equal(sessionColumn.changed.length, 8);
-  assert.deepEqual(sessionColumn.transport, { records: 21, locators: 81, notVisible: 54 });
-  assert.equal(gitColumn.key, columns[1].key);
-  assert.equal(gitColumn.assessedCount, 26);
-  assert.equal(gitColumn.total, 32);
-  assert.deepEqual(gitColumn.unassessed, UNSASSESSED);
-  assert.deepEqual(gitColumn.changed, CHANGED);
-  assert.deepEqual(gitColumn.transport, { records: 0, locators: 0, notVisible: 0 });
-  const markdown = renderComparison(results, { columns });
-  assert.ok(markdown.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 · сессия | 48 · Git |'));
-  assert.ok(markdown.includes('## Арка 48 — свежие основания (колонка «48 · сессия», authorized-session)'));
-  assert.ok(markdown.includes('## Арка 48 — свежие основания (колонка «48 · Git», public-git)'));
-  assert.ok(!markdown.includes('\n## Арка 48 — свежие основания\n'));
-  for (const [column, revision] of [[columns[0], session.source.revision], [columns[1], git.source.revision]]) {
-    const line = markdown.split('\n').find(item => item.includes('колонка «' + column.label + '» (ключ'));
-    assert.ok(line && line.includes(revision) && line.includes(column.evidenceScope) && line.includes(column.provenance));
-    assert.ok(markdown.includes('колонка «' + column.label + '»: охват каталога — 26/32'));
+check('real locators, corrected facts and retained session evidence are present; wrong combined claim is absent', () => {
+  const results = loadResults();
+  const session = results.find(result => result.source.auditId === 'arc48-session-corrected-2026-12-30');
+  const git = results.find(result => result.source.auditId === 'arc48-public-git-corrected-2026-12-30');
+  const saved = readFileSync(join(resultDir, 'comparison.md'), 'utf8');
+  const gitLocator = /^git:VanDalkvist\/arc-loop@(?:1a999641ef9c6c6a2737f2a34cf46358ea64f362|94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a):[A-Za-z0-9._/-]+#(?:L[1-9]\d*(?:-L[1-9]\d*)?|\/[A-Za-z0-9._~/-]*)$/u;
+  const sessionLocator = /^session:\d+:\d+$/u;
+  for (const [result, kind] of [[session, 'session'], [git, 'public-git']]) {
+    const seen = new Set();
+    for (const ability of result.abilities) {
+      for (const entry of [...ability.artifactEvidence, ...ability.sessionEvidence, ...ability.negative, ...ability.correction]) {
+        assert.ok(gitLocator.test(entry.locator) || sessionLocator.test(entry.locator), entry.locator);
+        assert.ok(saved.includes(entry.locator), entry.locator);
+        seen.add(entry.locator);
+      }
+    }
+    assert.ok(seen.size > 0);
+    if (kind === 'public-git') for (const locator of seen) assert.match(locator, /^git:VanDalkvist\/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:/u);
   }
-  const changesSection = markdown.split('## Изменения относительно исторической колонки')[1].split('**Термины Arc Loop:**')[0];
-  assert.ok(changesSection.includes('колонка «48 · сессия»: изменено 8 ячеек'));
-  assert.ok(changesSection.includes('колонка «48 · Git»: изменено 3 ячеек'));
-  assert.ok(markdown.includes('### Арка 48 — исключённый результат (ревизия ' + results.find(result => result.abilities.length === 28).source.revision));
-  assert.ok(markdown.includes('### Арка 49 — исключённый результат (ревизия ' + results.find(result => result.source.arc === 'arc-000049').source.revision));
-  assert.ok(!markdown.includes('### Арка 48 — исключённый результат (ревизия ' + session.source.revision));
-  const rowLine = question => markdown.split('\n').find(line => line.startsWith('| ' + question + ' |'));
-  for (const row of baseline.rows) {
-    const question = questionView.rows.find(entry => entry.id === row.id && entry.criterion === row.criterion && entry.actor === row.actor && entry.entity === row.entity).question;
-    const line = rowLine(question);
-    assert.ok(line, row.id);
-    const parts = line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, ''));
-    assert.deepEqual(parts.slice(0, 5), row.marks.slice(0, 5), row.id);
-    assert.equal(parts.length, 7, row.id);
-  }
-  for (const id of UNSASSESSED) {
-    const row = questionView.rows.find(entry => entry.id === id);
-    const line = rowLine(row.question);
-    assert.ok(line, id);
-    const parts = line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, ''));
-    assert.deepEqual(parts.slice(5), ['?', '?'], id);
-  }
+  const sessionAbilities = new Map(session.abilities.map(ability => [ability.id, ability]));
+  for (const id of ['capability-11', 'capability-19']) assert.equal(sessionAbilities.get(id).verdict, 'observed');
+  for (const id of ['capability-12', 'capability-18', 'capability-24']) assert.equal(sessionAbilities.get(id).verdict, 'partial');
+  for (const id of ['capability-20', 'capability-21']) assert.equal(sessionAbilities.get(id).verdict, 'negative');
+  assert.equal(sessionAbilities.get('capability-23').verdict, 'unknown');
+  const allText = JSON.stringify({ session, git, comparison: saved });
+  for (const claim of FORBIDDEN_CLAIMS) assert.equal(allText.includes(claim), false, claim);
+  const sessionText = JSON.stringify(session);
+  for (const fact of ['30300→30302 INSTRUMENT_MISMATCH', '30320→30322 NO_MATCHING_ASSIGNMENT', '30328→30330 MISSING:check-0002…0006', '30332→30334 INSTRUMENT_MISMATCH', '30031→30033', 'run-000006 INCOMPLETE', 'run-000007 FAILED']) assert.ok(sessionText.includes(fact), fact);
+  const gitText = JSON.stringify(git);
+  assert.ok(gitText.includes('INSTRUMENT_MISMATCH 30300→30302'));
+  assert.ok(gitText.includes('wrapper-успех'));
+  assert.equal(gitText.includes('30320→30322 NO_MATCHING_ASSIGNMENT'), false);
+  assert.equal(gitText.includes('30328→30330 MISSING'), false);
+  assert.equal(sessionAbilities.get('capability-11').artifactEvidence.some(entry => entry.locator.includes('arc48-successor-issue05/arc-records/memory/lesson-000001/lesson.json#L1-L21')), true);
+  assert.equal(sessionAbilities.get('capability-11').artifactEvidence.some(entry => entry.locator.includes('arc48-successor-issue05/arc-records/memory/lesson-000001/archive.json#L1-L6')), true);
+  assert.ok(session.limitations.some(line => line.includes('addb5c167') && line.includes('Unknown')));
+  assert.ok(git.limitations.some(line => line.includes('addb5c16') && line.includes('Unknown')));
+  assert.equal(session.abilities.length, 26);
+  assert.equal(session.toolUsage.tools.length, 94);
+  const old = validateResult(JSON.parse(readFileSync(join(resultDir, OLD_RESULT), 'utf8')));
+  assert.equal(old.abilities.length, 26);
+  assert.equal(old.toolUsage.tools.length, 94);
 });
 
 check('active audit path has no removed synthetic control/test artifacts', () => {
