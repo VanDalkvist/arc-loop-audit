@@ -456,7 +456,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   const integrity=reportIntegrity(fresh,{currentSources,columns});
   const visibleText=visibleReportText(fresh);
   const integrityByArc=new Map(integrity.arcs.map(entry=>[entry.arc,entry]));
-  const detailed=fresh.filter(r=>r.schemaVersion===2&&(activeIdentities.has(identity(r))||r.source.repository!==baseline.repository));
+  const detailed=fresh.filter(r=>[2,3].includes(r.schemaVersion)&&(activeIdentities.has(identity(r))||r.source.repository!==baseline.repository));
   const excluded=fresh.filter(r=>r.source.repository===baseline.repository&&!activeIdentities.has(identity(r)));
   const scopeSuffix=r=>(r.source.evidenceScope?'; область доказательств: '+r.source.evidenceScope:'')+(r.source.auditId?'; идентификатор аудита: '+escape(r.source.auditId):'');
   const lines=[
@@ -488,7 +488,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   // One sectional product map combines stable predicates, newly admitted semantic
   // capabilities, and exact named tool observation stages (not composite scores).
   if(includeBaseline&&(!fresh.length||own.length)){
-    const order=[...new Set([...baseline.order,...arcNumbers(own.filter(r=>r.schemaVersion===2))])];
+    const order=[...new Set([...baseline.order,...arcNumbers(own.filter(r=>[2,3].includes(r.schemaVersion)))])];
     const tableEntries=[];
     for(const n of order){
       const arcId=arc(n),explicitForArc=explicitByArc.get(arcId)??[];

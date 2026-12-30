@@ -99,6 +99,19 @@ export function main(argv, { stdout = process.stdout } = {}) {
         visionChanges.push({ id: 'vision:' + criterionId + ':removed', summary: 'Vision удалил критерий ' + criterionId, evidence: [{ locator: gitLocator(repository, baseRevision, beforeVision.path, '/criteria/' + prior.index), summary: 'Прежний критерий Vision' }] });
       }
     }
+    if (beforeVision && afterVision) {
+      const ignored = new Set(['criteria', 'previous', 'version', 'schemaVersion']);
+      const fields = new Set([...Object.keys(beforeVision.data), ...Object.keys(afterVision.data)]);
+      for (const field of [...fields].sort()) {
+        if (ignored.has(field)) continue;
+        const beforeValue = beforeVision.data[field];
+        const afterValue = afterVision.data[field];
+        if (JSON.stringify(canonicalJson(beforeValue)) === JSON.stringify(canonicalJson(afterValue))) continue;
+        let detail = '';
+        if (Array.isArray(beforeValue) && Array.isArray(afterValue)) detail = ' (элементов ' + beforeValue.length + ' → ' + afterValue.length + ')';
+        visionChanges.push({ id: 'vision:top:' + field, summary: 'Vision изменил поле ' + field + detail + '.', evidence: [{ locator: gitLocator(repository, revision, afterVision.path, '/' + field), summary: 'Изменённое поле Vision' }] });
+      }
+    }
     const files = [];
     let interfaces = [];
     if (commitList?.length) {
@@ -115,16 +128,24 @@ export function main(argv, { stdout = process.stdout } = {}) {
         for (const line of statusText.split('\n').filter(Boolean)) {
           const [status, ...rest] = line.split('\t');
           const path = rest.join('\t');
-          const prior = byPath.get(path) ?? { status, additions: 0, deletions: 0 };
+          const prior = byPath.get(path);
           const stat = stats.get(path) ?? { additions: 0, deletions: 0 };
-          byPath.set(path, { status, additions: prior.additions + stat.additions, deletions: prior.deletions + stat.deletions });
+          let nextStatus = status;
+          if (prior) {
+            if (status === 'D') nextStatus = 'D';
+            else if (prior.status === 'A') nextStatus = 'A';
+            else if (prior.status === 'D') nextStatus = status === 'A' ? 'A' : 'M';
+            else nextStatus = 'M';
+          }
+          byPath.set(path, { status: nextStatus, additions: (prior?.additions ?? 0) + stat.additions, deletions: (prior?.deletions ?? 0) + stat.deletions, lastExistingRevision: status === 'D' ? (prior?.lastExistingRevision ?? baseRevision) : commit });
         }
         const commitDiff = git(['diff', '--no-ext-diff', '--unified=0', '--no-color', commit + '^', commit]);
         interfaces.push(...extractExportInterfaces({ repository, revision: commit, diffText: commitDiff }));
       }
       for (const [path, stat] of byPath) {
         if (path.startsWith('.arc-loop/arcs/') || path.startsWith('.arc-loop/vision/')) continue;
-        files.push({ path, status: stat.status, additions: stat.additions, deletions: stat.deletions, evidenceRevision: stat.status === 'D' ? baseRevision : revision, recordPath: path.startsWith('docs/research/') });
+        const existsAtTip = git(['cat-file', '-e', revision + ':' + path], { allowFailure: true }) !== null;
+        files.push({ path, status: stat.status, additions: stat.additions, deletions: stat.deletions, evidenceRevision: stat.status === 'D' ? baseRevision : existsAtTip ? revision : stat.lastExistingRevision, recordPath: path.startsWith('docs/research/') });
       }
     } else {
       const statusText = git(['diff', '--no-renames', '--name-status', baseRevision, revision]);
