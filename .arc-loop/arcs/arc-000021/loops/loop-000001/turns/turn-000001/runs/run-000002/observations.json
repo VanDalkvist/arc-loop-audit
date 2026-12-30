@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000021",
+  "assignmentSha256": "8ff5326315534090efe09fc2bdbe0bdef3fc0dd653c87eba5d1db460efa8ef29",
+  "checks": [
+    {
+      "evidence": "arc-loop-audit@de247fc66ed5cec782ec79b79922fac64fc8e37d: docs/research/2026-12-30/real-arc-audit/cleanup.md; scripts/verify-real-evidence.mjs; package.json scripts.test; git log 01281ec,63d04fe; trust-review PASS de247fc.",
+      "id": "check-0001",
+      "observed": "Активный путь аудита очищен от синтетики: удалены audit-controls/oracle-key/reader-packet/mutation/public-git control/synthetic fixtures/tests и обязательный synthetic suite; заменено на scripts/verify-real-evidence.mjs (8/8 на реальных сохранённых result/comparison/локаторах/schema) + статические imports/release (6/6); реальные старые результаты 0b4d/b5ed/fresh48/fresh49 и история сохранены, cleanup.md исправлен; verify-real-evidence проверяет отсутствие удалённых путей. Синтетические прогоны не засчитываются.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/{primary-evidence.md,producer-replay.md,consumer-real-path.md,route.md}; docs/research/2026-12-29/session-audit-real-flow-review/{comparison.md,comparison-columns.json,result-56a7…json,result-5be3…json}; trust-review/stable-audit-review PASS de247fc; pi-durable-audit@7eea10e; trust-review PASS 4262133.",
+      "id": "check-0002",
+      "observed": "Реальный путь на живых данных пройден: producer pi-durable-audit 0.5.0 (arc-000008 reached, code 48365e9) на архивах 08ac75d3/e85a644d и worker-снимке: 7 тредов Arc48 1352 записи/734 пары/0 unmatched, 51/54 окна+paging 754 tasks, 3 реальных in-flight gap; consumer trust-report прогнал реальный ATIF (1 957 467 байт, sha 1f45d37c…) через audit-atif и report (385 cells, 2945 facts, 0 issues, privacy ok) и записал consumer-real-path.md. Рабочая карта comparison.md sha f89490bf… (1658 строк) имеет явные колонки 48 · сессия (result-56a7 sha файла 0566b6db…, 26 способностей, 94 toolUsage) и 48 · Git (result-5be3 sha cea102e3…, mixed public-Git+уточнение по сессии), 41/43/47/44/49 и 156 исторических отметок сохранены, 6 новых критериев ?, 4 excluded (0b4d,b5ed,fresh48/49) с причинами; сессионная колонка не подменена Git-колонкой; все 236 уникальных session-локаторов и 85 git-локаторов разрешились (0 ошибок), raw/личные пути не опубликованы.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "comparison.md f89490bf…; route.md; primary-evidence.md; stable-blind-a/b/c и trust-review/stable-audit-review PASS; verify-real-evidence 8/8.",
+      "id": "check-0003",
+      "observed": "Качественный критерий ISC-9 проверен на реальных арках: маршрут ISC-1…6/milestone и релевантные Arc Loop ISC/L3 в route.md с честными partial/unknown; независимые читатели stable-blind-a/b/c и два ревьюера нашли реальные противоречия (коды 30320/30328, worktree ec0726e, lesson.json, 268/… locator ownership 30031/30033→27937, cap26 quality, cap21 refusal) и после исправлений дали PASS на de247fc; реальные изменения основания (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→issue05, 51/54, doc-only cc1d5cd, Arc19/20→21) и ложнопохожие случаи проверены; неполные места честно Unknown (6 новых критериев, cap23, addb5c16, Arc50 trace, live in-flight); оценены полезность/корректность/цена ручной сборки (48 lead 6751.8с/239, A 566.6/85, B 237.1/46, reviewers 938+637с; 51/54 costs; 19/20 lead 4195.3/2294.1с) и объяснимость; улучшение отчёта не заявлено как эволюция агента.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "arc-loop-audit@ea61d08… (docs/route/README) + de247fc; .arc-loop/vision/versions/vision-000008; arc-loop f6c30a5/vision-000048; package.json 0.9.0; arc-loop.tools.json revision d0f294a5…; node_modules/pi-durable-audit 0.5.0.",
+      "id": "check-0004",
+      "observed": "Метод/результаты записаны нативно и в доках: Vision arc-loop-audit vision-000008 (ISC-9 + replacement ISC-10/11/12 без переноса подтверждений), Arc Loop Vision v48 (ISC-61→ISC-62), версия @arc-loop/audit 0.9.0 (package/lock/README/contract/CHANGELOG/AGENTS/skill), binding audit-evidence-binding 0.9.0 revision d0f294a5…; consumer установил pi-durable-audit 0.5.0; старые планы/назначения/результаты/refs не переписаны; неизвестное оставлено с условием возврата; независимые ревьюера фиксируют границы; синтетика не создавалась и не засчитывалась.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000021",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000021",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000021",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000021",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000021",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc 21 reached: active audit path is free of synthetic controls/keys/mutations/tests/gates; real SQLite+WAL→Pi Durable Audit 0.5.0→ATIF→Arc Loop Audit sensor/report was executed on real archives/snapshot (734/734 pairs, 7 threads, paging, 3 honest in-flight gaps, privacy ok); comparison.md f89490bf… (1658 lines) has explicit columns 48 · сессия (session result 0566b6db…, 94 tools) and 48 · Git (mixed result cea102e3…, public-Git+session correction), 26/32 + six unassessed ?, 3 justified deltas, 4 excluded results, 156 historical baseline marks and all 236 session/85 git locators resolve; independent readers/reviewers found and forced fixes for codes 30320/30328, worktree ec0726e, lesson.json, locator ownership 30031/30033 and stale quality/refusal claims, then passed final de247fc; real change of basis (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→05, 51/54, doc-only cc1d5cd, 19/20→21) and real Unknowns (6 criteria, cap23, addb5c16, Arc50, in-flight) are recorded; cost measured in real seconds/calls; report improvement not claimed as agent evolution. SemVer 0.9.0, docs/contract/skill/Vision v8 aligned; old results/history preserved.",
+  "verdict": "reached"
+}
