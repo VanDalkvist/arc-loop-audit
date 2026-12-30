@@ -1,0 +1,50 @@
+{
+  "arcId": "arc-000026",
+  "conditionSha256": "1d6980e5785eb4be93f69104906a6ffad3d6d36a524a5af8038764015b4a88ff",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/arc-38-sqlite-audit.md sha 718e41f3…; arc-44-sqlite-audit.md sha d1c7e07f…; commit 2465d48; trust-review PASS",
+        "id": "check-0001",
+        "observed": "Два холодных читателя независимо разрешили scope только из SQLite+WAL реального архива 08ac75d3… (Arc38 — cold-sqlite-a: 7 тредов, 538 записей; Arc44 — cold-sqlite-b: 505+213 записей в двух тредах + окна main) до публичного Git; README/threads.csv/audit-scope/карты/старые отчёты не использовались, готовые scope ID не выдавались; scope-lock 13:10:15Z/13:10:20Z зафиксированы в отчётах. Проведены реальные аудиты с проверяемыми адресами и Unknown, первые версии 2465d48, независимый trust-review PASS. Внутренние поручения лида прямо отличены от естественных владельческих; точная хронология lock-до-Git — self-report читателей, следов готовых источников нет.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "review-842963; vision-000018; route.md; README/docs index; trust-review PASS; stable-audit-review PASS",
+        "id": "check-0003",
+        "observed": "Недостаточность прежнего подтверждения ISC-1 явно зафиксирована штатным Vision review review-842963 (arc-000025, ISC-1, seq25, outcome open, base vision-000018, причина README/threads.csv scope leak у Arc39/46/47) без переписывания истории и без отзыва; commit 5b3197f. Новые факты увязаны: cold SQLite-аудиты Arc38/44, paired-версии, worker-store сессии, route/README. Исходный мандат проверен: ISC-1 и ISC-6 имеют достаточные первичные основания и независимый допуск, внешние ограничения названы (оба холодных поручения внутренние от лида, не естественные владельческие; lock-до-Git — self-report; одна пара/один срез/одна задача, без Guide/Sensor/Gate/Tool и без заявления универсальной причинности/экономии). Старые подтверждения ISC-3/4/5/9/10/11/12 не тронуты; их история сохранена.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "33f2b1db33cd0fec1044b70dce80b7abf3a85701c20e568bdc14908e66806ec4",
+  "outcome": "confirm",
+  "reason": "ISC-1 подтверждён после устранения README-утечки: два действительно свежих холодных читателя (cold-sqlite-a/b) самостоятельно разрешили scope двух реальных задач Arc38 (7 тредов, 538 записей) и Arc44 (505+213 записей в двух тредах + окна main) прямо из SQLite+WAL до публичного Git, без README/threads.csv/audit-scope/карт/старых отчётов и без готовых scope ID, и провели реальные аудиты с проверяемыми адресами и Unknown; первые версии 2465d48, независимый trust-review PASS. Реальный ложнопохоxiй/неполный Arc50 остаётся отдельным контрпримером (bounded PASS/Unknown, не выдан за полный); ручных действий владельца не было. Недостаточность прежнего подтверждения review-886230 явно записана review-842963 без переписывания истории/отзыва; новые факты увязаны. Границы: оба поручения внутренние от лида, прямо отличены от естественных владельческих и не выданы за них; точная хронология scope-lock до Git — self-report читателей (следов готовых источников нет); предоставленные scope ID не выдавались.",
+  "reviewId": "review-592565",
+  "schemaVersion": 1,
+  "seenResults": [
+    "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8"
+  ],
+  "sequence": 26,
+  "verification": "Arc26: arc-38-sqlite-audit.md (sha 718e41f3…), arc-44-sqlite-audit.md (sha d1c7e07f…), commit 2465d48, trust-review PASS; review-842963 (open прежнего ISC-1); arc-50-blind-audit.md (bounded PASS/Unknown); подтверждённые факты — check-0001 и check-0003 Arc26, assessment decision-000001. Внутренние поручения лида прямо отличены от естественных, дополнительных условий к probe не добавляем.",
+  "visionBase": {
+    "sha256": "35847f42d70f0d78b6f8b6fd91106b04cdd1a8284a04198bafd96b870733371b",
+    "version": "vision-000018"
+  },
+  "visionCriterionId": "ISC-1"
+}

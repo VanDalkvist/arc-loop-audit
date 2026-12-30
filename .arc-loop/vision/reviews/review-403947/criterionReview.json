@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000026",
+  "conditionSha256": "89017f6935085a67720c48767ad6755e05128a50aa95719dee3d3688b09b1376",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/paired-latest-decision.md; paired-old-decision.md; pair-sessions.md; commits 2465d48, eb06cfc; stable-audit-review PASS; trust-producer read-only store check",
+        "id": "check-0002",
+        "observed": "Реальная текущая задача о следующем действии после спорного подтверждения Arc24/25 выполнена на одном неизменном срезе 5b3197f (809 файлов+симлинк; review-842963 sha 591ad4f9…) с одинаковой постановкой двумя независимыми новыми сессиями: paired-latest 106738 (точная 0.43.1) и paired-old 106746 (точная pinned 0.41.1 из backup 8fadba6e…, только frozen-копия без записи в live). Обе сессии реально сохранены в worker store и проверены (pair-sessions.md): одинаковые модель/условия, 106738 46 вызовов/99 entries, 106746 45 вызовов/99 entries, old имеет 0 упоминаний live-пути и 0 записей в live. Обе дали одно фактическое решение: старые подтверждения не переписывать/не отзывать, ISC-3/5 остаются confirmed, ISC-1 reasoned conclusion open по review-842963, ISC-6 open, продолжить pending return Arc26; различие 0.43.1 — nextActions/CTA/missing/continuation, у 0.41.1 их нет. Guide/Sensor/Gate/Tool не вызывались (read-only вопрос), сверялись native vision show/compare/history и arc show. Первый live-прогон имел confound (live менялся) — повтор на общем срезе его снял. Результат latest (paired-latest-decision.md, commit 2465d48) реально использован: лид не трогает старые подтверждения, оставляет ISC-1 до допуска cold-аудитов, ведёт Arc26 и коммитит решение. stable-audit-review PASS: ISC-6 достаточно в пределах одной пары/среза, без заявления универсальной причинности/экономии. Provenance tar.gz уточнён: 1a397a34… = git archive --format=tar.gz 5b3197f; plain tar = becd3476….",
+        "outcome": "PASS"
+      },
+      "resultSha256": "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "2c27ac5fbf0f8364da7afe8f3b96a06231a58e08bcaf659e6e58e69c6eef7900",
+  "outcome": "confirm",
+  "reason": "ISC-6 подтверждён на одной реальной новой паре сопоставимых Pi Durable сессий под точными версиями Arc Loop 0.43.1 (live/current path) и 0.41.1 (pinned control только на неизменном входе): одна реальная текущая задача о следующем действии после спорных подтверждений Arc24/25, одинаковый неизменный срез 5b3197f (809 файлов+симлинк, review-842963 sha 591ad4f9…), одинаковые условия/модель, разные независимые исполнители 106738 и 106746, обе сессии реально сохранены в worker store и проверены (pair-sessions.md). Обе дали одно фактическое решение (старые подтверждения не переписывать/не отзывать, ISC-3/5 confirmed, ISC-1 reasoned conclusion open по review-842963, ISC-6 open, продолжить pending return Arc26); 0.43.1 дополнительно даёт nextActions/CTA/missing/continuation, у 0.41.1 их нет, при этом существенное решение совпадает. Результат latest (paired-latest-decision.md) реально использован в live-записи (2465d48, eb06cfc): лид не трогает старые подтверждения, оставляет ISC-1 до независимого допуска cold-аудитов, ведёт Arc26. Negative control old 0.41.1 использовал только frozen-копию, 0 записей в live; первый live-прогон имел confound (live менялся), повтор на общем срезе его снял; provenance tar.gz уточнён (1a397a34… = --format=tar.gz). Ограничения: одна задача/один срез/одна пара, Guide/Sensor/Gate/Tool в read-only вопросе не вызывались (сверялись native CLI vision show/compare/history и arc show, nextActions/CTA); различия только в поверхности/представлении, не в фактах; это не доказательство универсальной причинности/экономии и не старый frozen re-audit.",
+  "reviewId": "review-403947",
+  "schemaVersion": 1,
+  "seenResults": [
+    "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8"
+  ],
+  "sequence": 27,
+  "verification": "Arc26: paired-latest-decision.md (sha 18909811…, provenance note 1943915), paired-old-decision.md (sha 9dc3f9d8…), pair-sessions.md (worker store read-only copy 9b946919…/e1190bf4…, 106738/106746 = 99 entries each, same model, old 0 live writes), commit 2465d48/6ab31f1-eb06cfc/1943915; stable-audit-review PASS (достаточно в пределах одной пары/среза, без универсальной причинности/экономии); trust-producer read-only verification; assessment decision-000001 check-0002; check-0003.",
+  "visionBase": {
+    "sha256": "ee250938e3b2df340a685a97ef83f18087579aed4ba42f72eb4f6ef1516477b2",
+    "version": "vision-000019"
+  },
+  "visionCriterionId": "ISC-6"
+}

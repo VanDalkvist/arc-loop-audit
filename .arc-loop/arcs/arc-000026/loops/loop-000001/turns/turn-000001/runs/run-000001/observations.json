@@ -1,0 +1,28 @@
+{
+  "arcId": "arc-000026",
+  "assignmentSha256": "447c320ef6ca7855fbf202cc0df026db5fa849567db714b4a2beea6a6784b0d1",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/arc-38-sqlite-audit.md sha 718e41f3…; arc-44-sqlite-audit.md sha d1c7e07f…; commit 2465d48; trust-review PASS",
+      "id": "check-0001",
+      "observed": "Два холодных читателя независимо разрешили scope только из SQLite+WAL реального архива 08ac75d3… (Arc38 — cold-sqlite-a: 7 тредов, 538 записей; Arc44 — cold-sqlite-b: 505+213 записей в двух тредах + окна main) до публичного Git; README/threads.csv/audit-scope/карты/старые отчёты не использовались, готовые scope ID не выдавались; scope-lock 13:10:15Z/13:10:20Z зафиксированы в отчётах. Проведены реальные аудиты с проверяемыми адресами и Unknown, первые версии 2465d48, независимый trust-review PASS. Внутренние поручения лида прямо отличены от естественных владельческих; точная хронология lock-до-Git — self-report читателей, следов готовых источников нет.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/paired-latest-decision.md; paired-old-decision.md; pair-sessions.md; commits 2465d48, eb06cfc; stable-audit-review PASS; trust-producer read-only store check",
+      "id": "check-0002",
+      "observed": "Реальная текущая задача о следующем действии после спорного подтверждения Arc24/25 выполнена на одном неизменном срезе 5b3197f (809 файлов+симлинк; review-842963 sha 591ad4f9…) с одинаковой постановкой двумя независимыми новыми сессиями: paired-latest 106738 (точная 0.43.1) и paired-old 106746 (точная pinned 0.41.1 из backup 8fadba6e…, только frozen-копия без записи в live). Обе сессии реально сохранены в worker store и проверены (pair-sessions.md): одинаковые модель/условия, 106738 46 вызовов/99 entries, 106746 45 вызовов/99 entries, old имеет 0 упоминаний live-пути и 0 записей в live. Обе дали одно фактическое решение: старые подтверждения не переписывать/не отзывать, ISC-3/5 остаются confirmed, ISC-1 reasoned conclusion open по review-842963, ISC-6 open, продолжить pending return Arc26; различие 0.43.1 — nextActions/CTA/missing/continuation, у 0.41.1 их нет. Guide/Sensor/Gate/Tool не вызывались (read-only вопрос), сверялись native vision show/compare/history и arc show. Первый live-прогон имел confound (live менялся) — повтор на общем срезе его снял. Результат latest (paired-latest-decision.md, commit 2465d48) реально использован: лид не трогает старые подтверждения, оставляет ISC-1 до допуска cold-аудитов, ведёт Arc26 и коммитит решение. stable-audit-review PASS: ISC-6 достаточно в пределах одной пары/среза, без заявления универсальной причинности/экономии. Provenance tar.gz уточнён: 1a397a34… = git archive --format=tar.gz 5b3197f; plain tar = becd3476….",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "review-842963; vision-000018; route.md; README/docs index; trust-review PASS; stable-audit-review PASS",
+      "id": "check-0003",
+      "observed": "Недостаточность прежнего подтверждения ISC-1 явно зафиксирована штатным Vision review review-842963 (arc-000025, ISC-1, seq25, outcome open, base vision-000018, причина README/threads.csv scope leak у Arc39/46/47) без переписывания истории и без отзыва; commit 5b3197f. Новые факты увязаны: cold SQLite-аудиты Arc38/44, paired-версии, worker-store сессии, route/README. Исходный мандат проверен: ISC-1 и ISC-6 имеют достаточные первичные основания и независимый допуск, внешние ограничения названы (оба холодных поручения внутренние от лида, не естественные владельческие; lock-до-Git — self-report; одна пара/один срез/одна задача, без Guide/Sensor/Gate/Tool и без заявления универсальной причинности/экономии). Старые подтверждения ISC-3/4/5/9/10/11/12 не тронуты; их история сохранена.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

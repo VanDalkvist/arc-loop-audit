@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000026",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000026",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000026",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000026",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "da6beb43d459dbdcc0b2d480580a428749d7fc600a557320f1b3fb7acf9582c8",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc26 reached: два холодных читателя (cold-sqlite-a/b) самостоятельно разрешили scope Arc38 (7 тредов/538 записей) и Arc44 (505+213+окна main) только из SQLite+WAL до публичного Git, без README/threads.csv/audit-scope/карт/старых отчётов, провели реальные аудиты с проверяемыми адресами и Unknown; trust-review PASS. Недостаточность прежнего ISC-1 confirmation явно записана штатным review-842963 (open, Arc25 seq25, base vision-000018) без переписывания истории/отзыва; новые факты увязаны. Реальная текущая задача после спорных подтверждений выполнена двумя новыми независимыми сессиями на одном неизменном срезе 5b3197f: 106738 (0.43.1) и 106746 (pinned 0.41.1 только frozen-копия, без записи в live); обе реально сохранены в worker store, дали одно фактическое решение, различие — nextActions/CTA/missing/continuation latest; результат latest реально использован, stable-audit-review PASS. Границы честно названы: внутренние поручения лида ≠ естественные владельческие; lock-до-Git self-report; одна пара/один срез/одна задача, без Guide/Sensor/Gate/Tool и без универсальной причинности/экономии; provenance tar.gz уточнён.",
+  "verdict": "reached"
+}
