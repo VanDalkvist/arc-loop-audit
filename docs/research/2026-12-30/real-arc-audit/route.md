@@ -98,7 +98,7 @@
 - `docs/research/2026-12-30/real-arc-audit/primary-evidence.md`
 - `docs/research/2026-12-30/real-arc-audit/cleanup.md` (arc-loop-audit)
 - `docs/research/2026-12-30/real-arc-audit/consumer-real-path.md` (arc-loop-audit)
-- [producer replay](https://github.com/VanDalkvist/pi-durable-audit/blob/72d7f53001a13f2ac2cdc037d5c03e94855dc237/docs/research/2026-12-30/real-arc-audit/producer-replay.md) (pi-durable-audit, commit 72d7f53)
+- [producer replay](https://github.com/VanDalkvist/pi-durable-audit/blob/251cf36a3f409ec69c80f41603e4bfb173f2e923/docs/research/2026-12-30/real-arc-audit/producer-replay.md) (pi-durable-audit, commit 251cf36)
 - `docs/research/2026-12-30/real-arc-audit/predicate-candidate.md` (arc-loop-audit)
 - [workflow regression](https://github.com/VanDalkvist/arc-loop/blob/b789f3e725a5a9a8ae37d684d79b874895d58a9e/docs/research/2026-12-30/real-arc-audit/workflow-regression.md) (arc-loop, commit b789f3e)
 - [in-flight ISC-10](https://github.com/VanDalkvist/pi-durable-audit/blob/72d7f53001a13f2ac2cdc037d5c03e94855dc237/docs/research/2026-12-30/real-arc-audit/inflight-isc10.md) (pi-durable-audit, commit 72d7f53)
