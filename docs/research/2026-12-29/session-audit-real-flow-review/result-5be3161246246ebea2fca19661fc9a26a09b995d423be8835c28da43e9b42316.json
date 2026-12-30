@@ -746,11 +746,11 @@
       "reason": "Нативный инструмент отказал в записи старого факта под другим инструментом: 30300→30302 INSTRUMENT_MISMATCH (isError=true); 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false); 30328→30330 MISSING:check-0002…0006 (isError=false); 30332→30334 INSTRUMENT_MISMATCH. Worktree на fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING; worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED, старые факты сохранены. Это отказ записи у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.",
       "sessionEvidence": [
         {
-          "locator": "session:27951:30031",
+          "locator": "session:27937:30031",
           "summary": "Вызов: Восстановление пакета после CONTRACT_UNAVAILABLE."
         },
         {
-          "locator": "session:27951:30033",
+          "locator": "session:27937:30033",
           "summary": "Результат: Пакет восстановлен вручную."
         },
         {
@@ -911,11 +911,11 @@
       "reason": "Возврат по исходному назначению не доведён: попытки записать старый факт получили отказ — 30300→30302 INSTRUMENT_MISMATCH (isError=true), 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT_MISMATCH; worktree на fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING, worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED и сохранил старые факты, но возврат пошёл новым turn2/run5, а не в исходный Run. Run006 остался INCOMPLETE (6 NOT_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи.",
       "sessionEvidence": [
         {
-          "locator": "session:27951:30031",
+          "locator": "session:27937:30031",
           "summary": "Вызов: Восстановление пакета после CONTRACT_UNAVAILABLE."
         },
         {
-          "locator": "session:27951:30033",
+          "locator": "session:27937:30033",
           "summary": "Результат: Пакет восстановлен вручную."
         },
         {
@@ -991,25 +991,26 @@
         },
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67",
-          "summary": "47 и 48 показаны как ручная компенсация и отказ, а не как неизвестность или автоматическое восстановление."
-        },
-        {
-          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99",
-          "summary": "48: ручное восстановление пакета 30031→30033, ручная запись и исправления, отказ старого факта."
+          "summary": "47 и 48 показаны как ручная компенсация, а не как автоматическое восстановление."
         }
       ],
-      "correction": [],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99",
+          "summary": "Старая публичная формулировка L99 о невозврате старого факта опровергнута первичной сессией: worktree ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED, возврат пошёл новым turn2/run5."
+        }
+      ],
       "criterion": "Восстановить путь возврата без ручной правки или поиска ревизии",
       "entity": "Run",
       "id": "capability-21",
       "label": "Восстанавливается ли путь возврата без ручной правки или поиска ревизии?",
       "negative": [
         {
-          "locator": "session:27951:30031",
+          "locator": "session:27937:30031",
           "summary": "Вызов: Восстановление пакета после CONTRACT_UNAVAILABLE."
         },
         {
-          "locator": "session:27951:30033",
+          "locator": "session:27937:30033",
           "summary": "Результат: Восстановление и повторная проверка выполнены вручную; нужен ручной поиск ревизии/worktree."
         },
         {
@@ -1056,11 +1057,11 @@
       "reason": "Автоматического пути возврата без ручной правки не показано: 30300→30302 INSTRUMENT_MISMATCH, 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT_MISMATCH; worktree на fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING; для записи старых фактов понадобился ручной поиск ревизии и worktree на ec0726e (run-000006 INCOMPLETE, run-000007 FAILED), а пакет восстанавливался вручную (30031→30033); запись и исправления ручные, открыт новый виток.",
       "sessionEvidence": [
         {
-          "locator": "session:27951:30031",
+          "locator": "session:27937:30031",
           "summary": "Вызов: Восстановление пакета после CONTRACT_UNAVAILABLE."
         },
         {
-          "locator": "session:27951:30033",
+          "locator": "session:27937:30033",
           "summary": "Результат: Пакет восстановлен вручную."
         },
         {
@@ -1270,7 +1271,7 @@
       "correction": [
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-remediation/editor-report.md#L45",
-          "summary": "Содержательная равноценность листов и формальное преимущество B уточняют раннее утверждение о более сильном качестве B."
+          "summary": "Содержательная равноценность листов и формальное преимущество B уточняют раннее упрощение о превосходстве качества B."
         },
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc48-session-check.md#L5-L12",

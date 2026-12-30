@@ -35,12 +35,12 @@ const sourceIdentity = result => sha256(JSON.stringify(canonical(result.source),
 const REAL_RESULTS = {
   'result-220b85b8e9ba7b68037f9e8b895aaaa741b4065cc3e6b4243e9a8ce6b4c5fd0e.json': { sha256: '0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb', arc: 'arc-000048', abilities: 26, tools: 94 },
   'result-2377574a9419621015002e959caea9e6a42b0fae2feb00a701fd525f27fe8121.json': { sha256: 'ca8c84a6d2ddeafdd1e39e2d0c45a366cbfd66524987b8d9b46786ad139c250f', arc: 'arc-000049', abilities: 20, tools: 57 },
-  'result-5be3161246246ebea2fca19661fc9a26a09b995d423be8835c28da43e9b42316.json': { sha256: 'e47a4b267eb9aabc1190781813f9d0d2c9e23789796299bca9ee14803c8d502f', arc: 'arc-000048', abilities: 26, tools: 0 },
-  'result-56a7dddcbb9c400ed58add3e61c38d6a375f8958ea1dc0e4f7238a9435036ea2.json': { sha256: '67220e96a7a249055dca04755bc263f66112fb661704f0b21fa804a380d8e1e5', arc: 'arc-000048', abilities: 26, tools: 94 },
+  'result-5be3161246246ebea2fca19661fc9a26a09b995d423be8835c28da43e9b42316.json': { sha256: 'cea102e3df77f16c83cc9ba962196d35edbcfb4bbb04d427e24bf872609031ec', arc: 'arc-000048', abilities: 26, tools: 0 },
+  'result-56a7dddcbb9c400ed58add3e61c38d6a375f8958ea1dc0e4f7238a9435036ea2.json': { sha256: '0566b6db704ea84e04a871d50632516cd07a7296b7fac110d14ed60e4fb99951', arc: 'arc-000048', abilities: 26, tools: 94 },
   'result-b46d4a133001a73532eb6ca2651b6ab597c2a496408511ff21dfbc53385fd519.json': { sha256: 'd387fc1a32f18dae2a255428071cd2373e4d9e6432d0209f296350f27d678465', arc: 'arc-000048', abilities: 28, tools: 44 },
   'result-b5ed6f5f7dccdd6e99658e497b729a0a34c188a2ed7aba5afd1fbcedf7ed7378.json': { sha256: 'b8015b4a968bdec144736ca4b93ae4b6f21f328527d34b1ba542637d3552aa57', arc: 'arc-000048', abilities: 26, tools: 0 },
 };
-const COMPARISON_SHA256 = 'b1f227e4ce10f9edbbb6c81ff192a3a8a7b0eb96fb3261b09d375fae03f64f80';
+const COMPARISON_SHA256 = 'f89490bfe795615398d55196ce91f1736119936c5416ec0ad594b886acb06805';
 const HISTORICAL_BASELINE_SHA256 = '973100aff02e14457c9e1474712e2e096ffa488d282e06a5ecb134c00ff5c08c';
 const BASELINE_SHA256 = '2eb75f817403cd975a193dc4fd566241ffc5d11220e22e8dcf50b03023bd909f';
 const QUESTION_VIEW_SHA256 = '61b47694815dab2f1b77bcf70107007011b5ff42154407308b26aedf1dd99a03';
@@ -64,6 +64,10 @@ const FORBIDDEN_CLAIMS = [
   'приватные сессии',
   'не открывались',
   'session-колонке',
+  'более сильное качество',
+  'отказ старого факта',
+  'session:27951:30031',
+  'session:27951:30033',
 ];
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); console.log('ok - ' + name); };
