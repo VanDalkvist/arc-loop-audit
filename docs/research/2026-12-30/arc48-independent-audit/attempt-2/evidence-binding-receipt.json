@@ -1,0 +1,23 @@
+{
+  "tool": {
+    "id": "audit-evidence-binding",
+    "package": "@arc-loop/audit",
+    "version": "0.10.0",
+    "revision": "6285b608445c845d1a849ed03f616a2aad0a0d86fa400d5f2f99b9d39b397ee0",
+    "role": "sensor",
+    "execution": "computational"
+  },
+  "status": "ok",
+  "boundary": "outer-identity-and-observed-order-only",
+  "sourceSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b",
+  "candidateSha256": "15ccc29cd01c70480e6afbf1ea205bfddcc701b42e1c4758e8e60b180a458a3b",
+  "metadataSha256": "e167ca8d545e2fe750810b293fe3d9545c53238d52cdbb00b33ef520f8afe4e8",
+  "metadataSourceSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b",
+  "checkedClaims": 37,
+  "counts": {
+    "matched": 37,
+    "mismatch": 0,
+    "unknown": 0
+  },
+  "codes": []
+}
