@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000022",
+  "conditionSha256": "cefc51b075cda141fa1332828c2f4641db799e23d12647cff50afda0d2f7029f",
+  "continuation": "Зафиксировать реальный frozen-набор и выполнить повтор на двух версиях audit workflow с теми же контролями, сохранив негативы и отделив регрессию интерпретации от изменения продукта.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "route.md §2-4; primary-evidence.md §2-3,5; stable-blind-b report; comparison.md excluded/historical marks",
+        "id": "check-0002",
+        "observed": "Реальная регрессия интерпретации на frozen 48/51/54 отделена от развития системы: 48 frozen-прогоны на 0.40.0/0.40.1 (FAIL→PASS, старые негативы), 51 reviewShape fix, 54 doc-only cc1d5cd как ложнопохожий случай; новые реальные 51/54 под 0.41.1 не смешиваются с аудиторами и не выдаются за парную проверку эволюции; прогресс ядра (arc56/57) отделён от прогресса аудиторов; числа диагностические; перенос по подсказанному A/B не присваивается.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "b26151ee043b6d1d3867097e6d2523aca4641bda99da7e884b144d4596b7cfc1",
+  "missing": "Формализованный замороженный набор реальных regression-проб (48/51/54) с одинаковыми заранее определёнными контролями, повторённый на двух разных версиях audit workflow и проверенный машинно + независимым читателем.",
+  "outcome": "open",
+  "reason": "Реальные frozen 48/51/54 перечитывались, ошибки интерпретации найдены и исправлены, негативы сохранены; но это исследовательские повторные чтения, а не формализованный воспроизводимый набор regression-проб на двух версиях audit workflow с заранее заданными контролями.",
+  "reviewId": "review-781646",
+  "schemaVersion": 1,
+  "seenResults": [
+    "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5"
+  ],
+  "sequence": 8,
+  "visionBase": {
+    "sha256": "df7229b9dd77531f0605b9911c32ff95e95bd1ad7d33b0b43cecffea3c4d5bd8",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-5"
+}

@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000022",
+  "conditionSha256": "b0bd19127ee4173a22b59ad4304e0716cd844548f040d68ec6699dfe3a36b6ed",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-loop-audit@ecc56b7 + docs; independent PASS на de247fc; verify-real-evidence 8/8; static 6/6",
+        "id": "check-0004",
+        "observed": "Результат/маршрут записаны нативно и в документации (route.md, primary-evidence.md, producer-replay.md, consumer-real-path.md, cleanup.md, README index); final map/records прошли независимых trust-review, stable-audit-review и трёх stable-blind читателей; старые планы/назначения/результаты сохранены; неизвестное (6 критериев, cap23, addb5c16, Arc50 trace, in-flight gaps, ISC-1/6 full) оставлено с условием возврата; синтетика не засчитывалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "8f603297260bd00f51b0638b341d7370bc6003cbe5c6a3c3f9798deea6688a2d",
+  "outcome": "retain",
+  "previousVerification": "Arc21: active path очищен от synthetic controls/keys/mutations/tests/gates; реальный проход на архивах 08ac75d3/e85a644d и снимке worker: producer 0.5.0 (arc8 reached) 734/734 пар 7 тредов, paging 72287, 3 честных in-flight gap; consumer реальный ATIF 1 957 467 байт (sha 1f45d37c…) → audit-atif status ok → report 385 cells/2945 facts/privacy ok; comparison.md f89490bf… (1658 строк) с явными колонками 48 · сессия (0566b6db…, 94 tools) и 48 · Git (cea102e3…, mixed), 26/32 + 6 ?, 3 дельты, 4 excluded, 156 исторических отметок, 0 ошибок среди 236 session/85 git локаторов; независимые stable-blind-a/b/c и trust-review/stable-audit-review: реальные противоречия (коды 30320/30328, worktree ec0726e, lesson.json, ownership 30031/30033→27937, cap26 качество, cap21 отказ) исправлены, финальный PASS на de247fc; реальные изменения основания (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→05, 51/54, doc-only cc1d5cd, 19/20→21), ложнопохожие случаи и честные Unknown (6 критериев, cap23, addb5c16, Arc50 trace, live in-flight) зафиксированы; оценены полезность, корректность, цена ручной сборки (48 lead 6751.8с/239, A 566.6/85, B 237.1/46, reviews 938+637с; 51/54 costs; 19/20 lead 4195.3/2294.1с) и объяснимость; улучшение отчёта не заявлено как эволюция агента; SemVer 0.9.0/docs/Vision v8 согласованы, старые результаты и история сохранены.",
+  "reason": "Существующее подтверждение ISC-9 (review-029323) остаётся в силе; Arc22 добавил маршрут ISC-1…6 и обоснованные partial/unknown по L3 и ISC-5/7/25/39/53/54/55/56/57 на реальных данных, не ослабляя границы: независимые читатели/ревьюеры подтвердили финальную карту f89490bf… (de247fc), синтетика не засчитана. Новые partial/unknown не отменяют подтверждение стабильного реального вывода на проверенных случаях.",
+  "reviewId": "review-288703",
+  "schemaVersion": 1,
+  "seenResults": [
+    "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5"
+  ],
+  "sequence": 10,
+  "visionBase": {
+    "sha256": "df7229b9dd77531f0605b9911c32ff95e95bd1ad7d33b0b43cecffea3c4d5bd8",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-9"
+}

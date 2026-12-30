@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000022",
+  "conditionSha256": "1d6980e5785eb4be93f69104906a6ffad3d6d36a524a5af8038764015b4a88ff",
+  "continuation": "Получить новое обычное поручение с разрешённым снимком без ручной подготовки владельца; выполнить два разных случая и один ложнопохожий; подтвердить нулевые ручные действия владельца и честный Unknown при нехватке авторизации.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/route.md; primary-evidence.md; producer-replay.md; consumer-real-path.md; docs/research/2026-12-29/session-audit-real-flow-review/comparison.md; trust-review/stable-audit-review/stable-blind PASS",
+        "id": "check-0001",
+        "observed": "Маршрут от обычного «проверь арку N» до одной карты показан по ISC-1…6 и milestone 1–4 в route.md с реальными свидетельствами и честными partial/unknown; карта comparison.md f89490bf… (1658 строк) с отдельными колонками 48 · сессия (0566b6db…) и 48 · Git (cea102e3…), 26/32 + 6 ?, 3 дельты, 156 исторических отметок, 4 excluded, прозрачные provenance/scope; реальный путь SQLite+WAL→producer 0.5.0→ATIF→sensor/report пройден и подтверждён независимыми ревьюерами (PASS de247fc).",
+        "outcome": "PASS"
+      },
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "83f9e679a3fec92b5c1788d31a4cdf3193b6293720636ad3330b0678731313b3",
+  "missing": "Два независимых реальных разрешения обычного поручения «проверь арку N» + разрешённый снимок без списка ролей/окон/путей от владельца, с автоматическим разрешением проекта/ревизии/сессий и отдельным ложнопохожим случаем.",
+  "outcome": "open",
+  "reason": "Реальные 48/51/54 и снимок worker проверены, но подтверждённого нулевого участия владельца и самостоятельного discovery из обычного «проверь арку N» на двух разных поручениях нет: пути архивов, часть ролей/окон задавались заданием лида; ложнопохожие случаи отделены, но порог ISC-1 не достигнут.",
+  "reviewId": "review-208620",
+  "schemaVersion": 1,
+  "seenResults": [
+    "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5"
+  ],
+  "sequence": 6,
+  "visionBase": {
+    "sha256": "df7229b9dd77531f0605b9911c32ff95e95bd1ad7d33b0b43cecffea3c4d5bd8",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-1"
+}

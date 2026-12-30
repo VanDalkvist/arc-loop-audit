@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000022",
+  "conditionSha256": "89017f6935085a67720c48767ad6755e05128a50aa95719dee3d3688b09b1376",
+  "continuation": "Получить реальную новую сопоставимую пару сессий (не синтетику и не старый re-audit) под точными версиями; проверить конкретные Guide/Sensor/Gate/Tool, результат получателя, негативы и конфаундеры.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "route.md §4; Vision v48 criteria; primary-evidence.md; Arc51/54 real reviews; stable-blind-b",
+        "id": "check-0003",
+        "observed": "Для Arc Loop L3 и ISC-5/7/25/39/53/54/55/56/57 дан обоснованный статус на реальных свидетельствах: подтверждены ранее только ISC-39/55/56(ограниченно)/57(исторически) с границами, остальные partial/unknown; отмечены вмешательство Вани/лида и подсказанный A/B, отсутствие независимого переноса; ISC-62 остаётся partial/кандидат, без зачёта синтетики и без закрытия всего ради числа.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "69e1db812dbcc49d5ce51e39bb63b4bfcab861b2859053e3224d81ad96075330",
+  "missing": "Новая сопоставимая пара реальных Pi Durable сессий на одной предметной задаче под разными точными версиями Arc Loop с первичными свидетельствами и независимой проверкой.",
+  "outcome": "open",
+  "reason": "Arc 51/54 — реальные новые сессии под 0.41.1, но задачи/условия/участники отличаются от Arc48; сопоставимой пары на одной задаче под разными версиями Arc Loop нет, поэтому развитие продукта/причинность не подтверждаются.",
+  "reviewId": "review-926098",
+  "schemaVersion": 1,
+  "seenResults": [
+    "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5"
+  ],
+  "sequence": 9,
+  "visionBase": {
+    "sha256": "df7229b9dd77531f0605b9911c32ff95e95bd1ad7d33b0b43cecffea3c4d5bd8",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-6"
+}
