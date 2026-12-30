@@ -112,3 +112,6 @@ cd <TEMP_WORKDIR>/snapshot
 - Pinned control only: CLI 0.41.1 on the temp copy of common snapshot; live 0.43.1 and live working tree were not queried; paired-latest was not read.
 - CLI 0.41.1 has no nextActions/CTA field; conclusions above use native fields (`vision show.progress/criteria`, `vision compare.reassessment/distinct`, `arc show.orientation.pendingReturns/reassessment`, review records, `history vision` delta/integrity) and native plan files.
 - Tar sha256 `1a397a34...` is as supplied by lead; directory manifest verified locally (sha `cc7d747e...`). No synthetic inputs/mutations; common input, temp copy and live repository were not modified by this control.
+
+## Provenance note (lead, post-review)
+- The archive SHA 1a397a34... is for git archive --format=tar.gz 5b3197f9a3d12ee11e8cfdc6d553ec331a6d02fb -o <archive>; independently rechecked: same SHA as git archive --format=tar 5b3197f | gzip -n, 1352 tar entries. Plain git archive 5b3197f without --format=tar.gz yields a different uncompressed POSIX tar (becd3476...) and is not the compared artifact. The compared tree/manifest remains the 809 regular files + 1 symlink at commit 5b3197f (review-842963 sha 591ad4f9...).
