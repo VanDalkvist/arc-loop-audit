@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000023",
+  "conditionSha256": "fdf98491c7af31905db8e7fbd910e90caa778c95fed163964211697211a24118",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "comparison.md f89490bf…; comparison-columns.json; verify-real-evidence 8/8; trust-review/stable-audit-review/stable-blind-a/b/c PASS",
+        "id": "check-0003",
+        "observed": "Активный отчёт/карта честно показывает границы выбранного результата на реальных арках: 26/32 с шестью названными неоценёнными и ?, 3 обоснованные дельты для обеих колонок, 4 исключённых результата с причинами, transcript hidden transport 21/81/54 в session-колонке и 0/0/0 в Git, 156 исторических отметок сохранены; ложные/устаревшие утверждения исправлены и подтверждены независимыми ревьюерами (PASS de247fc); старые результаты не переписаны.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7940700d6ca604232187862bf62523b3a975584c7edc451e17921b195c53e02e",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "2622a4e0d68c8332d11dd76bb710de2ef417631d324b6043c59dc96f9c30e55b",
+  "outcome": "confirm",
+  "reason": "Финальная реальная карта честно показывает границы выбранных результатов: 26/32 с шестью названными неоценёнными и ?, 3 обоснованные дельты в каждой колонке, 4 исключённых результата с причинами, скрытые transport 21/81/54 в session-колонке и 0/0/0 в Git, 156 исторических отметок и неизменяемые старые результаты; реальные противоречия/пропуски (коды, worktree, locator ownership, cap26/cap21) исправлены и подтверждены независимыми ревьюерами (PASS de247fc); неполный результат не назван полным.",
+  "reviewId": "review-619977",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7940700d6ca604232187862bf62523b3a975584c7edc451e17921b195c53e02e"
+  ],
+  "sequence": 11,
+  "verification": "Arc21/23: comparison.md f89490bf… (1658 строк) побайтно рендерится из comparison-columns.json и 6 реальных результатов; verify-real-evidence 8/8; trust-review, stable-audit-review, stable-blind-a/b/c PASS на de247fc; 26/32, 6 unassessed, changed [12,18,23], excluded 0b4d/b5ed/fresh48/49, 156 baseline marks; реальные ошибки исправлены; синтетика не засчитана.",
+  "visionBase": {
+    "sha256": "df7229b9dd77531f0605b9911c32ff95e95bd1ad7d33b0b43cecffea3c4d5bd8",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-11"
+}

@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000023",
+  "conditionSha256": "11feefaaf4ece723f12bc851fb35eee78c0254c725ff47d20a9ca2fe1f04c81b",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "primary-evidence.md; route.md; stable-blind-b/c reports; 54 cc1d5cd doc-only; comparison.md excluded/Unknown",
+        "id": "check-0004",
+        "observed": "Проверка опирается только на реальные арки и первичные свидетельства: независимый повтор stable-blind-a/b/c на эквивалентном входе сошёлся после исправлений; реальные иные/ложнопохожие случаи (doc-only cc1d5cd, issue04→05, старые/новые пины, 0.40.0→0.40.1) отвергаются/меняют вывод; реальное изменение основания меняет нужную строку; неполный вход (Arc50 нет трассы, in-flight gaps, 6 критериев, cap23, addb5c16) даёт Unknown; негативы сохранены; синтетика не засчитывалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7940700d6ca604232187862bf62523b3a975584c7edc451e17921b195c53e02e",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "46c1b1365ac3ff4c6d7a7e2cf02a4b8ce0eae3eeb60732cd833a705d359cb2c2",
+  "outcome": "confirm",
+  "reason": "Проверка аудита опирается только на реальные арки и первичные свидетельства: независимый повтор stable-blind-a/b/c на эквивалентном входе сошёлся после исправлений; реальные иные/ложнопохожие случаи (doc-only cc1d5cd, issue04→05, смена пинов/кандидатов 0.40.0→0.40.1, 19/20→21) меняют или отвергают вывод; реальное изменение основания меняет нужную строку; реально неполные места (Arc50 trace, live in-flight gaps, 6 новых критериев, cap23, addb5c16) дают честный Unknown; негативы и старые результаты сохранены; синтетические контроли/ключи/искусственные Unknown не засчитывались.",
+  "reviewId": "review-115727",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7940700d6ca604232187862bf62523b3a975584c7edc451e17921b195c53e02e"
+  ],
+  "sequence": 14,
+  "verification": "Arc21/23: primary-evidence.md, producer-replay.md, consumer-real-path.md, route.md; comparison.md f89490bf… и независимые PASS trust-review/stable-audit-review/stable-blind-a/b/c на de247fc; реальные 30/40/34 события 30300–30338, worktree ec0726e, lesson.json boundary, 29.12 README SHA trap не внесён, 290 session/85 git локаторов 0 ошибок; реальные 51/54 и 0.40.0→0.40.1, doc-only cc1d5cd; Unknown сохранены; синтетика не засчитана.",
+  "visionBase": {
+    "sha256": "7db74aa72f7c57faa0230cc8df2898158601ffd7e6b5d961ba4145b79258bf91",
+    "version": "vision-000010"
+  },
+  "visionCriterionId": "ISC-12"
+}

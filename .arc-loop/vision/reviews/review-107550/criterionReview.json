@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000023",
+  "conditionSha256": "960fdeef199643f5fcaa6ee3dad3f2fe38635cdb2912a94d0567c7fa480935a6",
+  "continuation": "При появлении реального повреждённого/неполного снимка или естественной неоднозначности проверить exact pairs/privacy/Unknown и обновить вывод; до этого оставить Unknown.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "producer-replay.md; consumer-real-path.md; primary-evidence.md; trust-review PASS pi-durable-audit 4262133; verify-real-evidence 8/8",
+        "id": "check-0002",
+        "observed": "Реальная детерминированная обработка подтверждена на 7 тредах Arc48 (734/734 пар, 1352 записи, 21 complete фаза), 51/54 окнах и paging 72287 (754 tasks, 512+242), свежем снимке с 3 честными in-flight gap; реальные NO_MATCHING_ASSIGNMENT/MISSING с внешним isError=false различены; реальные повреждённые/неполные границы не наблюдались и оставлены Unknown, без синтетики.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7940700d6ca604232187862bf62523b3a975584c7edc451e17921b195c53e02e",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "2186798ae794f23d36e1adde47b61bb698c2ccbdd1c661862f7a69ce0142ec0e",
+  "missing": "Реальные наблюдённые повреждённые/неполные границы или неоднозначности identity/порядка, которых в текущих архивах не встретилось; без синтетических подстановок.",
+  "outcome": "open",
+  "reason": "Реальная детерминированная обработка подтверждена на 734/734 парах 7 тредов, paging 72287, 3 честных in-flight gap и реальных NO_MATCHING_ASSIGNMENT/MISSING с внешним isError=false; но реально наблюдаемых повреждённых/неполных границ (битый WAL/повреждённый ввод/инверсия порядка) не было — они остаются Unknown, а не синтетикой.",
+  "reviewId": "review-107550",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7940700d6ca604232187862bf62523b3a975584c7edc451e17921b195c53e02e"
+  ],
+  "sequence": 13,
+  "visionBase": {
+    "sha256": "7db74aa72f7c57faa0230cc8df2898158601ffd7e6b5d961ba4145b79258bf91",
+    "version": "vision-000010"
+  },
+  "visionCriterionId": "ISC-10"
+}
