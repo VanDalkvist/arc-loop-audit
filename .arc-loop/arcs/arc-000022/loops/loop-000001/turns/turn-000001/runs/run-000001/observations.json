@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000022",
+  "assignmentSha256": "bcf43e3aff80e1c2b7ebfc34c57fdb4478e896e0151c3bb9271144ed954f1fd3",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/route.md; primary-evidence.md; producer-replay.md; consumer-real-path.md; docs/research/2026-12-29/session-audit-real-flow-review/comparison.md; trust-review/stable-audit-review/stable-blind PASS",
+      "id": "check-0001",
+      "observed": "Маршрут от обычного «проверь арку N» до одной карты показан по ISC-1…6 и milestone 1–4 в route.md с реальными свидетельствами и честными partial/unknown; карта comparison.md f89490bf… (1658 строк) с отдельными колонками 48 · сессия (0566b6db…) и 48 · Git (cea102e3…), 26/32 + 6 ?, 3 дельты, 156 исторических отметок, 4 excluded, прозрачные provenance/scope; реальный путь SQLite+WAL→producer 0.5.0→ATIF→sensor/report пройден и подтверждён независимыми ревьюерами (PASS de247fc).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "route.md §2-4; primary-evidence.md §2-3,5; stable-blind-b report; comparison.md excluded/historical marks",
+      "id": "check-0002",
+      "observed": "Реальная регрессия интерпретации на frozen 48/51/54 отделена от развития системы: 48 frozen-прогоны на 0.40.0/0.40.1 (FAIL→PASS, старые негативы), 51 reviewShape fix, 54 doc-only cc1d5cd как ложнопохожий случай; новые реальные 51/54 под 0.41.1 не смешиваются с аудиторами и не выдаются за парную проверку эволюции; прогресс ядра (arc56/57) отделён от прогресса аудиторов; числа диагностические; перенос по подсказанному A/B не присваивается.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "route.md §4; Vision v48 criteria; primary-evidence.md; Arc51/54 real reviews; stable-blind-b",
+      "id": "check-0003",
+      "observed": "Для Arc Loop L3 и ISC-5/7/25/39/53/54/55/56/57 дан обоснованный статус на реальных свидетельствах: подтверждены ранее только ISC-39/55/56(ограниченно)/57(исторически) с границами, остальные partial/unknown; отмечены вмешательство Вани/лида и подсказанный A/B, отсутствие независимого переноса; ISC-62 остаётся partial/кандидат, без зачёта синтетики и без закрытия всего ради числа.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "arc-loop-audit@ecc56b7 + docs; independent PASS на de247fc; verify-real-evidence 8/8; static 6/6",
+      "id": "check-0004",
+      "observed": "Результат/маршрут записаны нативно и в документации (route.md, primary-evidence.md, producer-replay.md, consumer-real-path.md, cleanup.md, README index); final map/records прошли независимых trust-review, stable-audit-review и трёх stable-blind читателей; старые планы/назначения/результаты сохранены; неизвестное (6 критериев, cap23, addb5c16, Arc50 trace, in-flight gaps, ISC-1/6 full) оставлено с условием возврата; синтетика не засчитывалась.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

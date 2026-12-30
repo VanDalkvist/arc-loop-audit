@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000022",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000022",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000022",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000022",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000022",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "b0733e5d59023029a86d96e43f1fce25ed3cbb28a9e5ffe3fa024d5b094dbda5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc 22 reached: real route from ordinary request through ISC-1…6/milestone is recorded with honest partial/unknown; one working map comparison.md f89490bf… has separate 48 · сессия and 48 · Git columns with transparent mixed scope/provenance, 26/32 with six ?, 3 justified deltas, 4 excluded results, 156 historical marks, 0 locator errors across 236 session/85 git locators, and independent PASS reviewers/readers on de247fc. Real frozen regression (48/51/54) is separated from new real product sessions (51/54) and from core progress; relevant Arc Loop L3 and ISC-5/7/25/39/53/54/55/56/57 outcomes are grounded, with interveners/hinted A/B distinguished and unproven transfer left unknown; docs/native records updated and old history preserved.",
+  "verdict": "reached"
+}
