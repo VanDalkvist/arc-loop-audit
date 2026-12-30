@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000025",
+  "assignmentSha256": "b905fe482bca6be5f43f9c1fd076cf060fafe576a8a1889f66d5fead8eaa87e7",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/session-regression-controls.md (c5ed208); session-workflow-regression.md (a1363468); stable-audit-review PASS",
+      "id": "check-0001",
+      "observed": "Настоящая регрессия audit workflow на реальном frozen SQLite/ATIF входе: pre-registration session-regression-controls.md commit c5ed208 (15:33:00, до прогона) и session-workflow-regression.md commit a1363468 (15:35:56); вход — архив 08ac75d3→store 59f0dc6f/WAL 67e433e6→producer 0.5.0→ATIF 1f45d37c (1 957 467 байт, 7 тредов, 1352 записи, 1442 задачи, 21 фаза, 734/734 пар). V1=arc-loop-audit@de247fc и V2=784ae49: sensor/report на одном ATIF байтово идентичны (c6a733b6…), verify 8/8 в обоих; semantic maps V1 26/32 session/Git (6 ?), V2 session 27/32 (repeated-work-guide-fit partial), Git 26/32 (?), остальные 26 вердиктов/дельты/156 отметок/реальные коды/Run006/worktree сохранены; excluded V1=4, V2=5 (+56a7). Расхождение pre-reg ожидания V1=5 vs факт 4 честно сохранено как отрицательный результат. stable-audit-review PASS (достаточно для ISC-5 в заявленном объёме).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "arc-46-audit.md; arc-39-audit.md; arc-50-blind-audit.md; trust-review PASS по всем трём",
+      "id": "check-0002",
+      "observed": "Действительно новые реальные случаи вне прежней проверенной матрицы 41/43/47/44/49/48: Arc46 (первая версия 4357152 sha 08122645; trust-review PASS) и Arc39 (8f61d23 sha 79d05a36; trust-review PASS), читатели указали ограниченное предшествующее знание (README/general mentions, без scope ID/выводов); плюс слепой аудит Arc50 (e4aa4cd sha 50d13fdc; trust-review privacy PASS) дал bounded PASS/Unknown, не выдав отсутствие трассы операторов за отсутствие исполнения. Все поручения внутренние от лида, явно отличены от естественных владельческих; первая версия зафиксирована до ревью; синтетика не использовалась.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "arc-46-audit.md; arc-39-audit.md; arc-50-blind-audit.md; route.md; trust-review PASS",
+      "id": "check-0003",
+      "observed": "Граница ISC-1 проверена по буквальному probe без дополнительных условий: реальные аудиты 46/39/43/47 с самостоятельно разрешёнными ролями/окнами без scope ID и без ручной подготовки владельца; реальный ложнопохожий/неполный Arc50 честно дал Unknown/bounded, а не был принят за полный; внутренние поручения лида прямо отличены от естественных владельческих (не выданы за владельческие); дополнительное условие natural-owner не добавляется.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "review-667529, review-626586; route.md; gitignore b1611c3/4dec836; shared CLI check/run; tests",
+      "id": "check-0004",
+      "observed": "Недостаточность прежних подтверждений ISC-5/ISC-3 явно зафиксирована штатными Vision review на Arc24: review-667529 (ISC-5 open: b789f3e использовал .arc-loop/CLI ядра, не SQLite/ATIF и не две версии audit workflow) и review-626586 (ISC-3 open: 43/47 в прежней матрице/были ранее известны; не новый случай); история не переписана, отзыв без полномочий не делался, глобальные подтверждения не тронуты. Ссылки route/README на три документа соседних репо исправлены на pinned GitHub URL (pi-durable-audit producer-replay/inflight-isc10; arc-loop workflow-regression). arc-loop .agent-tools/ добавлен в .gitignore (arc-000058 reached 4dec836), CLI 0.43.1 сохранён и фактически использован, чужие roadmap-коммиты сохранены. Исходный мандат проверен: единственный внешний предел — ISC-6 (новая сопоставимая пара product sessions) и собственные Unknown; остальное проверено.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

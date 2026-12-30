@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000025",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000025",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000025",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000025",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000025",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc25 reached: true frozen-session SQLite/ATIF regression across two audit-workflow versions (de247fc vs 784ae49) with pre-registered real controls c5ed208 before run, byte-identical sensor/report, V1 26/32 vs V2 27/32, negative pre-reg discrepancy (V1 excluded 4 not 5) preserved, independent stable-audit-review PASS. New real cases Arc46 and Arc39 (both outside prior matrix, first versions, trust-review PASS) plus blind Arc50 incomplete/Unknown (PASS privacy) provide ISC-3 evidence; internal assignments distinguished from natural owner. Insufficiency of old ISC-5/3 confirmations recorded via Arc24 reviews review-667529/review-626586 without history rewrite/revoke; cross-repo route/README links fixed; arc-loop .agent-tools ignored via arc58 4dec836, CLI 0.43.1 actually used, foreign commits preserved.",
+  "verdict": "reached"
+}
