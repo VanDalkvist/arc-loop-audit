@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000024",
+  "conditionSha256": "960fdeef199643f5fcaa6ee3dad3f2fe38635cdb2912a94d0567c7fa480935a6",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/inflight-isc10.md (72d7f53); trust-review PASS",
+        "id": "check-0004",
+        "observed": "Применимость реальных in-flight gaps к ISC-10 подтверждена: producer 0.5.0 на сохранённом worker snapshot 5831a6b2/04e0cbf3 (output sha 3d976aac…, decode ok/issues 0) даёт 659 пар = 656 matched + 3 unmatched-call (84258/93107, 89017/93115, 89025/93119), 0 orphan/unknown/ambiguous; toolName/isError/resultEntryIds null/[]; метрики coverage x/x+1 и unmatchedCalls 1; последние фазы unterminated/partial; thread completeness complete/doc ok; raw не публикуется. Свежий снимок b36d128f/6f5646d6 закрыл эти вызовы matched (93107→93129, 93115→93181, 93119→93127) и фазы final-stop; старый снимок не переписан. trust-review PASS; реально не наблюдавшиеся corrupted/cross-thread/order-inversion остаются Unknown без синтетики.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "df01a683c364019e9b1c88e48038f0e3a0a2112a2d91427254400fdaeb1a0340",
+  "outcome": "confirm",
+  "reason": "Реальная неполная граница (in-flight gaps) проверена и корректно отличена от повреждения/ошибки/нуля: unmatched-call без подмены соседним результатом, unterminated/partial фазы, coverage x/x+1; свежий снимок закрыл вызовы matched, старый не переписан; corrupted/cross-thread/order-inversion не наблюдались и оставлены Unknown.",
+  "reviewId": "review-387351",
+  "schemaVersion": 1,
+  "seenResults": [
+    "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7"
+  ],
+  "sequence": 18,
+  "verification": "Arc24: inflight-isc10.md (72d7f53), trust-review PASS; producer 0.5.0 на snapshot 5831a6b2/04e0cbf3 sha 3d976aac…: 659 пар=656 matched+3 unmatched-call (84258/93107, 89017/93115, 89025/93119), 0 orphan/ambiguous, phases phase-6/4/3 unterminated partial, thread complete/doc ok; свежий snapshot b36d128f/6f5646d6: 93107→93129, 93115→93181, 93119→93127 matched, final-stop; плюс 734/734 пар Arc48 и 51/54/paging; input digests неизменны, raw не публикуется, synthetic не засчитана.",
+  "visionBase": {
+    "sha256": "d43054e9c07e252d676176bcdb529fbd40ebf1ea8ec97a70c08874dc18b236b5",
+    "version": "vision-000013"
+  },
+  "visionCriterionId": "ISC-10"
+}

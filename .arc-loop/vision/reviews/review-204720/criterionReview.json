@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000024",
+  "conditionSha256": "2ed24cf8d812553d89034784eb1422c600baa289a6add8ba6e081b3da4d2ae71",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "route.md; docs/research/README.md; shared CLI check/run; toolchain wrappers; git log arc-loop ce01764; независимые reviews PASS",
+        "id": "check-0005",
+        "observed": "CLI во всех потребителях обновлены на стабильную 0.43.1 (arc-loop .agent-tools: 0.41.1 backup → 0.43.1 build 9c8adb18…; pi-durable-audit 0.43.1 wrapper фактически выполнил arc show arc-000008 → reached; arc-loop-audit 0.43.1, старые назначения arc21/22 сохранены на 0.41.1); arc-loop origin/main 3 чужих docs-коммита (ce01764 и др.) fast-forward сохранены. Документы/route/README/записи обновлены; независимые проверки всех артефактов PASS; старые результаты/история сохранены; исходный мандат проверен: незакрытые ISC-1 (нужны естественные владельческие поручения без готовых scope ID), ISC-6 (новая сопоставимая пара product sessions), Arc Loop ISC-5/7/25/53/54 и Unknown (6/5 критериев, cap23, addb5c16, Arc50, corrupted boundary) имеют реальные внешние ограничения; синтетика не засчитывалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "5954d481b069aee74d713e064e5b44408266348cd654a70708b304cdbb134439",
+  "outcome": "confirm",
+  "reason": "Два независимых точных первых смысловых аудита ранее не проверенных реальных арок Arc43 и Arc47 (плюс 48/51/54/19/20) выполнены без готовых scope ID/ответов, независимо проверены и показали продуктовый результат отдельно от поведения, actor/mandate, вызовы/результаты, исходные негативы/исправления и Unknown; внутреннее поручение лида явно отделено от естественного владельческого, обязательной ручной компенсации в первой версии отчётов не потребовалось.",
+  "reviewId": "review-204720",
+  "schemaVersion": 1,
+  "seenResults": [
+    "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7"
+  ],
+  "sequence": 19,
+  "verification": "Arc24: arc-43-audit.md (trust-reader; reached 6 PASS, 3 раунда ревью, дефект порядка turn2, отсутствие turn2/run2, session inputs vs Git, vision pending ISC-48/49/39/40; trust-review PASS) и arc-47-audit.md (trust-reader-next; открыт, 6 Run 26 PASS/1 FAIL/3 INCONCLUSIVE, 0.37.0 prefix.exec→0.37.2 fix, live 0.37.2 нет, reviews ISS-53/54 open; stable-audit-review PASS); оба внутренние поручения лида, роли/окна разрешены самостоятельно; синтетика не использовалась.",
+  "visionBase": {
+    "sha256": "9e98b9676894ead807259c4b0d95bdbd11030d1428a0a8ee6cb02cafd4e5abfb",
+    "version": "vision-000014"
+  },
+  "visionCriterionId": "ISC-3"
+}

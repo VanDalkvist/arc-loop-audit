@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000024",
+  "conditionSha256": "e72044c8da7011027f56207e9923064b7fe2930bf545a82239e5c48eea913207",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/predicate-candidate.md; comparison.md d44b134d…; comparison-columns.json; stable-audit-review PASS; trust-review PASS",
+        "id": "check-0002",
+        "observed": "Новый значимый предикат repeated-work-guide-fit получил независимый семантический допуск stable-audit-review PASS (candidate a0a5c36f…; точные id/criterion/actor=executor/entity=Guide/stage; реальные session-события 0.40.0/0.40.1 и git-строки; partial обоснован Major 0.40.0 и исправлением 0.40.1 с остаточными Minor; 0 ошибок 290 session/324 union локаторов). После уточнений формулировок результат активирован как session result-b393674a… (sha 7fbed71f…, auditId r2, 27 abilities, 94 tools); карта comparison.md d44b134d… (1728 строк) перегенерирована: session 27/32 (5 unassessed), Git 26/32 (6), repeated-work-guide-fit 🟡 partial в сессии и ? в Git; excluded 5 (старый 0b4d, session r1 56a7, b5ed, fresh48/49); 156 исторических отметок и 3 дельты сохранены; trust-review PASS 4920b934; verify-real-evidence 8/8.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "a7dbf36a4d2c0fb78a6d0ea3cba8a6becc938e11af4c40600c16a95df4b68c9f",
+  "outcome": "confirm",
+  "reason": "Новый значимый предикат repeated-work-guide-fit получил независимый семантический допуск stable-audit-review PASS и активирован в новом session-результате r2; карта перегенерирована из двух независимо допущенных результатов с явными различиями (session 27/32 и 🟡 partial, Git 26/32 и ?), старые результаты и 156 исторических отметок сохранены, неоднозначный источник не угадывается; trust-review PASS финальной карты.",
+  "reviewId": "review-019819",
+  "schemaVersion": 1,
+  "seenResults": [
+    "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7"
+  ],
+  "sequence": 16,
+  "verification": "Arc24: session result-b393674a… (sha 7fbed71f…, 27 способностей, 94 toolUsage, auditId r2) с новым предикатом; Git result-5be31612… (sha cea102e3…, 26); comparison.md d44b134d… (1728 строк) байтово из comparison-columns.json; coverage 27/32 vs 26/32; новый ряд partial/?; excluded 5 (0b4d, session r1 56a7, b5ed, fresh48, fresh49); 290 session/85 git локаторов валидны; verify-real-evidence 8/8; независимый stable-audit-review PASS кандидата a0a5c36f… по реальным событиям 28607/28609, 30733/30735, 29929/29935, 30157/30159, 31053/31055, 31117/31123, 31149/31151.",
+  "visionBase": {
+    "sha256": "73c8c9723aa6cd5aae08158274c76056f7507cd30a69b6d81f2537468f6c3f6b",
+    "version": "vision-000011"
+  },
+  "visionCriterionId": "ISC-4"
+}

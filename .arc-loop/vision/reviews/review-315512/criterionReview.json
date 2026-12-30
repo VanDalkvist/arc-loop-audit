@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000024",
+  "conditionSha256": "cefc51b075cda141fa1332828c2f4641db799e23d12647cff50afda0d2f7029f",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/workflow-regression.md (b789f3e); stable-core-review PASS",
+        "id": "check-0003",
+        "observed": "Регрессия интерпретации одного настоящего frozen-входа выполнена двумя сопоставимыми версиями workflow: arc-loop-audit@809404f (582 файла .arc-loop, manifest 052baa80… неизменен) проверен CLI 0.41.1 и 0.43.1, 5 команд × 2; реальные положительные/отрицательные наблюдения: 0.41.1 не показывает nextActions/CTA (missing/continuation только в distinct/contributions), allConcluded true скрывает open ISC-8; 0.43.1 показывает nextActions open ISC-8 с reviewId/missing/continuation и CTA arc list, повтор review-198342 idempotent/visionChanged false, файлы не изменены; независимый stable-core-review PASS; границы (один вход/один повтор, поведение агента/перенос не измерялись) зафиксированы; синтетика не использовалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "665670ee2fe21d10a271210db9eed0310ae9ac9ae191615563bfd2992a0bb861",
+  "outcome": "confirm",
+  "reason": "Выполнена реальная регрессия интерпретации одного настоящего frozen-входа двумя сопоставимыми версиями workflow 0.41.1 и 0.43.1; положительные и отрицательные наблюдения подтверждены независимым stable-core-review PASS; синтетика не использовалась.",
+  "reviewId": "review-315512",
+  "schemaVersion": 1,
+  "seenResults": [
+    "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7"
+  ],
+  "sequence": 17,
+  "verification": "Arc24: workflow-regression.md (b789f3e) на arc-loop-audit@809404f (582 файла, manifest 052baa80… неизменен до/после обеих версий); 5 команд ×2; 0.41.1 без nextActions/CTA (missing/continuation только в distinct/contributions), allConcluded true/open ISC-8; 0.43.1 nextActions open ISC-8 с reviewId/missing/continuation и CTA arc list; повтор review-198342 idempotent/visionChanged false; 0 автоизменений; stable-core-review PASS.",
+  "visionBase": {
+    "sha256": "a5011ca823922bce2dc12c4ced35359cd7c736373aa36f744f64918d7ee07057",
+    "version": "vision-000012"
+  },
+  "visionCriterionId": "ISC-5"
+}

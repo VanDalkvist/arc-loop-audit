@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000024",
+  "conditionSha256": "1d6980e5785eb4be93f69104906a6ffad3d6d36a524a5af8038764015b4a88ff",
+  "continuation": "На следующем естественном запросе владельца провести самостоятельное разрешение двумя аудиторами без подсказок и проверить ложнопохожий случай; до этого оставить open.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/arc-43-audit.md, arc-47-audit.md; независимые trust-review/stable-audit-review PASS",
+        "id": "check-0001",
+        "observed": "Два независимых обычных аудита иных реальных арок выполнены без выданных scope ID/ответов: Arc43 (trust-reader; reached 6 PASS, 3 раунда ревью, дефект порядка плана turn2, отсутствие turn2/run2, session inputs vs Git, vision pending ISC-48/49/39/40; trust-review PASS с оговоркой о window-счётчиках) и Arc47 (trust-reader-next; финально open, 6 Run 26 PASS/1 FAIL/3 INCONCLUSIVE, 0.37.0 prefix.exec дефект→0.37.2 fix, live 0.37.2 отсутствует, ISC-53/54 open; stable-audit-review PASS). Оба — внутренние поручения лида, не естественные владельческие; роли/окна разрешены самостоятельно; синтетика не использовалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "5cb336e28153ce083bf86473276255c5901c51b2bcb5767af405362158ddf1c0",
+  "missing": "Два естественных владельческих поручения «проверь арку N» с разрешённым снимком без готовых scope ID/ответов и один естественный ложнопохожий случай; внутреннее поручение не засчитывается как естественное.",
+  "outcome": "open",
+  "reason": "Два независимых внутренних аудита Arc43/Arc47 выполнены без выданных scope ID/ответов (trust-reader/trust-reader-next самостоятельно разрешили роли/окна по архиву и Git; trust-review/stable-audit-review PASS), но это внутренние поручения лида, а не естественные владельческие обращения; отдельный ложнопохожий естественный запрос не проверялся.",
+  "reviewId": "review-577559",
+  "schemaVersion": 1,
+  "seenResults": [
+    "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7"
+  ],
+  "sequence": 15,
+  "visionBase": {
+    "sha256": "73c8c9723aa6cd5aae08158274c76056f7507cd30a69b6d81f2537468f6c3f6b",
+    "version": "vision-000011"
+  },
+  "visionCriterionId": "ISC-1"
+}
