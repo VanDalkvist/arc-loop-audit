@@ -1,0 +1,46 @@
+{
+  "arcId": "arc-000027",
+  "assignmentSha256": "39d9f0f7f757a6c57e2d42671b34de983bb4b1b48e0ceb6a49a3781b12203c10",
+  "checks": [
+    {
+      "evidence": "route.md; коммиты 8695ddf и 32398c7; attempt-1/result-538c9e4b…json SHA-256 7875fcc5…; source snapshot SHA-256 59f0dc6f…",
+      "id": "check-0001",
+      "observed": "Нативное обещание, критерии, контрпример, lessons и план связаны с vision-000020 и опубликованы до измерений; первая immutable попытка Arc 48 сохранена с SHA-256 7875fcc5… и не менялась после ревью.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "reviews.md; attempt-1/result-538c9e4b…json; attempt-2/result-f83a078b…json",
+      "id": "check-0002",
+      "observed": "Независимый ревьюер проверил attempt-1 по первичным источникам: 32/32 вопроса каталога, 179 локаторов, 2 Medium и Low-замечания с точными адресами; итог PASS по смыслу с исправлениями в attempt-2, исходная попытка сохранена.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "коммиты 461c1ac и e6e4d0a; modules/semantic-result/schema-v2.mjs; scripts/verify-real-evidence.mjs; arc-loop.tools.json revision 6285b608…",
+      "id": "check-0003",
+      "observed": "Корневые причины исправлены в продукте и harness 0.10.0: schema v2 требует все 32 строки, missingFact и continuation только для unknown, исторические v1 неизменяемы, рендер и verify-real-evidence согласованы; npm test проходит 9 проверок и 6 тестов, audit-evidence-binding перепривязан.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "attempt-2/result-f83a078b…json; attempt-2/evidence-binding-receipt.json; reviews.md; comparison.md SHA-256 093d911c…",
+      "id": "check-0004",
+      "observed": "Повторный аудит Arc 48 сохранён как attempt-2 SHA-256 15ccc29c…; 32/32, evidence-binding receipt 37/37, независимая перепроверка PASS; attempt-1 и семь v1 файлов неизменны.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "transfer-arc49/result-dbbc3cce…json; transfer-arc49-r2/result-e0759e8d…json; reviews.md; snapshot SHA-256 59f0dc6f…",
+      "id": "check-0005",
+      "observed": "Перенос проверен на реальной Arc 49, не раскрытой ревьюеру заранее: r1 PASS с Medium и Low сохранён, r2 PASS после исправлений, receipt 9/9 metadata 3509b84a…; роли и ограничения повтора зафиксированы.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/arc48-independent-audit/FINAL_REPORT.md; коммит e6e4d0a",
+      "id": "check-0006",
+      "observed": "Основная поставка e6e4d0a и финальный отчёт подготовлены; Vision review по текущей ISA ещё не записан, финальный проход наблюдений и оценки выполняется после него.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

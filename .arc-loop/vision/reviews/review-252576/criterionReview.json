@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000027",
+  "conditionSha256": "b0bd19127ee4173a22b59ad4304e0716cd844548f040d68ec6699dfe3a36b6ed",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "attempt-2/result-f83a078b…json; attempt-2/evidence-binding-receipt.json; reviews.md; comparison.md SHA-256 093d911c…",
+        "id": "check-0004",
+        "observed": "Повторный аудит Arc 48 сохранён как attempt-2 SHA-256 15ccc29c…; 32/32, evidence-binding receipt 37/37, независимая перепроверка PASS; attempt-1 и семь v1 файлов неизменны.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1ba48809ba65bd6251d9d8b2f5b36f6e6f2a5f1a1280ae6b462776205a3eebbf",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "465dc205d19aab8083fd51c9b1f4d9d5a0e8c1c614d439a86736b581d435e626",
+  "outcome": "retain",
+  "previousVerification": "Arc21: active path очищен от synthetic controls/keys/mutations/tests/gates; реальный проход на архивах 08ac75d3/e85a644d и снимке worker: producer 0.5.0 (arc8 reached) 734/734 пар 7 тредов, paging 72287, 3 честных in-flight gap; consumer реальный ATIF 1 957 467 байт (sha 1f45d37c…) → audit-atif status ok → report 385 cells/2945 facts/privacy ok; comparison.md f89490bf… (1658 строк) с явными колонками 48 · сессия (0566b6db…, 94 tools) и 48 · Git (cea102e3…, mixed), 26/32 + 6 ?, 3 дельты, 4 excluded, 156 исторических отметок, 0 ошибок среди 236 session/85 git локаторов; независимые stable-blind-a/b/c и trust-review/stable-audit-review: реальные противоречия (коды 30320/30328, worktree ec0726e, lesson.json, ownership 30031/30033→27937, cap26 качество, cap21 отказ) исправлены, финальный PASS на de247fc; реальные изменения основания (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→05, 51/54, doc-only cc1d5cd, 19/20→21), ложнопохожие случаи и честные Unknown (6 критериев, cap23, addb5c16, Arc50 trace, live in-flight) зафиксированы; оценены полезность, корректность, цена ручной сборки (48 lead 6751.8с/239, A 566.6/85, B 237.1/46, reviews 938+637с; 51/54 costs; 19/20 lead 4195.3/2294.1с) и объяснимость; улучшение отчёта не заявлено как эволюция агента; SemVer 0.9.0/docs/Vision v8 согласованы, старые результаты и история сохранены.",
+  "reason": "Arc 27: два полных реальных аудита с независимой перепроверкой и сохранённым неизвестным подтверждают прежнее основание.",
+  "reviewId": "review-252576",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1ba48809ba65bd6251d9d8b2f5b36f6e6f2a5f1a1280ae6b462776205a3eebbf"
+  ],
+  "sequence": 31,
+  "visionBase": {
+    "sha256": "eae8487abbf3accb2fb4ed720b5f5d679936eb5483be9248c93ee10f8e6fd660",
+    "version": "vision-000020"
+  },
+  "visionCriterionId": "ISC-9"
+}

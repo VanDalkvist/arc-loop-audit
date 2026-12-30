@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000027",
+  "conditionSha256": "11feefaaf4ece723f12bc851fb35eee78c0254c725ff47d20a9ca2fe1f04c81b",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "transfer-arc49/result-dbbc3cce…json; transfer-arc49-r2/result-e0759e8d…json; reviews.md; snapshot SHA-256 59f0dc6f…",
+        "id": "check-0005",
+        "observed": "Перенос проверен на реальной Arc 49, не раскрытой ревьюеру заранее: r1 PASS с Medium и Low сохранён, r2 PASS после исправлений, receipt 9/9 metadata 3509b84a…; роли и ограничения повтора зафиксированы.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1ba48809ba65bd6251d9d8b2f5b36f6e6f2a5f1a1280ae6b462776205a3eebbf",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "5f8774a9f5e63a71adbe58aff9afbc7dab56782d9b2245374efe1e216d7d91c0",
+  "outcome": "retain",
+  "previousVerification": "Arc21/23: primary-evidence.md, producer-replay.md, consumer-real-path.md, route.md; comparison.md f89490bf… и независимые PASS trust-review/stable-audit-review/stable-blind-a/b/c на de247fc; реальные 30/40/34 события 30300–30338, worktree ec0726e, lesson.json boundary, 29.12 README SHA trap не внесён, 290 session/85 git локаторов 0 ошибок; реальные 51/54 и 0.40.0→0.40.1, doc-only cc1d5cd; Unknown сохранены; синтетика не засчитана.",
+  "reason": "Arc 27: перенос на Arc 49 и реальные негативы сохранены без синтетики; прежнее подтверждение сохраняется.",
+  "reviewId": "review-107524",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1ba48809ba65bd6251d9d8b2f5b36f6e6f2a5f1a1280ae6b462776205a3eebbf"
+  ],
+  "sequence": 32,
+  "visionBase": {
+    "sha256": "eae8487abbf3accb2fb4ed720b5f5d679936eb5483be9248c93ee10f8e6fd660",
+    "version": "vision-000020"
+  },
+  "visionCriterionId": "ISC-12"
+}

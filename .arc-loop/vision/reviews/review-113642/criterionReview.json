@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000027",
+  "conditionSha256": "2ed24cf8d812553d89034784eb1422c600baa289a6add8ba6e081b3da4d2ae71",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "reviews.md; attempt-1/result-538c9e4b…json; attempt-2/result-f83a078b…json",
+        "id": "check-0002",
+        "observed": "Независимый ревьюер проверил attempt-1 по первичным источникам: 32/32 вопроса каталога, 179 локаторов, 2 Medium и Low-замечания с точными адресами; итог PASS по смыслу с исправлениями в attempt-2, исходная попытка сохранена.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1ba48809ba65bd6251d9d8b2f5b36f6e6f2a5f1a1280ae6b462776205a3eebbf",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "2d6d4a0684769b70b21576b9e8ff07b7a6461eb4e3d4fcb080fdd2dc08e34147",
+  "outcome": "retain",
+  "previousVerification": "Arc25: arc-46-audit.md (first version 4357152, sha 08122645; trust-review PASS), arc-39-audit.md (first version 8f61d23, sha 79d05a36; trust-review PASS), arc-50-blind-audit.md (e4aa4cd, sha 50d13fdc; trust-review privacy/facts PASS, bounded PASS/Unknown без выдачи отсутствия трассы за отсутствие исполнения); обе новые арки отсутствуют в baseline order 41/43/47/44/49/48; читатели указали ограниченное предшествующее знание (README/общие упоминания), без готовых scope ID/выводов; две независимые точные первые версии + прежние 48/51/54/43/47; внутренние поручения не выданы за естественные.",
+  "reason": "Arc 27: полные schema v2 аудиты Arc 48 и Arc 49 с независимой проверкой подтверждают прежний вывод; это дополнительный реальный проход, а не смена условия.",
+  "reviewId": "review-113642",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1ba48809ba65bd6251d9d8b2f5b36f6e6f2a5f1a1280ae6b462776205a3eebbf"
+  ],
+  "sequence": 29,
+  "visionBase": {
+    "sha256": "eae8487abbf3accb2fb4ed720b5f5d679936eb5483be9248c93ee10f8e6fd660",
+    "version": "vision-000020"
+  },
+  "visionCriterionId": "ISC-3"
+}
