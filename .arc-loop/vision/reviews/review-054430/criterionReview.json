@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000029",
+  "conditionSha256": "11feefaaf4ece723f12bc851fb35eee78c0254c725ff47d20a9ca2fe1f04c81b",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "private read-only copies + npm run audit:atif/audit:discover (private/recheck-20261231), coverage-51/54/56/57.json; hash sources in docs/research/2026-12-30/evolution-arcs/recheck.md",
+        "id": "check-0001",
+        "observed": "До чтения готовых выводов и карты самостоятельные факты по Arcs 51/54/56/57 (и ориентирам 48/49) зафиксированы из сырых read-only копий SQLite+WAL, публичного Git и native Arc Loop записей: проверены hashes/целостность (archive 20261228 59f0dc6f…/67e433e6…, 20261229 8e5962fc…/922938bd…, WAL-safe worker backup 436b4221…), роли и окна с поздними хвостами (72287 после 80241 — координация 76145), собраны ATIF по 12 тредам и coverage-сканы 366/235/774/700 пар с точными парами вызов→результат и вложенными codemode-детьми; приватные копии не публиковались.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "ee6c56faebd555ef7258d75fa02963a65c1bb7ca3a1205c5e8fdc8130d0ce5bd",
+  "outcome": "retain",
+  "previousVerification": "Arc21/23: primary-evidence.md, producer-replay.md, consumer-real-path.md, route.md; comparison.md f89490bf… и независимые PASS trust-review/stable-audit-review/stable-blind-a/b/c на de247fc; реальные 30/40/34 события 30300–30338, worktree ec0726e, lesson.json boundary, 29.12 README SHA trap не внесён, 290 session/85 git локаторов 0 ошибок; реальные 51/54 и 0.40.0→0.40.1, doc-only cc1d5cd; Unknown сохранены; синтетика не засчитана.",
+  "reason": "После reached assessment decision-000001 по run-000001 (4/4 PASS) новые первичные свидетельства Arcs 51/54/56/57 собраны с точных единичных session-адресов (47/40/61/47, 0 диапазонов), проверены две стороны независимым coverage-review (PASS с границами, находки исправлены и перепроверены); неполные/неизвестные и негативы сохранены, Unknown не выдуман. Существующее подтверждение ISC-12 сохраняется.",
+  "reviewId": "review-054430",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5"
+  ],
+  "sequence": 50,
+  "visionBase": {
+    "sha256": "693487b266e1008e7936a70141f6e05d3808b23cb1950b8577df626aa92bb16c",
+    "version": "vision-000026"
+  },
+  "visionCriterionId": "ISC-12"
+}

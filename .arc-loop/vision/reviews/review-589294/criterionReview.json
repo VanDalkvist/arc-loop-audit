@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000029",
+  "conditionSha256": "1114ca592f61189826fa5d4ae947131c1320a0f43784a32b4e4e8e1104acfd54",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "commit 286b603; modules/semantic-result/index.mjs; modules/source-episode/arc-loop-coverage.mjs; skills/arc-loop-session-audit/{SKILL.md,references/native-session.md}; scripts/verify-real-evidence.mjs; npm test output",
+        "id": "check-0003",
+        "observed": "Системные пробелы исправлены общим механизмом без хардкода арок: validateResult v3 требует точные session:<cid>:<eid> (диапазоны только в immutable v1/v2); основная карта содержит только обязательные строки каталога, сгенерированные наблюдения инструментов вынесены в отдельную секцию с явными состояниями и без ? по пустоте; добавлена checkToolUsageCompleteness в modules/source-episode/arc-loop-coverage.mjs, skill/reference требуют обратное покрытие, поздние хвосты, вложенные codemode, границу лаборатории и трактовку mismatch; AGENTS/contract/README/CHANGELOG/semantic-result README и SemVer 0.12.0 синхронизированы, audit-evidence-binding переподключён native remove/add (0.12.0, revision 7ecaf0e2…); npm test — 12 real-evidence + 6 static; ядро Arc Loop не менялось.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "3496fd46c0bcbf9cc0c09dad51c0e6c4e3c47a0e4352f2e46bc6622f234be898",
+  "outcome": "retain",
+  "previousVerification": "harness-improvements.md; modules discovery/atif-export/change-inventory; commits 1bffaf4/35803a2/57226ea; reviews.md; decision-000002 reached.",
+  "reason": "После reached по run-000001 (4/4 PASS) в реальных аудитах найдены повторяющиеся ручные соединения и пробелы маршрута; в owning-проект добавлены checkToolUsageCompleteness в существующем source-episode helper, строгие точные v3 session-локаторы и отдельная секция наблюдений инструментов; skill/reference включают их в обычный маршрут, независимый ревьюер проверил фактическое применение и сохранность точности; эффект измерен, ROI не заявлен. Существующее подтверждение ISC-14 сохраняется.",
+  "reviewId": "review-589294",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5"
+  ],
+  "sequence": 53,
+  "visionBase": {
+    "sha256": "693487b266e1008e7936a70141f6e05d3808b23cb1950b8577df626aa92bb16c",
+    "version": "vision-000026"
+  },
+  "visionCriterionId": "ISC-14"
+}

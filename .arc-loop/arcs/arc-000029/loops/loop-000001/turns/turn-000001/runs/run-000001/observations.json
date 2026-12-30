@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000029",
+  "assignmentSha256": "a8beb4959f13a22728bb294865b4a0bae39904a08d38c1f943a06c4ac60ed404",
+  "checks": [
+    {
+      "evidence": "private read-only copies + npm run audit:atif/audit:discover (private/recheck-20261231), coverage-51/54/56/57.json; hash sources in docs/research/2026-12-30/evolution-arcs/recheck.md",
+      "id": "check-0001",
+      "observed": "До чтения готовых выводов и карты самостоятельные факты по Arcs 51/54/56/57 (и ориентирам 48/49) зафиксированы из сырых read-only копий SQLite+WAL, публичного Git и native Arc Loop записей: проверены hashes/целостность (archive 20261228 59f0dc6f…/67e433e6…, 20261229 8e5962fc…/922938bd…, WAL-safe worker backup 436b4221…), роли и окна с поздними хвостами (72287 после 80241 — координация 76145), собраны ATIF по 12 тредам и coverage-сканы 366/235/774/700 пар с точными парами вызов→результат и вложенными codemode-детьми; приватные копии не публиковались.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 286b603; docs/research/2026-12-30/evolution-arcs/recheck.md; docs/research/2026-12-30/evolution-arcs/reviews-recheck.md; superseded/ results; session/window facts in recheck.md",
+      "id": "check-0002",
+      "observed": "Исходные карта/результаты/review сопоставлены с первичкой: в 4 результатах 45/39/48/45 уникальных session-локаторов, из них 13/9/11/14 диапазонов; toolUsage 5/5/7/6 при complete против 10/11/14/10 реально вызванных продуктовых инструментов; основная карта 84 строки / 45 во 2-й секции / 35+15 сгенерированных строк / 449 «?»; причины: 54 смешивал диагностический аудит 278e7a5 с кандидатом 4fed51d и документарную арифметику F7/F8 с существенным дефектом, 51/56 существенные дефекты подтверждены (reviewShape, два блокера), 57 self-catch+review PASS; INSTRUMENT_MISMATCH 56/57 вызван смешением source-CLI назначения и установленного CLI, владелец предпочитает установленный Arc Loop/новый честный запуск без worktree; Field Notes — подготовленная лаборатория Arc 48; прошлый лид по адресным действиям сделал 401 codemode-вызов, токены coverage-хелперов не наблюдались (неизвестное не ноль).",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 286b603; modules/semantic-result/index.mjs; modules/source-episode/arc-loop-coverage.mjs; skills/arc-loop-session-audit/{SKILL.md,references/native-session.md}; scripts/verify-real-evidence.mjs; npm test output",
+      "id": "check-0003",
+      "observed": "Системные пробелы исправлены общим механизмом без хардкода арок: validateResult v3 требует точные session:<cid>:<eid> (диапазоны только в immutable v1/v2); основная карта содержит только обязательные строки каталога, сгенерированные наблюдения инструментов вынесены в отдельную секцию с явными состояниями и без ? по пустоте; добавлена checkToolUsageCompleteness в modules/source-episode/arc-loop-coverage.mjs, skill/reference требуют обратное покрытие, поздние хвосты, вложенные codemode, границу лаборатории и трактовку mismatch; AGENTS/contract/README/CHANGELOG/semantic-result README и SemVer 0.12.0 синхронизированы, audit-evidence-binding переподключён native remove/add (0.12.0, revision 7ecaf0e2…); npm test — 12 real-evidence + 6 static; ядро Arc Loop не менялось.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 286b603; docs/research/2026-12-29/session-audit-real-flow-review/comparison.md; receipts/arc-5*-evidence-binding-receipt.json; docs/research/2026-12-30/evolution-arcs/{recheck.md,reviews-recheck.md}; docs/research/2026-12-30/audit-defect-prevention-recheck.md; git ls-remote origin refs/heads/main",
+      "id": "check-0004",
+      "observed": "Четыре арки перепроведены: новые v3 результаты с точными адресами (47/40/61/47 уникальных session, 0 диапазонов, все существуют) и полным toolUsage (10/11/14/10), receipts 10/11/14/10 matched, 0 mismatch/unknown; независимый read-only coverage-review дал PASS с границами, его 3 средние находки (57 cap-11, 51 cap-03/native-tool, 56 vision change) и низкие исправлены, повторная проверка — PASS по содержанию исправлений; карта 34 основные строки (4/9/5/8/3/5), 0 сгенерированных в основной, отдельная секция наблюдений, 48/49 и 156 исторических отметок сохранены; труд и различия измерены, остаточные риски и ссылки в recheck.md, research-вывод docs/research/2026-12-30/audit-defect-prevention-recheck.md добавлен в индекс; main 286b603 опубликован и прочитан.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

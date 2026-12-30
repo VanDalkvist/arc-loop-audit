@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000029",
+  "conditionSha256": "fdf98491c7af31905db8e7fbd910e90caa778c95fed163964211697211a24118",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "commit 286b603; docs/research/2026-12-29/session-audit-real-flow-review/comparison.md; receipts/arc-5*-evidence-binding-receipt.json; docs/research/2026-12-30/evolution-arcs/{recheck.md,reviews-recheck.md}; docs/research/2026-12-30/audit-defect-prevention-recheck.md; git ls-remote origin refs/heads/main",
+        "id": "check-0004",
+        "observed": "Четыре арки перепроведены: новые v3 результаты с точными адресами (47/40/61/47 уникальных session, 0 диапазонов, все существуют) и полным toolUsage (10/11/14/10), receipts 10/11/14/10 matched, 0 mismatch/unknown; независимый read-only coverage-review дал PASS с границами, его 3 средние находки (57 cap-11, 51 cap-03/native-tool, 56 vision change) и низкие исправлены, повторная проверка — PASS по содержанию исправлений; карта 34 основные строки (4/9/5/8/3/5), 0 сгенерированных в основной, отдельная секция наблюдений, 48/49 и 156 исторических отметок сохранены; труд и различия измерены, остаточные риски и ссылки в recheck.md, research-вывод docs/research/2026-12-30/audit-defect-prevention-recheck.md добавлен в индекс; main 286b603 опубликован и прочитан.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "0a6f3238f188e32adbd0fda6649b833b76b11c7b44007909c493d382b4fa3ebc",
+  "outcome": "retain",
+  "previousVerification": "Arc21/23: comparison.md f89490bf… (1658 строк) побайтно рендерится из comparison-columns.json и 6 реальных результатов; verify-real-evidence 8/8; trust-review, stable-audit-review, stable-blind-a/b/c PASS на de247fc; 26/32, 6 unassessed, changed [12,18,23], excluded 0b4d/b5ed/fresh48/49, 156 baseline marks; реальные ошибки исправлены; синтетика не засчитана.",
+  "reason": "После reached по run-000001 (4/4 PASS) сгенерированный отчёт честно показывает охват каталога, изменения относительно исторической колонки, скрытые записи Pi и границы результатов; карта 34 обязательные строки / 9 во 2-й секции / 0 сгенерированных строк в основной / 25 ?; 48/49 и 156 отметок сохранены; неполные исторические v1/v2 не названы полными. Существующее подтверждение ISC-11 сохраняется.",
+  "reviewId": "review-100175",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5"
+  ],
+  "sequence": 55,
+  "visionBase": {
+    "sha256": "693487b266e1008e7936a70141f6e05d3808b23cb1950b8577df626aa92bb16c",
+    "version": "vision-000026"
+  },
+  "visionCriterionId": "ISC-11"
+}

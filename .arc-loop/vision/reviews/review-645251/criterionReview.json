@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000029",
+  "conditionSha256": "b0bd19127ee4173a22b59ad4304e0716cd844548f040d68ec6699dfe3a36b6ed",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "commit 286b603; docs/research/2026-12-30/evolution-arcs/recheck.md; docs/research/2026-12-30/evolution-arcs/reviews-recheck.md; superseded/ results; session/window facts in recheck.md",
+        "id": "check-0002",
+        "observed": "Исходные карта/результаты/review сопоставлены с первичкой: в 4 результатах 45/39/48/45 уникальных session-локаторов, из них 13/9/11/14 диапазонов; toolUsage 5/5/7/6 при complete против 10/11/14/10 реально вызванных продуктовых инструментов; основная карта 84 строки / 45 во 2-й секции / 35+15 сгенерированных строк / 449 «?»; причины: 54 смешивал диагностический аудит 278e7a5 с кандидатом 4fed51d и документарную арифметику F7/F8 с существенным дефектом, 51/56 существенные дефекты подтверждены (reviewShape, два блокера), 57 self-catch+review PASS; INSTRUMENT_MISMATCH 56/57 вызван смешением source-CLI назначения и установленного CLI, владелец предпочитает установленный Arc Loop/новый честный запуск без worktree; Field Notes — подготовленная лаборатория Arc 48; прошлый лид по адресным действиям сделал 401 codemode-вызов, токены coverage-хелперов не наблюдались (неизвестное не ноль).",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "b814c1d696ab039271b27b5d45474b8164e296b023a86beda54008008c5d0c8f",
+  "outcome": "retain",
+  "previousVerification": "Arc21: active path очищен от synthetic controls/keys/mutations/tests/gates; реальный проход на архивах 08ac75d3/e85a644d и снимке worker: producer 0.5.0 (arc8 reached) 734/734 пар 7 тредов, paging 72287, 3 честных in-flight gap; consumer реальный ATIF 1 957 467 байт (sha 1f45d37c…) → audit-atif status ok → report 385 cells/2945 facts/privacy ok; comparison.md f89490bf… (1658 строк) с явными колонками 48 · сессия (0566b6db…, 94 tools) и 48 · Git (cea102e3…, mixed), 26/32 + 6 ?, 3 дельты, 4 excluded, 156 исторических отметок, 0 ошибок среди 236 session/85 git локаторов; независимые stable-blind-a/b/c и trust-review/stable-audit-review: реальные противоречия (коды 30320/30328, worktree ec0726e, lesson.json, ownership 30031/30033→27937, cap26 качество, cap21 отказ) исправлены, финальный PASS на de247fc; реальные изменения основания (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→05, 51/54, doc-only cc1d5cd, 19/20→21), ложнопохожие случаи и честные Unknown (6 критериев, cap23, addb5c16, Arc50 trace, live in-flight) зафиксированы; оценены полезность, корректность, цена ручной сборки (48 lead 6751.8с/239, A 566.6/85, B 237.1/46, reviews 938+637с; 51/54 costs; 19/20 lead 4195.3/2294.1с) и объяснимость; улучшение отчёта не заявлено как эволюция агента; SemVer 0.9.0/docs/Vision v8 согласованы, старые результаты и история сохранены.",
+  "reason": "После reached по run-000001 (4/4 PASS) на эквивалентном входе независимый coverage-review воспроизвёл материальные выводы и исправил 3 находки; реальное изменение основания (точные адреса, полный toolUsage 10/11/14/10, разделение карты) закономерно изменило карту, 48/49 и 156 отметок сохранены. Существующее подтверждение ISC-9 сохраняется.",
+  "reviewId": "review-645251",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5"
+  ],
+  "sequence": 51,
+  "visionBase": {
+    "sha256": "693487b266e1008e7936a70141f6e05d3808b23cb1950b8577df626aa92bb16c",
+    "version": "vision-000026"
+  },
+  "visionCriterionId": "ISC-9"
+}

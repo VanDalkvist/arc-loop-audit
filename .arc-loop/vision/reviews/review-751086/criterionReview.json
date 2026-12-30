@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000029",
+  "conditionSha256": "e72044c8da7011027f56207e9923064b7fe2930bf545a82239e5c48eea913207",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "commit 286b603; modules/semantic-result/index.mjs; modules/source-episode/arc-loop-coverage.mjs; skills/arc-loop-session-audit/{SKILL.md,references/native-session.md}; scripts/verify-real-evidence.mjs; npm test output",
+        "id": "check-0003",
+        "observed": "Системные пробелы исправлены общим механизмом без хардкода арок: validateResult v3 требует точные session:<cid>:<eid> (диапазоны только в immutable v1/v2); основная карта содержит только обязательные строки каталога, сгенерированные наблюдения инструментов вынесены в отдельную секцию с явными состояниями и без ? по пустоте; добавлена checkToolUsageCompleteness в modules/source-episode/arc-loop-coverage.mjs, skill/reference требуют обратное покрытие, поздние хвосты, вложенные codemode, границу лаборатории и трактовку mismatch; AGENTS/contract/README/CHANGELOG/semantic-result README и SemVer 0.12.0 синхронизированы, audit-evidence-binding переподключён native remove/add (0.12.0, revision 7ecaf0e2…); npm test — 12 real-evidence + 6 static; ядро Arc Loop не менялось.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "3496fd46c0bcbf9cc0c09dad51c0e6c4e3c47a0e4352f2e46bc6622f234be898",
+  "outcome": "retain",
+  "previousVerification": "Arc24: session result-b393674a… (sha 7fbed71f…, 27 способностей, 94 toolUsage, auditId r2) с новым предикатом; Git result-5be31612… (sha cea102e3…, 26); comparison.md d44b134d… (1728 строк) байтово из comparison-columns.json; coverage 27/32 vs 26/32; новый ряд partial/?; excluded 5 (0b4d, session r1 56a7, b5ed, fresh48, fresh49); 290 session/85 git локаторов валидны; verify-real-evidence 8/8; независимый stable-audit-review PASS кандидата a0a5c36f… по реальным событиям 28607/28609, 30733/30735, 29929/29935, 30157/30159, 31053/31055, 31117/31123, 31149/31151.",
+  "reason": "После reached по run-000001 (4/4 PASS) одна секционная карта содержит 34 обязательные строки каталога, точные именованные наблюдения инструментов вынесены в отдельную секцию без ? по пустоте, 48/49 и исторические отметки сохранены, старые оценки не голосуют за новые колонки. Существующее подтверждение ISC-4 сохраняется.",
+  "reviewId": "review-751086",
+  "schemaVersion": 1,
+  "seenResults": [
+    "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5"
+  ],
+  "sequence": 52,
+  "visionBase": {
+    "sha256": "693487b266e1008e7936a70141f6e05d3808b23cb1950b8577df626aa92bb16c",
+    "version": "vision-000026"
+  },
+  "visionCriterionId": "ISC-4"
+}

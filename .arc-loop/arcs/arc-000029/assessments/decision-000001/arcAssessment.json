@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000029",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000029",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000029",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000029",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000029",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "1442c6f925be9cd3e2edf2f758a3c867fb485205749287355517826c070e31f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc 29 перепроверила уверенность аудита Arcs 51/54/56/57 ядра Arc Loop по сырым SQLite+WAL/Git/native записям: найдены и исправлены системные пробелы (диапазоны вместо точных session-адресов, неполный toolUsage при complete, смешение обязательных вопросов и сгенерированных строк в основной карте), четыре арки перепроведены с точными адресами, полным toolUsage 10/11/14/10, исправленными вердиктами и новыми native receipts (10/11/14/10 matched, 0 mismatch/unknown); независимый coverage-review дал PASS с границами, находки исправлены и перепроверены; 48/49 и 156 исторических отметок сохранены; труд/различия/остаточные риски и research-вывод опубликованы; main 286b603 с readback.",
+  "verdict": "reached"
+}
