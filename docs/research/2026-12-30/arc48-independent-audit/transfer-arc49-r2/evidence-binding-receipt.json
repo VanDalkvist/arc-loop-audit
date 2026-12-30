@@ -1,0 +1,81 @@
+{
+  "tool": {
+    "id": "audit-evidence-binding",
+    "package": "@arc-loop/audit",
+    "version": "0.10.0",
+    "revision": "6285b608445c845d1a849ed03f616a2aad0a0d86fa400d5f2f99b9d39b397ee0",
+    "role": "sensor",
+    "execution": "computational"
+  },
+  "result": {
+    "tool": "audit-evidence-binding",
+    "status": "ok",
+    "boundary": "outer-identity-and-observed-order-only",
+    "sourceSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b",
+    "candidateSha256": "f1d659f1ec35bd57836258c247245b8bf59ada61d4d6243e0be833ef3cbc29fc",
+    "metadataSha256": "3509b84a41513b5b18bd85335efe9a327f97477e60f75b1f203f737be9040511",
+    "metadataSourceSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b",
+    "checkedClaims": 9,
+    "counts": {
+      "matched": 9,
+      "mismatch": 0,
+      "unknown": 0
+    },
+    "rows": [
+      {
+        "row": 0,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 1,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 2,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 3,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 4,
+        "binding": "matched",
+        "effectOrder": "not-claimed",
+        "codes": []
+      },
+      {
+        "row": 5,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 6,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 7,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 8,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      }
+    ]
+  }
+}
