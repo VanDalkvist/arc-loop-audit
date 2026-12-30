@@ -64,7 +64,19 @@ const TRANSFER_NAME = 'result-e0759e8d945b4909a3dfd9b7859a50aa9324ff2666eeb8b77a
 const TRANSFER_SHA = 'f1d659f1ec35bd57836258c247245b8bf59ada61d4d6243e0be833ef3cbc29fc';
 const TRANSFER_CANDIDATE1_SHA = '4420ca90522d195a14438675564b0a52f700c3b13d2abc76f186466234935154';
 const TRANSFER_RECEIPT_SHA = '2ee41fa5a1d8ee6206f952cc28592ae10c34fd0cfccd5669a5ce3abb0eb01294';
-const COMPARISON_SHA = 'edb817ee4abb9265ee2325998dba75352d65a7478e2fff18b9bac6ff027072fe';
+const COMPARISON_SHA = '98653b15f9dcdaa4e4913ae14bbeb409b355af9228b583404afaab4130e7ca6f';
+const V3_RESULTS = {
+  'result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json': { sha256: '0e3f187343739a947903833eb01248d0f6171a74bfcad0eb4c75de4ccc91434e', arc: 'arc-000051', revision: '3ebe92a371390142dcb04b3b48aa5b823b7d3d7a', auditId: 'evolution-arc51-audit-2026-12-30', changes: 36, tools: 5, newCapabilities: [] },
+  'result-663215353f3d8d47241071b95e5b9a25bf3d722046dadc0abcd184728ebe663e.json': { sha256: '4bbcac9e57374afabbb048bdf2ccd89c1f717f3082187f6619a45d908a0c8fc2', arc: 'arc-000054', revision: 'cecddb76b83d48943c19660ab1af4fc56c19e0b8', auditId: 'evolution-arc54-audit-2026-12-30', changes: 13, tools: 5, newCapabilities: [] },
+  'result-ef0b03fe16fe1124ff6dd2be861816d3531743c7b6b158e96baac22395f0d45e.json': { sha256: 'b53994dea30492a64b23129b231e59749035d19db28b4ee2394299009368a870', arc: 'arc-000056', revision: '0ea30b7248dc01f05cf62cc136c53e746bcdae43', auditId: 'evolution-arc56-audit-2026-12-30', changes: 31, tools: 7, newCapabilities: ['post-result-next-action-guidance'] },
+  'result-cdbb4b2f5cabb005ec0ced454a0126d953bfbfa323e0b9690ff974d6fcf0ea86.json': { sha256: '4aeaa9849ecd80c290dccb28e2010a9dd5ac85c9ceed7d929b2648fdb38b9af1', arc: 'arc-000057', revision: 'ee2b3b5e3134a8e90d3451cbb4a268257dbb7685', auditId: 'evolution-arc57-audit-2026-12-30', changes: 81, tools: 6, newCapabilities: ['real-evidence-verification-gate'] }
+};
+const V3_RECEIPTS = {
+  'arc-000051': { file: 'arc-51-evidence-binding-receipt.json', sha256: '38dbb6886c6c95c7e479598ef9bcbf35b3030118dec21621bb060a35901cd4da' },
+  'arc-000054': { file: 'arc-54-evidence-binding-receipt.json', sha256: '3aaa26b526c8285a7103546bf693babf86f895ce6107bc046917b1a21bcca57c' },
+  'arc-000056': { file: 'arc-56-evidence-binding-receipt.json', sha256: '8cbe36eb57341d61dd1a482708d31c960ab44e3f682a53f41221cf2c821cd9c5' },
+  'arc-000057': { file: 'arc-57-evidence-binding-receipt.json', sha256: '0191f2f47dc308219211d5d34c91cf3b0fab98296e09be30fbc2e450e7b83a53' }
+};
 const ATTEMPT1_SHA = '7875fcc5c10a1f361f560cde2014180319efb7154d77dea13427998237f74bd2';
 const HISTORICAL_BASELINE_SHA256 = '973100aff02e14457c9e1474712e2e096ffa488d282e06a5ecb134c00ff5c08c';
 const BASELINE_SHA256 = '2eb75f817403cd975a193dc4fd566241ffc5d11220e22e8dcf50b03023bd909f';
@@ -84,7 +96,7 @@ const loadResults = () => loadStored().map(item => item.result);
 
 check('historical v1 results stay byte-immutable and are readable only through the historical contract', () => {
   const names = resultNames();
-  assert.deepEqual(names, [...Object.keys(OLD_V1), V2_NAME, TRANSFER_NAME].sort());
+  assert.deepEqual(names, [...Object.keys(OLD_V1), V2_NAME, TRANSFER_NAME, ...Object.keys(V3_RESULTS)].sort());
   for (const [name, expected] of Object.entries(OLD_V1)) {
     const bytes = readFileSync(join(resultDir, name));
     assert.equal(sha256(bytes), expected.sha256, name);
@@ -246,20 +258,24 @@ check('versioned schema artifacts and runtime decoders are synchronized', () => 
   const decodeDomain = Schema.decodeUnknownSync(domainMapV1Schema, { onExcessProperty: 'error' });
   assert.doesNotThrow(() => decodeDomain(domainMap));
   for (const item of loadStored()) {
-    if (item.result.schemaVersion === 1) Schema.decodeUnknownSync(semanticResultV1Schema, { onExcessProperty: 'error' })(JSON.parse(item.raw));
-    else Schema.decodeUnknownSync(semanticResultV2Schema, { onExcessProperty: 'error' })(JSON.parse(item.raw));
+    const raw = JSON.parse(item.raw);
+    if (item.result.schemaVersion === 1) Schema.decodeUnknownSync(semanticResultV1Schema, { onExcessProperty: 'error' })(raw);
+    else if (item.result.schemaVersion === 2) Schema.decodeUnknownSync(semanticResultV2Schema, { onExcessProperty: 'error' })(raw);
+    else Schema.decodeUnknownSync(semanticResultV3Schema, { onExcessProperty: 'error' })(raw);
   }
 });
 
 check('current comparison is deterministic, shows both complete v2 columns and keeps historical v1 slices out of current', () => {
   const results = loadResults();
   const integrity = reportIntegrity(results);
-  assert.deepEqual(integrity.arcs.map(a => a.arc).sort(), ['arc-000048', 'arc-000049']);
+  assert.deepEqual(integrity.arcs.map(a => a.arc).sort(), ['arc-000048', 'arc-000049', 'arc-000051', 'arc-000054', 'arc-000056', 'arc-000057']);
   for (const arc of integrity.arcs) {
-    assert.equal(arc.assessedCount, 32);
-    assert.equal(arc.total, 32);
+    const expectedTotal = arc.schemaVersion === 3 ? criterionCatalog.length : 32;
+    assert.equal(arc.assessedCount, expectedTotal);
+    assert.equal(arc.total, expectedTotal);
     assert.deepEqual(arc.unassessed, []);
   }
+  assert.equal(integrity.capabilityRegistry.length, 2);
   assert.equal(integrity.historical.length, 7);
   assert.ok(integrity.historical.every(item => item.schemaVersion === 1));
   assert.equal(integrity.columns, undefined);
@@ -286,7 +302,7 @@ check('current comparison is deterministic, shows both complete v2 columns and k
   assert.ok(saved.includes('Условие продолжения:'));
   assert.ok(saved.includes('Реальный результат arc verify'));
   const abilityHeadings = saved.split('\n').filter(line => /^### (?:🟢|🟡|🔴|\?|○|н\/п|не подд\.) /u.test(line));
-  assert.equal(abilityHeadings.length, integrity.arcs.length * 32);
+  assert.equal(abilityHeadings.length, integrity.arcs.reduce((count, arc) => count + (arc.schemaVersion === 3 ? criterionCatalog.length : 32), 0));
 });
 
 check('real evidence claims and key negatives/corrections are present and wrong combined claims are absent', () => {
@@ -352,5 +368,110 @@ check('active audit path has no removed synthetic control/test artifacts', () =>
     for (const name of forbiddenNames) assert.equal(text.includes(name), false, `${file}: ${name}`);
   }
 });
+
+
+check('schema v3 results for Arcs 51/54/56/57 are complete, reconciled and registered', () => {
+  const stored = loadStored();
+  const byName = Object.fromEntries(stored.map(item => [item.name, item]));
+  for (const [name, expected] of Object.entries(V3_RESULTS)) {
+    const item = byName[name];
+    assert.ok(item, name);
+    assert.equal(sha256(item.raw), expected.sha256, name);
+    const result = item.result;
+    assert.equal(result.schemaVersion, 3);
+    assert.equal(result.source.repository, 'VanDalkvist/arc-loop');
+    assert.equal(result.source.arc, expected.arc);
+    assert.equal(result.source.revision, expected.revision);
+    assert.equal(result.source.auditId, expected.auditId);
+    assert.equal(result.source.evidenceScope, 'mixed');
+    assert.equal(result.abilities.length, criterionCatalog.length);
+    for (const row of criterionCatalog) {
+      const found = result.abilities.find(a => a.id === row.id && a.criterion === row.criterion && a.stage === row.stage && a.actor === row.actor && a.entity === row.entity);
+      assert.ok(found, expected.arc + ':' + row.id);
+      assert.ok(found.artifactEvidence.length + found.sessionEvidence.length > 0, row.id);
+    }
+    const { inventory, changes, capabilities } = result.reconciliation;
+    assert.equal(inventory.changes.length, expected.changes);
+    assert.equal(changes.length, expected.changes);
+    assert.deepEqual(changes.map(d => d.changeId).sort(), inventory.changes.map(c => c.id).sort());
+    assert.deepEqual(capabilities.map(c => c.id).sort(), [...expected.newCapabilities].sort());
+    assert.equal(result.toolUsage.tools.length, expected.tools);
+    if (expected.arc === 'arc-000051' || expected.arc === 'arc-000054') {
+      for (const cap of capabilityRegistry) {
+        const row = result.abilities.find(a => a.id === cap.id);
+        assert.equal(row.verdict, 'not-applicable', expected.arc + ':' + cap.id);
+        assert.ok(row.artifactEvidence.length > 0, cap.id);
+      }
+    }
+    if (expected.arc === 'arc-000056') assert.equal(result.abilities.find(a => a.id === 'post-result-next-action-guidance').verdict, 'observed');
+    if (expected.arc === 'arc-000057') assert.equal(result.abilities.find(a => a.id === 'real-evidence-verification-gate').verdict, 'observed');
+    if (expected.arc === 'arc-000056') {
+      assert.ok(result.toolUsage.tools.some(t => t.id === 'arc-loop arc plan' && t.invocation.evidence.some(e => e.locator === 'session:80702:90109')));
+      assert.ok(result.toolUsage.tools.some(t => t.id === 'arc-loop arc assign' && t.invocation.evidence.some(e => e.locator === 'session:80702:90117')));
+      assert.ok(result.toolUsage.tools.some(t => t.id === 'arc-loop vision review' && t.invocation.evidence.some(e => e.locator === 'session:80702:102199')));
+    }
+    if (expected.arc === 'arc-000057') assert.ok(result.toolUsage.tools.some(t => t.id === 'arc-loop arc plan' && t.invocation.evidence.some(e => e.locator === 'session:80702:96840')));
+    const receiptEntry = V3_RECEIPTS[expected.arc];
+    const receiptPathV3 = join(root, 'docs/research/2026-12-30/evolution-arcs/receipts', receiptEntry.file);
+    const receiptBytes = readFileSync(receiptPathV3);
+    assert.equal(sha256(receiptBytes), receiptEntry.sha256);
+    const receipt = JSON.parse(receiptBytes.toString('utf8'));
+    const bound = receipt.result ?? receipt;
+    assert.equal(receipt.tool.id, 'audit-evidence-binding');
+    assert.equal(receipt.tool.package, '@arc-loop/audit');
+    assert.equal(receipt.tool.version, '0.11.0');
+    assert.match(receipt.tool.revision, /^[a-f0-9]{64}$/);
+    assert.equal(bound.status, 'ok');
+    assert.equal(bound.candidateSha256, expected.sha256);
+    assert.equal(bound.counts.mismatch, 0);
+    assert.equal(bound.counts.unknown, 0);
+    assert.equal(bound.checkedClaims, expected.tools);
+  }
+  assert.deepEqual(capabilityRegistry.map(c => c.id).sort(), ['post-result-next-action-guidance', 'real-evidence-verification-gate']);
+  for (const capability of capabilityRegistry) {
+    assert.equal(capability.versionBoundary.repository, 'VanDalkvist/arc-loop');
+    assert.match(capability.versionBoundary.introducedRevision, /^[a-f0-9]{40}$/);
+    assert.ok(capability.primaryEvidence.length > 0);
+    assert.ok(capability.versionBoundary.basis.length > 0);
+    for (const arc of ['arc-000041', 'arc-000043', 'arc-000047', 'arc-000044', 'arc-000048', 'arc-000049', 'arc-000051', 'arc-000054']) {
+      const app = capability.applicability.find(entry => entry.arc === arc);
+      assert.ok(app, capability.id + ':' + arc);
+      assert.equal(app.verdict, 'not-applicable');
+      assert.ok(app.evidence.length > 0);
+    }
+  }
+});
+
+check('discovered capabilities enter the same map without losing 48/49 or hardcoding arcs in code', () => {
+  const results = loadResults();
+  const integrity = reportIntegrity(results);
+  const summary = Object.fromEntries(integrity.arcs.map(entry => [entry.arc, entry]));
+  assert.equal(summary['arc-000051'].reconciliation.inventorySha256, 'ba79b7156daf110fde3b33e42c7db36aba547c4d6ae855c6edbe2261534c7fd6');
+  assert.equal(summary['arc-000051'].reconciliation.changeCount, 36);
+  assert.equal(summary['arc-000054'].reconciliation.changeCount, 13);
+  assert.equal(summary['arc-000056'].reconciliation.changeCount, 31);
+  assert.equal(summary['arc-000057'].reconciliation.changeCount, 81);
+  assert.equal(summary['arc-000048'].schemaVersion, 2);
+  assert.equal(summary['arc-000049'].schemaVersion, 2);
+  assert.equal(summary['arc-000048'].assessedCount, 32);
+  assert.equal(summary['arc-000049'].assessedCount, 32);
+  const markdown = readFileSync(join(resultDir, 'comparison.md'), 'utf8');
+  assert.equal(sha256(markdown), COMPARISON_SHA);
+  assert.equal(markdown, renderComparison(results));
+  assert.ok(markdown.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 | 51 | 54 | 56 | 57 |'));
+  assert.ok(markdown.includes('| Штатная проверка Arc Loop подтверждает целостность и поведение на реальных арках и CLI без синтетических тестов и фикстур? | н/п | н/п | н/п | н/п | н/п | н/п | н/п | н/п | 🟢 | 🟢 |'));
+  assert.equal((markdown.match(/Сверка существенных изменений с каталогом/g) ?? []).length, 4);
+  assert.ok(markdown.includes('## Новые способности и границы применимости'));
+  const codeFiles = [
+    'modules/reconciliation/index.mjs', 'modules/change-inventory/index.mjs', 'modules/change-inventory/cli.mjs',
+    'modules/session-discovery/index.mjs', 'modules/session-discovery/cli.mjs', 'modules/atif-export/cli.mjs',
+    'modules/semantic-result/schema-v3.mjs', 'modules/semantic-result/index.mjs'
+  ];
+  for (const file of codeFiles) {
+    const text = readText(file);
+    assert.equal(/arc-0000(?:41|43|44|47|48|49|51|54|56|57)/u.test(text), false, file);
+  }
+});
+
 
 console.log(`real-evidence verification passed: ${checks.length} checks`);

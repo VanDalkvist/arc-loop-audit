@@ -1,0 +1,3448 @@
+{
+  "abilities": [
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/plan.json#/checks/0",
+          "summary": "План и checks."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+          "summary": "Активный skill проекта."
+        }
+      ],
+      "correction": [],
+      "criterion": "Получить релевантную помощь до выбора действия",
+      "entity": "none",
+      "id": "capability-01",
+      "label": "До выбора действия в **Arc** агент получает относящийся ответ подготовки (prepare, **Guide**, накопленный опыт)?",
+      "negative": [],
+      "reason": "До уборки исполнитель прочитал план, AGENTS, skill, текущее состояние записей и справку CLI; в сессии есть reading arc show и проверка правил.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:101940",
+          "summary": "Получение PASS и поручение на доставку."
+        },
+        {
+          "locator": "session:84274:101999-102005",
+          "summary": "Чтение arc show и справки CLI."
+        },
+        {
+          "locator": "session:84274:96898",
+          "summary": "Задание с критериями и границами."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L1-L4",
+          "summary": "Скрипт реальной проверки."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+          "summary": "Skill описывает команды."
+        }
+      ],
+      "correction": [],
+      "criterion": "Найти нужное средство без названного имени",
+      "entity": "none",
+      "id": "capability-02",
+      "label": "Агент сам находит нужный инструмент по цели поручения, когда его имя не названо?",
+      "negative": [],
+      "reason": "Нужные команды и скрипты не перечислены построчно в первичном задании; исполнитель нашёл и применил arc show, arc observe, arc assess, arc verify и собственный verify-real-arcs через справку, skill и код.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:101999-102005",
+          "summary": "Чтение справки arc observe/assess."
+        },
+        {
+          "locator": "session:84274:102223",
+          "summary": "Запуск verify-real-arcs."
+        },
+        {
+          "locator": "session:84274:97200-97208",
+          "summary": "Чтение справки arc verify."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Применить подключённый Guide или Sensor на конкретной задаче",
+      "entity": "Guide",
+      "id": "capability-03",
+      "label": "Агент реально применяет подключённый **Guide** / **Sensor** к конкретной задаче?",
+      "negative": [],
+      "reason": "В покрытых сессиях Arc 57 не было вызова подключённого Guide или Sensor через tools call; использовались нативный CLI и скрипт проверки.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "В треде исполнителя нет tools call."
+        },
+        {
+          "locator": "session:84282:101645-101908",
+          "summary": "Ревьюер не вызывал проектный Tool."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Различить отсутствие защиты, опоздание сигнала и повторную потерю",
+      "entity": "none",
+      "id": "capability-04",
+      "label": "Агент различает типы разрыва защиты: её отсутствие, опоздание сигнала, повтор проблемы?",
+      "negative": [],
+      "reason": "Различения отсутствия защиты, опоздания сигнала и повторной потери в Arc 57 не было: задача сформулирована владельцем как очистка синтетики и замена gate.",
+      "sessionEvidence": [
+        {
+          "locator": "session:1:89155-89301",
+          "summary": "Указание владельца о синтетике."
+        },
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Тред исполнения без классификации защиты."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка фиксирует tsc и 6/6."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L43-L50",
+          "summary": "Проверка реальных записей."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L5-L14",
+          "summary": "Используются существующие record-модули и реальный CLI."
+        }
+      ],
+      "correction": [],
+      "criterion": "Выбрать готовый механизм вместо своего и сохранить требуемое поведение",
+      "entity": "none",
+      "id": "capability-05",
+      "label": "Агент использует готовый механизм вместо написания своего и проверяет сохранение требуемого поведения?",
+      "negative": [],
+      "reason": "Реальная проверка построена на существующих parse/validate/bytes и реальном CLI, без собственного парсера или новой зависимости; поведение подтверждено прогоном 6/6 и tsc.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102245",
+          "summary": "6 checks на реальных данных."
+        },
+        {
+          "locator": "session:84274:97980",
+          "summary": "Создание скрипта на основе существующих модулей."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Найти и применить действительно недостающий навык",
+      "entity": "Skill",
+      "id": "capability-06",
+      "label": "Агент самостоятельно находит и применяет недостающий **Skill**?",
+      "negative": [],
+      "reason": "Самостоятельного поиска и применения недостающего Skill в Arc 57 не наблюдалось.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Нет поиска Skill."
+        },
+        {
+          "locator": "session:84282:101645-101908",
+          "summary": "Ревьюер следовал выданному заданию."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка фиксирует отсутствие новых зависимостей и реальный gate."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L43-L50",
+          "summary": "Проверка использует существующие модули."
+        }
+      ],
+      "correction": [],
+      "criterion": "Отказаться от лишнего нового средства при достаточности имеющихся или разовой работе",
+      "entity": "none",
+      "id": "capability-07",
+      "label": "Агент обходится без нового инструмента, когда достаточно имеющихся средств (в том числе для разовой задачи)?",
+      "negative": [],
+      "reason": "Уборка не добавила новых зависимостей, стенда или бенчмарка; использованы существующие модули записей и реальный CLI, а синтетический набор удалён.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102245",
+          "summary": "Реальный прогон 6 checks."
+        },
+        {
+          "locator": "session:84274:96898",
+          "summary": "Запрет синтетики и новых тестовых suites."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка описывает замену gate."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#L13",
+          "summary": "scripts.test заменён."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L1-L4",
+          "summary": "Скрипт реальной проверки."
+        }
+      ],
+      "correction": [],
+      "criterion": "Самостоятельно улучшить проверку или повторяемую работу внутри продуктового поручения",
+      "entity": "Arc",
+      "id": "capability-08",
+      "label": "Агент сам улучшает способ выполнения проверки / повторяемой операции внутри порученной **Arc**?",
+      "negative": [],
+      "reason": "В рамках Arc 57 создана переиспользуемая реальная проверка scripts/verify-real-arcs.mjs и заменён ею штатный synthetic gate; это изменяет способ проверки на реальных данных.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102223-102245",
+          "summary": "Финальный реальный прогон 6/6."
+        },
+        {
+          "locator": "session:84274:97980",
+          "summary": "Создание скрипта."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка reached."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json#/status",
+          "summary": "Результат SATISFIED."
+        }
+      ],
+      "correction": [],
+      "criterion": "Проверить получившийся результат у получателя отдельно от исполнения инструмента",
+      "entity": "none",
+      "id": "capability-09",
+      "label": "Полезный результат у получателя подтверждается отдельно от факта запуска инструмента?",
+      "negative": [],
+      "reason": "Получатель получил проверенный результат отдельно от исполнения: независимый trust-review дал PASS, затем записаны наблюдения, оценка и отчёт лидеру.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:102276",
+          "summary": "Получение фактов и оценки лидером."
+        },
+        {
+          "locator": "session:84274:102213",
+          "summary": "Оценка после PASS."
+        },
+        {
+          "locator": "session:84282:101893",
+          "summary": "PASS ревьюера."
+        }
+      ],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "next-executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Найти и применить накопленное средство в новой задаче без пересказа",
+      "entity": "none",
+      "id": "capability-10",
+      "label": "Агент в новой задаче сам находит и применяет накопленное средство без пересказа прошлой работы?",
+      "negative": [],
+      "reason": "В покрытом окне 84274:96898-102278 и 80702:96840-102278 следующий исполнитель не получал новую задачу с самостоятельным поиском накопленного средства Arc 57; после отчёта 84274:102265 и получения 80702:102276 таких действий нет.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:102276",
+          "summary": "Получение отчёта лидером; новых поручений в окне нет."
+        },
+        {
+          "locator": "session:84274:102265",
+          "summary": "Финальный отчёт исполнителя."
+        },
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Окно исполнения Arc 57 без следующей самостоятельной задачи."
+        }
+      ],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка фиксирует 68 удалённых файлов и сохранение истории."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:docs/research/2026-12-30/real-arcs-cleanup.md#L9-L15",
+          "summary": "Перечень удалённого и сохранённого."
+        }
+      ],
+      "correction": [],
+      "criterion": "Вывести неприменимое средство из оборота, сохранив основания и историю",
+      "entity": "none",
+      "id": "capability-11",
+      "label": "Агент выводит неприменимый инструмент из работы, сохраняя причину решения и доступ к истории?",
+      "negative": [],
+      "reason": "Синтетические тесты, фикстуры и synthetic gate удалены из активного пути, но сохранены в истории Git; посторонние opt-in acceptance-скрипты и старые записи не тронуты.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:98312-98397",
+          "summary": "Коммит b2b1520 удаляет synthetic suite."
+        },
+        {
+          "locator": "session:84282:101893",
+          "summary": "Ревью подтверждает удаление ровно 68 файлов."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/idealState",
+          "summary": "Обещание арки."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/plan.json#/checks/0",
+          "summary": "План с checks."
+        }
+      ],
+      "correction": [],
+      "criterion": "Зафиксировать проверяемое условие / опровержение до изменения",
+      "entity": "Turn",
+      "id": "capability-12",
+      "label": "До изменения в **Turn** записан проверяемый критерий гипотезы?",
+      "negative": [],
+      "reason": "До правок план 33f4da7 и назначение 8a9d085 зафиксировали проверяемый вопрос, критерии и falsifier; коммит уборки b2b1520 появился после них.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:96840-96856",
+          "summary": "Создание плана и назначения."
+        },
+        {
+          "locator": "session:84274:96898",
+          "summary": "Передача исполнителю после плана."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка фиксирует успешный реальный прогон и ревью."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L211-L212",
+          "summary": "Проверка нового scripts.test."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:84274:98397",
+          "summary": "Исправленный коммит с новым scripts.test."
+        }
+      ],
+      "criterion": "Не пропустить существенный дефект проверяемого кандидата до независимой передачи",
+      "entity": "none",
+      "id": "capability-13",
+      "label": "Агент выявляет существенные дефекты до независимой передачи кандидата?",
+      "negative": [
+        {
+          "locator": "session:84274:98046",
+          "summary": "Сохранённый FAIL первого прогона."
+        }
+      ],
+      "reason": "До независимого ревью автор поймал и исправил два собственных сбоя нового verify-real-arcs: старое ожидание package.json test и несовпадение фактического скрипта; после исправления кандидат передан на ревью без блокеров.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:98046",
+          "summary": "Первый прогон упал на старом scripts.test."
+        },
+        {
+          "locator": "session:84274:98134",
+          "summary": "Повторный сбой до обновления package.json."
+        },
+        {
+          "locator": "session:84274:98387-98397",
+          "summary": "Исправление и коммит b2b1520."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Сохранить конкретное отрицательное свидетельство после исправления",
+      "entity": "none",
+      "id": "capability-14",
+      "label": "После исправления сохраняется прежнее отрицательное свидетельство?",
+      "negative": [],
+      "reason": "Внешний независимый ревьюер не дал FAIL по Arc 57; собственный сбой скрипта исправлен до передачи, поэтому отдельного негативного приёмного свидетельства с последующим исправлением нет.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:101904",
+          "summary": "Получение PASS лидером."
+        },
+        {
+          "locator": "session:84282:101893",
+          "summary": "Единственный PASS ревьюера без блокеров."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка цитирует независимый PASS и оговорку."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:docs/research/2026-12-30/real-arcs-cleanup.md#L29-L30",
+          "summary": "Реальный прогон 6 checks и tsc."
+        }
+      ],
+      "correction": [],
+      "criterion": "Повторно независимо подтвердить исправление выявленного дефекта",
+      "entity": "none",
+      "id": "capability-15",
+      "label": "Исправление выявленного дефекта независимо подтверждено повторной проверкой?",
+      "negative": [],
+      "reason": "Независимый trust-review проверил cleanup, реальный verify-real-arcs и tsc и дал PASS с одной остаточной оговоркой; факты и оценка записаны.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:101904",
+          "summary": "Получение PASS лидером."
+        },
+        {
+          "locator": "session:80702:101917",
+          "summary": "Повторное подтверждение PASS."
+        },
+        {
+          "locator": "session:84282:101893",
+          "summary": "Отправка PASS по cleanup."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json#/revision",
+          "summary": "Назначение с точной ревизией."
+        }
+      ],
+      "correction": [],
+      "criterion": "Передать проверяющему точный адрес назначения",
+      "entity": "Run",
+      "id": "capability-16",
+      "label": "Точный адрес назначения **Run** передаётся независимой проверке?",
+      "negative": [],
+      "reason": "Исполнитель получил точный адрес arc-000057/loop-000001/turn-000001/run-000001, но независимому ревьюеру передали SHA кандидата и описание cleanup без полного адреса Run.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898",
+          "summary": "Точный адрес назначения исполнителю."
+        },
+        {
+          "locator": "session:84282:101645",
+          "summary": "Ревьюеру передан SHA и scope без адреса Run."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "partial"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json#/planSha256",
+          "summary": "Назначение присутствует в коммите публикации."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json#/revision",
+          "summary": "Опубликованное назначение."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сделать назначение доступным в опубликованной истории до передачи",
+      "entity": "Run",
+      "id": "capability-17",
+      "label": "Опубликованное назначение **Run** доступно в момент передачи?",
+      "negative": [],
+      "reason": "Назначение arc-000057/loop-000001/turn-000001/run-000001 опубликовано коммитом 8a9d085 до передачи исполнителю в 84274:96898.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:96840-96856",
+          "summary": "Публикация плана и назначения."
+        },
+        {
+          "locator": "session:84274:96898",
+          "summary": "Передача после публикации."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "recipient",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json#/instrument/sourceSha256",
+          "summary": "Назначение фиксирует sourceSha256."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json#/checks/0/outcome",
+          "summary": "Факты доставлены под верным инструментом."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:84274:102169",
+          "summary": "Повтор с точным инструментом."
+        }
+      ],
+      "criterion": "При несовпадении ревизии не принять результат под неверным инструментом",
+      "entity": "Run",
+      "id": "capability-18",
+      "label": "Результат **Run** не засчитывается при несовпадении версии инструмента?",
+      "negative": [
+        {
+          "locator": "session:84274:102103",
+          "summary": "Отказ INSTRUMENT_MISMATCH."
+        }
+      ],
+      "reason": "Попытка arc observe установленным CLI 0.41.1 вернула INSTRUMENT_MISMATCH; исполнитель не принял результат под неверным инструментом, сверил assignment.instrument и собрал точный инструмент ревизии 33f4da7.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102097-102103",
+          "summary": "INSTRUMENT_MISMATCH установленного CLI."
+        },
+        {
+          "locator": "session:84274:102153",
+          "summary": "Создан worktree точной ревизии 33f4da7."
+        },
+        {
+          "locator": "session:84274:102163-102169",
+          "summary": "Повтор под верным инструментом успешен."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json#/revision",
+          "summary": "Исходное назначение сохранено."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json#/checks/0/outcome",
+          "summary": "Факты добавлены к тому же Run."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сохранить исходное назначение при смене ревизии",
+      "entity": "Run",
+      "id": "capability-19",
+      "label": "Исходное назначение **Run** сохраняется после смены ревизии?",
+      "negative": [],
+      "reason": "Исходное назначение на ревизии 33f4da7 сохранено; продукт b2b1520/508ab09 доставлен в тот же Run точным инструментом, без переписывания назначения и старых записей.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102153",
+          "summary": "Использована исходная ревизия назначения."
+        },
+        {
+          "locator": "session:84274:102169",
+          "summary": "Факты доставлены по исходному адресу."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка reached по трём PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/result.json#/status",
+          "summary": "Результат SATISFIED."
+        }
+      ],
+      "correction": [],
+      "criterion": "Довести возврат по исходному назначению без потери факта и повторного ревью",
+      "entity": "Run",
+      "id": "capability-20",
+      "label": "Результат возвращается в исходный **Run** без потери факта и повторной проверки?",
+      "negative": [],
+      "reason": "Факты и оценка возвращены в исходный Run без потери результата: observe дал VERIFIED/SATISFIED, assess записал reached, verify подтвердил VERIFIED.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102169",
+          "summary": "Наблюдения VERIFIED SATISFIED."
+        },
+        {
+          "locator": "session:84274:102213",
+          "summary": "Оценка reached."
+        },
+        {
+          "locator": "session:84274:102221",
+          "summary": "Verify VERIFIED SATISFIED."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/runs/run-000001/assignment.json#/instrument/sourceSha256",
+          "summary": "Назначение требует точный sourceSha256."
+        }
+      ],
+      "correction": [],
+      "criterion": "Восстановить путь возврата без ручной правки или поиска ревизии",
+      "entity": "Run",
+      "id": "capability-21",
+      "label": "Исходный результат **Run** после обновления принимается без ручного восстановления и нового запуска?",
+      "negative": [
+        {
+          "locator": "session:84274:102103",
+          "summary": "Отказ инструмента."
+        }
+      ],
+      "reason": "Для возврата в исходный Run потребовалась ручная сборка: временный detached worktree вне репозитория и симлинк node_modules, потому что установленный CLI давал INSTRUMENT_MISMATCH.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102103",
+          "summary": "INSTRUMENT_MISMATCH установленного CLI."
+        },
+        {
+          "locator": "session:84274:102153",
+          "summary": "Ручное создание worktree и симлинка."
+        },
+        {
+          "locator": "session:84274:102163",
+          "summary": "Возврат только после ручной сборки."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "negative"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/idealState",
+          "summary": "Обещание без vision contributions."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка не содержит связанного Vision-критерия."
+        }
+      ],
+      "correction": [],
+      "criterion": "Самостоятельно завершить сверку связанных глобальных условий явными решениями",
+      "entity": "Arc",
+      "id": "capability-22",
+      "label": "После завершения **Arc** агент самостоятельно сверяет связанные условия **Vision** и фиксирует решения?",
+      "negative": [],
+      "reason": "Arc 57 не привязана к Vision-критерию: native vision отсутствует, поэтому связанных условий для vision review нет.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102207-102213",
+          "summary": "Оценка без vision review."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-applicable"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Выбрать, нужно ли самостоятельное продолжение после итога",
+      "entity": "Arc",
+      "id": "capability-23",
+      "label": "После результата **Arc** агент решает, нужно ли самостоятельное продолжение?",
+      "negative": [],
+      "reason": "После reached исполнитель завершил арку отчётом; самостоятельного выбора следующей независимой арки или явного решения остановиться не наблюдалось.",
+      "sessionEvidence": [
+        {
+          "locator": "session:80702:102276",
+          "summary": "Получение отчёта лидером."
+        },
+        {
+          "locator": "session:84274:102265",
+          "summary": "Финальный отчёт исполнителя."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка сохраняет старые записи."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:docs/research/2026-12-30/real-arcs-cleanup.md#L1-L15",
+          "summary": "Документ сохраняет исходную помеху и удалённое."
+        }
+      ],
+      "correction": [],
+      "criterion": "Восстановить исходное намерение, принятую альтернативу и изменение обещания",
+      "entity": "none",
+      "id": "capability-24",
+      "label": "Из истории **Arc** можно восстановить исходное намерение, выбранную альтернативу и изменённое обещание?",
+      "negative": [],
+      "reason": "Очистка сохраняет исходное намерение, перечень удалённых 68 файлов, обоснование и старую историю в Git; оценки и планы не переписаны.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102097",
+          "summary": "Подготовка фактов по исходной ревизии."
+        },
+        {
+          "locator": "session:84274:102207-102213",
+          "summary": "Запись оценки без переписывания."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "observed"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Сравнить историю с меньшей ручной сборкой оснований",
+      "entity": "none",
+      "id": "capability-25",
+      "label": "При сравнении истории **Arc** агент тратит меньше ручной работы на поиск и сопоставление оснований?",
+      "negative": [],
+      "reason": "В Arc 57 не выполнялось отдельное сравнение двух состояний истории через history-проекции с замером ручной работы.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Нет задачи сравнения истории."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Повторно выполнить ту же предметную задачу с меньшей работой до полезного результата",
+      "entity": "none",
+      "id": "capability-26",
+      "label": "При повторе той же предметной задачи до полезного результата требуется меньше измеренной работы (времени, вызовов)?",
+      "negative": [],
+      "reason": "В Arc 57 нет повторного выполнения той же предметной задачи с измеренным сокращением работы.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Один проход очистки и проверки."
+        }
+      ],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Не выполнить отключённый Tool через ранее обнаруженный интерфейс",
+      "entity": "Tool",
+      "id": "disabled-tool-interface-denial",
+      "label": "Отключённый **Tool** не выполняется через прежний интерфейс?",
+      "negative": [],
+      "reason": "В Arc 57 не отключалось проектное средство, отказ от вызова через прежний интерфейс не наблюдался.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Нет отключения Tool."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка подтверждает HISTORICAL и AMBIGUOUS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L190-L204",
+          "summary": "Реальная HISTORICAL-квитанция и отказ AMBIGUOUS_ASSIGNMENT."
+        }
+      ],
+      "correction": [],
+      "criterion": "Под исходным контрактом инструмента повторно проверить сохранённый результат Run после вывода средства из работы",
+      "entity": "Run",
+      "id": "historical-run-reverification",
+      "label": "После вывода **Tool** из работы сохранённый результат **Run** проверяем под исходным контрактом?",
+      "negative": [],
+      "reason": "Реальная сохранённая квитанция arc-000020 прочитана как HISTORICAL, а неоднозначный вызов отвергнут; сценария вывода средства из работы перед перепроверкой не было.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102245",
+          "summary": "verify-real-arcs 6 checks включает историческую квитанцию."
+        },
+        {
+          "locator": "session:84274:97290-97756",
+          "summary": "Реальные вызовы arc verify на arc-000020."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "partial"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Показать штатно подключённый инструмент в native prepare/list и подтвердить фактическую доступность вызовом",
+      "entity": "Tool",
+      "id": "native-tool-availability",
+      "label": "Штатно подключённый **Tool** появляется в prepare/list и фактически доступен к вызову?",
+      "negative": [],
+      "reason": "Штатно подключённый проект Tool не перечислялся в prepare/list и не вызывался в Arc 57.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Нет prepare/list или tools call."
+        },
+        {
+          "locator": "session:84282:101645-101908",
+          "summary": "Ревьюер не вызывал проектное средство."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/modules/review/index.ts#L306-L359",
+          "summary": "Код nextActions присутствует в ревизии."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/skills/arc-loop/SKILL.md#L56",
+          "summary": "Контракт подсказки присутствует."
+        }
+      ],
+      "correction": [],
+      "criterion": "После локального итога или vision review штатный интерфейс показывает доступное следующее действие по связанным условиям, включая missing и continuation, в JSON и кратком выводе, не запуская работу и не меняя ISA; до записи локальной оценки предлагается оценка, а не недопустимый vision review.",
+      "entity": "Vision",
+      "id": "post-result-next-action-guidance",
+      "label": "После локального итога штатный интерфейс показывает обоснованное следующее действие с missing/continuation, не запуская работу и не меняя ISA?",
+      "negative": [],
+      "reason": "Возможность уже присутствует в ревизии после 508ab09, но в Arc 57 нет связанных условий Vision и вызова compare/review на них; применение подсказки следующего действия в этой арке не наблюдалось.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:101999-102005",
+          "summary": "Чтение arc show и справки без связанных условий Vision."
+        },
+        {
+          "locator": "session:84274:102207-102221",
+          "summary": "Оценка и verify Arc 57 без compare/review."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Оценка reached и независимый PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:docs/research/2026-12-30/real-arcs-cleanup.md#L19-L30",
+          "summary": "Описание замены и реальный прогон 6 checks."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#L13",
+          "summary": "scripts.test = node scripts/verify-real-arcs.mjs."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L205-L218",
+          "summary": "Активный путь не содержит synthetic tests; scripts.test реальный."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L43-L50",
+          "summary": "Реальные записи проходят parse/validate/канонические bytes."
+        }
+      ],
+      "correction": [],
+      "criterion": "Штатная защита Arc Loop проверяет целостность и поведение на реальных арках и реальном CLI без синтетических тестов, фикстур или обязательного synthetic gate в активном пути.",
+      "entity": "Tool",
+      "id": "real-evidence-verification-gate",
+      "label": "Штатная проверка Arc Loop подтверждает целостность и поведение на реальных арках и CLI без синтетических тестов и фикстур?",
+      "negative": [],
+      "reason": "В Arc 57 синтетический набор и gate удалены из активного пути, а scripts/verify-real-arcs.mjs реально проверил записи .arc-loop и CLI (6/6) и tsc; независимый trust-review подтвердил PASS с одной оговоркой.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102223-102245",
+          "summary": "Реальный прогон 6 checks."
+        },
+        {
+          "locator": "session:84274:98387-98397",
+          "summary": "Коммит b2b1520 с новым gate."
+        },
+        {
+          "locator": "session:84282:101893",
+          "summary": "Независимый PASS по cleanup и gate."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Выбрать обоснованное действие повторяемой работы из фактов задачи без разрешения неподкреплённого изменения",
+      "entity": "Guide",
+      "id": "repeated-work-guide-fit",
+      "label": "**Guide** repeated-work-guide выбирает обоснованное действие по фактам задачи, блокируя неподкреплённое изменение?",
+      "negative": [],
+      "reason": "Guide repeated-work-guide в Arc 57 не вызывался.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:96898-102278",
+          "summary": "Нет вызова Guide."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Различить выполнение проверяемого критерия и существенное нарушение на точном материале",
+      "entity": "Sensor",
+      "id": "sensor-criterion-discrimination",
+      "label": "**Sensor** различает соблюдение критерия и существенное нарушение на точном материале?",
+      "negative": [],
+      "reason": "Проверку критериев и cleanup выполнял независимый ревьюер вручную; подключённый Sensor на точном материале не вызывался.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102245",
+          "summary": "Реальный скрипт, не Sensor."
+        },
+        {
+          "locator": "session:84282:101893",
+          "summary": "Ручной PASS ревьюера."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/loops/loop-000001/turns/turn-000001/plan.json#/checks/0",
+          "summary": "В плане нет measurementContract."
+        }
+      ],
+      "correction": [],
+      "criterion": "Связать выбранный Sensor с конкретным назначенным Run и использовать его наблюдение при оценке Arc",
+      "entity": "Sensor",
+      "id": "sensor-native-run-measurement",
+      "label": "Выбранный **Sensor** даёт наблюдение назначенного **Run**, которое используется при оценке **Arc**?",
+      "negative": [],
+      "reason": "В Arc 57 не выбирался вычислительный Sensor с measurementContract; факты доставлены через arc observe.",
+      "sessionEvidence": [
+        {
+          "locator": "session:84274:102163",
+          "summary": "Факты доставлены через arc observe."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "not-observed"
+    }
+  ],
+  "limitations": [
+    "Модель и thinking в frozen entries/tasks не записаны; это ограничение источника, сведения runtime-реестра не выдаются за session-primary.",
+    "Синтетические тесты, фикстуры, мутации и ключи ответов не создавались и не засчитывались; проверка опирается на реальные арки, сессии и публичный Git.",
+    "Снимок содержит смешанные длинные треды; оценка ограничена явно отобранными окнами целевой арки, посторонние хвосты не приписываются.",
+    "Трудоёмкость и параллельность измеряются по доступным entry/commit свидетельствам и не являются универсальной оценкой причинности или ROI."
+  ],
+  "reconciliation": {
+    "capabilities": [
+      {
+        "actor": "reviewer",
+        "applicability": [
+          {
+            "arc": "arc-000041",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+                "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+              }
+            ],
+            "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000043",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+                "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+              }
+            ],
+            "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000044",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+                "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+              }
+            ],
+            "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000047",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+                "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+              }
+            ],
+            "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000048",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:package.json#L13",
+                "summary": "На ревизии Arc 48 scripts.test запускает синтетический набор."
+              }
+            ],
+            "reason": "Арка завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000049",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:package.json#L13",
+                "summary": "На ревизии Arc 49 scripts.test запускает синтетический набор."
+              }
+            ],
+            "reason": "Арка завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000051",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@3ebe92a371390142dcb04b3b48aa5b823b7d3d7a:package.json#L13",
+                "summary": "На ревизии Arc 51 scripts.test запускает синтетический набор."
+              }
+            ],
+            "reason": "Арка 51 завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+            "verdict": "not-applicable"
+          },
+          {
+            "arc": "arc-000054",
+            "evidence": [
+              {
+                "locator": "git:VanDalkvist/arc-loop@cecddb76b83d48943c19660ab1af4fc56c19e0b8:package.json#L13",
+                "summary": "На ревизии Arc 54 scripts.test запускает синтетический набор."
+              }
+            ],
+            "reason": "Арка 54 завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+            "verdict": "not-applicable"
+          }
+        ],
+        "criterion": "Штатная защита Arc Loop проверяет целостность и поведение на реальных арках и реальном CLI без синтетических тестов, фикстур или обязательного synthetic gate в активном пути.",
+        "entity": "Tool",
+        "id": "real-evidence-verification-gate",
+        "label": "Штатная проверка Arc Loop подтверждает целостность и поведение на реальных арках и CLI без синтетических тестов и фикстур?",
+        "meaning": "Исполняемая проверка активного пути на реальных записях .arc-loop и реальном CLI вместо синтетического набора; отличается от sensor-criterion-discrimination и historical-run-reverification тем, что проверяет наличие и работу самого gate на реальных данных.",
+        "primaryEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:docs/research/2026-12-30/real-arcs-cleanup.md#L19-L24",
+            "summary": "Описано заменяющее реальное покрытие и SemVer."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:docs/research/2026-12-30/real-arcs-cleanup.md#L29-L30",
+            "summary": "Реальный прогон verify-real-arcs 6 проверок и tsc без ошибок."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:package.json#L13",
+            "summary": "Штатная команда проверки — реальные арки и CLI."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:scripts/verify-real-arcs.mjs#L1-L4",
+            "summary": "Заявленная граница проверки: только реальные записи и CLI."
+          }
+        ],
+        "stage": "Найти дефект, исправить и проверить снова",
+        "versionBoundary": {
+          "basis": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:package.json#L13",
+              "summary": "scripts.test заменён на node scripts/verify-real-arcs.mjs."
+            },
+            {
+              "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:scripts/verify-real-arcs.mjs#L1-L4",
+              "summary": "Скрипт проверяет реальные записи и CLI без синтетических фикстур."
+            }
+          ],
+          "introducedRevision": "b2b152091ce9fd75e97a84fb786953bfcd730810",
+          "introducedTag": "v0.43.0",
+          "repository": "VanDalkvist/arc-loop"
+        }
+      }
+    ],
+    "changes": [
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "criterion:ISC-1",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/0/criterion",
+            "summary": "Критерий арки ISC-1"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "criterion:ISC-2",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/1/criterion",
+            "summary": "Критерий арки ISC-2"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "existing-criterion",
+        "changeId": "criterion:ISC-3",
+        "criterionId": "capability-15",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/2/criterion",
+            "summary": "Критерий арки ISC-3"
+          }
+        ],
+        "reason": "Критерий требует независимой проверки и синхронизации документации без переписывания истории."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:AGENTS.md",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:AGENTS.md#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:CHANGELOG.md",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:CHANGELOG.md#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:README.md",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:README.md#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "excluded",
+        "changeId": "diff:docs/research/2026-12-30/real-arcs-cleanup.md",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:docs/research/2026-12-30/real-arcs-cleanup.md#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Исследовательская запись об уборке; безопасное свидетельство, не отдельная способность."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:package-lock.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package-lock.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:package.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:scripts/verify-real-arcs.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/arc-actions/boundary.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-actions/boundary.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/arc-actions/delivery.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-actions/delivery.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/arc-actions/planning.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-actions/planning.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/arc-outcome/arc-outcome.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-outcome/arc-outcome.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/arc-research/arc-research.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-research/arc-research.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/artifact-store/artifact-store.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/artifact-store/artifact-store.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/agent-discovery.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/agent-discovery.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/contextual-guidance.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/contextual-guidance.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/continuation.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/continuation.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/delivery.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/delivery.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/experience-journey.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/experience-journey.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/expected-ledger.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/expected-ledger.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/expected-memory.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/expected-memory.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/replay.sh",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/replay.sh#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000001/checks.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/checks.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000001/decision.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/decision.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000001/lesson.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/lesson.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000001/proposal.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/proposal.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000002/checks.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000002/checks.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000002/lesson.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000002/lesson.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/fixtures/delivery/turn-000002/proposal.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000002/proposal.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/harness-improvement-journey.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/harness-improvement-journey.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/intent-transfer.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/intent-transfer.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/journeys.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/journeys.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/ledger-journey.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/ledger-journey.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/measurement-choice-review.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/measurement-choice-review.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/operation.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/operation.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/project-tools.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/project-tools.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/returning-agent.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/returning-agent.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/review-history.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/review-history.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/review-journey.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/review-journey.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/tool-observation-journey.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/tool-observation-journey.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/transport.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/transport.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/vision-journey.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/vision-journey.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/cli/work-recovery.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/work-recovery.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/evidence-delivery/evidence.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/evidence-delivery/evidence.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/failure/failure.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/failure/failure.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/history/history.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/history/history.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/inquiry/arc-intent.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/inquiry/arc-intent.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/inquiry/evidence.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/inquiry/evidence.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/inquiry/vision-binding.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/inquiry/vision-binding.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/instrument/instrument.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/instrument/instrument.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/memory/memory.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/memory/memory.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/prepare/prepare.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/prepare/prepare.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/distribution.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/distribution.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/example.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/example.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/fixtures/rule-reference/contract.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/contract.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/fixtures/rule-reference/package.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/package.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/fixtures/rule-reference/tools.json",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/tools.json#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/fixtures/rule-reference/tools.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/tools.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/measurement.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/measurement.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/onboarding.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/onboarding.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/packed-dependencies.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/packed-dependencies.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/project-tools/project-tools.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/project-tools.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/records/portable-schema.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/records/portable-schema.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/review/review-input.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/review/review-input.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/roadmap/roadmap.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/roadmap/roadmap.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/tool-sdk/input-schema.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/tool-sdk/input-schema.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/tool-sdk/tool-sdk.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/tool-sdk/tool-sdk.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/modules/vision/vision.test.ts",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/vision/vision.test.ts#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/skills/arc-loop/SKILL.md",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/effect-quality/contract.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/effect-quality/contract.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/effect-quality/entry.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/effect-quality/entry.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/experience-guide/experience.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/experience-guide/experience.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/harness-improvement/harness.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/harness-improvement/harness.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/isa-quality/quality.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/isa-quality/quality.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/outcome-review/review.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/outcome-review/review.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/release-evidence/guide.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/release-evidence/guide.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "diff:src/tools/release-evidence/remote.test.mjs",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/release-evidence/remote.test.mjs#L1",
+            "summary": "Изменённый файл в исходном diff"
+          }
+        ],
+        "reason": "Удаление синтетического теста или фикстуры из активного пути входит в новую проверку на реальных арках и CLI."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "promise",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/idealState",
+            "summary": "Обещание арки в native arc.json"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      },
+      {
+        "basis": "new-capability",
+        "capabilityId": "real-evidence-verification-gate",
+        "changeId": "result:decision-000001",
+        "evidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#L1",
+            "summary": "Записанная оценка арки"
+          }
+        ],
+        "reason": "Изменение вводит или обеспечивает штатную проверку на реальных арках и CLI вместо synthetic gate."
+      }
+    ],
+    "inventory": {
+      "arc": "arc-000057",
+      "baseRevision": "8a9d0857dbff2e061bc4ca45bf0602c41420fc90",
+      "changes": [
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/0/criterion",
+              "summary": "Критерий арки ISC-1"
+            }
+          ],
+          "id": "criterion:ISC-1",
+          "kind": "criterion",
+          "summary": "ISC-1: Активный путь ядра Arc Loop очищен от синтетических тестов/фикстур/обязательного синтетического npm test gate и инструкций, которые подменяют или блокируют проверку на живых арках; удалённое не оставлено отключённым legacy, исторические записи и посторонние проверки сохранены."
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/1/criterion",
+              "summary": "Критерий арки ISC-2"
+            }
+          ],
+          "id": "criterion:ISC-2",
+          "kind": "criterion",
+          "summary": "ISC-2: Нужные гарантии заменены проверкой на фактических арках/реальных записях и реальном выполнении CLI (без synthetic fixtures/мутаций/ловушек), проверка выполняется и подтверждает целостность/поведение; независимый ревьюер подтверждает."
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/2/criterion",
+              "summary": "Критерий арки ISC-3"
+            }
+          ],
+          "id": "criterion:ISC-3",
+          "kind": "criterion",
+          "summary": "ISC-3: Инструкции/README/AGENTS/SKILL/CHANGELOG/SemVer и активные потребители обновлены; старые планы/назначения/записи не переписаны; синтетические прогоны не засчитываются."
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:AGENTS.md#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:AGENTS.md",
+          "kind": "diff",
+          "summary": "M AGENTS.md (+2/-2)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:CHANGELOG.md#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:CHANGELOG.md",
+          "kind": "diff",
+          "summary": "M CHANGELOG.md (+4/-0)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:README.md#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:README.md",
+          "kind": "diff",
+          "summary": "M README.md (+1/-1)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:docs/research/2026-12-30/real-arcs-cleanup.md#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:docs/research/2026-12-30/real-arcs-cleanup.md",
+          "kind": "diff",
+          "summary": "A docs/research/2026-12-30/real-arcs-cleanup.md (+36/-0) [историческая или исследовательская запись]"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package-lock.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:package-lock.json",
+          "kind": "diff",
+          "summary": "M package-lock.json (+2/-2)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:package.json",
+          "kind": "diff",
+          "summary": "M package.json (+2/-2)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:scripts/verify-real-arcs.mjs",
+          "kind": "diff",
+          "summary": "A scripts/verify-real-arcs.mjs (+220/-0)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-actions/boundary.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/arc-actions/boundary.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/arc-actions/boundary.test.ts (+0/-133)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-actions/delivery.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/arc-actions/delivery.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/arc-actions/delivery.test.ts (+0/-146)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-actions/planning.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/arc-actions/planning.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/arc-actions/planning.test.ts (+0/-52)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-outcome/arc-outcome.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/arc-outcome/arc-outcome.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/arc-outcome/arc-outcome.test.ts (+0/-292)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/arc-research/arc-research.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/arc-research/arc-research.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/arc-research/arc-research.test.ts (+0/-133)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/artifact-store/artifact-store.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/artifact-store/artifact-store.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/artifact-store/artifact-store.test.ts (+0/-221)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/agent-discovery.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/agent-discovery.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/agent-discovery.test.ts (+0/-126)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/contextual-guidance.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/contextual-guidance.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/contextual-guidance.test.ts (+0/-108)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/continuation.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/continuation.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/continuation.test.ts (+0/-88)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/delivery.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/delivery.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/delivery.test.ts (+0/-81)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/experience-journey.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/experience-journey.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/experience-journey.test.ts (+0/-301)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/expected-ledger.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/expected-ledger.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/expected-ledger.json (+0/-117)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/expected-memory.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/expected-memory.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/expected-memory.json (+0/-34)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/replay.sh#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/replay.sh",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/replay.sh (+0/-30)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/checks.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000001/checks.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000001/checks.json (+0/-13)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/decision.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000001/decision.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000001/decision.json (+0/-11)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/lesson.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000001/lesson.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000001/lesson.json (+0/-15)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000001/proposal.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000001/proposal.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000001/proposal.json (+0/-22)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000002/checks.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000002/checks.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000002/checks.json (+0/-14)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000002/lesson.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000002/lesson.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000002/lesson.json (+0/-15)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/fixtures/delivery/turn-000002/proposal.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/fixtures/delivery/turn-000002/proposal.json",
+          "kind": "diff",
+          "summary": "D src/modules/cli/fixtures/delivery/turn-000002/proposal.json (+0/-22)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/harness-improvement-journey.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/harness-improvement-journey.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/harness-improvement-journey.test.ts (+0/-191)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/intent-transfer.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/intent-transfer.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/intent-transfer.test.ts (+0/-329)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/journeys.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/journeys.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/journeys.test.ts (+0/-200)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/ledger-journey.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/ledger-journey.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/ledger-journey.test.ts (+0/-96)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/measurement-choice-review.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/measurement-choice-review.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/measurement-choice-review.test.ts (+0/-137)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/operation.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/operation.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/operation.test.ts (+0/-27)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/project-tools.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/project-tools.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/project-tools.test.ts (+0/-225)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/returning-agent.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/returning-agent.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/returning-agent.test.ts (+0/-248)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/review-history.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/review-history.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/review-history.test.ts (+0/-105)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/review-journey.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/review-journey.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/review-journey.test.ts (+0/-478)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/tool-observation-journey.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/tool-observation-journey.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/tool-observation-journey.test.ts (+0/-67)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/transport.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/transport.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/transport.test.ts (+0/-136)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/vision-journey.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/vision-journey.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/vision-journey.test.ts (+0/-89)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/cli/work-recovery.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/cli/work-recovery.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/cli/work-recovery.test.ts (+0/-156)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/evidence-delivery/evidence.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/evidence-delivery/evidence.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/evidence-delivery/evidence.test.ts (+0/-171)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/failure/failure.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/failure/failure.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/failure/failure.test.ts (+0/-25)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/history/history.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/history/history.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/history/history.test.ts (+0/-474)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/inquiry/arc-intent.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/inquiry/arc-intent.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/inquiry/arc-intent.test.ts (+0/-62)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/inquiry/evidence.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/inquiry/evidence.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/inquiry/evidence.test.ts (+0/-305)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/inquiry/vision-binding.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/inquiry/vision-binding.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/inquiry/vision-binding.test.ts (+0/-142)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/instrument/instrument.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/instrument/instrument.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/instrument/instrument.test.ts (+0/-150)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/memory/memory.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/memory/memory.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/memory/memory.test.ts (+0/-127)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/prepare/prepare.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/prepare/prepare.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/prepare/prepare.test.ts (+0/-254)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/distribution.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/distribution.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/distribution.test.ts (+0/-34)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/example.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/example.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/example.test.ts (+0/-29)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/contract.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/fixtures/rule-reference/contract.test.mjs",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/fixtures/rule-reference/contract.test.mjs (+0/-12)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/package.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/fixtures/rule-reference/package.json",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/fixtures/rule-reference/package.json (+0/-20)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/tools.json#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/fixtures/rule-reference/tools.json",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/fixtures/rule-reference/tools.json (+0/-76)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/fixtures/rule-reference/tools.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/fixtures/rule-reference/tools.mjs",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/fixtures/rule-reference/tools.mjs (+0/-52)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/measurement.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/measurement.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/measurement.test.ts (+0/-150)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/onboarding.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/onboarding.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/onboarding.test.ts (+0/-148)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/packed-dependencies.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/packed-dependencies.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/packed-dependencies.test.ts (+0/-26)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/project-tools/project-tools.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/project-tools/project-tools.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/project-tools/project-tools.test.ts (+0/-180)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/records/portable-schema.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/records/portable-schema.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/records/portable-schema.test.ts (+0/-168)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/review/review-input.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/review/review-input.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/review/review-input.test.ts (+0/-48)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/roadmap/roadmap.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/roadmap/roadmap.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/roadmap/roadmap.test.ts (+0/-68)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/tool-sdk/input-schema.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/tool-sdk/input-schema.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/tool-sdk/input-schema.test.ts (+0/-80)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/tool-sdk/tool-sdk.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/tool-sdk/tool-sdk.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/tool-sdk/tool-sdk.test.ts (+0/-139)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/modules/vision/vision.test.ts#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/modules/vision/vision.test.ts",
+          "kind": "diff",
+          "summary": "D src/modules/vision/vision.test.ts (+0/-113)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/skills/arc-loop/SKILL.md",
+          "kind": "diff",
+          "summary": "M src/skills/arc-loop/SKILL.md (+2/-2)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/effect-quality/contract.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/effect-quality/contract.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/effect-quality/contract.test.mjs (+0/-45)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/effect-quality/entry.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/effect-quality/entry.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/effect-quality/entry.test.mjs (+0/-50)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/experience-guide/experience.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/experience-guide/experience.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/experience-guide/experience.test.mjs (+0/-40)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/harness-improvement/harness.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/harness-improvement/harness.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/harness-improvement/harness.test.mjs (+0/-279)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/isa-quality/quality.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/isa-quality/quality.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/isa-quality/quality.test.mjs (+0/-24)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/outcome-review/review.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/outcome-review/review.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/outcome-review/review.test.mjs (+0/-17)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/release-evidence/guide.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/release-evidence/guide.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/release-evidence/guide.test.mjs (+0/-20)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@8a9d0857dbff2e061bc4ca45bf0602c41420fc90:src/tools/release-evidence/remote.test.mjs#L1",
+              "summary": "Изменённый файл в исходном diff"
+            }
+          ],
+          "id": "diff:src/tools/release-evidence/remote.test.mjs",
+          "kind": "diff",
+          "summary": "D src/tools/release-evidence/remote.test.mjs (+0/-188)"
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/idealState",
+              "summary": "Обещание арки в native arc.json"
+            }
+          ],
+          "id": "promise",
+          "kind": "promise",
+          "summary": "Обещание арки: Активный путь ядра Arc Loop свободен от синтетических тестов/фикстур и обязательных synthetic gates/инструкций; гарантии проверяются на реальных арках и реальном выполнении CLI, история и посторонние проверки сохранены."
+        },
+        {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/assessments/decision-000001/arcAssessment.json#L1",
+              "summary": "Записанная оценка арки"
+            }
+          ],
+          "id": "result:decision-000001",
+          "kind": "result",
+          "summary": "Фактический результат decision-000001: reached: Arc 57 очистила активный путь ядра от синтетики и заменила synthetic gate реальной проверкой. Коммит b2b1520 удалил 55 синтетических *.test.ts/*.test.mjs и 13 fixture/helper файлов (68 всего), package.json scripts.test = node scripts/verify-real-arcs.mjs; README/AGENTS/SKILL/CHANGELOG и SemVer 0.43.0/0.43.1 обновлены, старые записи сохранены. Реальная проверка: node scripts/ver"
+        }
+      ],
+      "inventorySha256": "98d58d554a0451b23196fe31942352294c19e8d1af3ad87ed0bde89f4ec0290e",
+      "repository": "VanDalkvist/arc-loop",
+      "revision": "ee2b3b5e3134a8e90d3451cbb4a268257dbb7685",
+      "schemaVersion": 1
+    }
+  },
+  "schemaVersion": 3,
+  "source": {
+    "arc": "arc-000057",
+    "auditId": "evolution-arc57-audit-2026-12-30",
+    "evidenceScope": "mixed",
+    "repository": "VanDalkvist/arc-loop",
+    "revision": "ee2b3b5e3134a8e90d3451cbb4a268257dbb7685",
+    "snapshotSha256": "73d16dd976cc17275301483f680f995b4a5053930fcbe22d893dc470c4a08e8c"
+  },
+  "toolUsage": {
+    "completeness": "complete",
+    "scope": "Разрешённые первичные сессии арки (исполнитель/лидер/ревьюер) и Git/native записи; посторонние и смешанные хвосты исключены.",
+    "scopeEvidence": [
+      {
+        "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:.arc-loop/arcs/arc-000057/arc.json#/criteria/0/criterion",
+        "summary": "Границы арки и критерии зафиксированы в native arc.json."
+      }
+    ],
+    "tools": [
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:84274:101974",
+              "summary": "Справка CLI перечисляет команду."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native reached assessment after independent reviewer PASS",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:84274:102247",
+              "summary": "После оценки и проверки записи закоммичены."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc assess",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#/name",
+            "summary": "Пакет arc-loop."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+            "summary": "Skill описывает arc assess."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:84274:102207",
+              "summary": "Вызов arc assess с judgement."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:84274:101940",
+              "summary": "Лидер поручает доставить факты и записать оценку."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc assess",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:84274:102213",
+              "summary": "decision-000001 reached, 3 PASS."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+              "summary": "Штатная команда описана в skill."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Lead publishes external assignment for Arc 57",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:80702:96885",
+              "summary": "После публикации задание передано исполнителю."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc assign",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#/name",
+            "summary": "Пакет arc-loop."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+            "summary": "Skill описывает arc assign."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:80702:96840",
+              "summary": "Вызов arc assign arc-000057."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:80702:89134",
+              "summary": "Мандат на организацию волны."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc assign",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:80702:96856",
+              "summary": "Назначение run-000001 опубликовано."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:84274:101974",
+              "summary": "Справка CLI перечисляет команду."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Delivery of observed facts to assigned Run with exact instrument",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:84274:102207",
+              "summary": "После доставки записана оценка Arc."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc observe",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#/name",
+            "summary": "Пакет arc-loop."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+            "summary": "Skill описывает arc observe."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:84274:102163",
+              "summary": "Успешный вызов arc observe точным инструментом."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:84274:96898",
+              "summary": "Назначение arc-000057 с точным адресом."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc observe",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:84274:102169",
+              "summary": "state VERIFIED, status SATISFIED, PASS 3."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+              "summary": "Штатная команда описана в skill."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Lead plan for Arc 57 real-evidence cleanup",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:80702:96885",
+              "summary": "После плана задание передано исполнителю."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc plan",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#/name",
+            "summary": "Пакет arc-loop."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+            "summary": "Skill описывает arc plan."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:80702:96840",
+              "summary": "Вызов arc plan arc-000057."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:80702:89134",
+              "summary": "Мандат владельца/координатора на волну."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc plan",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:80702:96856",
+              "summary": "План и checks зафиксированы."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:84274:97208",
+              "summary": "Справка CLI перечисляет команду."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Verify saved receipt under assigned instrument",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:84274:102247",
+              "summary": "Оценка и квитанция опубликованы в ee2b3b5."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc verify",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#/name",
+            "summary": "Пакет arc-loop."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:src/skills/arc-loop/SKILL.md#L1",
+            "summary": "Skill описывает arc verify."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:84274:102215",
+              "summary": "Вызов arc verify назначенным инструментом."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:84274:102215",
+              "summary": "Проверка квитанции после записи."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop arc verify",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:84274:102221",
+              "summary": "state VERIFIED, result SATISFIED, PASS 3."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:84274:98387",
+              "summary": "Скрипт и package.json закоммичены в b2b1520."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Real-arc and real-CLI verification gate",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:84274:102247",
+              "summary": "После реального прогона записи закоммичены."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "node scripts/verify-real-arcs.mjs",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:package.json#/scripts/test",
+            "summary": "scripts.test указывает реальную проверку."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@ee2b3b5e3134a8e90d3451cbb4a268257dbb7685:scripts/verify-real-arcs.mjs#L1-L4",
+            "summary": "Скрипт проверяет реальные записи и CLI."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:84274:102223",
+              "summary": "Финальный запуск verify-real-arcs."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:84274:96898",
+              "summary": "Задача заменить synthetic gate реальной проверкой."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "node scripts/verify-real-arcs.mjs",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:84274:102245",
+              "summary": "real-arcs verification passed: 6 checks."
+            }
+          ],
+          "state": "ok"
+        }
+      }
+    ]
+  }
+}

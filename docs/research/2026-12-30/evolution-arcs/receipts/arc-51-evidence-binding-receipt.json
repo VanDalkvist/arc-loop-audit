@@ -1,0 +1,57 @@
+{
+  "tool": {
+    "id": "audit-evidence-binding",
+    "package": "@arc-loop/audit",
+    "version": "0.11.0",
+    "revision": "24f6b3e960b0284de988fa71a64acdb42432dd2ff552b04108760d4d2a82be2b",
+    "role": "sensor",
+    "execution": "computational"
+  },
+  "result": {
+    "tool": "audit-evidence-binding",
+    "status": "ok",
+    "boundary": "outer-identity-and-observed-order-only",
+    "sourceSha256": "8e5962fc7cd1b877562a9d194130a74ca61eeaf93f1210dd2fb2dac8d20688cb",
+    "candidateSha256": "0e3f187343739a947903833eb01248d0f6171a74bfcad0eb4c75de4ccc91434e",
+    "metadataSha256": "ebedf73f9c7955d68032eeb537ce2f430049fdbeed7ee0e36028886a614c6cff",
+    "metadataSourceSha256": "8e5962fc7cd1b877562a9d194130a74ca61eeaf93f1210dd2fb2dac8d20688cb",
+    "checkedClaims": 5,
+    "counts": {
+      "matched": 5,
+      "mismatch": 0,
+      "unknown": 0
+    },
+    "rows": [
+      {
+        "row": 0,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 1,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 2,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 3,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 4,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      }
+    ]
+  }
+}

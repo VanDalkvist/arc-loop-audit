@@ -6,10 +6,10 @@
 
 - Актуальная карта: [comparison.md](../../2026-12-29/session-audit-real-flow-review/comparison.md) (регенерируется из неизменяемых result JSON; колонки 48 и 49 сохранены вместе с 156 историческими отметками).
 - Результаты schema v3 (с обязательной сверкой изменений и реестром способностей):
-  - Arc 51 — `result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json` (29 изменений, 34/34 строки каталога, 5 записей Tool).
+  - Arc 51 — `result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json` (36 изменений, 34/34 строки каталога, 5 записей Tool).
   - Arc 54 — `result-663215353f3d8d47241071b95e5b9a25bf3d722046dadc0abcd184728ebe663e.json` (13 изменений, 34/34, 5 Tool).
-  - Arc 56 — `result-ef0b03fe16fe1124ff6dd2be861816d3531743c7b6b158e96baac22395f0d45e.json` (30 изменений, 34/34, 4 Tool; новая способность `post-result-next-action-guidance`).
-  - Arc 57 — `result-cdbb4b2f5cabb005ec0ced454a0126d953bfbfa323e0b9690ff974d6fcf0ea86.json` (81 изменение, 34/34, 4 Tool; новая способность `real-evidence-verification-gate`).
+  - Arc 56 — `result-ef0b03fe16fe1124ff6dd2be861816d3531743c7b6b158e96baac22395f0d45e.json` (31 изменение, 34/34, 7 Tool; новая способность `post-result-next-action-guidance`).
+  - Arc 57 — `result-cdbb4b2f5cabb005ec0ced454a0126d953bfbfa323e0b9690ff974d6fcf0ea86.json` (81 изменение, 34/34, 6 Tool; новая способность `real-evidence-verification-gate`).
 - Итоги вердиктов по 34 строкам текущего каталога: 51 — 14 🟢, 1 🟡, 1 🔴, 16 ○, 2 н/п; 54 — 14 🟢, 1 🟡, 1 🔴, 15 ○, 3 н/п; 56 — 16 🟢, 5 🟡, 2 🔴, 11 ○; 57 — 16 🟢, 2 🟡, 1 🔴, 14 ○, 1 н/п. Это не баллы и не рейтинг: строки описывают разные проверяемые способности, а ○/н/п означают отсутствие наблюдения/неприменимость в покрытой области.
 - Трудоёмкость по аркам: [effort.md](effort.md). Улучшения маршрута аудита: [harness-improvements.md](harness-improvements.md). Независимая проверка: [reviews.md](reviews.md) (дополняется после отчёта ревьюера).
 
