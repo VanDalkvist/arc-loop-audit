@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "2ed24cf8d812553d89034784eb1422c600baa289a6add8ba6e081b3da4d2ae71",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/evolution-arcs/reviews.md; conversation 116042 reports stages 1-3; candidate receipts",
+        "id": "check-0005",
+        "observed": "Независимый read-only ревьюер evolution-map-review проверил обе стороны и дал финальный PASS с границами: 970 локаторов (398 session + 572 git) без ошибок, семантика и обратная сверка подтверждены, F1-F8 исправлены и перепроверены, receipts совпадают с финальными SHA; его границы (модель не в frozen, ISC-14 live-источник, ROI не измерен) сохранены.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "4a1d50c6293b438ab40a05e4efa532ed1236e30ed7dea53aee59842b5ce0f611",
+  "outcome": "retain",
+  "previousVerification": "Arc25: arc-46-audit.md (first version 4357152, sha 08122645; trust-review PASS), arc-39-audit.md (first version 8f61d23, sha 79d05a36; trust-review PASS), arc-50-blind-audit.md (e4aa4cd, sha 50d13fdc; trust-review privacy/facts PASS, bounded PASS/Unknown без выдачи отсутствия трассы за отсутствие исполнения); обе новые арки отсутствуют в baseline order 41/43/47/44/49/48; читатели указали ограниченное предшествующее знание (README/общие упоминания), без готовых scope ID/выводов; две независимые точные первые версии + прежние 48/51/54/43/47; внутренние поручения не выданы за естественные.",
+  "reason": "После reached assessment decision-000002 прежнее подтверждение ISC-3 сохраняет силу: новые способности и результаты получены из реальных артефактов и первичных записей, синтетические контроли и готовые ответы не засчитывались, границы применимости и Unknown сохранены.",
+  "reviewId": "review-659894",
+  "schemaVersion": 1,
+  "seenResults": [
+    "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc"
+  ],
+  "sequence": 48,
+  "visionBase": {
+    "sha256": "693487b266e1008e7936a70141f6e05d3808b23cb1950b8577df626aa92bb16c",
+    "version": "vision-000026"
+  },
+  "visionCriterionId": "ISC-3"
+}

@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "1114ca592f61189826fa5d4ae947131c1320a0f43784a32b4e4e8e1104acfd54",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/evolution-arcs/harness-improvements.md; modules/session-discovery; modules/atif-export; modules/change-inventory; skill references/native-session.md",
+        "id": "check-0004",
+        "observed": "Во время серии найдены и реализованы переиспользуемые audit:discover (безопасные кандидаты без raw), audit:atif (bounded pages + compose), audit:inventory (Vision/diff/interface/result, --commits, полный Vision JSON, A/D статусы); применены к 51/54/56/57; предотвращены конфликт paging-опций, загрязнение инвентаря чужими коммитами и потеря top-level Vision-изменений. Измеримого сокращения работы нет; источник применения — live-сессия лида 116056 вне frozen-среза.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "273ffcc6ce860d1cb3db57642496c82856a72c48a9025f706f3c2bbda2b348a7",
+  "outcome": "confirm",
+  "reason": "После reached assessment decision-000002 по run-000002 (8/8 PASS) подтверждено: в реальной серии 51/54/56/57 повторяющиеся ручные соединения заменены/упрощены переиспользуемыми audit:discover, audit:atif, audit:inventory (--commits) в owning-проекте, включены в обычный маршрут и применены на следующих арках без снижения точности; независимый ревьюер проверил применение и точность; измеримого сокращения работы нет, live-источник вне frozen-среза прямо указан.",
+  "reviewId": "review-704030",
+  "schemaVersion": 1,
+  "seenResults": [
+    "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc"
+  ],
+  "sequence": 45,
+  "verification": "harness-improvements.md; modules discovery/atif-export/change-inventory; commits 1bffaf4/35803a2/57226ea; reviews.md; decision-000002 reached.",
+  "visionBase": {
+    "sha256": "1eca31f73521efd33dbf353e555ad05fe1daf896d15d7aeeb5fc79c6e2a1e6a0",
+    "version": "vision-000025"
+  },
+  "visionCriterionId": "ISC-14"
+}

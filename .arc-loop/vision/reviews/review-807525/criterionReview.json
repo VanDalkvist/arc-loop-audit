@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "6f7da0f5b41e51ad7f35557efcebd6f9290c835f2ac256be214105fca3298fe6",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "VanDalkvist/arc-loop-audit commits 1bffaf4, 35803a2, 57226ea; modules/reconciliation/index.mjs; modules/semantic-result/schema-v3.mjs; modules/semantic-result/capabilities.json; verification private inventories 51/54/56/57; arc-loop.tools.json 0.11.0",
+        "id": "check-0001",
+        "observed": "До смысловой оценки изучены schema v2/skill/renderer; реализована обязательная сверка существенных изменений и schema v3: modules/reconciliation, schema-v3, capabilities.json, capability-registry/result-v3 schemas, validateResult v3 и рендер той же карты. Инвентари 51/54/56/57 содержат 36/13/31/81 изменений (161), каждое с одним основанием; сверка полного Vision JSON и --commits-изоляция добавлены после реального пробела. Обнаружение не зашито по номерам арок и не создаёт строку на метод.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "cd1bf9dada6e65bee7e285ceaffe7e94d11c31ec7b3e6e5c45d456b9f32b99b2",
+  "outcome": "confirm",
+  "reason": "После reached assessment decision-000002 по run-000002 (8/8 PASS) достаточный факт подтверждён: все 161 существенное изменение Arcs 51/54/56/57 имеет одно основание; schema v3/реестр/рендер и независимая обратная сверка подтверждают полноту, новые способности входят в ту же карту и переиспользуются, 48/49 и 156 исторических отметок сохранены; независимый PASS с границами зафиксирован.",
+  "reviewId": "review-807525",
+  "schemaVersion": 1,
+  "seenResults": [
+    "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc"
+  ],
+  "sequence": 44,
+  "verification": "reviews.md PASS; result-9ba451de/66321535/ef0b03fe/cdbb4b2f; receipts 5/0/0,5/0/0,7/0/0,6/0/0; verify-real-evidence 11 checks; decision-000002 reached.",
+  "visionBase": {
+    "sha256": "52ffefa1f4a14ee2aeddfe6a197dc0bdf671e783caeeb2799d9fa38ae0fc70f2",
+    "version": "vision-000024"
+  },
+  "visionCriterionId": "ISC-13"
+}

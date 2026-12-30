@@ -1,0 +1,58 @@
+{
+  "arcId": "arc-000028",
+  "assignmentSha256": "e2de939ee3aa26488600ae3290f4b82dd97994039b81c1a7dabe27af41c9a235",
+  "checks": [
+    {
+      "evidence": "VanDalkvist/arc-loop-audit commits 1bffaf4, 35803a2, 57226ea; modules/reconciliation/index.mjs; modules/semantic-result/schema-v3.mjs; modules/semantic-result/capabilities.json; verification private inventories 51/54/56/57; arc-loop.tools.json 0.11.0",
+      "id": "check-0001",
+      "observed": "До смысловой оценки изучены schema v2/skill/renderer; реализована обязательная сверка существенных изменений и schema v3: modules/reconciliation, schema-v3, capabilities.json, capability-registry/result-v3 schemas, validateResult v3 и рендер той же карты. Инвентари 51/54/56/57 содержат 36/13/31/81 изменений (161), каждое с одним основанием; сверка полного Vision JSON и --commits-изоляция добавлены после реального пробела. Обнаружение не зашито по номерам арок и не создаёт строку на метод.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json sha 0e3f1873; result-66321535 sha 4bbcac9e; result-ef0b03fe sha b53994de; result-cdbb4b2f sha 4aeaa984; receipt files arc-51/54/56/57-evidence-binding-receipt.json; reviews.md",
+      "id": "check-0002",
+      "observed": "Проведены реальные аудиты Arcs 51/54/56/57 на проверенных frozen SQLite+WAL archive-20261229 (8e5962fc/922938bd) и live-20261230 (73d16dd9/aa346d95), ревизии 3ebe92a/cecddb7/0ea30b7/ee2b3b5, маршрут Pi Durable Audit→ATIF→Arc Loop Audit. Самостоятельно определены роли/окна; 34/34 способности на арку; Unknown/not-observed/not-applicable разделены; сырьё и синтетика не публиковались и не засчитывались; receipts 5/0/0, 5/0/0, 7/0/0, 6/0/0.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/comparison.md; docs/research/2026-12-30/evolution-arcs/synthesis.md; effort.md",
+      "id": "check-0003",
+      "observed": "Одна актуальная карта comparison.md (sha256 98653b15f9dcdaa4e4913ae14bbeb409b355af9228b583404afaab4130e7ca6f) содержит 41/43/47/44/49/48 и 51/54/56/57, обе новые строки в той же карте, 34/34 для v3, 48/49 сохранены с 156 историческими отметками. Написаны русский синтез, трудоёмкость по каждой арке (разработка/ручные соединения/повторные проверки/параллельность) и ограничения.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/evolution-arcs/harness-improvements.md; modules/session-discovery; modules/atif-export; modules/change-inventory; skill references/native-session.md",
+      "id": "check-0004",
+      "observed": "Во время серии найдены и реализованы переиспользуемые audit:discover (безопасные кандидаты без raw), audit:atif (bounded pages + compose), audit:inventory (Vision/diff/interface/result, --commits, полный Vision JSON, A/D статусы); применены к 51/54/56/57; предотвращены конфликт paging-опций, загрязнение инвентаря чужими коммитами и потеря top-level Vision-изменений. Измеримого сокращения работы нет; источник применения — live-сессия лида 116056 вне frozen-среза.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/evolution-arcs/reviews.md; conversation 116042 reports stages 1-3; candidate receipts",
+      "id": "check-0005",
+      "observed": "Независимый read-only ревьюер evolution-map-review проверил обе стороны и дал финальный PASS с границами: 970 локаторов (398 session + 572 git) без ошибок, семантика и обратная сверка подтверждены, F1-F8 исправлены и перепроверены, receipts совпадают с финальными SHA; его границы (модель не в frozen, ISC-14 live-источник, ROI не измерен) сохранены.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "scripts/verify-real-evidence.mjs 11 checks; npm test 6/6; modules/semantic-result/capabilities.json; comparison.md",
+      "id": "check-0006",
+      "observed": "Программная проверка scripts/verify-real-evidence.mjs (11 проверок) и npm test подтверждают: 4 v3 результата полны (34/34), 161 disposition покрывает все changeId, новые способности зарегистрированы с versionBoundary/applicability к 41..54, входят в ту же карту и переиспользуются; 48/49 v2 и 7 v1 срезов байтово неизменны, 156 baseline-ячеек и колонки 48/49 сохранены; в коде discovery/reconciliation нет hardcode номеров арок.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "commit 57226ea; commit 4f7efcd; package.json 0.11.0; package-lock.json; arc-loop.tools.json; docs/contract.md; CHANGELOG.md; git ls-remote origin refs/heads/main",
+      "id": "check-0007",
+      "observed": "Код, schema/contract, skill/reference, README/CHANGELOG/SemVer 0.11.0/lock, документация и собственная регистрация audit-evidence-binding (revision 24f6b3e9) синхронизированы; вытесненное не возвращено, исторические теги/результаты сохранены; main 57226ea4d6630e9bada89d158449367d042c478f и финальные нативные записи 4f7efcd4d8e010886d98344e549e225c9776fc3c опубликованы в origin/main и прочитаны из Git; npm publish, deploy и глобальные настройки не выполнялись.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "route.md; commits e95ba23, f4e6686, 4f7efcd; .arc-loop/arcs/arc-000028/assessments/decision-000001/arcAssessment.json; .arc-loop/vision/reviews/review-{440663,130233,432650,453533,283688,089404}; .arc-loop/vision/versions/vision-000024/vision.json",
+      "id": "check-0008",
+      "observed": "Нативная арка arc-000028 связана с Vision ISC-13/ISC-14; план/назначения опубликованы до работы (e95ba23/f4e6686), run-000001 observations зафиксировал 7 PASS + 1 INCONCLUSIVE (resultSha 003128d2), decision-000001 open опирается на проверенные факты; Vision review по точным текущим базам ISA: ISC-13 confirm review-440663 (base vision-000022 sha 1bc5dc30), ISC-14 confirm review-130233 (base vision-000023 sha 43aef2e1), retain ISC-12/4/3/11 review-432650/453533/283688/089404 (base vision-000024 sha 52ffefa1); текущая vision-000024 11/11 reached, история версий 000022-000024 и отзывов сохранена. Финальные наблюдения run-000002 записаны после публикации назначения.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

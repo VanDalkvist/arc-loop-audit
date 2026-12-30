@@ -1,0 +1,81 @@
+{
+  "arcId": "arc-000028",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0006",
+      "criterionId": "ISC-6",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0007",
+      "criterionId": "ISC-7",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0008",
+      "criterionId": "ISC-8",
+      "loopId": "loop-000001",
+      "resultSha256": "8c796f207901a040f8c645f0b9c2791c76794277020629e990a488a52bb61fdc",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc 28 достигнута по проверенным фактам run-000002 (8/8 PASS): до смысловой оценки реализована обязательная сверка 161 изменения с каталогом, schema v3/реестр/рендер и переиспользуемые средства; проведены реальные аудиты Arcs 51/54/56/57 с receipts и Unknown; собрана одна карта с сохранением 48/49 и 156 исторических отметок, русский синтез и трудоёмкость; независимый ревьюер дал PASS с границами после исправления F1-F8; verify-real-evidence 11 проверок и npm test 6/6; код/документация/версия 0.11.0/регистрация audit-evidence-binding синхронизированы и опубликованы в main; Vision review по ISC-13/14 выполнен по точным текущим базам с сохранением истории (v22-v24). Ограничения сохранены: модель/thinking не записаны в frozen entries, ISC-14 применён в live-сессии вне frozen-среза, измеримого сокращения работы нет, ранние арки 48/49 сохраняют исторические оценки.",
+  "verdict": "reached"
+}
