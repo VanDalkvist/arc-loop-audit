@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000025",
+  "conditionSha256": "1d6980e5785eb4be93f69104906a6ffad3d6d36a524a5af8038764015b4a88ff",
+  "continuation": "Проверить arc-38-sqlite-audit.md и arc-44-sqlite-audit.md от свежих холодных читателей cold-sqlite-a/b с независимым допуском; только после этого подтверждать ISC-1.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-46-audit.md; arc-39-audit.md; arc-50-blind-audit.md; route.md; trust-review PASS",
+        "id": "check-0003",
+        "observed": "Граница ISC-1 проверена по буквальному probe без дополнительных условий: реальные аудиты 46/39/43/47 с самостоятельно разрешёнными ролями/окнами без scope ID и без ручной подготовки владельца; реальный ложнопохожий/неполный Arc50 честно дал Unknown/bounded, а не был принят за полный; внутренние поручения лида прямо отличены от естественных владельческих (не выданы за владельческие); дополнительное условие natural-owner не добавляется.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "7163274377ea860a46e8363d45d2e1bdd127e3eabb0b62e25afb738b2a27cefb",
+  "missing": "Два независимых реальных разрешения scope прямо из сырых SQLite+WAL без README/threads.csv/audit-scope/карт/прежних отчётов и без готовых thread IDs до фиксации выбора, с реальным аудитом и проверяемыми доказательствами.",
+  "outcome": "open",
+  "reason": "Сверка с основаниями показала утечку готового scope: arc-39/46/47 audits использовали README/threads.csv (arc→thread IDs, подготовленные main), поэтому отсутствие ID в поручении не доказывает самостоятельный discovery; прежнее подтверждение ISC-1 (review-886230) опиралось на такие аудиты и недостаточно. История не переписывается, отзыв без полномочий не делается; новый независимый поиск scope прямо из SQLite+WAL без карт/README/старых отчётов выполняется в Arc26.",
+  "reviewId": "review-842963",
+  "schemaVersion": 1,
+  "seenResults": [
+    "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395"
+  ],
+  "sequence": 25,
+  "visionBase": {
+    "sha256": "35847f42d70f0d78b6f8b6fd91106b04cdd1a8284a04198bafd96b870733371b",
+    "version": "vision-000018"
+  },
+  "visionCriterionId": "ISC-1"
+}
