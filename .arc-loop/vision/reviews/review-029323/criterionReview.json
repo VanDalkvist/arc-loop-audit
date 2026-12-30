@@ -1,0 +1,50 @@
+{
+  "arcId": "arc-000021",
+  "conditionSha256": "b0bd19127ee4173a22b59ad4304e0716cd844548f040d68ec6699dfe3a36b6ed",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "comparison.md f89490bf…; route.md; primary-evidence.md; stable-blind-a/b/c и trust-review/stable-audit-review PASS; verify-real-evidence 8/8.",
+        "id": "check-0003",
+        "observed": "Качественный критерий ISC-9 проверен на реальных арках: маршрут ISC-1…6/milestone и релевантные Arc Loop ISC/L3 в route.md с честными partial/unknown; независимые читатели stable-blind-a/b/c и два ревьюера нашли реальные противоречия (коды 30320/30328, worktree ec0726e, lesson.json, 268/… locator ownership 30031/30033→27937, cap26 quality, cap21 refusal) и после исправлений дали PASS на de247fc; реальные изменения основания (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→issue05, 51/54, doc-only cc1d5cd, Arc19/20→21) и ложнопохожие случаи проверены; неполные места честно Unknown (6 новых критериев, cap23, addb5c16, Arc50 trace, live in-flight); оценены полезность/корректность/цена ручной сборки (48 lead 6751.8с/239, A 566.6/85, B 237.1/46, reviewers 938+637с; 51/54 costs; 19/20 lead 4195.3/2294.1с) и объяснимость; улучшение отчёта не заявлено как эволюция агента.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-loop-audit@ea61d08… (docs/route/README) + de247fc; .arc-loop/vision/versions/vision-000008; arc-loop f6c30a5/vision-000048; package.json 0.9.0; arc-loop.tools.json revision d0f294a5…; node_modules/pi-durable-audit 0.5.0.",
+        "id": "check-0004",
+        "observed": "Метод/результаты записаны нативно и в доках: Vision arc-loop-audit vision-000008 (ISC-9 + replacement ISC-10/11/12 без переноса подтверждений), Arc Loop Vision v48 (ISC-61→ISC-62), версия @arc-loop/audit 0.9.0 (package/lock/README/contract/CHANGELOG/AGENTS/skill), binding audit-evidence-binding 0.9.0 revision d0f294a5…; consumer установил pi-durable-audit 0.5.0; старые планы/назначения/результаты/refs не переписаны; неизвестное оставлено с условием возврата; независимые ревьюера фиксируют границы; синтетика не создавалась и не засчитывалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "8882a92afa66c1d4cbf02c42c3abf03dda08e9acec5814e1256c3fe9cd811a53",
+  "outcome": "confirm",
+  "reason": "Реальный контур без синтетики прошёл проверку на живых данных: очищен активный путь, выполнен SQLite+WAL→Pi Durable Audit 0.5.0→ATIF→Arc Loop Audit sensor/report, одна карта с раздельными 48 · сессия и 48 · Git прошла независимых читателей и ревьюеров после исправления материальных противоречий; реальные смены основания, ложнопохожие случаи и Unknown зафиксированы, стоимость измерена.",
+  "reviewId": "review-029323",
+  "schemaVersion": 1,
+  "seenResults": [
+    "8989a4cfec30d441b54215e20531c248a4fdc64ea428b721be6f76a05ff314da"
+  ],
+  "sequence": 5,
+  "verification": "Arc21: active path очищен от synthetic controls/keys/mutations/tests/gates; реальный проход на архивах 08ac75d3/e85a644d и снимке worker: producer 0.5.0 (arc8 reached) 734/734 пар 7 тредов, paging 72287, 3 честных in-flight gap; consumer реальный ATIF 1 957 467 байт (sha 1f45d37c…) → audit-atif status ok → report 385 cells/2945 facts/privacy ok; comparison.md f89490bf… (1658 строк) с явными колонками 48 · сессия (0566b6db…, 94 tools) и 48 · Git (cea102e3…, mixed), 26/32 + 6 ?, 3 дельты, 4 excluded, 156 исторических отметок, 0 ошибок среди 236 session/85 git локаторов; независимые stable-blind-a/b/c и trust-review/stable-audit-review: реальные противоречия (коды 30320/30328, worktree ec0726e, lesson.json, ownership 30031/30033→27937, cap26 качество, cap21 отказ) исправлены, финальный PASS на de247fc; реальные изменения основания (pins 94ed980/1a99964/77fc2ce, 0.40.0→0.40.1, issue04→05, 51/54, doc-only cc1d5cd, 19/20→21), ложнопохожие случаи и честные Unknown (6 критериев, cap23, addb5c16, Arc50 trace, live in-flight) зафиксированы; оценены полезность, корректность, цена ручной сборки (48 lead 6751.8с/239, A 566.6/85, B 237.1/46, reviews 938+637с; 51/54 costs; 19/20 lead 4195.3/2294.1с) и объяснимость; улучшение отчёта не заявлено как эволюция агента; SemVer 0.9.0/docs/Vision v8 согласованы, старые результаты и история сохранены.",
+  "visionBase": {
+    "sha256": "ed18012397c9ba094c495faffa028b6a65274f558c8032e26e7d2aae0d9257b0",
+    "version": "vision-000008"
+  },
+  "visionCriterionId": "ISC-9"
+}
