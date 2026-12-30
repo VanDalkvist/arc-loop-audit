@@ -147,6 +147,7 @@ check('active audit path has no removed synthetic control/test artifacts', () =>
     ['modules', 'semantic-result', ['mutation', 'controls'].join('-') + '.test.mjs'].join('/'),
     ['modules', 'semantic-result', ['public-git-report', 'control'].join('-') + '.test.mjs'].join('/'),
     ['modules', 'report', 'fixtures', 'atif.mjs'].join('/'),
+    ['modules', 'toolchain', 'index.test.mjs'].join('/'),
   ];
   for (const path of removed) assert.equal(existsSync(join(root, path)), false, path);
   const pkg = readJson('package.json');
