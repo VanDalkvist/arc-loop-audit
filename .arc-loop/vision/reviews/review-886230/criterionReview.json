@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000025",
+  "conditionSha256": "1d6980e5785eb4be93f69104906a6ffad3d6d36a524a5af8038764015b4a88ff",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-46-audit.md; arc-39-audit.md; arc-50-blind-audit.md; route.md; trust-review PASS",
+        "id": "check-0003",
+        "observed": "Граница ISC-1 проверена по буквальному probe без дополнительных условий: реальные аудиты 46/39/43/47 с самостоятельно разрешёнными ролями/окнами без scope ID и без ручной подготовки владельца; реальный ложнопохожий/неполный Arc50 честно дал Unknown/bounded, а не был принят за полный; внутренние поручения лида прямо отличены от естественных владельческих (не выданы за владельческие); дополнительное условие natural-owner не добавляется.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "7163274377ea860a46e8363d45d2e1bdd127e3eabb0b62e25afb738b2a27cefb",
+  "outcome": "confirm",
+  "reason": "Проверка по буквальному probe без дополнительного условия natural-owner: выполнены реальные аудиты 46/39/43/47 с самостоятельно разрешёнными ролями/окнами без готовых scope ID и без ручной подготовки владельца; реальный ложнопохожий/неполный Arc50 честно дал Unknown/bounded, не принят за полный. Внутренние поручения лида явно отмечены и не выданы за естественные владельческие; прежняя open-запись review-577559 остаётся историей, новые реальные факты увязываются через настоящий review.",
+  "reviewId": "review-886230",
+  "schemaVersion": 1,
+  "seenResults": [
+    "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395"
+  ],
+  "sequence": 24,
+  "verification": "Arc25: arc-46-audit.md, arc-39-audit.md, arc-43-audit.md, arc-47-audit.md, arc-50-blind-audit.md; trust-review/stable-audit-review PASS по ним; владелец не выполнял ручных действий, аудиторы сами разрешили проект/ревизию/роли/окна по README/threads.csv/публичному Git/реальному архиву; Arc50 показал реальный ложнопохожий/неполный случай (Git native reached/open при отсутствии трассы операторов в архиве) и корректный Unknown; внутреннее поручение ≠ естественное обращение, но дополнительных условий к probe не добавляем.",
+  "visionBase": {
+    "sha256": "076bdd011a66c1bf61fce55adc991115924fccaa89e3d4fdf8685b40c31d61b2",
+    "version": "vision-000017"
+  },
+  "visionCriterionId": "ISC-1"
+}

@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000025",
+  "conditionSha256": "2ed24cf8d812553d89034784eb1422c600baa289a6add8ba6e081b3da4d2ae71",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "arc-46-audit.md; arc-39-audit.md; arc-50-blind-audit.md; trust-review PASS по всем трём",
+        "id": "check-0002",
+        "observed": "Действительно новые реальные случаи вне прежней проверенной матрицы 41/43/47/44/49/48: Arc46 (первая версия 4357152 sha 08122645; trust-review PASS) и Arc39 (8f61d23 sha 79d05a36; trust-review PASS), читатели указали ограниченное предшествующее знание (README/general mentions, без scope ID/выводов); плюс слепой аудит Arc50 (e4aa4cd sha 50d13fdc; trust-review privacy PASS) дал bounded PASS/Unknown, не выдав отсутствие трассы операторов за отсутствие исполнения. Все поручения внутренние от лида, явно отличены от естественных владельческих; первая версия зафиксирована до ревью; синтетика не использовалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "b32b9da85b37d6198fea88cc7f7b8af2d664d3d8ff6fa1267a2935d602c0d2b4",
+  "outcome": "confirm",
+  "reason": "После явной фиксации недостаточности прежнего подтверждения (review-626586) выполнены независимые аудиты действительно новых реальных случаев вне прежней проверяемой матрицы (Arc46 и Arc39), первыми версиями без scope ID/подсказок, с независимой проверкой trust-review PASS; дополнительно Arc50 как реальный неполный/ложнопохожий случай дал честный bounded PASS/Unknown. Внутренние поручения лида явно отличены от естественных владельческих; негативы/Unknown сохранены.",
+  "reviewId": "review-688498",
+  "schemaVersion": 1,
+  "seenResults": [
+    "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395"
+  ],
+  "sequence": 23,
+  "verification": "Arc25: arc-46-audit.md (first version 4357152, sha 08122645; trust-review PASS), arc-39-audit.md (first version 8f61d23, sha 79d05a36; trust-review PASS), arc-50-blind-audit.md (e4aa4cd, sha 50d13fdc; trust-review privacy/facts PASS, bounded PASS/Unknown без выдачи отсутствия трассы за отсутствие исполнения); обе новые арки отсутствуют в baseline order 41/43/47/44/49/48; читатели указали ограниченное предшествующее знание (README/общие упоминания), без готовых scope ID/выводов; две независимые точные первые версии + прежние 48/51/54/43/47; внутренние поручения не выданы за естественные.",
+  "visionBase": {
+    "sha256": "e98e72710ca33e34492ffb87cb8370ff839af9fc1fe58ac8b0e02ee8b773fbee",
+    "version": "vision-000016"
+  },
+  "visionCriterionId": "ISC-3"
+}

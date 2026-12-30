@@ -1,0 +1,50 @@
+{
+  "arcId": "arc-000025",
+  "conditionSha256": "cefc51b075cda141fa1332828c2f4641db799e23d12647cff50afda0d2f7029f",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/session-regression-controls.md (c5ed208); session-workflow-regression.md (a1363468); stable-audit-review PASS",
+        "id": "check-0001",
+        "observed": "Настоящая регрессия audit workflow на реальном frozen SQLite/ATIF входе: pre-registration session-regression-controls.md commit c5ed208 (15:33:00, до прогона) и session-workflow-regression.md commit a1363468 (15:35:56); вход — архив 08ac75d3→store 59f0dc6f/WAL 67e433e6→producer 0.5.0→ATIF 1f45d37c (1 957 467 байт, 7 тредов, 1352 записи, 1442 задачи, 21 фаза, 734/734 пар). V1=arc-loop-audit@de247fc и V2=784ae49: sensor/report на одном ATIF байтово идентичны (c6a733b6…), verify 8/8 в обоих; semantic maps V1 26/32 session/Git (6 ?), V2 session 27/32 (repeated-work-guide-fit partial), Git 26/32 (?), остальные 26 вердиктов/дельты/156 отметок/реальные коды/Run006/worktree сохранены; excluded V1=4, V2=5 (+56a7). Расхождение pre-reg ожидания V1=5 vs факт 4 честно сохранено как отрицательный результат. stable-audit-review PASS (достаточно для ISC-5 в заявленном объёме).",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "review-667529, review-626586; route.md; gitignore b1611c3/4dec836; shared CLI check/run; tests",
+        "id": "check-0004",
+        "observed": "Недостаточность прежних подтверждений ISC-5/ISC-3 явно зафиксирована штатными Vision review на Arc24: review-667529 (ISC-5 open: b789f3e использовал .arc-loop/CLI ядра, не SQLite/ATIF и не две версии audit workflow) и review-626586 (ISC-3 open: 43/47 в прежней матрице/были ранее известны; не новый случай); история не переписана, отзыв без полномочий не делался, глобальные подтверждения не тронуты. Ссылки route/README на три документа соседних репо исправлены на pinned GitHub URL (pi-durable-audit producer-replay/inflight-isc10; arc-loop workflow-regression). arc-loop .agent-tools/ добавлен в .gitignore (arc-000058 reached 4dec836), CLI 0.43.1 сохранён и фактически использован, чужие roadmap-коммиты сохранены. Исходный мандат проверен: единственный внешний предел — ISC-6 (новая сопоставимая пара product sessions) и собственные Unknown; остальное проверено.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "c865cd2e8d9d09cca6504eebb1e9e67f32c7ec40afc992ee1badcaef06f34403",
+  "outcome": "confirm",
+  "reason": "После явной фиксации недостаточности прежнего подтверждения (review-667529) выполнена настоящая регрессия audit workflow на одном замороженном реальном SQLite/ATIF-входе с заранее зарегистрированными реальными положительными/отрицательными контролями (c5ed208 до прогона), двумя версиями audit workflow и независимым смысловым допуском stable-audit-review PASS. Расхождение pre-reg (V1 expected excluded 5 vs actual 4) сохранено; синтетика не использовалась.",
+  "reviewId": "review-466589",
+  "schemaVersion": 1,
+  "seenResults": [
+    "6f340b38a5c9f522af855b2c72212b9d5c29cfa58d926b13a9c253a3efd8e395"
+  ],
+  "sequence": 22,
+  "verification": "Arc25: session-regression-controls.md (c5ed208, до a1363468); session-workflow-regression.md (a1363468); архив 08ac75d3→59f0/WAL67e4→producer0.5.0→ATIF1f45d37c (1 957 467 байт, 7 тредов, 1352 записи, 1442 задачи, 21 фаза, 734/734 пар); V1=arc-loop-audit@de247fc vs V2=784ae49: sensor/report byte-identical (c6a733b6…), verify 8/8; semantic V1 session/Git 26/32 (6?), V2 session 27/32 (repeated-work-guide-fit partial), Git 26/32 (?) при сохранённых 26 базовых/дельтах/156 отметках/реальных кодах/Run006/worktree; excluded V1=4 vs V2=5 (+56a7); stable-audit-review PASS (достаточно для ISC-5 в объёме один frozen вход/две версии; live/paged/повреждённые границы не проверялись).",
+  "visionBase": {
+    "sha256": "c8126f9e4e6cfb00fdab42378664bf4c825dd3156b5b5fa54460e7f2eb249e22",
+    "version": "vision-000015"
+  },
+  "visionCriterionId": "ISC-5"
+}

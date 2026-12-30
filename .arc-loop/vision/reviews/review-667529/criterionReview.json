@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000024",
+  "conditionSha256": "cefc51b075cda141fa1332828c2f4641db799e23d12647cff50afda0d2f7029f",
+  "continuation": "Проверить и принять session-workflow-regression.md (Arc25) с pre-registration и независимым допуском; только после этого обновлять подтверждение ISC-5.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/real-arc-audit/workflow-regression.md (b789f3e); stable-core-review PASS",
+        "id": "check-0003",
+        "observed": "Регрессия интерпретации одного настоящего frozen-входа выполнена двумя сопоставимыми версиями workflow: arc-loop-audit@809404f (582 файла .arc-loop, manifest 052baa80… неизменен) проверен CLI 0.41.1 и 0.43.1, 5 команд × 2; реальные положительные/отрицательные наблюдения: 0.41.1 не показывает nextActions/CTA (missing/continuation только в distinct/contributions), allConcluded true скрывает open ISC-8; 0.43.1 показывает nextActions open ISC-8 с reviewId/missing/continuation и CTA arc list, повтор review-198342 idempotent/visionChanged false, файлы не изменены; независимый stable-core-review PASS; границы (один вход/один повтор, поведение агента/перенос не измерялись) зафиксированы; синтетика не использовалась.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "665670ee2fe21d10a271210db9eed0310ae9ac9ae191615563bfd2992a0bb861",
+  "missing": "Настоящий повтор frozen SQLite/ATIF сессии двумя версиями audit workflow с заранее заданными положительными/отрицательными контролями и независимым смысловым допуском.",
+  "outcome": "open",
+  "reason": "Прежнее подтверждение ISC-5 (review-315512) опиралось на workflow-regression.md (b789f3e), где сопоставлялись .arc-loop записи и две версии CLI ядра, а не frozen сессия SQLite/ATIF и две версии audit workflow; это не удовлетворяет пробе ISC-5. Недостаточность зафиксирована без переписывания истории и без отзыва; правильная регрессия выполняется в Arc25.",
+  "reviewId": "review-667529",
+  "schemaVersion": 1,
+  "seenResults": [
+    "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7"
+  ],
+  "sequence": 20,
+  "visionBase": {
+    "sha256": "c8126f9e4e6cfb00fdab42378664bf4c825dd3156b5b5fa54460e7f2eb249e22",
+    "version": "vision-000015"
+  },
+  "visionCriterionId": "ISC-5"
+}
