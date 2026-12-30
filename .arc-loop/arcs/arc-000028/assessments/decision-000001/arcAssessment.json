@@ -1,0 +1,72 @@
+{
+  "arcId": "arc-000028",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0006",
+      "criterionId": "ISC-6",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000028",
+      "checkId": "check-0007",
+      "criterionId": "ISC-7",
+      "loopId": "loop-000001",
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Промежуточная оценка после run-000001: критерии ISC-1..ISC-7 подтверждены первичными фактами (реальный аудит 51/54/56/57, schema v3/reconciliation, карта/синтез/трудоёмкость, переиспользуемые средства, независимый PASS, программная и обратная проверка, синхронизация и main-readback). ISC-8 ожидает записи Vision review по текущей ISA после этой оценки.",
+  "verdict": "open"
+}

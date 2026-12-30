@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "6f7da0f5b41e51ad7f35557efcebd6f9290c835f2ac256be214105fca3298fe6",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "VanDalkvist/arc-loop-audit commits 1bffaf4, 35803a2, 57226ea; modules/reconciliation/index.mjs; modules/semantic-result/schema-v3.mjs; modules/semantic-result/capabilities.json; verification private inventories 51/54/56/57; arc-loop.tools.json 0.11.0",
+        "id": "check-0001",
+        "observed": "До смысловой оценки изучены schema v2/skill/renderer; реализована обязательная сверка существенных изменений и schema v3: modules/reconciliation, schema-v3, capabilities.json, capability-registry/result-v3 schemas, validateResult v3 и рендер той же карты. Инвентари 51/54/56/57 содержат 36/13/31/81 изменений (161), каждое с одним основанием; сверка полного Vision JSON и --commits-изоляция добавлены после реального пробела. Обнаружение не зашито по номерам арок и не создаёт строку на метод.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "749eef43297b0827c13459abc8a19e12acb4874b57f1d1a79eaef153cc2ce88b",
+  "outcome": "confirm",
+  "reason": "Arc 28 проверила на реальных Arcs 51/54/56/57 обязательную сверку всех существенных изменений с каталогом: 161 изменение имеет одно основание, Vision-дельты и diff полны, новые способности зарегистрированы с versionBoundary и применимостью к 41..54, входят в ту же карту и переиспользуются; независимый ревьюер выполнил обратную сверку и дал PASS после исправления F1-F8; 48/49 и 156 исторических отметок сохранены.",
+  "reviewId": "review-440663",
+  "schemaVersion": 1,
+  "seenResults": [
+    "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1"
+  ],
+  "sequence": 38,
+  "verification": "Реальные кандидаты v3 51/54/56/57 (SHA 0e3f1873, 4bbcac9e, b53994de, 4aeaa984), receipts ok, 4 inventory, comparison.md 98653b15…; verify-real-evidence 11 checks; independent evolution-map-review PASS with boundaries (reviews.md); commits 1bffaf4/35803a2/57226ea.",
+  "visionBase": {
+    "sha256": "1bc5dc304548cb95dbf15abef1e1931f5e11b41040c540d5e9066384887fa244",
+    "version": "vision-000022"
+  },
+  "visionCriterionId": "ISC-13"
+}

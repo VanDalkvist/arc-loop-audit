@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "e72044c8da7011027f56207e9923064b7fe2930bf545a82239e5c48eea913207",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/comparison.md; docs/research/2026-12-30/evolution-arcs/synthesis.md; effort.md",
+        "id": "check-0003",
+        "observed": "Одна актуальная карта comparison.md (sha256 98653b15f9dcdaa4e4913ae14bbeb409b355af9228b583404afaab4130e7ca6f) содержит 41/43/47/44/49/48 и 51/54/56/57, обе новые строки в той же карте, 34/34 для v3, 48/49 сохранены с 156 историческими отметками. Написаны русский синтез, трудоёмкость по каждой арке (разработка/ручные соединения/повторные проверки/параллельность) и ограничения.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "8918bec34685eb5d9d30c3dbdd0f5290c4322010dd4e6c913f0d40d3866e9c42",
+  "outcome": "retain",
+  "previousVerification": "Arc24: session result-b393674a… (sha 7fbed71f…, 27 способностей, 94 toolUsage, auditId r2) с новым предикатом; Git result-5be31612… (sha cea102e3…, 26); comparison.md d44b134d… (1728 строк) байтово из comparison-columns.json; coverage 27/32 vs 26/32; новый ряд partial/?; excluded 5 (0b4d, session r1 56a7, b5ed, fresh48, fresh49); 290 session/85 git локаторов валидны; verify-real-evidence 8/8; независимый stable-audit-review PASS кандидата a0a5c36f… по реальным событиям 28607/28609, 30733/30735, 29929/29935, 30157/30159, 31053/31055, 31117/31123, 31149/31151.",
+  "reason": "Прежнее подтверждение ISC-4 сохраняет силу: одна актуальная карта и сравнение 51/54/56/57 построены из реальных результатов и первичных Git/native источников без синтетики и ключей; 161 изменение сверено, 48/49 и 156 исторических ячеек сохранены. Нового изменения ISA нет.",
+  "reviewId": "review-453533",
+  "schemaVersion": 1,
+  "seenResults": [
+    "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1"
+  ],
+  "sequence": 41,
+  "visionBase": {
+    "sha256": "52ffefa1f4a14ee2aeddfe6a197dc0bdf671e783caeeb2799d9fa38ae0fc70f2",
+    "version": "vision-000024"
+  },
+  "visionCriterionId": "ISC-4"
+}

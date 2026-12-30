@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "1114ca592f61189826fa5d4ae947131c1320a0f43784a32b4e4e8e1104acfd54",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-30/evolution-arcs/harness-improvements.md; modules/session-discovery; modules/atif-export; modules/change-inventory; skill references/native-session.md",
+        "id": "check-0004",
+        "observed": "Во время серии найдены и реализованы переиспользуемые audit:discover (безопасные кандидаты без raw), audit:atif (bounded pages + compose), audit:inventory (Vision/diff/interface/result, --commits, полный Vision JSON, A/D статусы); применены к 51/54/56/57; предотвращены конфликт paging-опций, загрязнение инвентаря чужими коммитами и потеря top-level Vision-изменений. Измеримого сокращения работы нет; источник применения — live-сессия лида 116056 вне frozen-среза.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "199250a56bb994748aa6319b8900627fc84121cc0c8a2095d13e7a528417df1d",
+  "outcome": "confirm",
+  "reason": "Arc 28 во время реальной серии 51/54/56/57 заметила повторяющиеся ручные соединения (слепой scope, ATIF paging/composition, full Vision/diff и изоляция чужих коммитов) и довела переиспользуемые средства audit:discover, audit:atif, audit:inventory (--commits) в owning-проекте; средства включены в обычный маршрут и применены на последующих арках серии без снижения точности (независимый ревьюер подтвердил применение и точность). Измеримого сокращения работы нет, источник применения вне frozen-среза — граница прямо сохранена в harness-improvements.md.",
+  "reviewId": "review-130233",
+  "schemaVersion": 1,
+  "seenResults": [
+    "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1"
+  ],
+  "sequence": 39,
+  "verification": "docs/research/2026-12-30/evolution-arcs/harness-improvements.md; tools/modules изменения 1bffaf4/35803a2/57226ea; audit:discover/atif/inventory; независимый PASS ревьюера с проверкой применения; 161 изменение покрыто, 970 локаторов без ошибок.",
+  "visionBase": {
+    "sha256": "43aef2e1b4ac58715b3740ef6c03c4085435bacfb087dbc477411e2ca275e2d0",
+    "version": "vision-000023"
+  },
+  "visionCriterionId": "ISC-14"
+}

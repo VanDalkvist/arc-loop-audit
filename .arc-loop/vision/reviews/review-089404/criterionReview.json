@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "fdf98491c7af31905db8e7fbd910e90caa778c95fed163964211697211a24118",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0006",
+      "criterionId": "ISC-6",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "scripts/verify-real-evidence.mjs 11 checks; npm test 6/6; modules/semantic-result/capabilities.json; comparison.md",
+        "id": "check-0006",
+        "observed": "Программная проверка scripts/verify-real-evidence.mjs (11 проверок) и npm test подтверждают: 4 v3 результата полны (34/34), 161 disposition покрывает все changeId, новые способности зарегистрированы с versionBoundary/applicability к 41..54, входят в ту же карту и переиспользуются; 48/49 v2 и 7 v1 срезов байтово неизменны, 156 baseline-ячеек и колонки 48/49 сохранены; в коде discovery/reconciliation нет hardcode номеров арок.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "c737c8fc43ae5cdfeb61a17ff00c0333dfcfa2d01486f2b593c5c21241c946e5",
+  "outcome": "retain",
+  "previousVerification": "Arc21/23: comparison.md f89490bf… (1658 строк) побайтно рендерится из comparison-columns.json и 6 реальных результатов; verify-real-evidence 8/8; trust-review, stable-audit-review, stable-blind-a/b/c PASS на de247fc; 26/32, 6 unassessed, changed [12,18,23], excluded 0b4d/b5ed/fresh48/49, 156 baseline marks; реальные ошибки исправлены; синтетика не засчитана.",
+  "reason": "Прежнее подтверждение ISC-11 сохраняет силу: в Arc 28 каталог, схема v3, рендер той же карты и реальные результаты 51/54/56/57 согласованы, 48/49 и исторические 156 отметок сохранены, verify-real-evidence 11 проверок и npm test 6/6 подтверждают полноту. Нового изменения ISA нет.",
+  "reviewId": "review-089404",
+  "schemaVersion": 1,
+  "seenResults": [
+    "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1"
+  ],
+  "sequence": 43,
+  "visionBase": {
+    "sha256": "52ffefa1f4a14ee2aeddfe6a197dc0bdf671e783caeeb2799d9fa38ae0fc70f2",
+    "version": "vision-000024"
+  },
+  "visionCriterionId": "ISC-11"
+}

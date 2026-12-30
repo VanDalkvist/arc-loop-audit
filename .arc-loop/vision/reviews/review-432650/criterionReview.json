@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000028",
+  "conditionSha256": "11feefaaf4ece723f12bc851fb35eee78c0254c725ff47d20a9ca2fe1f04c81b",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/research/2026-12-29/session-audit-real-flow-review/result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json sha 0e3f1873; result-66321535 sha 4bbcac9e; result-ef0b03fe sha b53994de; result-cdbb4b2f sha 4aeaa984; receipt files arc-51/54/56/57-evidence-binding-receipt.json; reviews.md",
+        "id": "check-0002",
+        "observed": "Проведены реальные аудиты Arcs 51/54/56/57 на проверенных frozen SQLite+WAL archive-20261229 (8e5962fc/922938bd) и live-20261230 (73d16dd9/aa346d95), ревизии 3ebe92a/cecddb7/0ea30b7/ee2b3b5, маршрут Pi Durable Audit→ATIF→Arc Loop Audit. Самостоятельно определены роли/окна; 34/34 способности на арку; Unknown/not-observed/not-applicable разделены; сырьё и синтетика не публиковались и не засчитывались; receipts 5/0/0, 5/0/0, 7/0/0, 6/0/0.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "79900d267b1745f67f2e595599dbb3be08d37b11301660682670cd74172ebb1a",
+  "outcome": "retain",
+  "previousVerification": "Arc21/23: primary-evidence.md, producer-replay.md, consumer-real-path.md, route.md; comparison.md f89490bf… и независимые PASS trust-review/stable-audit-review/stable-blind-a/b/c на de247fc; реальные 30/40/34 события 30300–30338, worktree ec0726e, lesson.json boundary, 29.12 README SHA trap не внесён, 290 session/85 git локаторов 0 ошибок; реальные 51/54 и 0.40.0→0.40.1, doc-only cc1d5cd; Unknown сохранены; синтетика не засчитана.",
+  "reason": "Прежнее подтверждение ISC-12 сохраняет силу: Arc 28 провела реальные аудиты 51/54/56/57 на frozen SQLite+WAL и публичном Git, сохранила негативы и Unknown с недостающими фактами, не использовала синтетику; независимый ревьюер проверил обратную сверку и точность. Нового изменения ISA нет.",
+  "reviewId": "review-432650",
+  "schemaVersion": 1,
+  "seenResults": [
+    "003128d2efab8de782f7535f76f2950ab2f3715251428ce5fa68db68c6c245f1"
+  ],
+  "sequence": 40,
+  "visionBase": {
+    "sha256": "52ffefa1f4a14ee2aeddfe6a197dc0bdf671e783caeeb2799d9fa38ae0fc70f2",
+    "version": "vision-000024"
+  },
+  "visionCriterionId": "ISC-12"
+}
