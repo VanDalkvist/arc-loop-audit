@@ -22,16 +22,16 @@
       "arc": "arc-000048",
       "role": "public-git",
       "label": "48 · Git",
-      "evidenceScope": "public-git",
+      "evidenceScope": "mixed",
       "source": {
         "arc": "arc-000048",
-        "auditId": "arc48-public-git-corrected-2026-12-30",
-        "evidenceScope": "public-git",
+        "auditId": "arc48-public-git-corrected-r2-2026-12-30",
+        "evidenceScope": "mixed",
         "repository": "VanDalkvist/arc-loop",
         "revision": "94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a",
         "snapshotSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b"
       },
-      "provenance": "public-git аудит Arc 48 по публичным Git-основаниям 94ed980 + сверка с первичной сессией для исправления кодов"
+      "provenance": "public-Git аудит Arc 48 по публичным Git-основаниям 94ed980 + уточнение кодов и worktree по первичной сессии"
     }
   ]
 }

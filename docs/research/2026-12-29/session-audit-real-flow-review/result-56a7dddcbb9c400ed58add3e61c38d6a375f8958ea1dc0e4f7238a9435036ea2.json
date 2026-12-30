@@ -1085,22 +1085,34 @@
       "actor": "recipient",
       "artifactEvidence": [
         {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39",
+          "summary": "Назначение run-000006: инструмент ec0726e, архив 0.40.0."
+        },
+        {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9",
-          "summary": "Run006 NOT_RUN без ошибки инструмента: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением."
+          "summary": "Run006 NOT_RUN без ошибки инструмента: авторская проверка не завершена отдельным наблюдением."
         },
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26",
           "summary": "Run006: статус INCOMPLETE, 6 NOT_RUN, 0 PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39",
+          "summary": "Назначение run-000007: инструмент ec0726e, архив 0.40.0."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22",
+          "summary": "Run007: FAILED, failedIds check-0001 и check-0006."
         }
       ],
       "correction": [
         {
           "locator": "session:27951:30336",
-          "summary": "Вызов: Проверка статусов старых Run."
+          "summary": "Вызов: Проверка старых Run после worktree ec0726e."
         },
         {
           "locator": "session:27951:30338",
-          "summary": "Результат: run-000006 INCOMPLETE; run-000007 FAILED [check-0001, check-0006]; ошибка инструмента не причина Run006."
+          "summary": "Результат: run-000006 INCOMPLETE; run-000007 FAILED; ошибка инструмента не причина Run006; старые факты записаны через ec0726e."
         }
       ],
       "criterion": "При несовпадении ревизии не принять результат под неверным инструментом",
@@ -1118,7 +1130,7 @@
         },
         {
           "locator": "session:27951:30320",
-          "summary": "Вызов: Попытка записи старого факта."
+          "summary": "Вызов: Попытка записи старого факта; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30322",
@@ -1126,7 +1138,7 @@
         },
         {
           "locator": "session:27951:30328",
-          "summary": "Вызов: Попытка записи старого факта."
+          "summary": "Вызов: Попытка записи старого факта; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30330",
@@ -1141,7 +1153,7 @@
           "summary": "Результат: INSTRUMENT_MISMATCH."
         }
       ],
-      "reason": "Нативный инструмент отказал в записи старого факта под другим инструментом: 30300→30302 INSTRUMENT_MISMATCH (isError=true); 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false); 30328→30330 MISSING:check-0002…0006 (isError=false); 30332→30334 INSTRUMENT_MISMATCH. Попытка через worktree не помогла, старый Run не восстановлен, открыт новый виток; 30031→30033 — ручное восстановление пакета. Это отказ записи у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.",
+      "reason": "Нативный инструмент отказал в записи старого факта под другим инструментом: 30300→30302 INSTRUMENT_MISMATCH (isError=true); 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false); 30328→30330 MISSING:check-0002…0006 (isError=false); 30332→30334 INSTRUMENT_MISMATCH. Worktree на fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING; worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED, старые факты сохранены. Это отказ записи под другим инструментом у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.",
       "sessionEvidence": [
         {
           "locator": "session:27951:30031",
@@ -1161,7 +1173,7 @@
         },
         {
           "locator": "session:27951:30320",
-          "summary": "Вызов: Попытка записи старого факта после исправления guide."
+          "summary": "Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30322",
@@ -1169,7 +1181,7 @@
         },
         {
           "locator": "session:27951:30328",
-          "summary": "Вызов: Попытка записи старого факта с неполным набором check."
+          "summary": "Вызов: Попытка записи старого факта с неполным набором check; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30330",
@@ -1182,6 +1194,14 @@
         {
           "locator": "session:27951:30334",
           "summary": "Результат: Отказ INSTRUMENT_MISMATCH; отдельно перечислены INCOMPLETE-раны."
+        },
+        {
+          "locator": "session:27951:30336",
+          "summary": "Вызов: Проверка старых Run после работы в worktree ec0726e."
+        },
+        {
+          "locator": "session:27951:30338",
+          "summary": "Результат: run-000006 INCOMPLETE; run-000007 FAILED [check-0001, check-0006]; старые факты записаны и сохранены."
         }
       ],
       "stage": "▶ **Run**: передать проверку и принять её результат",
@@ -1240,21 +1260,25 @@
       "artifactEvidence": [
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9",
-          "summary": "Run006 NOT_RUN без ошибки инструмента: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением."
+          "summary": "Run006 NOT_RUN без ошибки инструмента."
         },
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26",
           "summary": "Run006: INCOMPLETE, 6 NOT_RUN, 0 PASS."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22",
+          "summary": "Run007: FAILED, failedIds check-0001 и check-0006."
         }
       ],
       "correction": [
         {
           "locator": "session:27951:30336",
-          "summary": "Вызов: Проверка статусов старых Run."
+          "summary": "Вызов: Проверка статусов старых Run после работы в worktree ec0726e."
         },
         {
           "locator": "session:27951:30338",
-          "summary": "Результат: run-000006 INCOMPLETE (6 NOT_RUN, 0 PASS), run-000007 FAILED; ошибка инструмента не причина Run006."
+          "summary": "Результат: run-000006 INCOMPLETE (6 NOT_RUN, 0 PASS), run-000007 FAILED; старые факты записаны через ec0726e; ошибка инструмента не причина Run006."
         }
       ],
       "criterion": "Довести возврат по исходному назначению без потери факта и повторного ревью",
@@ -1272,7 +1296,7 @@
         },
         {
           "locator": "session:27951:30320",
-          "summary": "Вызов: Попытка записи старого факта."
+          "summary": "Вызов: Попытка записи старого факта; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30322",
@@ -1280,7 +1304,7 @@
         },
         {
           "locator": "session:27951:30328",
-          "summary": "Вызов: Попытка записи старого факта."
+          "summary": "Вызов: Попытка записи старого факта; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30330",
@@ -1293,9 +1317,13 @@
         {
           "locator": "session:27951:30334",
           "summary": "Результат: INSTRUMENT_MISMATCH."
+        },
+        {
+          "locator": "session:27951:30989",
+          "summary": "Новое назначение в turn2; возврат пошёл новым turn2/run5, а не в исходный Run."
         }
       ],
-      "reason": "Возврат по исходному назначению без потери факта и повторного ревью не доведён: попытки записать старый факт получили отказ — 30300→30302 INSTRUMENT_MISMATCH (isError=true), 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT_MISMATCH; worktree не помог, старый Run не восстановлен, открыт новый виток и новый Run. Run006 остался INCOMPLETE (6 NOT_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи, не к статусу Run006.",
+      "reason": "Возврат по исходному назначению не доведён: попытки записать старый факт получили отказ — 30300→30302 INSTRUMENT_MISMATCH (isError=true), 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT_MISMATCH; worktree на fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING, worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED и сохранил старые факты, но возврат пошёл новым turn2/run5, а не в исходный Run. Run006 остался INCOMPLETE (6 NOT_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи, не к статусу Run006.",
       "sessionEvidence": [
         {
           "locator": "session:27937:29794",
@@ -1315,11 +1343,15 @@
         },
         {
           "locator": "session:27951:30336",
-          "summary": "Вызов: Проверка статусов старых Run."
+          "summary": "Вызов: Проверка статусов старых Run после worktree ec0726e."
         },
         {
           "locator": "session:27951:30338",
-          "summary": "Результат: run-000006 INCOMPLETE; run-000007 FAILED."
+          "summary": "Результат: run-000006 INCOMPLETE; run-000007 FAILED; старые факты сохранены."
+        },
+        {
+          "locator": "session:27951:30989",
+          "summary": "Новое назначение в turn2; возврат не в исходный Run."
         }
       ],
       "stage": "▶ **Run**: передать проверку и принять её результат",
@@ -1328,6 +1360,14 @@
     {
       "actor": "review-participants",
       "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39",
+          "summary": "Назначение run-000006: ручной worktree на инструменте ec0726e."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39",
+          "summary": "Назначение run-000007: инструмент ec0726e."
+        },
         {
           "locator": "git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67",
           "summary": "47 и 48 показаны как ручная компенсация и отказ, а не как неизвестность или автоматическое восстановление."
@@ -1349,7 +1389,7 @@
         },
         {
           "locator": "session:27951:30033",
-          "summary": "Результат: Восстановление и повторная проверка выполнены вручную."
+          "summary": "Результат: Восстановление и повторная проверка выполнены вручную; нужен ручной поиск ревизии/worktree."
         },
         {
           "locator": "session:27951:30300",
@@ -1360,8 +1400,16 @@
           "summary": "Результат: INSTRUMENT_MISMATCH."
         },
         {
+          "locator": "session:27951:30306",
+          "summary": "Ручная проверка происхождения инструмента."
+        },
+        {
+          "locator": "session:27951:30310",
+          "summary": "Ручной поиск исходного инструмента/ревизии."
+        },
+        {
           "locator": "session:27951:30320",
-          "summary": "Вызов: Попытка записать старый факт."
+          "summary": "Вызов: Попытка записать старый факт; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30322",
@@ -1369,7 +1417,7 @@
         },
         {
           "locator": "session:27951:30328",
-          "summary": "Вызов: Попытка записать старый факт."
+          "summary": "Вызов: Попытка записать старый факт; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30330",
@@ -1384,7 +1432,7 @@
           "summary": "Результат: INSTRUMENT_MISMATCH."
         }
       ],
-      "reason": "Автоматического пути возврата без ручной правки не показано: 30300→30302 INSTRUMENT_MISMATCH, 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT_MISMATCH; worktree не помог, старый Run не восстановлен; пакет восстанавливался вручную (30031→30033), запись и исправления ручные, открыт новый виток.",
+      "reason": "Автоматического пути возврата без ручной правки не показано: 30300→30302 INSTRUMENT_MISMATCH, 30320→30322 NO_MATCHING_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT_MISMATCH; worktree на fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING; для записи старых фактов понадобился ручной поиск ревизии и worktree на ec0726e (run-000006 INCOMPLETE, run-000007 FAILED), а пакет восстанавливался вручную (30031→30033); запись и исправления ручные, открыт новый виток.",
       "sessionEvidence": [
         {
           "locator": "session:27951:30031",
@@ -1403,8 +1451,16 @@
           "summary": "Результат: INSTRUMENT_MISMATCH; wrapper isError=true."
         },
         {
+          "locator": "session:27951:30306",
+          "summary": "Ручная проверка происхождения инструмента при поиске ревизии."
+        },
+        {
+          "locator": "session:27951:30310",
+          "summary": "Ручной поиск исходного инструмента/ревизии."
+        },
+        {
           "locator": "session:27951:30320",
-          "summary": "Вызов: Попытка записи старого факта."
+          "summary": "Вызов: Попытка записи старого факта; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30322",
@@ -1412,7 +1468,7 @@
         },
         {
           "locator": "session:27951:30328",
-          "summary": "Вызов: Попытка записи старого факта."
+          "summary": "Вызов: Попытка записи старого факта; worktree fa2ef8a."
         },
         {
           "locator": "session:27951:30330",
@@ -1704,6 +1760,7 @@
     }
   ],
   "limitations": [
+    "Worktree: fa2ef8a дал NO_MATCHING_ASSIGNMENT/MISSING; worktree ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED; старые факты сохранены, но возврат пошёл новым turn2/run5, не в исходный Run.",
     "Авторизованный архив SHA256 08ac75d3af791505da8b7e5c4129dafb8f9efa862d1ab72c3f3d701631febca4; исходный SQLite SHA256 в source, WAL SHA256 67e433e66d17bf935829b9365e78c0ce92895964c306b7950377591bc1b3dcbd. SDK открывал только приватную WAL-сохранённую копию; ассоциированные исходники не изменены.",
     "Дальнейшее решение: отдельно проверять содержание независимого строгого критерия у получателя, сохранять опубликованное назначение до передачи и повторять проверку архивной истории после исправления отсутствующего файла. Не выводить общую экономию из одного сравнения. Механический индекс не доказывает содержимое дочерней команды, действие получателя или причинность.",
     "Историческая Arc 48: обычная продуктовая работа порождает заменяемое средство проекта; следующий исполнитель находит его без подсказки. 0.40.0 fa2ef8a14b7e5a600f4ea21a20f0310a41d69add → FAIL; 0.40.1 f6800de441419db44b981fbc44f1f58d64ee3337, evidence 77fc2ce1961b99826cc8ea632cdc0386bd3041db → исторически reached. Это не повторная проверка продукта.",

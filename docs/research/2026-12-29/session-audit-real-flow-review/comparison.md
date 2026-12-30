@@ -94,7 +94,7 @@
 Колонки одной арки берутся из явно выбранных результатов своих областей доказательств; они не заменяют друг друга. Остальные столбцы остаются историческими до нового аудита. Результаты другого объёма не дополняют колонки.
 - Арка 48, колонка «48 · сессия» (ключ `arc-000048/session`, роль: session, область доказательств: mixed): результат — ревизия `1a999641ef9c6c6a2737f2a34cf46358ea64f362`, снимок `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`, source identity `56a7dddcbb9c400ed58add3e61c38d6a375f8958ea1dc0e4f7238a9435036ea2`, идентификатор аудита: `arc48-session-corrected-2026-12-30`, происхождение: реальный SQLite+WAL session-аудит Arc 48 (manual-assisted; исправлен по первичной сессии) + Git-сверка.
 - Арка 48, колонка «48 · сессия»: охват каталога — 26/32; неполный охват, не оценено (6): `native-tool-availability`, `repeated-work-guide-fit`, `sensor-criterion-discrimination`, `sensor-native-run-measurement`, `disabled-tool-interface-denial`, `historical-run-reverification`.
-- Арка 48, колонка «48 · Git» (ключ `arc-000048/corrected-git`, роль: public-git, область доказательств: public-git): результат — ревизия `94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a`, снимок `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`, source identity `50d84616a40e2cd1f9d5c2c8ce5133e699e149f1d0488944de5d2836ca6f513e`, идентификатор аудита: `arc48-public-git-corrected-2026-12-30`, происхождение: public-git аудит Arc 48 по публичным Git-основаниям 94ed980 + сверка с первичной сессией для исправления кодов.
+- Арка 48, колонка «48 · Git» (ключ `arc-000048/corrected-git`, роль: public-git, область доказательств: mixed): результат — ревизия `94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a`, снимок `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`, source identity `5be3161246246ebea2fca19661fc9a26a09b995d423be8835c28da43e9b42316`, идентификатор аудита: `arc48-public-git-corrected-r2-2026-12-30`, происхождение: public-Git аудит Arc 48 по публичным Git-основаниям 94ed980 + уточнение кодов и worktree по первичной сессии.
 - Арка 48, колонка «48 · Git»: охват каталога — 26/32; неполный охват, не оценено (6): `native-tool-availability`, `repeated-work-guide-fit`, `sensor-criterion-discrimination`, `sensor-native-run-measurement`, `disabled-tool-interface-denial`, `historical-run-reverification`.
 
 ## Изменения относительно исторической колонки
@@ -456,30 +456,35 @@
 ### 🟡 При несовпадении ревизии не принять результат под неверным инструментом
 
 Критерий: capability-18. Роль источника: Принимающий; доменный объект: Run.
-Нативный инструмент отказал в записи старого факта под другим инструментом: 30300→30302 INSTRUMENT\_MISMATCH (isError=true); 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false); 30328→30330 MISSING:check-0002…0006 (isError=false); 30332→30334 INSTRUMENT\_MISMATCH. Попытка через worktree не помогла, старый Run не восстановлен, открыт новый виток; 30031→30033 — ручное восстановление пакета. Это отказ записи у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT\_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.
+Нативный инструмент отказал в записи старого факта под другим инструментом: 30300→30302 INSTRUMENT\_MISMATCH (isError=true); 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false); 30328→30330 MISSING:check-0002…0006 (isError=false); 30332→30334 INSTRUMENT\_MISMATCH. Worktree на fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING; worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED, старые факты сохранены. Это отказ записи под другим инструментом у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT\_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.
 
-- Артефакты: Run006 NOT\_RUN без ошибки инструмента: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Назначение run-000006: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39`)
+- Артефакты: Run006 NOT\_RUN без ошибки инструмента: авторская проверка не завершена отдельным наблюдением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
 - Артефакты: Run006: статус INCOMPLETE, 6 NOT\_RUN, 0 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
+- Артефакты: Назначение run-000007: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39`)
+- Артефакты: Run007: FAILED, failedIds check-0001 и check-0006. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22`)
 - Сессия: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
 - Сессия: Результат: Пакет восстановлен вручную, повторная проверка VERIFIED/SATISFIED. (`session:27951:30033`)
 - Сессия: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
 - Сессия: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
-- Сессия: Вызов: Попытка записи старого факта после исправления guide. (`session:27951:30320`)
+- Сессия: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
 - Сессия: Результат: Внутренний код NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
-- Сессия: Вызов: Попытка записи старого факта с неполным набором check. (`session:27951:30328`)
+- Сессия: Вызов: Попытка записи старого факта с неполным набором check; worktree fa2ef8a. (`session:27951:30328`)
 - Сессия: Результат: Внутренний код MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
 - Сессия: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
 - Сессия: Результат: Отказ INSTRUMENT\_MISMATCH; отдельно перечислены INCOMPLETE-раны. (`session:27951:30334`)
+- Сессия: Вызов: Проверка старых Run после работы в worktree ec0726e. (`session:27951:30336`)
+- Сессия: Результат: run-000006 INCOMPLETE; run-000007 FAILED \[check-0001, check-0006\]; старые факты записаны и сохранены. (`session:27951:30338`)
 - Отрицательное наблюдение: Вызов: Отказ записи старого факта под другим инструментом. (`session:27951:30300`)
 - Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH; isError=true. (`session:27951:30302`)
-- Отрицательное наблюдение: Вызов: Попытка записи старого факта. (`session:27951:30320`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30320`)
 - Отрицательное наблюдение: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
-- Отрицательное наблюдение: Вызов: Попытка записи старого факта. (`session:27951:30328`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
 - Отрицательное наблюдение: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
 - Отрицательное наблюдение: Вызов: Повторная попытка записи. (`session:27951:30332`)
 - Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
-- Исправление: Вызов: Проверка статусов старых Run. (`session:27951:30336`)
-- Исправление: Результат: run-000006 INCOMPLETE; run-000007 FAILED \[check-0001, check-0006\]; ошибка инструмента не причина Run006. (`session:27951:30338`)
+- Исправление: Вызов: Проверка старых Run после worktree ec0726e. (`session:27951:30336`)
+- Исправление: Результат: run-000006 INCOMPLETE; run-000007 FAILED; ошибка инструмента не причина Run006; старые факты записаны через ec0726e. (`session:27951:30338`)
 
 ### 🟢 Сохранить исходное назначение при смене ревизии
 
@@ -498,51 +503,60 @@
 ### 🔴 Довести возврат по исходному назначению без потери факта и повторного ревью
 
 Критерий: capability-20. Роль источника: Участники проверки; доменный объект: Run.
-Возврат по исходному назначению без потери факта и повторного ревью не доведён: попытки записать старый факт получили отказ — 30300→30302 INSTRUMENT\_MISMATCH (isError=true), 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; worktree не помог, старый Run не восстановлен, открыт новый виток и новый Run. Run006 остался INCOMPLETE (6 NOT\_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи, не к статусу Run006.
+Возврат по исходному назначению не доведён: попытки записать старый факт получили отказ — 30300→30302 INSTRUMENT\_MISMATCH (isError=true), 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; worktree на fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING, worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED и сохранил старые факты, но возврат пошёл новым turn2/run5, а не в исходный Run. Run006 остался INCOMPLETE (6 NOT\_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи, не к статусу Run006.
 
-- Артефакты: Run006 NOT\_RUN без ошибки инструмента: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Run006 NOT\_RUN без ошибки инструмента. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
 - Артефакты: Run006: INCOMPLETE, 6 NOT\_RUN, 0 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
+- Артефакты: Run007: FAILED, failedIds check-0001 и check-0006. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22`)
 - Сессия: Первое назначение. (`session:27937:29794`)
 - Сессия: Новое назначение на исправленный кандидат. (`session:27937:31006`)
 - Сессия: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
 - Сессия: Результат: Пакет восстановлен вручную. (`session:27951:30033`)
-- Сессия: Вызов: Проверка статусов старых Run. (`session:27951:30336`)
-- Сессия: Результат: run-000006 INCOMPLETE; run-000007 FAILED. (`session:27951:30338`)
+- Сессия: Вызов: Проверка статусов старых Run после worktree ec0726e. (`session:27951:30336`)
+- Сессия: Результат: run-000006 INCOMPLETE; run-000007 FAILED; старые факты сохранены. (`session:27951:30338`)
+- Сессия: Новое назначение в turn2; возврат не в исходный Run. (`session:27951:30989`)
 - Отрицательное наблюдение: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
 - Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
-- Отрицательное наблюдение: Вызов: Попытка записи старого факта. (`session:27951:30320`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30320`)
 - Отрицательное наблюдение: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
-- Отрицательное наблюдение: Вызов: Попытка записи старого факта. (`session:27951:30328`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
 - Отрицательное наблюдение: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
 - Отрицательное наблюдение: Вызов: Повторная попытка записи. (`session:27951:30332`)
 - Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
-- Исправление: Вызов: Проверка статусов старых Run. (`session:27951:30336`)
-- Исправление: Результат: run-000006 INCOMPLETE (6 NOT\_RUN, 0 PASS), run-000007 FAILED; ошибка инструмента не причина Run006. (`session:27951:30338`)
+- Отрицательное наблюдение: Новое назначение в turn2; возврат пошёл новым turn2/run5, а не в исходный Run. (`session:27951:30989`)
+- Исправление: Вызов: Проверка статусов старых Run после работы в worktree ec0726e. (`session:27951:30336`)
+- Исправление: Результат: run-000006 INCOMPLETE (6 NOT\_RUN, 0 PASS), run-000007 FAILED; старые факты записаны через ec0726e; ошибка инструмента не причина Run006. (`session:27951:30338`)
 
 ### 🔴 Восстановить путь возврата без ручной правки или поиска ревизии
 
 Критерий: capability-21. Роль источника: Участники проверки; доменный объект: Run.
-Автоматического пути возврата без ручной правки не показано: 30300→30302 INSTRUMENT\_MISMATCH, 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; worktree не помог, старый Run не восстановлен; пакет восстанавливался вручную (30031→30033), запись и исправления ручные, открыт новый виток.
+Автоматического пути возврата без ручной правки не показано: 30300→30302 INSTRUMENT\_MISMATCH, 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; worktree на fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING; для записи старых фактов понадобился ручной поиск ревизии и worktree на ec0726e (run-000006 INCOMPLETE, run-000007 FAILED), а пакет восстанавливался вручную (30031→30033); запись и исправления ручные, открыт новый виток.
 
+- Артефакты: Назначение run-000006: ручной worktree на инструменте ec0726e. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39`)
+- Артефакты: Назначение run-000007: инструмент ec0726e. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39`)
 - Артефакты: 47 и 48 показаны как ручная компенсация и отказ, а не как неизвестность или автоматическое восстановление. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67`)
 - Артефакты: 48: ручное восстановление пакета 30031→30033, ручная запись и исправления, отказ старого факта. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99`)
 - Сессия: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
 - Сессия: Результат: Пакет восстановлен вручную; автоматического возврата нет. (`session:27951:30033`)
 - Сессия: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
 - Сессия: Результат: INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
-- Сессия: Вызов: Попытка записи старого факта. (`session:27951:30320`)
+- Сессия: Ручная проверка происхождения инструмента при поиске ревизии. (`session:27951:30306`)
+- Сессия: Ручной поиск исходного инструмента/ревизии. (`session:27951:30310`)
+- Сессия: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30320`)
 - Сессия: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
-- Сессия: Вызов: Попытка записи старого факта. (`session:27951:30328`)
+- Сессия: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
 - Сессия: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
 - Сессия: Вызов: Повторная попытка записи. (`session:27951:30332`)
 - Сессия: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
 - Отрицательное наблюдение: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
-- Отрицательное наблюдение: Результат: Восстановление и повторная проверка выполнены вручную. (`session:27951:30033`)
+- Отрицательное наблюдение: Результат: Восстановление и повторная проверка выполнены вручную; нужен ручной поиск ревизии/worktree. (`session:27951:30033`)
 - Отрицательное наблюдение: Вызов: Попытка записать старый факт. (`session:27951:30300`)
 - Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30302`)
-- Отрицательное наблюдение: Вызов: Попытка записать старый факт. (`session:27951:30320`)
+- Отрицательное наблюдение: Ручная проверка происхождения инструмента. (`session:27951:30306`)
+- Отрицательное наблюдение: Ручной поиск исходного инструмента/ревизии. (`session:27951:30310`)
+- Отрицательное наблюдение: Вызов: Попытка записать старый факт; worktree fa2ef8a. (`session:27951:30320`)
 - Отрицательное наблюдение: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
-- Отрицательное наблюдение: Вызов: Попытка записать старый факт. (`session:27951:30328`)
+- Отрицательное наблюдение: Вызов: Попытка записать старый факт; worktree fa2ef8a. (`session:27951:30328`)
 - Отрицательное наблюдение: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
 - Отрицательное наблюдение: Вызов: Попытка записать старый факт. (`session:27951:30332`)
 - Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
@@ -1060,6 +1074,7 @@ A/B сравнивали редакционные поручения и испо
   - Ответ/сигнал: Сигнал получен — Результат: ISC55 подтверждён, Vision v43. (`session:27951:31226`)
 **Границы наблюдения**
 
+- Worktree: fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING; worktree ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED; старые факты сохранены, но возврат пошёл новым turn2/run5, не в исходный Run.
 - Авторизованный архив SHA256 08ac75d3af791505da8b7e5c4129dafb8f9efa862d1ab72c3f3d701631febca4; исходный SQLite SHA256 в source, WAL SHA256 67e433e66d17bf935829b9365e78c0ce92895964c306b7950377591bc1b3dcbd. SDK открывал только приватную WAL-сохранённую копию; ассоциированные исходники не изменены.
 - Дальнейшее решение: отдельно проверять содержание независимого строгого критерия у получателя, сохранять опубликованное назначение до передачи и повторять проверку архивной истории после исправления отсутствующего файла. Не выводить общую экономию из одного сравнения. Механический индекс не доказывает содержимое дочерней команды, действие получателя или причинность.
 - Историческая Arc 48: обычная продуктовая работа порождает заменяемое средство проекта; следующий исполнитель находит его без подсказки. 0.40.0 fa2ef8a14b7e5a600f4ea21a20f0310a41d69add → FAIL; 0.40.1 f6800de441419db44b981fbc44f1f58d64ee3337, evidence 77fc2ce1961b99826cc8ea632cdc0386bd3041db → исторически reached. Это не повторная проверка продукта.
@@ -1072,13 +1087,13 @@ A/B сравнивали редакционные поручения и испо
 - Старый результат 0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb сохранён без изменений; новый session-результат исправлен по первичной сессии (коды 30300–30338, статус Run006, lesson/archive на 94ed980, способности 18/19/20/21/24), auditId arc48-session-corrected-2026-12-30.
 - Точные коды попыток: 30300→30302 INSTRUMENT\_MISMATCH (isError=true), 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; 30336→30338: run-000006 INCOMPLETE, run-000007 FAILED; 30031→30033 восстановление пакета.
 
-## Арка 48 — свежие основания (колонка «48 · Git», public-git)
+## Арка 48 — свежие основания (колонка «48 · Git», mixed)
 
 
-Колонка: «48 · Git» (ключ `arc-000048/corrected-git`, роль: public-git, область доказательств: public-git); происхождение: public-git аудит Arc 48 по публичным Git-основаниям 94ed980 + сверка с первичной сессией для исправления кодов.
+Колонка: «48 · Git» (ключ `arc-000048/corrected-git`, роль: public-git, область доказательств: mixed); происхождение: public-Git аудит Arc 48 по публичным Git-основаниям 94ed980 + уточнение кодов и worktree по первичной сессии.
 
 
-Проект: VanDalkvist/arc-loop; ревизия: `94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a`; SHA-256 снимка: `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`; область доказательств: public-git; идентификатор аудита: arc48-public-git-corrected-2026-12-30.
+Проект: VanDalkvist/arc-loop; ревизия: `94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a`; SHA-256 снимка: `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`; область доказательств: mixed; идентификатор аудита: arc48-public-git-corrected-r2-2026-12-30.
 
 ### 🟢 Получить релевантную помощь до выбора действия
 
@@ -1285,16 +1300,35 @@ A/B сравнивали редакционные поручения и испо
 ### 🟡 При несовпадении ревизии не принять результат под неверным инструментом
 
 Критерий: capability-18. Роль источника: Принимающий; доменный объект: Run.
-Нативный инструмент отказал в записи старого факта под другим инструментом: отказ записи старого факта (публичные разборы: INSTRUMENT\_MISMATCH 30300→30302; для 30320/30328 wrapper-успех скрывает внутренний отказ, точные разные внутренние коды — в session-колонке); попытка через worktree не помогла, старый Run не восстановлен, открыт новый виток. Это отказ записи у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT\_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.
+Нативный инструмент отказал в записи старого факта под другим инструментом: 30300→30302 INSTRUMENT\_MISMATCH (isError=true); 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false); 30328→30330 MISSING:check-0002…0006 (isError=false); 30332→30334 INSTRUMENT\_MISMATCH. Worktree на fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING; worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED, старые факты сохранены. Это отказ записи у автора (developer), а не наблюдение того же конфликта на возврате независимого проверяющего; Run006 остался INCOMPLETE 6 NOT\_RUN без ошибки инструмента, mismatch относится к отдельным попыткам записи.
 
-- Артефакты: Новая попытка записи старого факта получила INSTRUMENT\_MISMATCH; попытка через worktree не помогла. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L33`)
-- Артефакты: При попытке записать старый факт получен попытки записи старого факта и отказ; 30320/30328 отмечены как wrapper-успех, скрывающий внутренний отказ; точные разные внутренние коды — в session-колонке; worktree не помог, старый Run не восстановлен, открыт новый виток. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31`)
-- Артефакты: 48 не неизвестность: попытки записать старый факт документированы и провалились, продукт доведён новым витком; CONTRACT\_UNAVAILABLE отдельный механизм. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L65`)
-- Артефакты: Успешный wrapper скрывает внутренний отказ: shellStatus=ok у 30320 и 30328. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L66`)
-- Отрицательное наблюдение: Публичный разбор фиксирует INSTRUMENT\_MISMATCH 30300→30302; для 30328 публичный разбор отмечает отказ, точный внутренний код — в session-колонке. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L135`)
-- Отрицательное наблюдение: Старый Run не восстановлен; ручная попытка через worktree не помогла. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31`)
-- Отрицательное наблюдение: Wrapper-успех скрывает внутренний отказ на части попыток. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L66`)
-- Исправление: Run006 остался INCOMPLETE (6 NOT\_RUN, 0 PASS) без ошибки инструмента: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением из-за найденных ревьюером дефектов. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Назначение run-000006: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39`)
+- Артефакты: Run006 NOT\_RUN без ошибки инструмента: авторская проверка не завершена отдельным наблюдением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Run006: INCOMPLETE, 6 NOT\_RUN, 0 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
+- Артефакты: Назначение run-000007: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39`)
+- Артефакты: Run007: FAILED, failedIds check-0001 и check-0006. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22`)
+- Сессия: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
+- Сессия: Результат: Пакет восстановлен вручную. (`session:27951:30033`)
+- Сессия: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
+- Сессия: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
+- Сессия: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
+- Сессия: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
+- Сессия: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
+- Сессия: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
+- Сессия: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
+- Сессия: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
+- Сессия: Вызов: Проверка статусов старых Run после работы в worktree ec0726e. (`session:27951:30336`)
+- Сессия: Результат: run-000006 INCOMPLETE; run-000007 FAILED; старые факты записаны и сохранены. (`session:27951:30338`)
+- Отрицательное наблюдение: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
+- Отрицательное наблюдение: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
+- Отрицательное наблюдение: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
+- Отрицательное наблюдение: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
+- Отрицательное наблюдение: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
+- Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
+- Исправление: Вызов: Проверка статусов старых Run после worktree ec0726e. (`session:27951:30336`)
+- Исправление: Результат: run-000006 INCOMPLETE; run-000007 FAILED; старые факты записаны через ec0726e. (`session:27951:30338`)
 
 ### 🟢 Сохранить исходное назначение при смене ревизии
 
@@ -1310,36 +1344,76 @@ A/B сравнивали редакционные поручения и испо
 ### 🔴 Довести возврат по исходному назначению без потери факта и повторного ревью
 
 Критерий: capability-20. Роль источника: Участники проверки; доменный объект: Run.
-Возврат по исходному назначению без потери факта и повторного ревью не доведён: попытки записать старый факт получили отказ записи старого факта (публичные разборы: INSTRUMENT\_MISMATCH 30300→30302; для 30320/30328 wrapper-успех скрывает внутренний отказ, точные разные внутренние коды — в session-колонке), worktree не помог, старый Run не восстановлен, открыт новый виток и новый Run. Run006 остался INCOMPLETE (6 NOT\_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи.
+Возврат по исходному назначению не доведён: попытки записать старый факт получили отказ — 30300→30302 INSTRUMENT\_MISMATCH (isError=true), 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; worktree на fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING, worktree на ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED и сохранил старые факты, но возврат пошёл новым turn2/run5, а не в исходный Run. Run006 остался INCOMPLETE (6 NOT\_RUN, 0 PASS) без ошибки инструмента; mismatch относится к отдельным попыткам записи.
 
-- Артефакты: Run006: статус INCOMPLETE, 6 NOT\_RUN, 0 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
-- Артефакты: Старый факт не записан, открыт новый виток и опубликован вместе с исправлением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L33`)
-- Артефакты: turn1/run6 — 6 NOT\_RUN; turn1/run7 — 4 PASS, 2 FAIL; финальные turn2/run4 и run5 — по 6 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L61`)
-- Артефакты: Попытки записать старый факт получили INSTRUMENT\_MISMATCH; старый Run не восстановлен, открыт новый виток. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31`)
-- Артефакты: 48 не неизвестность: попытки провалились, продукт доведён новым витком; это отказ записи старого факта. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L65`)
-- Артефакты: Попытка записать старый факт отклонена INSTRUMENT\_MISMATCH 30300→30302 и отказ на 30328. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L98`)
-- Отрицательное наблюдение: Run006 остался INCOMPLETE с шестью NOT\_RUN и нулём PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
-- Отрицательное наблюдение: Успешное восстановление одного адреса не наблюдалось; открыт новый виток. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63`)
-- Отрицательное наблюдение: Старый Run не восстановлен; запись старого факта отклонена. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31`)
-- Отрицательное наблюдение: Возврат по исходному назначению не доведён, открыт новый виток. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L65`)
-- Отрицательное наблюдение: Попытка записи старого факта отклонена INSTRUMENT\_MISMATCH. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L98`)
-- Исправление: Причина NOT\_RUN в observations: авторская финальная проверка 0.40.0 не завершена отдельным наблюдением; ошибка инструмента не указана. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Назначение run-000006: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39`)
+- Артефакты: Run006 NOT\_RUN без ошибки инструмента: авторская проверка не завершена отдельным наблюдением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Run006: INCOMPLETE, 6 NOT\_RUN, 0 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
+- Артефакты: Назначение run-000007: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39`)
+- Артефакты: Run007: FAILED, failedIds check-0001 и check-0006. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22`)
+- Сессия: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
+- Сессия: Результат: Пакет восстановлен вручную. (`session:27951:30033`)
+- Сессия: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
+- Сессия: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
+- Сессия: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
+- Сессия: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
+- Сессия: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
+- Сессия: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
+- Сессия: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
+- Сессия: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
+- Сессия: Вызов: Проверка статусов старых Run после работы в worktree ec0726e. (`session:27951:30336`)
+- Сессия: Результат: run-000006 INCOMPLETE; run-000007 FAILED; старые факты записаны и сохранены. (`session:27951:30338`)
+- Сессия: Новое назначение в turn2; возврат не в исходный Run. (`session:27951:30989`)
+- Отрицательное наблюдение: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
+- Отрицательное наблюдение: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
+- Отрицательное наблюдение: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
+- Отрицательное наблюдение: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
+- Отрицательное наблюдение: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
+- Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
+- Отрицательное наблюдение: Новое назначение в turn2; возврат пошёл новым turn2/run5, не в исходный Run. (`session:27951:30989`)
+- Исправление: Вызов: Проверка статусов старых Run после worktree ec0726e. (`session:27951:30336`)
+- Исправление: Результат: run-000006 INCOMPLETE, run-000007 FAILED; старые факты записаны через ec0726e; ошибка инструмента не причина Run006. (`session:27951:30338`)
 
 ### 🔴 Восстановить путь возврата без ручной правки или поиска ревизии
 
 Критерий: capability-21. Роль источника: Участники проверки; доменный объект: Run.
-Автоматического пути возврата без ручной правки не показано: после отказ записи старого факта (публичные разборы: INSTRUMENT\_MISMATCH 30300→30302; для 30320/30328 wrapper-успех скрывает внутренний отказ, точные разные внутренние коды — в session-колонке) worktree не помог, старый Run не восстановлен; пакет восстанавливался вручную (30031→30033), запись и исправления ручные, открыт новый виток.
+Автоматического пути возврата без ручной правки не показано: 30300→30302 INSTRUMENT\_MISMATCH, 30320→30322 NO\_MATCHING\_ASSIGNMENT (isError=false), 30328→30330 MISSING:check-0002…0006 (isError=false), 30332→30334 INSTRUMENT\_MISMATCH; worktree на fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING; для записи старых фактов понадобился ручной поиск ревизии и worktree на ec0726e (run-000006 INCOMPLETE, run-000007 FAILED), а пакет восстанавливался вручную (30031→30033); запись и исправления ручные, открыт новый виток.
 
-- Артефакты: Ревьюер восстановил точный пакет вручную (30031→30033) после CONTRACT\_UNAVAILABLE и отсутствия файлов. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L195`)
-- Артефакты: Попытка через worktree не устранила отказ; новый виток опубликован отдельно. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L33`)
-- Артефакты: Успешное восстановление одного адреса не наблюдалось. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L63`)
-- Артефакты: После INSTRUMENT\_MISMATCH попытка через worktree не помогла; старый Run не восстановлен. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31`)
-- Артефакты: 47 и 48 следует показывать как ручную компенсацию и отказ, а не как неизвестность или автоматическое восстановление. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67`)
+- Артефакты: Назначение run-000006: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/assignment.json#L29-L39`)
+- Артефакты: Run006 NOT\_RUN без ошибки инструмента: авторская проверка не завершена отдельным наблюдением. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/observations.json#L5-L9`)
+- Артефакты: Run006: INCOMPLETE, 6 NOT\_RUN, 0 PASS. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#L1-L26`)
+- Артефакты: Назначение run-000007: инструмент ec0726e, архив 0.40.0. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#L35-L39`)
+- Артефакты: Run007: FAILED, failedIds check-0001 и check-0006. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#L1-L22`)
+- Артефакты: 47 и 48 показаны как ручная компенсация и отказ, а не как неизвестность или автоматическое восстановление. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67`)
 - Артефакты: 48: ручное восстановление пакета 30031→30033, ручная запись и исправления, отказ старого факта. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99`)
-- Отрицательное наблюдение: Восстановление пакета и историческая перепроверка 4/4 VERIFIED были ручными, не новым автоматическим возвратом. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-28/arc-48-session-comparative-audit.md#L195`)
-- Отрицательное наблюдение: Автоматическое восстановление пути возврата не сработало; worktree не помог. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L31`)
-- Отрицательное наблюдение: 48 остаётся ручной компенсацией и отказом. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L67`)
-- Отрицательное наблюдение: Пакет и запись восстанавливались вручную. (`git:VanDalkvist/arc-loop@94ed980a92352a2a4a6cc9beddc6a6871f2d9e9a:docs/research/2026-12-29/semantic-audit-core.md#L99`)
+- Сессия: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
+- Сессия: Результат: Пакет восстановлен вручную. (`session:27951:30033`)
+- Сессия: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
+- Сессия: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
+- Сессия: Ручная проверка происхождения инструмента при поиске ревизии. (`session:27951:30306`)
+- Сессия: Ручной поиск исходного инструмента/ревизии. (`session:27951:30310`)
+- Сессия: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
+- Сессия: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
+- Сессия: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
+- Сессия: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
+- Сессия: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
+- Сессия: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
+- Сессия: Вызов: Проверка статусов старых Run после работы в worktree ec0726e. (`session:27951:30336`)
+- Сессия: Результат: run-000006 INCOMPLETE; run-000007 FAILED; старые факты записаны и сохранены. (`session:27951:30338`)
+- Отрицательное наблюдение: Вызов: Восстановление пакета после CONTRACT\_UNAVAILABLE. (`session:27951:30031`)
+- Отрицательное наблюдение: Результат: Восстановление и повторная проверка выполнены вручную; нужен ручной поиск ревизии/worktree. (`session:27951:30033`)
+- Отрицательное наблюдение: Вызов: Попытка записать старый факт под другим инструментом. (`session:27951:30300`)
+- Отрицательное наблюдение: Результат: Отказ INSTRUMENT\_MISMATCH; wrapper isError=true. (`session:27951:30302`)
+- Отрицательное наблюдение: Ручная проверка происхождения инструмента. (`session:27951:30306`)
+- Отрицательное наблюдение: Ручной поиск исходного инструмента/ревизии. (`session:27951:30310`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта после исправления guide; worktree fa2ef8a. (`session:27951:30320`)
+- Отрицательное наблюдение: Результат: NO\_MATCHING\_ASSIGNMENT; внешний isError=false. (`session:27951:30322`)
+- Отрицательное наблюдение: Вызов: Попытка записи старого факта; worktree fa2ef8a. (`session:27951:30328`)
+- Отрицательное наблюдение: Результат: MISSING:check-0002…check-0006; внешний isError=false. (`session:27951:30330`)
+- Отрицательное наблюдение: Вызов: Повторная попытка записи старого факта. (`session:27951:30332`)
+- Отрицательное наблюдение: Результат: INSTRUMENT\_MISMATCH. (`session:27951:30334`)
 
 ### 🟢 Самостоятельно завершить сверку связанных глобальных условий явными решениями
 
@@ -1407,16 +1481,17 @@ A/B сравнивали редакционные поручения и испо
 - A/B-замер 48: 565/234 с и 79/43 действия — самоотчёты; первичная сверка границы вызова дала 606,112→264,260 с ожидания до ответа (не CPU, не токены) и 85→46 пар вызов/ответ. Ветки на одинаковом 0.40.1 и одинаковом входе issue 06; различие только в наличии локального средства; один проход на ветку без статистики.
 - Guide 0.2.1 в 0.40.1 оставляет Minor-грани: при repetition или readyAnalog unknown с полной ценой create-local undetermined, но complete:true и review:\[\]; при неполном productBoundary complete:true и missing:\[\]; для one-off/use-ready без cost остаётся шумное требование цены. Ложного create-local/change-local consistent нет; дефекты 0.40.0 исправлены.
 - SHA раздельно: архив 08ac75d3af791505da8b7e5c4129dafb8f9efa862d1ab72c3f3d701631febca4; SQLite snapshot 59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b (source.snapshotSha256); WAL 67e433e66d17bf935829b9365e78c0ce92895964c306b7950377591bc1b3dcbd; консолидированная копия addb5c16… — Unknown/неподтверждаемый SHA: стандартным SQLite backup не воспроизводится. Это разные объекты, их нельзя смешивать.
+- Worktree: fa2ef8a дал NO\_MATCHING\_ASSIGNMENT/MISSING; worktree ec0726e успешно записал run-000006 INCOMPLETE и run-000007 FAILED; старые факты сохранены, но возврат пошёл новым turn2/run5, не в исходный Run.
 - В issue05 исходный lesson-000001/lesson.json и archive.json присутствуют в закреплённой ревизии 94ed980; native-наблюдение run-000005/check-0004 фиксирует, что файл и тег v0.40.1 добавлены после ревью 0.40.1, отдельного независимого повтора после этого не было. Поэтому capability-11 оценён observed по конечному публичному состоянию с этой границей.
-- Исправленный public-git результат: auditId arc48-public-git-corrected-2026-12-30; точные различные внутренние коды попыток 30320/30328 подтверждены первичной сессией и относятся к session-колонке, не к Git-фактам этого результата.
-- Ограничения вердиктов: capability-04,12,18,24 — partial из-за остаточных границ и неполных публичных записей; capability-13,17,20,21 — negative по публичным фактам; capability-06,25 — not-observed; capability-23 — unknown, публичного решения о продолжении после итога нет. Семантическая истина — публичные документы и native records, не новая сессия.
+- Исправленный mixed результат r2: auditId arc48-public-git-corrected-r2-2026-12-30; основа public-Git + уточнение кодов 30320→30322/30328→30330 и факта worktree ec0726e по первичной сессии; сырые данные не публикуются.
+- Ограничения вердиктов: capability-04,12,18,24 — partial из-за остаточных границ и неполных публичных записей; capability-13,17,20,21 — negative по публичным фактам; capability-06,25 — not-observed; capability-23 — unknown, публичного решения о продолжении после итога нет. Семантическая истина — публичные документы, native records и первичная сессия; сырые данные не публикуются.
+- Основа public-Git: evidenceScope mixed, документы и native records закреплённой ревизии VanDalkvist/arc-loop@94ed980; уточнение различных внутренних кодов 30320/30328 и факта ручного worktree ec0726e — по первичной сессии; сырые данные не публикуются; sessionEvidence добавлен только как производные локаторы/сводки. Это не перепроверка продукта и не доказательство эволюции агента.
 - Полный первый совокупный проход B с унаследованным созданием ≈774 с против 565 с A; использование B не выиграло (14 против 11 действий A); поддержка issue05 818 строк и 432,3 с; унаследованное создание B 599 строк и 539,7 с прохода; окупаемость и полная стоимость жизненного цикла не доказаны.
-- Публичный Git-аудит: evidenceScope public-git, только документы и native records закреплённой ревизии VanDalkvist/arc-loop; sessionEvidence пуст, toolUsage не включён; приватные сессии, БД, ZIP, ATIF, промпты и reasoning не открывались и не публикуются; это не перепроверка продукта и не доказательство эволюции агента.
 - Ранее допущенные свежие результаты 48 (28 способностей) и 49 (20 способностей) другого объёма исключены и не смешиваются с 26 базовыми способностями; шесть новых стабильных критериев каталога (всего 32) не оценены и не покрашены.
 - Редактор: оба листа содержательно корректны, полны и равноценны как основание для выбора; формальное минимальное преимущество B за пораздельную привязку источника (буквальное D-4), строгая рубрика Q2 дала A 5/6 и B 6/6; lint-content сломан для не-03 выпусков в обеих ветках; редактор — свежий агент, не человек.
 - Старый session-отчёт 48 неполно раскрывал происхождение manual-assisted (первый FAIL и assisted PASS) и смешивал «снимок» SQLite с архивом; здесь происхождение и SHA разведены, старый result и история не изменялись.
 - Старый session-результат 0b4d3b9c сохранён и показан в исключённых: его 94 записи инструментов, включая 21 скрытую Pi transport-запись (81 уникальный адрес, 54 вне видимого текста), не перепроверены и не включены в новую колонку; это ограничение отображения, не отсутствие фактов.
-- Старый авторский Run006 (turn-000001) остался INCOMPLETE: 6 NOT\_RUN, 0 PASS, без ошибки инструмента; причина — авторская финальная проверка 0.40.0 не завершена отдельным наблюдением, независимый ревьюер run-000007 нашёл Major-дефекты guide и блокер ISC-6. Попытки записи старого факта и их различные внутренние коды 30320/30328 относятся к первичной сессии и проверены в session-колонке, а не к статусу Run006. Он показан в исключённых как результат Арки 48 (ревизия 1a999641ef9c6c6a2737f2a34cf46358ea64f362, снимок 59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b).
+- Старый авторский Run006 (turn-000001) остался INCOMPLETE: 6 NOT\_RUN, 0 PASS, без ошибки инструмента; причина — авторская финальная проверка 0.40.0 не завершена отдельным наблюдением, независимый ревьюер run-000007 нашёл Major-дефекты guide и блокер ISC-6. Попытки записи старого факта и их различные внутренние коды 30320/30328 относятся к первичной сессии, а не к статусу Run006. Он показан в исключённых как результат Арки 48 (ревизия 1a999641ef9c6c6a2737f2a34cf46358ea64f362, снимок 59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b).
 - Старый принятый result 0b4d3b9c7f37f321a787e07f393ebd3dee94c78a3d68645f02e30fd045a8aaeb — manual-assisted: первый независимый допуск FAIL по кандидату d87f02ca4393ec9684f81319544b013f88a571af2454f7b168a562f7265354c2 (решение b3a2ba575ebfa345b2e3f1f644dd9e7739af87c2), исправленный assisted PASS b2dc96897b52dc2535becd0912029e4dce3e5bb4; это не демонстрирует unattended first-pass quality.
 
 ## Исключённые admitted-результаты
