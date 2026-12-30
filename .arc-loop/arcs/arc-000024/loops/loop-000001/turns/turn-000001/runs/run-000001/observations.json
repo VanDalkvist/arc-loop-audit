@@ -1,0 +1,40 @@
+{
+  "arcId": "arc-000024",
+  "assignmentSha256": "002247aa87e1337866a74d3dcbd689f901aa69c3825e1207909365ad3f27938b",
+  "checks": [
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/arc-43-audit.md, arc-47-audit.md; независимые trust-review/stable-audit-review PASS",
+      "id": "check-0001",
+      "observed": "Два независимых обычных аудита иных реальных арок выполнены без выданных scope ID/ответов: Arc43 (trust-reader; reached 6 PASS, 3 раунда ревью, дефект порядка плана turn2, отсутствие turn2/run2, session inputs vs Git, vision pending ISC-48/49/39/40; trust-review PASS с оговоркой о window-счётчиках) и Arc47 (trust-reader-next; финально open, 6 Run 26 PASS/1 FAIL/3 INCONCLUSIVE, 0.37.0 prefix.exec дефект→0.37.2 fix, live 0.37.2 отсутствует, ISC-53/54 open; stable-audit-review PASS). Оба — внутренние поручения лида, не естественные владельческие; роли/окна разрешены самостоятельно; синтетика не использовалась.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/predicate-candidate.md; comparison.md d44b134d…; comparison-columns.json; stable-audit-review PASS; trust-review PASS",
+      "id": "check-0002",
+      "observed": "Новый значимый предикат repeated-work-guide-fit получил независимый семантический допуск stable-audit-review PASS (candidate a0a5c36f…; точные id/criterion/actor=executor/entity=Guide/stage; реальные session-события 0.40.0/0.40.1 и git-строки; partial обоснован Major 0.40.0 и исправлением 0.40.1 с остаточными Minor; 0 ошибок 290 session/324 union локаторов). После уточнений формулировок результат активирован как session result-b393674a… (sha 7fbed71f…, auditId r2, 27 abilities, 94 tools); карта comparison.md d44b134d… (1728 строк) перегенерирована: session 27/32 (5 unassessed), Git 26/32 (6), repeated-work-guide-fit 🟡 partial в сессии и ? в Git; excluded 5 (старый 0b4d, session r1 56a7, b5ed, fresh48/49); 156 исторических отметок и 3 дельты сохранены; trust-review PASS 4920b934; verify-real-evidence 8/8.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/workflow-regression.md (b789f3e); stable-core-review PASS",
+      "id": "check-0003",
+      "observed": "Регрессия интерпретации одного настоящего frozen-входа выполнена двумя сопоставимыми версиями workflow: arc-loop-audit@809404f (582 файла .arc-loop, manifest 052baa80… неизменен) проверен CLI 0.41.1 и 0.43.1, 5 команд × 2; реальные положительные/отрицательные наблюдения: 0.41.1 не показывает nextActions/CTA (missing/continuation только в distinct/contributions), allConcluded true скрывает open ISC-8; 0.43.1 показывает nextActions open ISC-8 с reviewId/missing/continuation и CTA arc list, повтор review-198342 idempotent/visionChanged false, файлы не изменены; независимый stable-core-review PASS; границы (один вход/один повтор, поведение агента/перенос не измерялись) зафиксированы; синтетика не использовалась.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/research/2026-12-30/real-arc-audit/inflight-isc10.md (72d7f53); trust-review PASS",
+      "id": "check-0004",
+      "observed": "Применимость реальных in-flight gaps к ISC-10 подтверждена: producer 0.5.0 на сохранённом worker snapshot 5831a6b2/04e0cbf3 (output sha 3d976aac…, decode ok/issues 0) даёт 659 пар = 656 matched + 3 unmatched-call (84258/93107, 89017/93115, 89025/93119), 0 orphan/unknown/ambiguous; toolName/isError/resultEntryIds null/[]; метрики coverage x/x+1 и unmatchedCalls 1; последние фазы unterminated/partial; thread completeness complete/doc ok; raw не публикуется. Свежий снимок b36d128f/6f5646d6 закрыл эти вызовы matched (93107→93129, 93115→93181, 93119→93127) и фазы final-stop; старый снимок не переписан. trust-review PASS; реально не наблюдавшиеся corrupted/cross-thread/order-inversion остаются Unknown без синтетики.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "route.md; docs/research/README.md; shared CLI check/run; toolchain wrappers; git log arc-loop ce01764; независимые reviews PASS",
+      "id": "check-0005",
+      "observed": "CLI во всех потребителях обновлены на стабильную 0.43.1 (arc-loop .agent-tools: 0.41.1 backup → 0.43.1 build 9c8adb18…; pi-durable-audit 0.43.1 wrapper фактически выполнил arc show arc-000008 → reached; arc-loop-audit 0.43.1, старые назначения arc21/22 сохранены на 0.41.1); arc-loop origin/main 3 чужих docs-коммита (ce01764 и др.) fast-forward сохранены. Документы/route/README/записи обновлены; независимые проверки всех артефактов PASS; старые результаты/история сохранены; исходный мандат проверен: незакрытые ISC-1 (нужны естественные владельческие поручения без готовых scope ID), ISC-6 (новая сопоставимая пара product sessions), Arc Loop ISC-5/7/25/53/54 и Unknown (6/5 критериев, cap23, addb5c16, Arc50, corrupted boundary) имеют реальные внешние ограничения; синтетика не засчитывалась.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

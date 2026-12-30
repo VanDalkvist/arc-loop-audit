@@ -1,0 +1,54 @@
+{
+  "arcId": "arc-000024",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000024",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000024",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000024",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000024",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000024",
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "de6fac9c33d447fc8714d73d198d90fa59779fdd795481eac0dfad3bacad45b7",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Arc 24 reached: both real independent audits of Arc43/47 without scope IDs (internal assignments, explicitly not natural owner requests) passed review; new real predicate repeated-work-guide-fit independently admitted and activated in session result r2, comparison.md d44b134d… regenerated with session 27/32 (partial) vs Git 26/32 (?), 5 excluded, old history preserved; one frozen input 809404f regressed across CLI 0.41.1 vs 0.43.1 with real positive/negative observations (stable-core-review PASS); real in-flight gaps verified applicable to ISC-10 as incomplete (not corrupted) boundary and closed in fresh snapshot (trust-review PASS); CLI consumers updated to 0.43.1 and actually used, foreign roadmap commits preserved; docs/records updated; remaining ISC-1 natural owner discovery, ISC-6 comparable new product pair, Arc Loop transfer unknowns and real Unknowns explicitly bounded; no synthetic.",
+  "verdict": "reached"
+}
