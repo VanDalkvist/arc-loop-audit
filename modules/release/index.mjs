@@ -5,6 +5,7 @@ export const REQUIRED_EXPORTS = Object.freeze({
   "./report": "./modules/report/index.mjs",
   "./semantic-result": "./modules/semantic-result/index.mjs",
   "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
+  "./semantic-result/result-v2.schema.json": "./modules/semantic-result/result-v2.schema.json",
   "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json",
 });
 

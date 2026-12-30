@@ -46,7 +46,8 @@ test("package version is synchronized across root, ATIF adapter, report, semanti
   assert.ok(pkg.files.includes("modules/semantic-result/question-view.json"));
   assert.ok(pkg.files.includes("modules/semantic-result/domain-map.json"));
   assert.ok(pkg.files.includes("modules/semantic-result/schema-v1.mjs"));
-  for (const file of ["result-v1.schema.json", "domain-map-v1.schema.json"]) {
+  assert.ok(pkg.files.includes("modules/semantic-result/schema-v2.mjs"));
+  for (const file of ["result-v1.schema.json", "result-v2.schema.json", "domain-map-v1.schema.json"]) {
     assert.equal(pkg.exports[`./semantic-result/${file}`], `./modules/semantic-result/${file}`);
     assert.ok(pkg.files.includes(`modules/semantic-result/${file}`));
   }
