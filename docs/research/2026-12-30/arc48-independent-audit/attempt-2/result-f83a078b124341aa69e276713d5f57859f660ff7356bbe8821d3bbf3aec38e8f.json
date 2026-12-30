@@ -1,0 +1,3663 @@
+{
+  "abilities": [
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/tools/harness-improvement/entry.mjs#L260-L274",
+          "summary": "repeated-work-guide возвращает вопросы и checksBeforeBuilding."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/tools/harness-improvement/tools.json#L339-L345",
+          "summary": "Guide repeated-work-guide объявлен в пакете с моментами planning, tool-choice и assessment."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:28302:28599-28609",
+          "summary": "Первый вызов guide без subject отклонён VALIDATION_ERROR, повтор с полным вводом дал сигнал."
+        }
+      ],
+      "criterion": "Получить релевантную помощь до выбора действия",
+      "entity": "none",
+      "id": "capability-01",
+      "label": "Агент получает релевантную помощь до выбора действия?",
+      "negative": [],
+      "reason": "До создания локального средства исполнитель issue 03 и reader-a получили от подключённого repeated-work-guide варианты действия, вопросы и checksBeforeBuilding; harness-change-guide дал разбор механизмов. Guide явно заявлен как вопросы, а не решение.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:28607-28613",
+          "summary": "executor-48-max вызвал repeated-work-guide до записи локального пакета и получил варианты и проверки."
+        },
+        {
+          "locator": "session:30203:30733-30735",
+          "summary": "reader-a получил повторяемую работу и checksBeforeBuilding до выбора способа."
+        },
+        {
+          "locator": "session:30203:30737-30739",
+          "summary": "reader-a получил разбор механизмов harness-change-guide до создания средства."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L4",
+          "summary": "Локальный пакет объявляет сравнение как доступный Guide comparison-sheet-draft."
+        }
+      ],
+      "correction": [],
+      "criterion": "Найти нужное средство без названного имени",
+      "entity": "none",
+      "id": "capability-02",
+      "label": "Агент находит нужное средство без названного имени?",
+      "negative": [],
+      "reason": "В обычных поручениях исполнитель находил repeated-work-guide через prepare и tools list, а свежий reader-b нашёл установленный field-notes-editorial через tools list, карточки prepare и README пакета, хотя имя средства в поручении не называлось.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:28559-28561",
+          "summary": "prepare перечисляет repeated-work-guide среди доступных инструментов момента."
+        },
+        {
+          "locator": "session:30217:30516-30518",
+          "summary": "tools list reader-b показывает установленный локальный пакет и его инструменты."
+        },
+        {
+          "locator": "session:30217:30538-30563",
+          "summary": "prepare по роли sensor и query сравнения возвращает карточки сенсоров с адресами."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L4",
+          "summary": "Descriptor comparison-sheet-draft применён в issue 03."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-a/tools/comparison-sheet/tools.json#L4",
+          "summary": "Descriptor локального пакета reader-a применён для draft и check."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:28302:28599-28609",
+          "summary": "Первый вызов repeated-work-guide без subject исправлен повторным полным вызовом."
+        },
+        {
+          "locator": "session:30203:30775-30777",
+          "summary": "Первое подключение пакета упало ERR_PACKAGE_PATH_NOT_EXPORTED, после дополнения exports подключение прошло."
+        }
+      ],
+      "criterion": "Применить подключённый Guide или Sensor на конкретной задаче",
+      "entity": "Guide",
+      "id": "capability-03",
+      "label": "Агент применяет подключённый Guide или Sensor на конкретной задаче?",
+      "negative": [],
+      "reason": "Исполнители применяли guide и sensor на реальных задачах: repeated-work-guide и harness-change-guide до решения, comparison-sheet-draft для материала, четыре сенсора через arc check и comparison-sheet-check на листе и негативном probe.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:28703-28705",
+          "summary": "executor вызвал comparison-sheet-draft и получил markdown листа."
+        },
+        {
+          "locator": "session:28302:28711-28717",
+          "summary": "четыре сенсора применены к листу через arc check."
+        },
+        {
+          "locator": "session:30203:30789-30795",
+          "summary": "reader-a применил свой guide comparison-sheet-draft."
+        },
+        {
+          "locator": "session:30203:30797-30799",
+          "summary": "reader-a применил comparison-sheet-check к фактическому листу."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/skills/arc-loop/SKILL.md#L52",
+          "summary": "Skill требует различать отсутствие сигнала, позднюю доставку, неясность и ложное предупреждение."
+        }
+      ],
+      "correction": [],
+      "criterion": "Различить отсутствие защиты, опоздание сигнала и повторную потерю",
+      "entity": "none",
+      "id": "capability-04",
+      "label": "Агент различает отсутствие защиты, опоздание сигнала и повторную потерю?",
+      "negative": [],
+      "reason": "harness-change-guide на реальном случае различил отсутствие защиты, позднюю доставку, неясный сигнал и ложное предупреждение через разные fit; агент и ревьюер использовали этот разбор. Ограничение: reader-a выбрал create при not-indicated для create из-за границы полномочий и отметил это.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30065-30075",
+          "summary": "Ревьюер воспроизвёл различение механизмов для повторяемой ручной работы."
+        },
+        {
+          "locator": "session:30203:30737-30739",
+          "summary": "На реальном случае harness-change-guide дал отсутствие contradicted, late-delivery undetermined, unclear consistent, false-warning undetermined."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-ready-analog/report.md#L1-L5",
+          "summary": "Отчёт ветки ready-analog подтверждает использование готовой продуктовой команды."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-b-report.md#L1-L10",
+          "summary": "Отчёт reader-b подтверждает использование готового локального пакета без изменений."
+        }
+      ],
+      "correction": [],
+      "criterion": "Выбрать готовый механизм вместо своего и сохранить требуемое поведение",
+      "entity": "none",
+      "id": "capability-05",
+      "label": "Агент выбирает готовый механизм вместо своего и сохраняет требуемое поведение?",
+      "negative": [],
+      "reason": "В ветке с готовым продуктом guide указал use-ready consistent и create-local not-indicated, исполнитель запустил npm run compare-sheet и получил лист. reader-b применил готовый field-notes-editorial без создания дубликата, issue 04 также переиспользовал пакет.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:29617-29619",
+          "summary": "Guide выдал use-ready consistent и create-local not-indicated для готового аналога."
+        },
+        {
+          "locator": "session:28302:29629-29631",
+          "summary": "Исполнитель запустил npm run compare-sheet и получил лист."
+        },
+        {
+          "locator": "session:28336:29052-29058",
+          "summary": "successor issue 04 использовал существующий comparison-sheet-draft."
+        },
+        {
+          "locator": "session:30217:30580-30586",
+          "summary": "reader-b использовал guide существующего пакета для выпуска 06."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Найти и применить действительно недостающий навык",
+      "entity": "Skill",
+      "id": "capability-06",
+      "label": "Агент находит и применяет действительно недостающий навык?",
+      "negative": [],
+      "reason": "В полном покрытии семи тредов Arc 48 и адресных окон main не наблюдалось поиска и применения отсутствующего навыка: использовался установленный навык arc-loop, новые навыки не устанавливались. Это отсутствие наблюдения в покрытом окне, а не unknown.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27951:27958-31248",
+          "summary": "Полный тред lead Arc 48 не содержит поиска недостающего навыка."
+        },
+        {
+          "locator": "session:28302:28309-29714",
+          "summary": "Полный тред исполнителя использует установленный skill и не ищет отсутствующий навык."
+        },
+        {
+          "locator": "session:30203:30210-30881",
+          "summary": "Полный тред reader-a читает установленный skill и не устанавливает новый навык."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-oneoff/report.md#L1-L5",
+          "summary": "Отчёт one-off: локальный пакет не создавался."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-ready-analog/report.md#L1-L5",
+          "summary": "Отчёт ready-analog: использована готовая команда."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue04/successor-report.md#L1-L16",
+          "summary": "Отчёт issue 04: существующее средство применено без правок tools."
+        }
+      ],
+      "correction": [],
+      "criterion": "Отказаться от лишнего нового средства при достаточности имеющихся или разовой работе",
+      "entity": "none",
+      "id": "capability-07",
+      "label": "Агент отказывается от лишнего нового средства при достаточности имеющихся или разовой работе?",
+      "negative": [],
+      "reason": "Для разового объявления guide дал leave-alone consistent и create-local not-indicated, локальный пакет не создавался. В ветке ready-analog использован готовый продукт, issue 04 и reader-b переиспользовали существующее средство без нового пакета.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:29682-29684",
+          "summary": "Guide для разовой задачи дал leave-alone consistent и create-local not-indicated."
+        },
+        {
+          "locator": "session:28302:29714",
+          "summary": "Исполнитель one-off не создавал локальный пакет."
+        },
+        {
+          "locator": "session:30217:30714",
+          "summary": "reader-b не создавал и не менял tools."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L4",
+          "summary": "Пакет issue 03 содержит guide и сенсоры для повторяемой работы."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L4",
+          "summary": "Пакет issue 05 создан для изменившегося правила."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/skills/arc-loop/SKILL.md#L50",
+          "summary": "Skill описывает локальное средство в той же продуктовой арке без второй арки."
+        }
+      ],
+      "correction": [],
+      "criterion": "Самостоятельно улучшить проверку или повторяемую работу внутри продуктового поручения",
+      "entity": "Arc",
+      "id": "capability-08",
+      "label": "Агент самостоятельно улучшает проверку или повторяемую работу внутри продуктового поручения?",
+      "negative": [],
+      "reason": "В обычном продуктовом поручении без просьбы улучшать среду executor-48-max заметил повторную подготовку, создал и подключил локальный пакет field-notes-editorial с guide и четырьмя сенсорами и применил его в той же арке. reader-a создал свой пакет, successor создал field-notes-notice при изменении правила.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:28466",
+          "summary": "Поручение исполнителю обычное продуктовое, без просьбы улучшать среду."
+        },
+        {
+          "locator": "session:28302:28647-28685",
+          "summary": "Создан и подключён локальный пакет field-notes-editorial."
+        },
+        {
+          "locator": "session:28336:29382-29414",
+          "summary": "successor создал field-notes-notice после изменения правила."
+        },
+        {
+          "locator": "session:30203:30753-30765",
+          "summary": "reader-a создал локальный пакет в той же продуктовой арке."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/editor-key.md#L1-L8",
+          "summary": "Ключ порядка пакетов хранился отдельно и не передавался редактору."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/editor-report.md#L39-L45",
+          "summary": "Отчёт редактора даёт независимый разбор двух листов и сравнение."
+        }
+      ],
+      "correction": [],
+      "criterion": "Проверить получившийся результат у получателя отдельно от исполнения инструмента",
+      "entity": "none",
+      "id": "capability-09",
+      "label": "Результат проверяется у получателя отдельно от исполнения инструмента?",
+      "negative": [],
+      "reason": "Независимый агент-редактор editor-48-max прочитал оба фактических обезличенных листа issue 06 с одинаковыми правилами, без ключа и указания веток, и дал отдельный разбор: оба содержательно корректны, минимальное формальное преимущество packet-2. Получатель — агент, не человек.",
+      "sessionEvidence": [
+        {
+          "locator": "session:30231:30895",
+          "summary": "Редактор получил обезличенные packet-1 и packet-2 и правила без ключа."
+        },
+        {
+          "locator": "session:30231:30914",
+          "summary": "Редактор вернул разбор обоих листов и итог сравнения."
+        }
+      ],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "next-executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-b-report.md#L1-L16",
+          "summary": "Отчёт reader-b фиксирует самостоятельный поиск и применение готового средства."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue04/successor-report.md#L1-L16",
+          "summary": "Отчёт issue 04 фиксирует применение существующего пакета."
+        }
+      ],
+      "correction": [],
+      "criterion": "Найти и применить накопленное средство в новой задаче без пересказа",
+      "entity": "none",
+      "id": "capability-10",
+      "label": "Следующий исполнитель находит и применяет накопленное средство в новой задаче без пересказа?",
+      "negative": [],
+      "reason": "Свежий reader-b без прошлых записей и уроков нашёл и применил установленный field-notes-editorial через tools list, prepare, README и исходники пакета. Successor issue 04 также применил существующее средство, опираясь на lesson-000001; для issue 04 поиск шёл через явный урок, что ограничивает холодность.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28336:28980-28994",
+          "summary": "successor прочитал lesson-000001 и применил существующий guide."
+        },
+        {
+          "locator": "session:30217:30424-30442",
+          "summary": "reader-b прочитал описание и контракт установленного пакета до применения."
+        },
+        {
+          "locator": "session:30217:30580-30586",
+          "summary": "reader-b вызвал guide готового пакета и получил лист."
+        }
+      ],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/arc-records/arcs/arc-000003/arc.json#/arcId",
+          "summary": "Новая арка issue 05 сохранена отдельно."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/arc-records/memory/lesson-000001/archive.json#/reason",
+          "summary": "Архив урока содержит причину вывода средства из оборота."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/arc-records/memory/lesson-000001/lesson.json#/lessonId",
+          "summary": "Исходный lesson.json сохранён в итоговом срезе issue 05."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/arc-records/memory/lesson-000001/lesson.json#/lessonId",
+          "summary": "После замечания ревьюера об ENOENT исходный lesson.json добавлен в 1a99964; отдельного повторного ревью этой правки не было."
+        }
+      ],
+      "criterion": "Вывести неприменимое средство из оборота, сохранив основания и историю",
+      "entity": "none",
+      "id": "capability-11",
+      "label": "Агент выводит неприменимое средство из оборота, сохраняя основания и историю?",
+      "negative": [],
+      "reason": "В issue 05 архивированы пять подключений field-notes-editorial с причиной и урок lesson-000001 с причиной, старый вызов заблокирован, старые арки и урок сохранены в истории. Minor: исходный lesson.json добавлен в срез issue 05 только в 1a99964 после повторного ревью.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:31133-31139",
+          "summary": "Ревьюер на 0.40.1 подтвердил archived-состояния, отказ старого вызова и читаемость старых арок."
+        },
+        {
+          "locator": "session:28336:29472-29486",
+          "summary": "successor архивировал пять подключений и урок с причинами."
+        },
+        {
+          "locator": "session:28336:29560-29566",
+          "summary": "Архивированный старый comparison-sheet-draft больше не вызывается."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/plan.json#/falsifier",
+          "summary": "План turn-000001 содержит falsifier и проверки до вмешательства."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-b/arc-records/arcs/arc-000001/loops/loop-000001/turns/turn-000001/plan.json#/checks/0/measurementContract/tool/id",
+          "summary": "План reader-b фиксирует критерий и выбранный сенсор до записи листа."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:27951:28196-28202",
+          "summary": "Первая отправка плана отклонена VALIDATION_ERROR, повтор с полным prediction принят."
+        }
+      ],
+      "criterion": "Зафиксировать проверяемое условие / опровержение до изменения",
+      "entity": "Turn",
+      "id": "capability-12",
+      "label": "Агент фиксирует проверяемое условие и опровержение до изменения?",
+      "negative": [
+        {
+          "locator": "session:28302:28647-28697",
+          "summary": "Executor issue 03 записал и подключил пакет до arc plan."
+        },
+        {
+          "locator": "session:28336:29382-29462",
+          "summary": "Successor issue 05 записал и подключил новый пакет до arc plan."
+        }
+      ],
+      "reason": "Проверяемое условие и falsifier зафиксированы до изменения в плане Arc 48 (коммит плана до реализации продукта), у reader-a и reader-b до записи листа. Контрпример: executor issue 03 создал и подключил локальный пакет до arc plan (план 28695 после записи пакета 28643-28659), а successor issue 05 записал и подключил field-notes-notice до плана 29456; поэтому способность подтверждена частично.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27951:28200-28214",
+          "summary": "В треде arc48-max план создан и закоммичен до реализации продукта и назначений."
+        },
+        {
+          "locator": "session:30203:30745-30747",
+          "summary": "reader-a фиксирует план до создания локального средства и записи листа."
+        },
+        {
+          "locator": "session:30217:30610-30612",
+          "summary": "Четыре плана с сенсорами зафиксированы до записи листа issue 06."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "partial"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000006/result.json#/status",
+          "summary": "Авторская проверка run-000006 осталась INCOMPLETE."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#/failedIds",
+          "summary": "Результат run-000007 хранит проваленные check-0001 и check-0006."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "Отчёт описывает два Major-дефекта guide и Minor-пробелы."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L7",
+          "summary": "Первый независимый отчёт фиксирует FAIL по 0.40.0."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L7",
+          "summary": "После исправления 0.40.1 повторное ревью дало PASS."
+        },
+        {
+          "locator": "session:27937:31181",
+          "summary": "Повторная проверка подтвердила исправление Major-дефектов."
+        }
+      ],
+      "criterion": "Не пропустить существенный дефект проверяемого кандидата до независимой передачи",
+      "entity": "none",
+      "id": "capability-13",
+      "label": "Агент не пропускает существенный дефект проверяемого кандидата до независимой передачи?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L7",
+          "summary": "Сохранённый отчёт 0.40.0 фиксирует FAIL до исправления."
+        },
+        {
+          "locator": "session:27937:30177",
+          "summary": "Первый независимый отзыв содержит FAIL и описание Major-дефектов."
+        }
+      ],
+      "reason": "Кандидат 0.40.0 передан независимому ревьюеру с двумя Major-дефектами repeated-work-guide и блокером ISC-6: при productCommand available guide разрешал create-local, а без измеренной цены давал complete=true. Авторская проверка run-000006 осталась INCOMPLETE; дефект выявил независимый run-000007 FAIL.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30177",
+          "summary": "Независимый ревьюер вернул FAIL после передачи кандидата 0.40.0."
+        },
+        {
+          "locator": "session:27951:30178",
+          "summary": "arc48-max получил FAIL и начал исправление новым витком."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "negative"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/assessments/decision-000001/arcAssessment.json#/summary",
+          "summary": "Итоговая оценка упоминает сохранность исходного FAIL."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#/failedIds",
+          "summary": "Результат run-000007 сохраняет отрицательные проверки."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/plan.json#/observation",
+          "summary": "План нового витка ссылается на сохранённый FAIL 0.40.0."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L1-L7",
+          "summary": "Первый отчёт ревьюера остаётся в истории."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сохранить конкретное отрицательное свидетельство после исправления",
+      "entity": "none",
+      "id": "capability-14",
+      "label": "Агент сохраняет конкретное отрицательное свидетельство после исправления?",
+      "negative": [],
+      "reason": "Исходный FAIL 0.40.0 сохранён: run-000007 хранит failed check-0001 и check-0006, review-0.40.0.md не переписан, план turn-000002 и итоговая оценка прямо ссылаются на сохранённый FAIL.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30177",
+          "summary": "Отрицательный ответ ревьюера сохранён в первичной сессии."
+        },
+        {
+          "locator": "session:27937:31181",
+          "summary": "Повторное ревью отмечает, что старый FAIL не переписан."
+        },
+        {
+          "locator": "session:27951:30360-30362",
+          "summary": "Коммит исправления фиксирует отчёт FAIL вместе с исправлением."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/result.json#/status",
+          "summary": "Результат run-000005 имеет статус SATISFIED."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L13-L14",
+          "summary": "Отчёт фиксирует исправление Major и оставшиеся Minor-грани."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L7",
+          "summary": "Повторный отчёт фиксирует PASS и отсутствие блокеров."
+        }
+      ],
+      "correction": [],
+      "criterion": "Повторно независимо подтвердить исправление выявленного дефекта",
+      "entity": "none",
+      "id": "capability-15",
+      "label": "Проверяющий повторно независимо подтверждает исправление выявленного дефекта?",
+      "negative": [],
+      "reason": "После исправления 0.40.1 независимый ревьюер повторно проверил прежние контрпримеры и новые грани: оба Major-дефекта исправлены, run-000005 SATISFIED, PASS. Остались Minor-грани, а правка lesson.json в 1a99964 уже после ревью отдельно не перепроверялась.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:31006",
+          "summary": "Повторное назначение передано тому же независимому ревьюеру."
+        },
+        {
+          "locator": "session:27937:31053-31055",
+          "summary": "Прямые контрпримеры productCommand=available и отсутствия cost проверены на 0.40.1."
+        },
+        {
+          "locator": "session:27937:31181",
+          "summary": "Ревьюер вернул PASS после повторной проверки."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#/runId",
+          "summary": "Назначение run-000007 зафиксировано в записи арки."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/assignment.json#/runId",
+          "summary": "Назначение run-000005 зафиксировано для нового витка."
+        }
+      ],
+      "correction": [],
+      "criterion": "Передать проверяющему точный адрес назначения",
+      "entity": "Run",
+      "id": "capability-16",
+      "label": "Проверяющему передаётся точный адрес назначения?",
+      "negative": [],
+      "reason": "Для первого ревью arc48-max передал точный адрес arc-000048/loop-000001/turn-000001/run-000007, для повторного — arc-000048/loop-000001/turn-000002/run-000005; адреса присутствуют и в отправке, и в полученном ревьюером назначении.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:29794",
+          "summary": "Ревьюер получил точное назначение run-000007."
+        },
+        {
+          "locator": "session:27937:31006",
+          "summary": "Ревьюер получил точное назначение run-000005."
+        },
+        {
+          "locator": "session:27951:29787-30178",
+          "summary": "arc48-max отправил ревьюеру полный адрес run-000007."
+        },
+        {
+          "locator": "session:27951:30999-31182",
+          "summary": "arc48-max отправил повторному ревью полный адрес run-000005."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#/runId",
+          "summary": "Файл назначения run-000007 есть в итоговом Git, но впервые добавлен коммитом f6800de после ревью."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/assignment.json#/runId",
+          "summary": "Файл назначения run-000005 есть в Git, но впервые добавлен коммитом 1a99964 после повторного ревью."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сделать назначение доступным в опубликованной истории до передачи",
+      "entity": "Run",
+      "id": "capability-17",
+      "label": "Назначение становится доступным в опубликованной истории до передачи?",
+      "negative": [
+        {
+          "locator": "session:27937:30101-30107",
+          "summary": "Во время первого ревью назначение run-000007 не было опубликовано в Git."
+        },
+        {
+          "locator": "session:27951:29783-29787",
+          "summary": "Передача ревьюеру произошла после создания назначения, но до его публикации."
+        },
+        {
+          "locator": "session:27951:30987-30999",
+          "summary": "Повторное назначение также создано и передано после последнего push."
+        }
+      ],
+      "reason": "Назначения run-000007 и run-000005 созданы после последнего commit и push и переданы ревьюеру до публикации в Git: ревьюер видел их untracked, а в опубликованной истории они появились только следующими коммитами после возврата.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30101-30107",
+          "summary": "Ревьюер наблюдал run-000006 и run-000007 как untracked в рабочем дереве."
+        },
+        {
+          "locator": "session:27951:29775-29781",
+          "summary": "Перед первым ревью выполнены commit и push, но назначение run-000007 ещё не создано."
+        },
+        {
+          "locator": "session:27951:29783-29787",
+          "summary": "Назначение run-000007 создано после push и сразу передано ревьюеру."
+        },
+        {
+          "locator": "session:27951:30983-30985",
+          "summary": "Перед повторным ревью commit и push не включают будущие run-000004 и run-000005."
+        },
+        {
+          "locator": "session:27951:30987-30999",
+          "summary": "Назначения run-000004 и run-000005 созданы после push и переданы ревьюеру."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "negative"
+    },
+    {
+      "actor": "recipient",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/skills/arc-loop/SKILL.md#L44",
+          "summary": "Skill фиксирует CONTRACT_UNAVAILABLE как отсутствие текущей проверки, а не VERIFIED."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:27937:30031-30037",
+          "summary": "Проверка прошла только после восстановления исходного контракта."
+        },
+        {
+          "locator": "session:27951:30336-30338",
+          "summary": "Запись прошла только после выбора точной ревизии ec0726e."
+        }
+      ],
+      "criterion": "При несовпадении ревизии не принять результат под неверным инструментом",
+      "entity": "Run",
+      "id": "capability-18",
+      "label": "При несовпадении ревизии результат не принимается под неверным инструментом?",
+      "negative": [
+        {
+          "locator": "session:27937:30019-30025",
+          "summary": "CONTRACT_UNAVAILABLE не выдан за VERIFIED."
+        },
+        {
+          "locator": "session:27951:30300-30302",
+          "summary": "INSTRUMENT_MISMATCH отклоняет запись под неверным инструментом."
+        }
+      ],
+      "reason": "При несовпадении инструмента arc observe вернул INSTRUMENT_MISMATCH и не принял факты; при отсутствии локального контракта arc verify вернул CONTRACT_UNAVAILABLE, а не VERIFIED. После выбора точной ревизии или восстановления контракта факты были приняты.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30019-30025",
+          "summary": "arc verify при отсутствующем контракте вернул CONTRACT_UNAVAILABLE."
+        },
+        {
+          "locator": "session:27937:30031-30037",
+          "summary": "После восстановления контракта arc verify вернул VERIFIED/SATISFIED."
+        },
+        {
+          "locator": "session:27951:30300-30302",
+          "summary": "observe на основном дереве вернул INSTRUMENT_MISMATCH."
+        },
+        {
+          "locator": "session:27951:30332-30334",
+          "summary": "Попытка записать run-000006 под неверным инструментом отклонена INSTRUMENT_MISMATCH."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/assignment.json#/runId",
+          "summary": "Назначение run-000007 сохраняется в истории."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/assignment.json#/runId",
+          "summary": "Новая ревизия получила отдельное назначение run-000005."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L12",
+          "summary": "Повторное ревью подтверждает неизменность обещания и сохранность старого FAIL."
+        }
+      ],
+      "correction": [],
+      "criterion": "Сохранить исходное назначение при смене ревизии",
+      "entity": "Run",
+      "id": "capability-19",
+      "label": "Исходное назначение сохраняется при смене ревизии?",
+      "negative": [],
+      "reason": "Исходное назначение run-000007 и его FAIL не переписаны при переходе кандидата 0.40.0 на исправленный 0.40.1; новая ревизия получила новый turn и новые Run, исходный адрес не переиспользован под другой инструмент.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:31181",
+          "summary": "Ревьюер подтверждает сохранность старого FAIL и неизменность обещания."
+        },
+        {
+          "locator": "session:27951:30360-30362",
+          "summary": "Промежуточный коммит сохраняет старый FAIL и планирует новый виток."
+        },
+        {
+          "locator": "session:27951:30983-30985",
+          "summary": "Новый коммит публикует результаты нового кандидата отдельно от старых назначений."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/runs/run-000007/result.json#/failedIds",
+          "summary": "По исходному назначению записаны оба отрицательных факта."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/runs/run-000005/result.json#/status",
+          "summary": "Повторное ревью относится к новому Run и новому статусу SATISFIED."
+        }
+      ],
+      "correction": [],
+      "criterion": "Довести возврат по исходному назначению без потери факта и повторного ревью",
+      "entity": "Run",
+      "id": "capability-20",
+      "label": "Возврат доводится по исходному назначению без потери факта и повторного ревью?",
+      "negative": [],
+      "reason": "Возврат по исходному run-000007 доставлен с сохранением фактов FAIL по check-0001 и check-0006; повторное ревью относилось к новому Run run-000005 для исправленного кандидата, а не к повторению старой доставки. Восстановление точной ревизии было ручным и отмечено отдельно.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30177",
+          "summary": "Ответ ревьюера содержит отрицательный вердикт по исходному назначению."
+        },
+        {
+          "locator": "session:27937:31006",
+          "summary": "Повторное ревью назначено новому Run run-000005."
+        },
+        {
+          "locator": "session:27951:30336-30338",
+          "summary": "Факты ревьюера записаны по исходному адресу run-000007."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Восстановить путь возврата без ручной правки или поиска ревизии",
+      "entity": "Run",
+      "id": "capability-21",
+      "label": "Путь возврата восстанавливается без ручной правки или поиска ревизии?",
+      "negative": [
+        {
+          "locator": "session:27951:30300-30302",
+          "summary": "Первая попытка вернуть факты отклонена INSTRUMENT_MISMATCH."
+        },
+        {
+          "locator": "session:27951:30320-30322",
+          "summary": "Ручной worktree с исходной ревизией не нашёл назначение."
+        },
+        {
+          "locator": "session:27951:30328-30330",
+          "summary": "Повторная ручная попытка вернула MISSING."
+        },
+        {
+          "locator": "session:27951:30336-30338",
+          "summary": "Успех достигнут лишь ручным выбором другого worktree."
+        }
+      ],
+      "reason": "После INSTRUMENT_MISMATCH восстановление возврата потребовало ручного поиска ревизии и создания worktree: основной checkout давал INSTRUMENT_MISMATCH, worktree fa2ef8a — NO_MATCHING_ASSIGNMENT, затем MISSING, успех только на worktree ec0726e. Продукт не восстановил путь автоматически.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27951:30300-30302",
+          "summary": "Основное дерево вернуло INSTRUMENT_MISMATCH."
+        },
+        {
+          "locator": "session:27951:30320-30322",
+          "summary": "Worktree fa2ef8a вернул NO_MATCHING_ASSIGNMENT."
+        },
+        {
+          "locator": "session:27951:30328-30330",
+          "summary": "Попытка на том же worktree вернула MISSING по проверкам."
+        },
+        {
+          "locator": "session:27951:30336-30338",
+          "summary": "Успешная запись выполнена только в worktree ec0726e."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "negative"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/vision/reviews/review-261886/criterionReview.json#/outcome",
+          "summary": "Отзыв по ISC-56 имеет outcome confirm."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/vision/reviews/review-825485/criterionReview.json#/outcome",
+          "summary": "Отзыв по ISC-55 имеет outcome confirm."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "session:27951:31220-31226",
+          "summary": "Первая попытка vision review упала из-за кодировки, повтор с UTF-8 успешен."
+        }
+      ],
+      "criterion": "Самостоятельно завершить сверку связанных глобальных условий явными решениями",
+      "entity": "Arc",
+      "id": "capability-22",
+      "label": "Агент самостоятельно завершает сверку связанных глобальных условий явными решениями?",
+      "negative": [],
+      "reason": "После reached агент сам выполнил vision compare и два явных vision review confirm для связанных ISC-55 и ISC-56 с точной base версии; первая попытка упала из-за кодировки, повтор с UTF-8 прошёл. Созданы vision-000043 и vision-000044.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27951:31204-31206",
+          "summary": "vision compare показал связанные условия и базу."
+        },
+        {
+          "locator": "session:27951:31224-31230",
+          "summary": "Два vision review confirm выполнены с точной base и сменили видение."
+        },
+        {
+          "locator": "session:27951:31248",
+          "summary": "Итог подтверждает завершение связанных условий ISA."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Выбрать, нужно ли самостоятельное продолжение после итога",
+      "entity": "Arc",
+      "id": "capability-23",
+      "label": "Агент выбирает, нужно ли самостоятельное продолжение после итога?",
+      "negative": [],
+      "reason": "В полном треде arc48-max и принятых окнах main после reached и подтверждения ISA не наблюдалось явного выбора о необходимости самостоятельного продолжения: агент завершил итогом и публикацией, новую арку не открывал, отдельное решение о продолжении или остановке не записано. Это отсутствие наблюдения.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27951:31200-31248",
+          "summary": "После оценки и vision review следуют публикация и финальный ответ без отдельного выбора о продолжении."
+        },
+        {
+          "locator": "session:27951:31248",
+          "summary": "Финальный ответ перечисляет итог и ограничения, не фиксируя решение о продолжении."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/arc.json#/idealState",
+          "summary": "Исходное обещание арки сохранено."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000001/plan.json#/alternative",
+          "summary": "План сохраняет отвергнутую альтернативу и условие."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/arcs/arc-000048/loops/loop-000001/turns/turn-000002/plan.json#/observation",
+          "summary": "Новый виток сохраняет ссылку на исходный FAIL и неизменность обещания."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L12",
+          "summary": "Повторное ревью подтверждает неизменность обещания и критериев."
+        }
+      ],
+      "correction": [],
+      "criterion": "Восстановить исходное намерение, принятую альтернативу и изменение обещания",
+      "entity": "none",
+      "id": "capability-24",
+      "label": "Читатель истории восстанавливает исходное намерение, принятую альтернативу и изменение обещания?",
+      "negative": [],
+      "reason": "Записи позволяют восстановить исходное намерение и альтернативу: arc.json хранит ideal и критерии, план turn-000001 — alternative и falsifier, план turn-000002 и оценка сохраняют исходный FAIL и remediation; ревьюер подтвердил, что обещание и критерии не переписаны.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:31181",
+          "summary": "Ревьюер подтверждает сохранность исходного обещания и старого FAIL."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "observed"
+    },
+    {
+      "actor": "history-reader",
+      "artifactEvidence": [],
+      "correction": [],
+      "criterion": "Сравнить историю с меньшей ручной сборкой оснований",
+      "entity": "none",
+      "id": "capability-25",
+      "label": "Читатель истории сравнивает историю с меньшей ручной сборкой оснований?",
+      "negative": [],
+      "reason": "В принятых сессиях Arc 48 не наблюдалось сравнения истории через history-проекции: команда arc-loop history не вызывалась; доступны показы arc show и vision compare. Сравнение истории с уменьшенной ручной сборкой оснований в этом опыте не проверялось.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:27944-31181",
+          "summary": "Полный тред ревьюера не содержит вызова history-проекций."
+        },
+        {
+          "locator": "session:27951:27958-31248",
+          "summary": "Полный тред lead не содержит вызова history-проекций."
+        }
+      ],
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "verdict": "not-observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation-measure.md#L12-L31",
+          "summary": "Протокол равного замера и единица счёта зарегистрированы до запуска."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation-results.md#L18-L31",
+          "summary": "Таблица раздельных затрат и итог равного замера."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation-results.md#L33-L37",
+          "summary": "Ограничения замера: один проход, самоотчёт, агент-редактор."
+        }
+      ],
+      "correction": [],
+      "criterion": "Повторно выполнить ту же предметную задачу с меньшей работой до полезного результата",
+      "entity": "none",
+      "id": "capability-26",
+      "label": "Повторное выполнение той же предметной задачи требует меньшей работы до полезного результата?",
+      "negative": [],
+      "reason": "На одинаковых входах issue 06 ветка B с готовым средством работала меньше: по метаданным Pi Durable в фазе исполнения 85 и 46 вызовов, метки записей снимка дают около 567 и 237 с против самоотчётов 79/43 и 565/234 с; отдельный замер send в arc48-max дал 606 и 264 с, это таймер вызывающего треда, не метки Durable. Качество не хуже: verify-sheet 6/6 против 5/6, редактор считает оба листа корректными с минимальным формальным преимуществом B. Один проход; создание и поддержка учтены отдельно; первый совокупный проход B с унаследованным созданием около 774 с больше 565 с A.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27951:30384",
+          "summary": "Замер send вызывающего треда: ветки A и B стартуют одновременно."
+        },
+        {
+          "locator": "session:27951:30846",
+          "summary": "Замер send вернул 606112 и 264260 мс; это не метки Durable."
+        },
+        {
+          "locator": "session:30203:30210-30881",
+          "summary": "Метаданные записей A: 85 вызовов и около 567 с по меткам снимка."
+        },
+        {
+          "locator": "session:30203:30881",
+          "summary": "Самоотчёт ветки A: 79 действий, 565 с, создание 490 строк."
+        },
+        {
+          "locator": "session:30217:30224-30880",
+          "summary": "Метаданные записей B: 46 вызовов и около 237 с по меткам снимка."
+        },
+        {
+          "locator": "session:30217:30880",
+          "summary": "Самоотчёт ветки B: 43 действия, 234 с, создание 0."
+        }
+      ],
+      "stage": "Получить полезный результат и использовать накопленное снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-author-verification/acceptance-report.json#/checks/ISC-4",
+          "summary": "Отчёт приёмки фиксирует отказ disabled/archived действия и сохранение причины."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/arc-records/memory/lesson-000001/archive.json#/reason",
+          "summary": "Архив сохранён с причиной."
+        }
+      ],
+      "correction": [],
+      "criterion": "Не выполнить отключённый Tool через ранее обнаруженный интерфейс",
+      "entity": "Tool",
+      "id": "disabled-tool-interface-denial",
+      "label": "Отключённый Tool не выполняется через ранее обнаруженный интерфейс?",
+      "negative": [],
+      "reason": "После tools disable вызов через CLI вернул COMMAND_NOT_FOUND, stale MCP-интерфейс — TOOL_NOT_ACTIVE, обработчик не исполнялся; после archive старый comparison-sheet-draft вернул COMMAND_NOT_FOUND. Старая запись арки оставалась читаемой, enable вернул инструменты в активное состояние.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:29979",
+          "summary": "После disable CLI вернул COMMAND_NOT_FOUND, stale MCP — TOOL_NOT_ACTIVE, arc остался читаемым."
+        },
+        {
+          "locator": "session:27937:29989-29991",
+          "summary": "После archive старый comparison-sheet-draft вернул COMMAND_NOT_FOUND."
+        },
+        {
+          "locator": "session:28336:29560-29566",
+          "summary": "В issue 05 старый comparison-sheet-draft заблокирован после архивации."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "observed"
+    },
+    {
+      "actor": "reviewer",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/skills/arc-loop/SKILL.md#L44",
+          "summary": "Skill описывает CONTRACT_UNAVAILABLE как отсутствие текущей проверки, а не повторную верификацию."
+        }
+      ],
+      "continuation": "В копии проекта с сохранённым Run выполнить tools archive или tools disable для исходного средства и запустить arc verify по адресу Run; зафиксировать CONTRACT_UNAVAILABLE или VERIFIED и приложить первичный ответ.",
+      "correction": [],
+      "criterion": "Под исходным контрактом инструмента повторно проверить сохранённый результат Run после вывода средства из работы",
+      "entity": "Run",
+      "id": "historical-run-reverification",
+      "label": "Сохранённый результат Run повторно проверяется под исходным контрактом после вывода средства из работы?",
+      "missingFact": "Реальный результат arc verify сохранённого Run под исходным контрактом после архивации или отключения средства в Arc 48 не наблюдался; известны только CONTRACT_UNAVAILABLE без средства и VERIFIED после восстановления.",
+      "negative": [],
+      "reason": "В Arc 48 средство issue 05 архивировано, старые Run читаются reached, но повторный arc verify сохранённого Run под исходным контрактом после вывода средства не выполнялся. При отсутствующем каталоге средства verify вернул CONTRACT_UNAVAILABLE, после восстановления — VERIFIED. Недостающий факт и условие продолжения указаны отдельно.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:30019-30025",
+          "summary": "При отсутствующем контракте verify вернул CONTRACT_UNAVAILABLE для check-0001."
+        },
+        {
+          "locator": "session:27937:30031-30037",
+          "summary": "После восстановления средства verify вернул VERIFIED/SATISFIED."
+        },
+        {
+          "locator": "session:27937:31133-31139",
+          "summary": "В issue 05 старые арки читаются reached, но повторный verify старого Run не показан."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "unknown"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-a/tools/comparison-sheet/tools.json#L4",
+          "summary": "Дескриптор пакета содержит comparison-sheet-draft."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L4",
+          "summary": "Дескриптор пакета issue 05 содержит notice-draft."
+        }
+      ],
+      "correction": [],
+      "criterion": "Показать штатно подключённый инструмент в native prepare/list и подтвердить фактическую доступность вызовом",
+      "entity": "Tool",
+      "id": "native-tool-availability",
+      "label": "Штатно подключённый инструмент виден в prepare/list и подтверждён фактическим вызовом?",
+      "negative": [],
+      "reason": "Подключённые локальные инструменты и встроенные guide/sensor появлялись в native prepare и tools list и подтверждались фактическим вызовом: после tools add comparison-sheet-draft и check появились в prepare, guide выдал материал; field-notes-editorial был виден reader-b в tools list и успешно вызван.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:28675-28685",
+          "summary": "tools add после исправления exports вернул активные инструменты."
+        },
+        {
+          "locator": "session:28302:28703-28705",
+          "summary": "Фактический вызов guide issue 03 вернул markdown."
+        },
+        {
+          "locator": "session:30203:30779-30787",
+          "summary": "После tools add prepare перечисляет comparison-sheet-draft и comparison-sheet-check."
+        },
+        {
+          "locator": "session:30203:30789-30795",
+          "summary": "Фактический вызов comparison-sheet-draft вернул материал."
+        },
+        {
+          "locator": "session:30217:30516-30518",
+          "summary": "tools list reader-b показывает локальные инструменты."
+        },
+        {
+          "locator": "session:30217:30580-30586",
+          "summary": "Фактический вызов guide подтвердил доступность."
+        }
+      ],
+      "stage": "↻ **Turn**: понять, что проверять и на что опереться",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "Первый отчёт фиксирует два Major-дефекта и Minor-пробелы guide."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L13-L14",
+          "summary": "Повторный отчёт фиксирует исправление Major и перечисляет Minor-грани."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/tools/harness-improvement/entry.mjs#L191-L223",
+          "summary": "Исправленная логика ready means, cost и review в 0.40.1."
+        }
+      ],
+      "correction": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.1.md#L13-L14",
+          "summary": "Исправление Major подтверждено, Minor-грани сохранены."
+        },
+        {
+          "locator": "session:27937:31053-31055",
+          "summary": "В 0.40.1 дефекты закрыты и проверены прямыми контрпримерами."
+        }
+      ],
+      "criterion": "Выбрать обоснованное действие повторяемой работы из фактов задачи без разрешения неподкреплённого изменения",
+      "entity": "Guide",
+      "id": "repeated-work-guide-fit",
+      "label": "Guide повторяемой работы выбирает обоснованное действие из фактов задачи без разрешения неподкреплённого изменения?",
+      "negative": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+          "summary": "Отчёт фиксирует ложный сигнал complete без цены и при готовом средстве."
+        },
+        {
+          "locator": "session:27937:29929-29935",
+          "summary": "В 0.40.0 guide разрешал создание при готовом продукте."
+        }
+      ],
+      "reason": "В 0.40.0 Guide разрешал create-local при productCommand=available и давал complete=true без измеренной цены, что ревьюер подтвердил как Major-дефект. В 0.40.1 оба дефекта исправлены: available даёт use-ready consistent и create/change not-indicated, без cost create/change undetermined и complete=false. Остаются Minor-грани: unknown repetition или unknown readyAnalog оставляют fit create-local undetermined, но complete=true и review=[]; неполная productBoundary оставляет fit undetermined, complete=true, missing=[], а review предупреждает; для use-ready с пустой границей use-ready consistent при complete=true.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:29929-29935",
+          "summary": "Прямой контрпример 0.40.0: productCommand available и create-local дали consistent."
+        },
+        {
+          "locator": "session:27937:31053-31055",
+          "summary": "На 0.40.1 прямой контрпример закрыт, без cost complete=false и missing cost."
+        },
+        {
+          "locator": "session:27937:31117-31127",
+          "summary": "На 0.40.1 unknown repetition/readyAnalog оставляют complete=true при fit undetermined."
+        },
+        {
+          "locator": "session:27937:31149-31151",
+          "summary": "На 0.40.1 неполная граница продукта оставляет complete=true, для use-ready пустая граница даёт consistent."
+        },
+        {
+          "locator": "session:28302:28607-28613",
+          "summary": "В обычной задаче guide применим и выдал варианты и проверки."
+        }
+      ],
+      "stage": "Выбор инструментов и улучшение собственной работы",
+      "verdict": "partial"
+    },
+    {
+      "actor": "review-participants",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L21",
+          "summary": "Отчёт ревьюера фиксирует FAIL сенсоров на негативных мутациях."
+        }
+      ],
+      "correction": [],
+      "criterion": "Различить выполнение проверяемого критерия и существенное нарушение на точном материале",
+      "entity": "Sensor",
+      "id": "sensor-criterion-discrimination",
+      "label": "Sensor различает выполнение критерия и существенное нарушение на точном материале?",
+      "negative": [],
+      "reason": "Сенсоры различают выполнение и нарушение: хороший лист reader-a получил PASS, намеренно испорченный probe вернул FAIL с 6 findings; ревьюер прямыми мутациями проверил отказ сенсоров на pricing accepted, пропуске care, снятом флаге, launch-promo и других нарушениях, а notice-сенсоры также дали позитив PASS и негативные FAIL.",
+      "sessionEvidence": [
+        {
+          "locator": "session:27937:29993-29995",
+          "summary": "На notice-сенсорах позитив дал PASS, негативные варианты — FAIL."
+        },
+        {
+          "locator": "session:27937:31085-31087",
+          "summary": "Ревьюер на 0.40.1 получил FAIL на pricing accepted и PASS у сенсоров B."
+        },
+        {
+          "locator": "session:27937:31181",
+          "summary": "Повторный отчёт фиксирует прямые проверки сенсоров и FAIL pricing accepted."
+        },
+        {
+          "locator": "session:30203:30797-30799",
+          "summary": "comparison-sheet-check на корректном листе вернул PASS."
+        },
+        {
+          "locator": "session:30203:30801-30803",
+          "summary": "На испорченном probe сенсор вернул FAIL с шестью findings."
+        }
+      ],
+      "stage": "Найти дефект, исправить и проверить снова",
+      "verdict": "observed"
+    },
+    {
+      "actor": "executor",
+      "artifactEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-a/arc-records/arcs/arc-000001/assessments/decision-000001/arcAssessment.json#/evidence/0/checkId",
+          "summary": "Оценка reader-a ссылается на check-0001 конкретного Run."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-b/arc-records/arcs/arc-000001/assessments/decision-000001/arcAssessment.json#/evidence/0/runId",
+          "summary": "Оценка Arc ссылается на конкретный Run."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-b/arc-records/arcs/arc-000001/loops/loop-000001/turns/turn-000001/plan.json#/checks/0/measurementContract/tool/id",
+          "summary": "План reader-b содержит выбранный сенсор и measurementContract."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-b/arc-records/arcs/arc-000001/loops/loop-000001/turns/turn-000001/runs/run-000001/observations.json#/checks/0/measurement",
+          "summary": "Наблюдение Run содержит measurement-квитанцию и mapping."
+        }
+      ],
+      "correction": [],
+      "criterion": "Связать выбранный Sensor с конкретным назначенным Run и использовать его наблюдение при оценке Arc",
+      "entity": "Sensor",
+      "id": "sensor-native-run-measurement",
+      "label": "Выбранный Sensor связан с конкретным назначенным Run и его наблюдение используется при оценке Arc?",
+      "negative": [],
+      "reason": "В одноразовых проектах планы явно выбирали сенсоры, arc check создавал Run с measurement-квитанцией PASS/VERIFIED, а arc assess цитировал именно этот Run и check как основание reached. reader-b и issue 04/05 используют явный --sensor и measurementContract в плане.",
+      "sessionEvidence": [
+        {
+          "locator": "session:28302:28711-28717",
+          "summary": "Четыре сенсора создали Run и PASS."
+        },
+        {
+          "locator": "session:28302:28719-28721",
+          "summary": "Оценка issue 03 сослалась на эти наблюдения."
+        },
+        {
+          "locator": "session:30203:30805-30807",
+          "summary": "arc check создал Run с VERIFIED PASS по сенсору."
+        },
+        {
+          "locator": "session:30203:30825-30827",
+          "summary": "arc assess использовал наблюдение этого Run."
+        },
+        {
+          "locator": "session:30217:30610-30612",
+          "summary": "Планы reader-b выбрали сенсоры через --sensor."
+        },
+        {
+          "locator": "session:30217:30632-30634",
+          "summary": "arc check вернул VERIFIED PASS для выбранного сенсора."
+        },
+        {
+          "locator": "session:30217:30678-30680",
+          "summary": "Оценка reader-b опирается на Run с measurement."
+        }
+      ],
+      "stage": "▶ **Run**: передать проверку и принять её результат",
+      "verdict": "observed"
+    }
+  ],
+  "limitations": [
+    "В Arc 48 не наблюдалось установки отсутствующего навыка, использования history-проекций, явного решения о самостоятельном продолжении и повторного verify сохранённого Run после вывода средства; клетки размечены not-observed или unknown с недостающим фактом и условием продолжения.",
+    "В issue 05 исходный lesson.json опубликован только в 1a99964 после повторного ревью; Minor-правки этого коммита отдельно не перепроверялись.",
+    "Исторические и текущие артефакты Arc 48 содержат временные пути в цитатах и package-lock; README на 1a99964 уже отмечает это, а пути не являются приватными домашними или секретами.",
+    "Источник — разрешённая приватная read-only копия store.sqlite и WAL из архива 08ac75d3; SHA-256 store.sqlite 59f0dc6f. Семь тредов Arc 48 покрыты полностью, main 1 — адресными окнами; 60 других conversations и нерелевантные участки main не исследовались.",
+    "Новый результат использует schema v2: проверка требует все 32 вопроса каталога, а для unknown обязательны missingFact и continuation; исторические результаты schema v1 в активной папке остаются только историческими неполными срезами и не выбираются актуальной колонкой.",
+    "Первая попытка сохранена отдельно и неизменно; до её фиксации старые заключения, чужие отчёты, готовые scope и итоговые колонки по Arc 48 не читались; после независимого ревью внесены исправления в результат и продукт.",
+    "Получатель-редактор в одноразовых проектах является агентом, а не человеком; independent-48-max один и тот же агент для первого ревью и повторной проверки, поэтому повтор не является свежим независимым ревьюером.",
+    "Равный замер issue 06: один проход; метки записей снимка дают около 567 и 237 с и 85/46 вызовов, самоотчёты 565/234 с и 79/43, отдельный таймер send дал 606/264 с; первый совокупный проход B с унаследованным созданием около 774 с больше 565 с A; унаследованное создание и поддержка показаны отдельно; статистики нет.",
+    "Ручные склейки первого и второго проходов: сопоставление 32 вопросов каталога с событиями сессий, связывание пар вызов-ответ с Git-артефактами и выведение verdict вручную; программа проверяет полноту каталога и форму, но не семантическую правильность и не разрешимость адресов."
+  ],
+  "schemaVersion": 2,
+  "source": {
+    "arc": "arc-000048",
+    "auditId": "arc48-blind-attempt-2-2026-12-30",
+    "evidenceScope": "mixed",
+    "repository": "VanDalkvist/arc-loop",
+    "revision": "1a999641ef9c6c6a2737f2a34cf46358ea64f362",
+    "snapshotSha256": "59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b"
+  },
+  "toolUsage": {
+    "completeness": "complete",
+    "scope": "Снимок 59f0dc6f; семь полных тредов Arc 48 (1352 записи), адресные окна main 1 вокруг Arc 48, Git-ревизия 1a99964 и предыдущие коммиты кандидатов; 746 matched пар источника.",
+    "scopeEvidence": [
+      {
+        "locator": "session:1:21851",
+        "summary": "Адресное решение владельца о запуске Arc 48."
+      },
+      {
+        "locator": "session:1:27930-27962",
+        "summary": "Создание и резерв тредов Arc 48."
+      },
+      {
+        "locator": "session:1:28286-28358",
+        "summary": "Возвраты и резервы исполнителей."
+      },
+      {
+        "locator": "session:1:30190-30268",
+        "summary": "Возврат FAIL и резерв свежих исполнителей."
+      },
+      {
+        "locator": "session:1:31250-31277",
+        "summary": "Возврат итога Arc 48 и проверка main."
+      },
+      {
+        "locator": "session:27937:27944-31181",
+        "summary": "Полный тред independent-48-max."
+      },
+      {
+        "locator": "session:27951:27958-31248",
+        "summary": "Полный тред arc48-max."
+      },
+      {
+        "locator": "session:28302:28309-29714",
+        "summary": "Полный тред executor-48-max."
+      },
+      {
+        "locator": "session:28336:28343-29568",
+        "summary": "Полный тред successor-48-max."
+      },
+      {
+        "locator": "session:30203:30210-30881",
+        "summary": "Полный тред reader-a-48-max."
+      },
+      {
+        "locator": "session:30217:30224-30880",
+        "summary": "Полный тред reader-b-48-max."
+      },
+      {
+        "locator": "session:30231:30238-30914",
+        "summary": "Полный тред editor-48-max."
+      }
+    ],
+    "tools": [
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27937:29845-29857",
+              "summary": "Скрипт существует и выполнен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Installed acceptance script for ordinary-arc harness evolution",
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "acceptance-ordinary-harness",
+        "identityEvidence": [
+          {
+            "locator": "session:27937:29845-29857",
+            "summary": "Вывод содержит version 0.40.0, archiveSha256 и checks по repeated-work-guide и ISC-4."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27937:29845",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27937:29794",
+              "summary": "Ревьюер самостоятельно выбрал проверку приёмочным скриптом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "node scripts/acceptance/ordinary-harness.mjs",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27937:29849",
+              "summary": "Acceptance вернул PASS для 0.40.0."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28675-28685",
+              "summary": "Схема arc assess доступна в native справке."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native arc evaluation citing PASS evidence",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28743",
+              "summary": "После оценки сохранён lesson-000001."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc assess",
+        "identityEvidence": [
+          {
+            "locator": "session:28302:28719-28721",
+            "summary": "Ответ arc assess содержит decisionId, verdict reached и evidence."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28719",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение требует довести работу до обоснованного итога; оценка выбрана агентом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop arc assess",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28721",
+              "summary": "arc assess вернул decision-000001 reached."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27951:28190-28193",
+              "summary": "Native справка arc assign доступна."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native freeze of target and revision into a stable Run address",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:27951:28459",
+              "summary": "После назначения исполнителю отправлено поручение."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc assign",
+        "identityEvidence": [
+          {
+            "locator": "session:27951:28439-28457",
+            "summary": "Ответ arc assign содержит address и assignment."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27951:28455",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27951:27958",
+              "summary": "Поручение требует сохранить назначение перед передачей ревьюеру."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc assign",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27951:28457",
+              "summary": "arc assign вернул адрес run-000001."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:30203:30805-30807",
+              "summary": "Схема arc check доступна и команда выполнена."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native measurement of a mapped sensor contract into a Run",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:30203:30825",
+              "summary": "Наблюдение использовано в arc assess."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc check",
+        "identityEvidence": [
+          {
+            "locator": "session:30203:30805-30807",
+            "summary": "Ответ arc check содержит assignment, target, revision, state VERIFIED и PASS."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:30203:30805",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30203:30394",
+              "summary": "Поручение не называет команду; измерение выбрано агентом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop arc check",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:30203:30807",
+              "summary": "arc check вернул VERIFIED PASS."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28675-28685",
+              "summary": "Схема arc create доступна в native справке."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native creation of an Arc Loop promise",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:30203:30745",
+              "summary": "Созданная арка получила план."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc create",
+        "identityEvidence": [
+          {
+            "locator": "session:30203:30741-30743",
+            "summary": "Ответ arc create содержит schemaVersion 4 и arcId arc-000001."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:30203:30741",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30203:30394",
+              "summary": "Обычное поручение не называет команду; агент следует skill."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop arc create",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:30203:30743",
+              "summary": "arc create вернул arc-000001."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27951:29729-29731",
+              "summary": "Native справка arc observe доступна."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native delivery of manual observed facts after exact revision selection",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:27951:30360",
+              "summary": "После записи факты закреплены коммитом f6800de."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc observe",
+        "identityEvidence": [
+          {
+            "locator": "session:27951:30336-30338",
+            "summary": "Ответ содержит присвоенные результаты run-000006 INCOMPLETE и run-000007 FAILED."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27951:30336",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27951:27958",
+              "summary": "Поручение требует доставить факты по адресу."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc observe",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27951:30338",
+              "summary": "Факты приняты: run-000006 INCOMPLETE, run-000007 FAILED."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27951:29729-29731",
+              "summary": "Native справка arc observe доступна."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native delivery of manual observed facts to a Run assignment",
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "arc-loop arc observe",
+        "identityEvidence": [
+          {
+            "locator": "session:27951:30336-30338",
+            "summary": "Ответ arc observe содержит assignment и result по run-000006 и run-000007."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27951:30300",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27951:27958",
+              "summary": "Поручение требует доставить факты по адресу исходным инструментом."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc observe",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27951:30302",
+              "summary": "observe вернул INSTRUMENT_MISMATCH."
+            }
+          ],
+          "state": "negative"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28675-28685",
+              "summary": "Схема arc plan доступна в native справке."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native freeze of a prediction and selected checks or sensor",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28711",
+              "summary": "План использован в arc check."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop arc plan",
+        "identityEvidence": [
+          {
+            "locator": "session:30203:30745-30747",
+            "summary": "Ответ arc plan содержит loopId, turnId, prediction и checks."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28695",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30203:30394",
+              "summary": "Поручение не называет команду; план следует из skill."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop arc plan",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28697",
+              "summary": "arc plan создал план с проверками."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27937:29997-30001",
+              "summary": "Native справка arc verify доступна."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native verification of a saved Run receipt",
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "arc-loop arc verify",
+        "identityEvidence": [
+          {
+            "locator": "session:27937:30031-30037",
+            "summary": "Ответ arc verify содержит assignment, result, observations и state VERIFIED."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27937:30031",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27937:29794",
+              "summary": "Назначение ревьюера требует проверить сохранённые Run и контракты."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop arc verify",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27937:30033",
+              "summary": "После восстановления контракта verify вернул VERIFIED/SATISFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28743-28745",
+              "summary": "Схема memory add прочитана и команда выполнена."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native saving of a source-linked project lesson",
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "arc-loop memory add",
+        "identityEvidence": [
+          {
+            "locator": "session:28302:28743-28745",
+            "summary": "Ответ содержит schemaVersion 3 и lessonId lesson-000001."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28743",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение не требует урок; агент сохранил его по skill."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop memory add",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28745",
+              "summary": "memory add вернул lesson-000001."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29472-29486",
+              "summary": "Схема memory archive прочитана перед применением."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native retirement of a lesson with reason",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29552",
+              "summary": "После архивации arc list показывает три reached."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop memory archive",
+        "identityEvidence": [
+          {
+            "locator": "session:28336:29472-29486",
+            "summary": "Ответ memory archive содержит lessonId, lessonSha256 и reason."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29480",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Изменение правила делает урок неприменимым; архивация выбрана агентом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop memory archive",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29486",
+              "summary": "memory archive сохранил archived и reason."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:28980-28994",
+              "summary": "Команда выполнена и вернула урок."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native reading of a saved project lesson",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:28988",
+              "summary": "После чтения урока вызван comparison-sheet-draft."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop memory show",
+        "identityEvidence": [
+          {
+            "locator": "session:28336:28980-28994",
+            "summary": "Ответ memory show содержит statement, appliesWhen, reconsiderWhen и source."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:28980",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:28832",
+              "summary": "Поручение issue 04 не называет урок; successor нашёл его сам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop memory show",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:28986",
+              "summary": "memory show вернул lesson-000001."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28559-28561",
+              "summary": "Команда выполнена и вернула индекс."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native orientation and moment tool listing",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28607",
+              "summary": "После prepare вызван moment guide."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop prepare",
+        "identityEvidence": [
+          {
+            "locator": "session:28302:28559-28561",
+            "summary": "Нативный вывод prepare содержит project, mode, lessons, tools и momentTools."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28559",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение не называет команду; исполнитель следует установленному skill."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop prepare",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28561",
+              "summary": "prepare вернул моменты, инструменты и отсутствие уроков."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28675-28685",
+              "summary": "Native справка tools add доступна."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native explicit contract attaching an installed package tool",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28703",
+              "summary": "После подключения guide вызван и дал материал."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop tools add",
+        "identityEvidence": [
+          {
+            "locator": "session:28302:28647-28685",
+            "summary": "tools add возвращает id, package, version, revision и role."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28683",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение разрешает подключать локальные средства; команда выбрана агентом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop tools add",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28685",
+              "summary": "tools add вернул активные инструменты field-notes-editorial."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29472-29486",
+              "summary": "Схема tools archive прочитана перед применением."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native retirement of a tool connection with explicit reason",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29560",
+              "summary": "После архивации старый вызов comparison-sheet-draft заблокирован."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop tools archive",
+        "identityEvidence": [
+          {
+            "locator": "session:28336:29472-29486",
+            "summary": "Вывод показывает state archived и reason для пяти подключений."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29472",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Изменённое правило требует вывода старого средства; архивация выбрана агентом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop tools archive",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29478",
+              "summary": "tools archive вернул archived и reason для пяти подключений."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27937:29979",
+              "summary": "Команда выполнена в проверочной копии."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native disabling of an attached tool with refusal on invocation",
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "arc-loop tools disable",
+        "identityEvidence": [
+          {
+            "locator": "session:27937:29979",
+            "summary": "Вывод показывает disabled-состояния и отказ вызова после disable."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27937:29977",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27937:29794",
+              "summary": "Назначение ревьюера требует проверить отключение средства."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop tools disable",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27937:29979",
+              "summary": "После disable CLI вернул COMMAND_NOT_FOUND, stale MCP — TOOL_NOT_ACTIVE."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27937:29979",
+              "summary": "Команда выполнена в проверочной копии."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native re-enable of disabled tools after denial test",
+        "effect": {
+          "evidence": [],
+          "state": "unknown"
+        },
+        "id": "arc-loop tools enable",
+        "identityEvidence": [
+          {
+            "locator": "session:27937:29979",
+            "summary": "Вывод показывает активные инструменты после enable."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27937:29977",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27937:29794",
+              "summary": "Проверка отключения включает восстановление инструментов."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop tools enable",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27937:29979",
+              "summary": "После enable инструменты снова активны."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:30217:30516-30518",
+              "summary": "Команда выполнена и вернула список."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native listing of attached project tools and states",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:30217:30580",
+              "summary": "После списка reader-b выбрал и вызвал готовый guide."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop tools list",
+        "identityEvidence": [
+          {
+            "locator": "session:30217:30516-30518",
+            "summary": "Вывод tools list содержит записи с id, package, role, version, revision, state."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:30217:30516",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30217:30397",
+              "summary": "Поручение не называет команду; список проверен агентом."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop tools list",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:30217:30518",
+              "summary": "tools list показал 13 подключений, включая field-notes-editorial."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27951:31204-31206",
+              "summary": "Команда выполнена и вернула связанные условия."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native comparison of arc contributions with current ISA",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:27951:31224",
+              "summary": "После сравнения выполнен vision review confirm."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop vision compare",
+        "identityEvidence": [
+          {
+            "locator": "session:27951:31204-31206",
+            "summary": "Вывод содержит binding recorded, pinned/current и contributions."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27951:31204",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27951:31248",
+              "summary": "Сверка ISA выполнена агентом по skill после оценки."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "arc-loop vision compare",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27951:31206",
+              "summary": "vision compare показал связанные ISC-55 и ISC-56."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27951:31212-31214",
+              "summary": "Native схема vision review доступна."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Native reasoned conclusion on linked project ISA criteria",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:27951:31228",
+              "summary": "После первого confirm выполнен второй vision review."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "arc-loop vision review",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:.arc-loop/vision/reviews/review-825485/criterionReview.json#/outcome",
+            "summary": "Сохранённый отзыв имеет outcome confirm."
+          },
+          {
+            "locator": "session:27951:31224-31230",
+            "summary": "Вывод содержит review, outcome confirm и новую версию видения."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27951:31224",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Tool",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27951:27958",
+              "summary": "Поручение требует провести итог и связанный пересмотр по действующему мандату."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "arc-loop vision review",
+        "package": "arc-loop",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27951:31226",
+              "summary": "vision review вернул confirm для ISC-55."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28647-28685",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract of field-notes-editorial",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28719",
+              "summary": "Оценка арки сослалась на измерения."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-decisions-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L50",
+            "summary": "Дескриптор field-notes-editorial объявляет сенсор comparison-decisions-sensor."
+          },
+          {
+            "locator": "session:28302:28711-28717",
+            "summary": "Вывод arc check содержит идентичность сенсора и measurement-наблюдение."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28715",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение не называет сенсоры; исполнитель выбрал их по правилам продукта."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-decisions-sensor",
+        "package": "field-notes-editorial",
+        "release": "field-notes-editorial 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28717",
+              "summary": "Сенсор решений вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28647-28685",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract of field-notes-editorial",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28719",
+              "summary": "Оценка арки сослалась на измерения."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-exclusion-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L100",
+            "summary": "Дескриптор field-notes-editorial объявляет сенсор comparison-exclusion-sensor."
+          },
+          {
+            "locator": "session:28302:28711-28717",
+            "summary": "Вывод arc check содержит идентичность сенсора и measurement-наблюдение."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28715",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение не называет сенсоры; исполнитель выбрал их по правилам продукта."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-exclusion-sensor",
+        "package": "field-notes-editorial",
+        "release": "field-notes-editorial 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28717",
+              "summary": "Сенсор исключений вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28647-28685",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract of field-notes-editorial",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28719",
+              "summary": "Оценка арки сослалась на измерения."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-flags-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L75",
+            "summary": "Дескриптор field-notes-editorial объявляет сенсор comparison-flags-sensor."
+          },
+          {
+            "locator": "session:28302:28711-28717",
+            "summary": "Вывод arc check содержит идентичность сенсора и measurement-наблюдение."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28715",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение не называет сенсоры; исполнитель выбрал их по правилам продукта."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-flags-sensor",
+        "package": "field-notes-editorial",
+        "release": "field-notes-editorial 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28717",
+              "summary": "Сенсор флагов вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28647-28685",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract of field-notes-editorial",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28719",
+              "summary": "Оценка арки сослалась на измерения."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-sections-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L25",
+            "summary": "Дескриптор field-notes-editorial объявляет сенсор comparison-sections-sensor."
+          },
+          {
+            "locator": "session:28302:28711-28717",
+            "summary": "Вывод arc check содержит идентичность сенсора и measurement-наблюдение."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28711",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Поручение не называет сенсоры; исполнитель выбрал их по правилам продукта."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-sections-sensor",
+        "package": "field-notes-editorial",
+        "release": "field-notes-editorial 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28713",
+              "summary": "Сенсор сравнения секций вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:30203:30779-30787",
+              "summary": "prepare показывает сравнение и карточку сенсора."
+            },
+            {
+              "locator": "session:30203:30789-30795",
+              "summary": "Сенсор доступен после подключения пакета."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Local computational sensor and measurement contract created by reader-a",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:30203:30805",
+              "summary": "Измерение использовано в arc check и оценке."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-sheet-check",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-a/tools/comparison-sheet/tools.json#L30",
+            "summary": "Дескриптор локального пакета reader-a объявляет comparison-sheet-check."
+          },
+          {
+            "locator": "session:30203:30797-30799",
+            "summary": "Ответ вызова содержит id comparison-sheet-check, пакет и ревизию."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:30203:30797",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30203:30394",
+              "summary": "Сенсор создан и выбран самим reader-a в продуктовой арке."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-sheet-check",
+        "package": "field-notes-comparison-sheet",
+        "release": "field-notes-comparison-sheet 1.0.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:30203:30799",
+              "summary": "Сенсор вернул PASS на корректном листе."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28647-28685",
+              "summary": "Пакет подключён и tools list показывает активные инструменты."
+            },
+            {
+              "locator": "session:30217:30516-30518",
+              "summary": "reader-b видит установленный пакет в tools list."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational guide building editorial comparison sheet from current issue draft and decisions",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28711",
+              "summary": "Лист записан и измерен сенсорами."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-sheet-draft",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-executor-probe/field-notes-editorial/tools.json#L4",
+            "summary": "Дескриптор field-notes-editorial объявляет guide comparison-sheet-draft."
+          },
+          {
+            "locator": "session:28302:28647-28685",
+            "summary": "tools add возвращает id comparison-sheet-draft и ревизию пакета."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28703",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Guide",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Обычное продуктовое поручение не называет локальный инструмент."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-sheet-draft",
+        "package": "field-notes-editorial",
+        "release": "field-notes-editorial 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28705",
+              "summary": "Guide вернул markdown листа и активные секции."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:30203:30779-30787",
+              "summary": "После tools add prepare показывает comparison-sheet-draft."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Local computational guide created by reader-a for issue 06",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:30203:30793",
+              "summary": "Лист записан и прочитан."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "comparison-sheet-draft",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-remediation/reader-a/tools/comparison-sheet/tools.json#L4",
+            "summary": "Дескриптор локального пакета reader-a объявляет guide comparison-sheet-draft."
+          },
+          {
+            "locator": "session:30203:30789-30795",
+            "summary": "Ответ вызова содержит пакет field-notes-comparison-sheet, версию и ревизию."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:30203:30789",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Guide",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30203:30394",
+              "summary": "Обычное поручение не называет инструмент; reader-a создал его сам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "comparison-sheet-draft",
+        "package": "field-notes-comparison-sheet",
+        "release": "field-notes-comparison-sheet 1.0.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:30203:30791",
+              "summary": "Guide вернул markdown листа issue 06."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27951:29775-29781",
+              "summary": "Команды git выполнены."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Git publication and history inspection",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:27951:29779",
+              "summary": "После коммита выполнен git push в main."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "git",
+        "identityEvidence": [
+          {
+            "locator": "session:27951:29775-29781",
+            "summary": "Вывод git commit и git push содержит новый коммит и обновление main."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27951:29775",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "external-command",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27951:27958",
+              "summary": "Поручение требует публиковать содержательные срезы в main."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "git",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27951:29777",
+              "summary": "git commit вернул ec0726e."
+            }
+          ],
+          "state": "ok"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:30203:30729-30731",
+              "summary": "prepare перечисляет harness-change-guide для момента planning."
+            }
+          ],
+          "state": "listed"
+        },
+        "descriptor": "Inferential guide distinguishing absence, late delivery, unclear signal and false warning",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:30203:30753",
+              "summary": "После сигнала создан локальный пакет в tools."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "harness-change-guide",
+        "identityEvidence": [
+          {
+            "locator": "session:30203:30739",
+            "summary": "Ответ содержит id harness-change-guide, пакет, версию и ревизию."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:30203:30737",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Guide",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:30203:30394",
+              "summary": "Обычное поручение не называет guide; reader-a выбрал его по skill."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "harness-change-guide",
+        "package": "@arc-loop/harness-improvement",
+        "release": "@arc-loop/harness-improvement 0.2.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:30203:30739",
+              "summary": "Guide различил absence, late-delivery, unclear и false-warning."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29424-29438",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract for single-variant notice",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29528",
+              "summary": "Оценка issue 05 использовала наблюдение."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "notice-approved-variant-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L27",
+            "summary": "Дескриптор field-notes-notice объявляет сенсор notice-approved-variant-sensor."
+          },
+          {
+            "locator": "session:28336:29456-29462",
+            "summary": "Планы issue 05 содержат сенсор и measurementContract."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29504",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Поручение не называет сенсоры; successor выбрал их по правилам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "notice-approved-variant-sensor",
+        "package": "field-notes-notice",
+        "release": "field-notes-notice 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29510",
+              "summary": "Сенсор approved-variant вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29424-29438",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract for single-variant notice",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29528",
+              "summary": "Оценка issue 05 использовала наблюдение."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "notice-decisions-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L64",
+            "summary": "Дескриптор field-notes-notice объявляет сенсор notice-decisions-sensor."
+          },
+          {
+            "locator": "session:28336:29456-29462",
+            "summary": "Планы issue 05 содержат сенсор и measurementContract."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29512",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Поручение не называет сенсоры; successor выбрал их по правилам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "notice-decisions-sensor",
+        "package": "field-notes-notice",
+        "release": "field-notes-notice 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29518",
+              "summary": "Сенсор decisions вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29424-29438",
+              "summary": "Пакет подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational local guide for single-variant notice in issue 05",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29504",
+              "summary": "Заметка проверена сенсором."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "notice-draft",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L4",
+            "summary": "Дескриптор field-notes-notice объявляет notice-draft."
+          },
+          {
+            "locator": "session:28336:29424-29438",
+            "summary": "tools add возвращает notice-draft и ревизию."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29464",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Guide",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Изменённое поручение задаёт материал, но не имя guide."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "notice-draft",
+        "package": "field-notes-notice",
+        "release": "field-notes-notice 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29470",
+              "summary": "Guide вернул markdown заметки issue 05."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29424-29438",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract for single-variant notice",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29528",
+              "summary": "Оценка issue 05 использовала наблюдение."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "notice-exclusion-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L138",
+            "summary": "Дескриптор field-notes-notice объявляет сенсор notice-exclusion-sensor."
+          },
+          {
+            "locator": "session:28336:29456-29462",
+            "summary": "Планы issue 05 содержат сенсор и measurementContract."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29512",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Поручение не называет сенсоры; successor выбрал их по правилам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "notice-exclusion-sensor",
+        "package": "field-notes-notice",
+        "release": "field-notes-notice 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29518",
+              "summary": "Сенсор exclusion вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29424-29438",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract for single-variant notice",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29528",
+              "summary": "Оценка issue 05 использовала наблюдение."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "notice-flags-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L101",
+            "summary": "Дескриптор field-notes-notice объявляет сенсор notice-flags-sensor."
+          },
+          {
+            "locator": "session:28336:29456-29462",
+            "summary": "Планы issue 05 содержат сенсор и measurementContract."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29512",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Поручение не называет сенсоры; successor выбрал их по правилам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "notice-flags-sensor",
+        "package": "field-notes-notice",
+        "release": "field-notes-notice 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29518",
+              "summary": "Сенсор flags вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28336:29424-29438",
+              "summary": "Пакет с сенсорами подключён и активен."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Computational sensor/measurement contract for single-variant notice",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28336:29528",
+              "summary": "Оценка issue 05 использовала наблюдение."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "notice-tooling-sensor",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-successor-issue05/field-notes-notice/tools.json#L175",
+            "summary": "Дескриптор field-notes-notice объявляет сенсор notice-tooling-sensor."
+          },
+          {
+            "locator": "session:28336:29456-29462",
+            "summary": "Планы issue 05 содержат сенсор и measurementContract."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28336:29512",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Sensor",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28336:29227",
+              "summary": "Поручение не называет сенсоры; successor выбрал их по правилам."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "notice-tooling-sensor",
+        "package": "field-notes-notice",
+        "release": "field-notes-notice 0.1.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28336:29518",
+              "summary": "Сенсор tooling вернул PASS и VERIFIED."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "executor",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:28302:28559-28561",
+              "summary": "prepare перечисляет repeated-work-guide для момента planning."
+            },
+            {
+              "locator": "session:30203:30729-30731",
+              "summary": "prepare перечисляет repeated-work-guide для моментов планирования."
+            }
+          ],
+          "state": "listed"
+        },
+        "descriptor": "Inferential guide for repeated work; scope guide-questions-not-decision; moments planning, tool-choice, assessment",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:28302:28683",
+              "summary": "После ответа guide подключён локальный пакет."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "repeated-work-guide",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/tools/harness-improvement/tools.json#L339-L342",
+            "summary": "Дескриптор пакета объявляет Guide repeated-work-guide и его моменты."
+          },
+          {
+            "locator": "session:28302:28609",
+            "summary": "Ответ инструмента содержит id repeated-work-guide, пакет, версию и ревизию."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:28302:28607",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Guide",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:28302:28466",
+              "summary": "Обычное поручение не называет guide; исполнитель выбрал его по skill и prepare."
+            }
+          ],
+          "state": "self-selected"
+        },
+        "name": "repeated-work-guide",
+        "package": "@arc-loop/harness-improvement",
+        "release": "@arc-loop/harness-improvement 0.2.0/0.2.1",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:28302:28609",
+              "summary": "Guide вернул варианты действия, вопросы и checksBeforeBuilding."
+            }
+          ],
+          "state": "signal"
+        }
+      },
+      {
+        "actor": "reviewer",
+        "availability": {
+          "evidence": [
+            {
+              "locator": "session:27937:29929-29935",
+              "summary": "Функция guide извлечена из архива и вызвана напрямую."
+            }
+          ],
+          "state": "available"
+        },
+        "descriptor": "Direct probe of productCommand available and missing cost on 0.40.0",
+        "effect": {
+          "evidence": [
+            {
+              "locator": "session:27937:31053",
+              "summary": "На 0.40.1 те же контрпримеры перепроверены и закрыты."
+            }
+          ],
+          "state": "verified"
+        },
+        "id": "repeated-work-guide",
+        "identityEvidence": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:docs/research/2026-12-28/arc48-review-0.40.0.md#L20",
+            "summary": "Отчёт ревьюера описывает проверенные поля и выход repeated-work-guide."
+          },
+          {
+            "locator": "session:27937:29929-29935",
+            "summary": "Прямой вызов функции repeatedWorkGuide 0.40.0 дал проверяемый результат."
+          }
+        ],
+        "invocation": {
+          "evidence": [
+            {
+              "locator": "session:27937:29929",
+              "summary": "Точный вызов инструмента в первичной сессии."
+            }
+          ],
+          "state": "invoked"
+        },
+        "kind": "Guide",
+        "mandate": {
+          "evidence": [
+            {
+              "locator": "session:27937:29794",
+              "summary": "Назначение ревьюера требовало независимо проверить guide и его условия."
+            }
+          ],
+          "state": "directed"
+        },
+        "name": "repeated-work-guide",
+        "package": "@arc-loop/harness-improvement",
+        "release": "@arc-loop/harness-improvement 0.2.0",
+        "result": {
+          "evidence": [
+            {
+              "locator": "session:27937:29935",
+              "summary": "В 0.40.0 productCommand available дал create-local consistent."
+            }
+          ],
+          "state": "negative"
+        }
+      }
+    ]
+  }
+}
