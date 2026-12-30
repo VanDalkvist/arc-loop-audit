@@ -1,6 +1,6 @@
 {
   "name": "@arc-loop/audit",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "Strict read-only Arc Loop Audit adapter sensor and comparison map over metadata-only ATIF v2.0 trajectories produced by pi-durable-audit. No Pi runtime in the schema/sensor route; no live capture, database access or automatic local discovery.",
   "type": "module",
@@ -15,7 +15,10 @@
     "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
     "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json",
     "./evidence-binding": "./modules/project-tool/evidence-binding.mjs",
-    "./semantic-result/result-v2.schema.json": "./modules/semantic-result/result-v2.schema.json"
+    "./semantic-result/result-v2.schema.json": "./modules/semantic-result/result-v2.schema.json",
+    "./reconciliation": "./modules/reconciliation/index.mjs",
+    "./semantic-result/result-v3.schema.json": "./modules/semantic-result/result-v3.schema.json",
+    "./semantic-result/capability-registry-v1.schema.json": "./modules/semantic-result/capability-registry-v1.schema.json"
   },
   "files": [
     "tools.json",
@@ -33,11 +36,19 @@
     "modules/semantic-result/domain-map-v1.schema.json",
     "modules/project-tool/evidence-binding.mjs",
     "modules/semantic-result/schema-v2.mjs",
-    "modules/semantic-result/result-v2.schema.json"
+    "modules/semantic-result/result-v2.schema.json",
+    "modules/reconciliation/index.mjs",
+    "modules/semantic-result/capabilities.json",
+    "modules/semantic-result/schema-v3.mjs",
+    "modules/semantic-result/result-v3.schema.json",
+    "modules/semantic-result/capability-registry-v1.schema.json"
   ],
   "scripts": {
     "arc-loop": "node scripts/arc-loop.mjs",
-    "test": "node scripts/verify-real-evidence.mjs && node --test modules/report/imports.test.mjs modules/release/index.test.mjs"
+    "test": "node scripts/verify-real-evidence.mjs && node --test modules/report/imports.test.mjs modules/release/index.test.mjs",
+    "audit:inventory": "node scripts/audit-inventory.mjs",
+    "audit:discover": "node scripts/audit-discovery.mjs",
+    "audit:atif": "node scripts/audit-atif.mjs"
   },
   "dependencies": {
     "effect": "4.*"

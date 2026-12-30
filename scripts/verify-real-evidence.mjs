@@ -11,6 +11,9 @@ import baseline from '../modules/semantic-result/baseline.json' with { type: 'js
 import questionView from '../modules/semantic-result/question-view.json' with { type: 'json' };
 import {
   baselineResults,
+  capabilityRegistry,
+  capabilityRegistryV1JsonSchema,
+  capabilityRegistryV1Schema,
   criterionCatalog,
   domainMap,
   domainMapV1JsonSchema,
@@ -18,12 +21,16 @@ import {
   parseStoredResult,
   renderComparison,
   reportIntegrity,
+  schemaV2CriterionCatalog,
   semanticResultV1JsonSchema,
   semanticResultV1Schema,
   semanticResultV2JsonSchema,
   semanticResultV2Schema,
+  semanticResultV3JsonSchema,
+  semanticResultV3Schema,
   validateHistoricalResult,
   validateResult,
+  validateSchemaV2Result,
 } from '../modules/semantic-result/index.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,11 +64,12 @@ const TRANSFER_NAME = 'result-e0759e8d945b4909a3dfd9b7859a50aa9324ff2666eeb8b77a
 const TRANSFER_SHA = 'f1d659f1ec35bd57836258c247245b8bf59ada61d4d6243e0be833ef3cbc29fc';
 const TRANSFER_CANDIDATE1_SHA = '4420ca90522d195a14438675564b0a52f700c3b13d2abc76f186466234935154';
 const TRANSFER_RECEIPT_SHA = '2ee41fa5a1d8ee6206f952cc28592ae10c34fd0cfccd5669a5ce3abb0eb01294';
-const COMPARISON_SHA = '093d911c8a9256f1ad7c0947016a8bd0863a760c7cd5c111d6a6381c0b2d9c99';
+const COMPARISON_SHA = 'edb817ee4abb9265ee2325998dba75352d65a7478e2fff18b9bac6ff027072fe';
 const ATTEMPT1_SHA = '7875fcc5c10a1f361f560cde2014180319efb7154d77dea13427998237f74bd2';
 const HISTORICAL_BASELINE_SHA256 = '973100aff02e14457c9e1474712e2e096ffa488d282e06a5ecb134c00ff5c08c';
 const BASELINE_SHA256 = '2eb75f817403cd975a193dc4fd566241ffc5d11220e22e8dcf50b03023bd909f';
 const QUESTION_VIEW_SHA256 = '61b47694815dab2f1b77bcf70107007011b5ff42154407308b26aedf1dd99a03';
+const V2_TOOL_VERSION = '0.10.0';
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); console.log('ok - ' + name); };
 const resultNames = () => readdirSync(resultDir).filter(name => /^result-[a-f0-9]{64}\.json$/u.test(name)).sort();
@@ -87,19 +95,20 @@ check('historical v1 results stay byte-immutable and are readable only through t
     assert.equal(clean.abilities.length, expected.abilities);
     assert.equal(clean.toolUsage?.tools?.length ?? 0, expected.tools);
     assert.throws(() => validateResult(raw));
+    assert.throws(() => validateSchemaV2Result(raw));
     assert.equal(Schema.decodeUnknownSync(semanticResultV1Schema, { onExcessProperty: 'error' })(raw).schemaVersion, 1);
   }
 });
 
 check('current v2 results for Arc 48 and Arc 49 are complete and exact against the blind catalog', () => {
-  assert.equal(criterionCatalog.length, 32);
+  assert.equal(schemaV2CriterionCatalog.length, 32);
   const comparable = row => Object.hasOwn(domainMap.actors, row.actor) && Object.hasOwn(domainMap.entities, row.entity);
   const verifyOne = (name, sha, expected) => {
     const bytes = readFileSync(join(resultDir, name));
     assert.equal(sha256(bytes), sha);
     const raw = JSON.parse(bytes.toString('utf8'));
     assert.equal(raw.schemaVersion, 2);
-    const clean = validateResult(raw);
+    const clean = validateSchemaV2Result(raw);
     assert.equal(Schema.decodeUnknownSync(semanticResultV2Schema, { onExcessProperty: 'error' })(raw).schemaVersion, 2);
     assert.equal(clean.source.repository, 'VanDalkvist/arc-loop');
     assert.equal(clean.source.arc, expected.arc);
@@ -110,7 +119,7 @@ check('current v2 results for Arc 48 and Arc 49 are complete and exact against t
     assert.equal(clean.abilities.length, 32);
     assert.equal(clean.toolUsage.tools.length, expected.tools);
     assert.equal(sourceIdentity(clean), name.slice(7, 71));
-    for (const row of criterionCatalog) {
+    for (const row of schemaV2CriterionCatalog) {
       const found = clean.abilities.find(a => a.id === row.id && a.criterion === row.criterion && a.stage === row.stage && a.actor === row.actor && a.entity === row.entity);
       assert.ok(found, row.id);
       assert.ok(comparable(found), row.id);
@@ -141,11 +150,11 @@ check('current v2 results for Arc 48 and Arc 49 are complete and exact against t
 check('transfer Arc 49 preserves first candidate and r2 evidence-binding receipt matches scoped input', () => {
   const firstBytes = readFileSync(transferCandidate1);
   assert.equal(sha256(firstBytes), TRANSFER_CANDIDATE1_SHA);
-  const first = validateResult(JSON.parse(firstBytes.toString('utf8')));
+  const first = parseStoredResult(JSON.parse(firstBytes.toString('utf8')));
   assert.equal(first.source.arc, 'arc-000049');
   assert.equal(first.source.auditId, 'arc49-transfer-audit-2026-12-30');
   assert.equal(first.abilities.length, 32);
-  const r2 = validateResult(JSON.parse(readFileSync(join(transferDir, TRANSFER_NAME), 'utf8')));
+  const r2 = validateSchemaV2Result(JSON.parse(readFileSync(join(transferDir, TRANSFER_NAME), 'utf8')));
   assert.notEqual(first.source.auditId, r2.source.auditId);
   const receiptBytes = readFileSync(transferReceiptPath);
   assert.equal(sha256(receiptBytes), TRANSFER_RECEIPT_SHA);
@@ -154,7 +163,7 @@ check('transfer Arc 49 preserves first candidate and r2 evidence-binding receipt
   const pkg = readJson('package.json');
   assert.equal(receipt.tool.id, 'audit-evidence-binding');
   assert.equal(receipt.tool.package, '@arc-loop/audit');
-  assert.equal(receipt.tool.version, pkg.version);
+  assert.equal(receipt.tool.version, V2_TOOL_VERSION);
   assert.match(receipt.tool.revision, /^[a-f0-9]{64}$/);
   assert.equal(bound.status, 'ok');
   assert.equal(bound.boundary, 'outer-identity-and-observed-order-only');
@@ -179,7 +188,7 @@ check('first immutable attempt and native evidence-binding receipt are preserved
   const pkg = readJson('package.json');
   assert.equal(receipt.tool.id, 'audit-evidence-binding');
   assert.equal(receipt.tool.package, '@arc-loop/audit');
-  assert.equal(receipt.tool.version, pkg.version);
+  assert.equal(receipt.tool.version, V2_TOOL_VERSION);
   assert.match(receipt.tool.revision, /^[a-f0-9]{64}$/);
   assert.equal(receipt.status, 'ok');
   assert.equal(receipt.boundary, 'outer-identity-and-observed-order-only');
@@ -214,17 +223,25 @@ check('historical baseline 26 rows / 156 cells matches saved reviewed report', (
   assert.ok(Object.isFrozen(baselineResults));
   const rendered = renderComparison([]);
   const renderedRows = rendered.split('\n').filter(line => line.startsWith('| ') && line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, '').trim()).every(mark => /^(🟢|🟡|🔴|○|\?|н\/п|не подд\.|—)$/u.test(mark)));
-  assert.deepEqual(renderedRows.map(line => line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, '').trim())), baseline.rows.map(row => row.marks));
+  const renderedMarks = renderedRows.map(line => line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, '').trim()));
+  assert.equal(renderedMarks.length, baseline.rows.length + capabilityRegistry.length);
+  const baselineMarked = renderedMarks.filter(row => !row.every(mark => mark === 'н/п'));
+  assert.equal(baselineMarked.length, baseline.rows.length);
+  assert.deepEqual(baselineMarked, baseline.rows.map(row => row.marks));
+  assert.equal(renderedMarks.filter(row => row.every(mark => mark === 'н/п')).length, capabilityRegistry.length);
 });
 
 check('versioned schema artifacts and runtime decoders are synchronized', () => {
-  assert.equal(criterionCatalog.length, 32);
+  assert.equal(schemaV2CriterionCatalog.length, 32);
+  assert.equal(criterionCatalog.length, 32 + capabilityRegistry.length);
   assert.ok(Object.isFrozen(criterionCatalog) && criterionCatalog.every(Object.isFrozen));
   assert.deepEqual(criterionCatalog.slice(0, 26), baseline.rows.map(({ id, criterion, stage, actor, entity }) => ({ id, criterion, stage: stage.title, actor, entity })));
-  assert.deepEqual(criterionCatalog.slice(26).map(row => row.id), ['native-tool-availability', 'repeated-work-guide-fit', 'sensor-criterion-discrimination', 'sensor-native-run-measurement', 'disabled-tool-interface-denial', 'historical-run-reverification']);
+  assert.deepEqual(criterionCatalog.slice(26, 32).map(row => row.id), ['native-tool-availability', 'repeated-work-guide-fit', 'sensor-criterion-discrimination', 'sensor-native-run-measurement', 'disabled-tool-interface-denial', 'historical-run-reverification']);
   assert.equal(questionView.rows.length, 32);
   assert.equal(readText('modules/semantic-result/result-v1.schema.json'), JSON.stringify(semanticResultV1JsonSchema(), null, 2) + '\n');
   assert.equal(readText('modules/semantic-result/result-v2.schema.json'), JSON.stringify(semanticResultV2JsonSchema(), null, 2) + '\n');
+  assert.equal(readText('modules/semantic-result/result-v3.schema.json'), JSON.stringify(semanticResultV3JsonSchema(), null, 2) + '\n');
+  assert.equal(readText('modules/semantic-result/capability-registry-v1.schema.json'), JSON.stringify(capabilityRegistryV1JsonSchema(), null, 2) + '\n');
   assert.equal(readText('modules/semantic-result/domain-map-v1.schema.json'), JSON.stringify(domainMapV1JsonSchema(), null, 2) + '\n');
   const decodeDomain = Schema.decodeUnknownSync(domainMapV1Schema, { onExcessProperty: 'error' });
   assert.doesNotThrow(() => decodeDomain(domainMap));

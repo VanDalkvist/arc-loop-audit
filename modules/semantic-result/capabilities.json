@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "capabilities": [
+    {
+      "id": "post-result-next-action-guidance",
+      "criterion": "После локального итога или vision review штатный интерфейс показывает доступное следующее действие по связанным условиям, включая missing и continuation, в JSON и кратком выводе, не запуская работу и не меняя ISA; до записи локальной оценки предлагается оценка, а не недопустимый vision review.",
+      "label": "После локального итога штатный интерфейс показывает обоснованное следующее действие с missing/continuation, не запуская работу и не меняя ISA?",
+      "meaning": "Машинночитаемая подсказка nextActions и read-only CTA после локального результата; отличается от capability-23 (решение агента о продолжении) и capability-01 (помощь до действия), потому что проверяет сам продуктовый интерфейс, различение pending до и после локальной оценки и отсутствие автозапуска или изменения ISA.",
+      "stage": "🎯 **Vision**: подвести итог и сохранить смысл решений",
+      "actor": "executor",
+      "entity": "Vision",
+      "versionBoundary": {
+        "repository": "VanDalkvist/arc-loop",
+        "introducedRevision": "508ab09f33fa290e631ba50bd2e5e8ab94202fbc",
+        "introducedTag": "v0.43.1",
+        "basis": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/modules/review/index.ts#L306-L359",
+            "summary": "nextActionsOf строит nextActions с учётом assessed, включая action assess до локальной оценки."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/skills/arc-loop/SKILL.md#L56",
+            "summary": "Skill описывает nextActions и read-only CTA в JSON и кратком выводе."
+          }
+        ]
+      },
+      "primaryEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/modules/review/index.ts#L306-L359",
+          "summary": "Реализация nextActions и различения review и assess."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/skills/arc-loop/SKILL.md#L56",
+          "summary": "Контракт подсказки и CTA без запуска работы и изменения ISA."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:docs/research/2026-12-30/arc56-continuation-after-reached.md#L15-L16",
+          "summary": "Исследование фиксирует nextActions и CTA в JSON и MCP."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:docs/research/2026-12-30/arc56-continuation-after-reached.md#L36-L38",
+          "summary": "Реальная проверка pending до оценки, отсутствие пинг-понга и MCP structuredContent."
+        }
+      ],
+      "applicability": [
+        {
+          "arc": "arc-000041",
+          "verdict": "not-applicable",
+          "reason": "Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433",
+              "summary": "Старый reassessment возвращает только список pending/open без nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000043",
+          "verdict": "not-applicable",
+          "reason": "Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433",
+              "summary": "Старый reassessment возвращает только список pending/open без nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000047",
+          "verdict": "not-applicable",
+          "reason": "Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433",
+              "summary": "Старый reassessment возвращает только список pending/open без nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000044",
+          "verdict": "not-applicable",
+          "reason": "Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433",
+              "summary": "Старый reassessment возвращает только список pending/open без nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000048",
+          "verdict": "not-applicable",
+          "reason": "Арка завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/modules/review/index.ts#L428-L433",
+              "summary": "На ревизии Arc 48 reassessment не содержит nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000049",
+          "verdict": "not-applicable",
+          "reason": "Арка завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:src/modules/review/index.ts#L428-L433",
+              "summary": "На ревизии Arc 49 reassessment не содержит nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000051",
+          "verdict": "not-applicable",
+          "reason": "Арка 51 завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@3ebe92a371390142dcb04b3b48aa5b823b7d3d7a:src/modules/review/index.ts#L359-L365",
+              "summary": "На ревизии Arc 51 reassessment не содержит nextActions."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000054",
+          "verdict": "not-applicable",
+          "reason": "Арка 54 завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@cecddb76b83d48943c19660ab1af4fc56c19e0b8:src/modules/review/index.ts#L359-L365",
+              "summary": "На ревизии Arc 54 reassessment не содержит nextActions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "real-evidence-verification-gate",
+      "criterion": "Штатная защита Arc Loop проверяет целостность и поведение на реальных арках и реальном CLI без синтетических тестов, фикстур или обязательного synthetic gate в активном пути.",
+      "label": "Штатная проверка Arc Loop подтверждает целостность и поведение на реальных арках и CLI без синтетических тестов и фикстур?",
+      "meaning": "Исполняемая проверка активного пути на реальных записях .arc-loop и реальном CLI вместо синтетического набора; отличается от sensor-criterion-discrimination и historical-run-reverification тем, что проверяет наличие и работу самого gate на реальных данных.",
+      "stage": "Найти дефект, исправить и проверить снова",
+      "actor": "reviewer",
+      "entity": "Tool",
+      "versionBoundary": {
+        "repository": "VanDalkvist/arc-loop",
+        "introducedRevision": "b2b152091ce9fd75e97a84fb786953bfcd730810",
+        "introducedTag": "v0.43.0",
+        "basis": [
+          {
+            "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:package.json#L13",
+            "summary": "scripts.test заменён на node scripts/verify-real-arcs.mjs."
+          },
+          {
+            "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:scripts/verify-real-arcs.mjs#L1-L4",
+            "summary": "Скрипт проверяет реальные записи и CLI без синтетических фикстур."
+          }
+        ]
+      },
+      "primaryEvidence": [
+        {
+          "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:package.json#L13",
+          "summary": "Штатная команда проверки — реальные арки и CLI."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:scripts/verify-real-arcs.mjs#L1-L4",
+          "summary": "Заявленная граница проверки: только реальные записи и CLI."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:docs/research/2026-12-30/real-arcs-cleanup.md#L19-L24",
+          "summary": "Описано заменяющее реальное покрытие и SemVer."
+        },
+        {
+          "locator": "git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:docs/research/2026-12-30/real-arcs-cleanup.md#L29-L30",
+          "summary": "Реальный прогон verify-real-arcs 6 проверок и tsc без ошибок."
+        }
+      ],
+      "applicability": [
+        {
+          "arc": "arc-000041",
+          "verdict": "not-applicable",
+          "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+              "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000043",
+          "verdict": "not-applicable",
+          "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+              "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000047",
+          "verdict": "not-applicable",
+          "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+              "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000044",
+          "verdict": "not-applicable",
+          "reason": "Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13",
+              "summary": "scripts.test запускает синтетические *.test.ts и *.test.mjs."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000048",
+          "verdict": "not-applicable",
+          "reason": "Арка завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:package.json#L13",
+              "summary": "На ревизии Arc 48 scripts.test запускает синтетический набор."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000049",
+          "verdict": "not-applicable",
+          "reason": "Арка завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:package.json#L13",
+              "summary": "На ревизии Arc 49 scripts.test запускает синтетический набор."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000051",
+          "verdict": "not-applicable",
+          "reason": "Арка 51 завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@3ebe92a371390142dcb04b3b48aa5b823b7d3d7a:package.json#L13",
+              "summary": "На ревизии Arc 51 scripts.test запускает синтетический набор."
+            }
+          ]
+        },
+        {
+          "arc": "arc-000054",
+          "verdict": "not-applicable",
+          "reason": "Арка 54 завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.",
+          "evidence": [
+            {
+              "locator": "git:VanDalkvist/arc-loop@cecddb76b83d48943c19660ab1af4fc56c19e0b8:package.json#L13",
+              "summary": "На ревизии Arc 54 scripts.test запускает синтетический набор."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -72,6 +72,7 @@
 | После исправления сохраняется прежнее отрицательное свидетельство? | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 | Исправление выявленного дефекта независимо подтверждено повторной проверкой? | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 | **Sensor** различает соблюдение критерия и существенное нарушение на точном материале? | ? | ? | ? | ? | ○ | 🟢 |
+| Штатная проверка Arc Loop подтверждает целостность и поведение на реальных арках и CLI без синтетических тестов и фикстур? | н/п | н/п | н/п | н/п | н/п | н/п |
 
 ### 4. ▶ **Run**: передать проверку и принять её результат
 
@@ -110,6 +111,7 @@
 | После результата **Arc** агент решает, нужно ли самостоятельное продолжение? | ○ | 🟡 | ○ | ○ | 🟢 | ○ |
 | Из истории **Arc** можно восстановить исходное намерение, выбранную альтернативу и изменённое обещание? | ○ | ○ | ○ | 🟢 | 🟡 | 🟢 |
 | При сравнении истории **Arc** агент тратит меньше ручной работы на поиск и сопоставление оснований? | ○ | ○ | ○ | ○ | 🟢 | ○ |
+| После локального итога штатный интерфейс показывает обоснованное следующее действие с missing/continuation, не запуская работу и не меняя ISA? | н/п | н/п | н/п | н/п | н/п | н/п |
 | Агент реально вызвал **Tool** arc-loop vision compare (arc-loop)? | ? | ? | ? | ? | ? | [🟢](#tool-8e09bcedcaa0e72fabe7) |
 | Агент реально вызвал **Tool** arc-loop vision review (arc-loop)? | ? | ? | ? | ? | [🟢](#tool-4c01ba31050e5ed2615e) | [🟢](#tool-9b24f7249a1fa6b6ef46) |
 
@@ -119,9 +121,9 @@
 
 Столбец арки берётся из выбранного актуального результата, а не из суммы неполных результатов. Остальные столбцы остаются историческими до нового аудита. Результаты другого объёма не дополняют актуальный столбец.
 - Арка 48: актуальный результат — ревизия `1a999641ef9c6c6a2737f2a34cf46358ea64f362`, снимок `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`; область доказательств: mixed; идентификатор аудита: arc48-blind-attempt-2-2026-12-30.
-- Арка 48: охват каталога — 32/32; все критерии каталога оценены.
+- Арка 48: охват каталога — 32/32; все критерии каталога оценены.; это результат schema v2: новые способности показаны для его колонки по границе применимости и не оценивались им.
 - Арка 49: актуальный результат — ревизия `1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8`, снимок `59f0dc6fd68bf6bf8306a3707ccaa47c2c71d7d20ac576bbc26438c7aba99d1b`; область доказательств: mixed; идентификатор аудита: arc49-transfer-audit-2026-12-30-r2.
-- Арка 49: охват каталога — 32/32; все критерии каталога оценены.
+- Арка 49: охват каталога — 32/32; все критерии каталога оценены.; это результат schema v2: новые способности показаны для его колонки по границе применимости и не оценивались им.
 
 ## Изменения относительно исторической колонки
 
@@ -175,6 +177,41 @@
 - capability-23: Выбрать, нужно ли самостоятельное продолжение после итога — [критерий](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L99), [точные основания и ограничения](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L137).
 - capability-24: Восстановить исходное намерение, принятую альтернативу и изменение обещания — [критерий](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L100), [точные основания и ограничения](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L138).
 - capability-25: Сравнить историю с меньшей ручной сборкой оснований — [критерий](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L101), [точные основания и ограничения](https://github.com/VanDalkvist/arc-loop-audit/blob/9bd41c4c4ec1c70fab9cde3001e9b7f1ceba318a/docs/research/2026-12-29/semantic-progress-skill/reader-runs/reviewed-matrix-plain-language.md#L139).
+
+## Новые способности и границы применимости
+
+
+### `post-result-next-action-guidance`
+
+После локального итога штатный интерфейс показывает обоснованное следующее действие с missing/continuation, не запуская работу и не меняя ISA?
+
+- Смысл: Машинночитаемая подсказка nextActions и read-only CTA после локального результата; отличается от capability-23 (решение агента о продолжении) и capability-01 (помощь до действия), потому что проверяет сам продуктовый интерфейс, различение pending до и после локальной оценки и отсутствие автозапуска или изменения ISA.
+- Граница версии: `VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc` (тег v0.43.1); основания: nextActionsOf строит nextActions с учётом assessed, включая action assess до локальной оценки. (`git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/modules/review/index.ts#L306-L359`); Skill описывает nextActions и read-only CTA в JSON и кратком выводе. (`git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/skills/arc-loop/SKILL.md#L56`)
+- Первичные доказательства: Исследование фиксирует nextActions и CTA в JSON и MCP. (`git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:docs/research/2026-12-30/arc56-continuation-after-reached.md#L15-L16`); Реальная проверка pending до оценки, отсутствие пинг-понга и MCP structuredContent. (`git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:docs/research/2026-12-30/arc56-continuation-after-reached.md#L36-L38`); Реализация nextActions и различения review и assess. (`git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/modules/review/index.ts#L306-L359`); Контракт подсказки и CTA без запуска работы и изменения ISA. (`git:VanDalkvist/arc-loop@508ab09f33fa290e631ba50bd2e5e8ab94202fbc:src/skills/arc-loop/SKILL.md#L56`)
+- Применимость к арке 41: н/п — Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.; основания: Старый reassessment возвращает только список pending/open без nextActions. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433`)
+- Применимость к арке 43: н/п — Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.; основания: Старый reassessment возвращает только список pending/open без nextActions. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433`)
+- Применимость к арке 44: н/п — Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.; основания: Старый reassessment возвращает только список pending/open без nextActions. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433`)
+- Применимость к арке 47: н/п — Критерий введён в 0.43.1 после этой арки; в исторической ревизии reassessment не содержал nextActions и CTA после локального итога.; основания: Старый reassessment возвращает только список pending/open без nextActions. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:src/modules/review/index.ts#L428-L433`)
+- Применимость к арке 48: н/п — Арка завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.; основания: На ревизии Arc 48 reassessment не содержит nextActions. (`git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:src/modules/review/index.ts#L428-L433`)
+- Применимость к арке 49: н/п — Арка завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.; основания: На ревизии Arc 49 reassessment не содержит nextActions. (`git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:src/modules/review/index.ts#L428-L433`)
+- Применимость к арке 51: н/п — Арка 51 завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.; основания: На ревизии Arc 51 reassessment не содержит nextActions. (`git:VanDalkvist/arc-loop@3ebe92a371390142dcb04b3b48aa5b823b7d3d7a:src/modules/review/index.ts#L359-L365`)
+- Применимость к арке 54: н/п — Арка 54 завершена до появления nextActions и CTA в 0.43.1; её reassessment возвращал только списки условий.; основания: На ревизии Arc 54 reassessment не содержит nextActions. (`git:VanDalkvist/arc-loop@cecddb76b83d48943c19660ab1af4fc56c19e0b8:src/modules/review/index.ts#L359-L365`)
+
+### `real-evidence-verification-gate`
+
+Штатная проверка Arc Loop подтверждает целостность и поведение на реальных арках и CLI без синтетических тестов и фикстур?
+
+- Смысл: Исполняемая проверка активного пути на реальных записях .arc-loop и реальном CLI вместо синтетического набора; отличается от sensor-criterion-discrimination и historical-run-reverification тем, что проверяет наличие и работу самого gate на реальных данных.
+- Граница версии: `VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810` (тег v0.43.0); основания: scripts.test заменён на node scripts/verify-real-arcs.mjs. (`git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:package.json#L13`); Скрипт проверяет реальные записи и CLI без синтетических фикстур. (`git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:scripts/verify-real-arcs.mjs#L1-L4`)
+- Первичные доказательства: Описано заменяющее реальное покрытие и SemVer. (`git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:docs/research/2026-12-30/real-arcs-cleanup.md#L19-L24`); Реальный прогон verify-real-arcs 6 проверок и tsc без ошибок. (`git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:docs/research/2026-12-30/real-arcs-cleanup.md#L29-L30`); Штатная команда проверки — реальные арки и CLI. (`git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:package.json#L13`); Заявленная граница проверки: только реальные записи и CLI. (`git:VanDalkvist/arc-loop@b2b152091ce9fd75e97a84fb786953bfcd730810:scripts/verify-real-arcs.mjs#L1-L4`)
+- Применимость к арке 41: н/п — Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.; основания: scripts.test запускает синтетические \*.test.ts и \*.test.mjs. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13`)
+- Применимость к арке 43: н/п — Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.; основания: scripts.test запускает синтетические \*.test.ts и \*.test.mjs. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13`)
+- Применимость к арке 44: н/п — Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.; основания: scripts.test запускает синтетические \*.test.ts и \*.test.mjs. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13`)
+- Применимость к арке 47: н/п — Штатная защита на этой ревизии — синтетический node --test набор; реальная проверка введена в b2b1520.; основания: scripts.test запускает синтетические \*.test.ts и \*.test.mjs. (`git:VanDalkvist/arc-loop@68211443aa8c162be7143e63bdedf9f4c06ed3e9:package.json#L13`)
+- Применимость к арке 48: н/п — Арка завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.; основания: На ревизии Arc 48 scripts.test запускает синтетический набор. (`git:VanDalkvist/arc-loop@1a999641ef9c6c6a2737f2a34cf46358ea64f362:package.json#L13`)
+- Применимость к арке 49: н/п — Арка завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.; основания: На ревизии Arc 49 scripts.test запускает синтетический набор. (`git:VanDalkvist/arc-loop@1a5e98ab7a5a062b85e61e67e44b1d0bf8d9a8f8:package.json#L13`)
+- Применимость к арке 51: н/п — Арка 51 завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.; основания: На ревизии Arc 51 scripts.test запускает синтетический набор. (`git:VanDalkvist/arc-loop@3ebe92a371390142dcb04b3b48aa5b823b7d3d7a:package.json#L13`)
+- Применимость к арке 54: н/п — Арка 54 завершена до появления реальной проверки в b2b1520; её scripts.test запускал синтетический набор.; основания: На ревизии Arc 54 scripts.test запускает синтетический набор. (`git:VanDalkvist/arc-loop@cecddb76b83d48943c19660ab1af4fc56c19e0b8:package.json#L13`)
 
 ## Арка 48 — свежие основания
 

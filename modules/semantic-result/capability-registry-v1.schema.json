@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arc-loop-audit:capability-registry:v1",
+  "$ref": "#/$defs/CapabilityRegistryV1",
+  "$defs": {
+    "ReconciliationEvidence": {
+      "type": "object",
+      "properties": {
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750
+        }
+      },
+      "required": [
+        "locator",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityVersionBoundary": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        },
+        "introducedRevision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "introducedTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "repository",
+        "introducedRevision",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityApplicability": {
+      "type": "object",
+      "properties": {
+        "arc": {
+          "type": "string",
+          "pattern": "^arc-\\d{6}$"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "not-applicable",
+            "observed",
+            "partial",
+            "negative",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "arc",
+        "verdict",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "AuditCapability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "criterion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "entity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "versionBoundary": {
+          "$ref": "#/$defs/CapabilityVersionBoundary"
+        },
+        "primaryEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        },
+        "applicability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CapabilityApplicability"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "id",
+        "criterion",
+        "label",
+        "meaning",
+        "stage",
+        "actor",
+        "entity",
+        "versionBoundary",
+        "primaryEvidence",
+        "applicability"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityRegistryV1": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "number",
+          "enum": [
+            1
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditCapability"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

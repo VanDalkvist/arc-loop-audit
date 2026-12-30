@@ -6,7 +6,10 @@ export const REQUIRED_EXPORTS = Object.freeze({
   "./semantic-result": "./modules/semantic-result/index.mjs",
   "./semantic-result/result-v1.schema.json": "./modules/semantic-result/result-v1.schema.json",
   "./semantic-result/result-v2.schema.json": "./modules/semantic-result/result-v2.schema.json",
+  "./semantic-result/result-v3.schema.json": "./modules/semantic-result/result-v3.schema.json",
+  "./semantic-result/capability-registry-v1.schema.json": "./modules/semantic-result/capability-registry-v1.schema.json",
   "./semantic-result/domain-map-v1.schema.json": "./modules/semantic-result/domain-map-v1.schema.json",
+  "./reconciliation": "./modules/reconciliation/index.mjs",
 });
 
 const ALLOWED_DEPENDENCIES = new Set(["effect"]);

@@ -1,0 +1,812 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arc-loop-audit:semantic-result:v3",
+  "type": "object",
+  "properties": {
+    "toolUsage": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "completeness": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "scopeEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceV3"
+          },
+          "maxItems": 32
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "Guide",
+                  "Sensor",
+                  "Gate",
+                  "Tool",
+                  "external-command",
+                  "unknown"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "package": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "release": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "descriptor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "identityEvidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/EvidenceV3"
+                },
+                "maxItems": 32
+              },
+              "mandate": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "directed",
+                      "self-selected",
+                      "unknown"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/EvidenceV3"
+                    },
+                    "maxItems": 32
+                  }
+                },
+                "required": [
+                  "state",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              "availability": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "listed",
+                      "configured",
+                      "available",
+                      "discovered",
+                      "unavailable",
+                      "unknown"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/EvidenceV3"
+                    },
+                    "maxItems": 32
+                  }
+                },
+                "required": [
+                  "state",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              "invocation": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "invoked",
+                      "not-invoked",
+                      "unknown"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/EvidenceV3"
+                    },
+                    "maxItems": 32
+                  }
+                },
+                "required": [
+                  "state",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "signal",
+                      "ok",
+                      "negative",
+                      "unknown"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/EvidenceV3"
+                    },
+                    "maxItems": 32
+                  }
+                },
+                "required": [
+                  "state",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              "effect": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "verified",
+                      "not-verified",
+                      "ignored",
+                      "unnecessary-duplicate",
+                      "unknown"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/EvidenceV3"
+                    },
+                    "maxItems": 32
+                  }
+                },
+                "required": [
+                  "state",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "actor",
+              "identityEvidence",
+              "mandate",
+              "availability",
+              "invocation",
+              "result",
+              "effect"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 250
+        }
+      },
+      "required": [
+        "scope",
+        "completeness",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "domainDefinitions": {
+      "type": "object",
+      "properties": {
+        "actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopedDefinitionV3"
+          },
+          "maxItems": 30
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopedDefinitionV3"
+          },
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "actors",
+        "entities"
+      ],
+      "additionalProperties": false
+    },
+    "schemaVersion": {
+      "type": "number",
+      "enum": [
+        3
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        },
+        "arc": {
+          "type": "string",
+          "pattern": "^arc-\\d{6}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "snapshotSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "evidenceScope": {
+          "type": "string",
+          "enum": [
+            "public-git",
+            "authorized-session",
+            "mixed"
+          ]
+        },
+        "auditId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+        }
+      },
+      "required": [
+        "repository",
+        "arc",
+        "revision",
+        "snapshotSha256"
+      ],
+      "additionalProperties": false
+    },
+    "abilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,79}$"
+          },
+          "criterion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "entity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "partial",
+              "negative",
+              "not-observed",
+              "unknown",
+              "not-applicable",
+              "unsupported"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 900
+          },
+          "missingFact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "continuation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "artifactEvidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EvidenceV3"
+            },
+            "maxItems": 32
+          },
+          "sessionEvidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EvidenceV3"
+            },
+            "maxItems": 32
+          },
+          "negative": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EvidenceV3"
+            },
+            "maxItems": 32
+          },
+          "correction": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EvidenceV3"
+            },
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "id",
+          "criterion",
+          "label",
+          "stage",
+          "actor",
+          "entity",
+          "verdict",
+          "reason",
+          "artifactEvidence",
+          "sessionEvidence",
+          "negative",
+          "correction"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 250
+    },
+    "reconciliation": {
+      "$ref": "#/$defs/ReconciliationV1"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+      },
+      "maxItems": 40
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "abilities",
+    "reconciliation",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "EvidenceV3": {
+      "type": "object",
+      "properties": {
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750
+        }
+      },
+      "required": [
+        "locator",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "ScopedDefinitionV3": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "definition",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "ReconciliationEvidence": {
+      "type": "object",
+      "properties": {
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750
+        }
+      },
+      "required": [
+        "locator",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "ReconciliationChange": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#@-]{0,239}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "promise",
+            "criterion",
+            "vision",
+            "diff",
+            "interface",
+            "result"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "summary",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "ReconciliationInventory": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "number",
+          "enum": [
+            1
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        },
+        "arc": {
+          "type": "string",
+          "pattern": "^arc-\\d{6}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "baseRevision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "inventorySha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationChange"
+          },
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "repository",
+        "arc",
+        "revision",
+        "inventorySha256",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "ReconciliationDisposition": {
+      "type": "object",
+      "properties": {
+        "changeId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#@-]{0,239}$"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "existing-criterion",
+            "new-capability",
+            "excluded"
+          ]
+        },
+        "criterionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "capabilityId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "changeId",
+        "basis",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityVersionBoundary": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        },
+        "introducedRevision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "introducedTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "repository",
+        "introducedRevision",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityApplicability": {
+      "type": "object",
+      "properties": {
+        "arc": {
+          "type": "string",
+          "pattern": "^arc-\\d{6}$"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "not-applicable",
+            "observed",
+            "partial",
+            "negative",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "arc",
+        "verdict",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "AuditCapability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "criterion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "entity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "versionBoundary": {
+          "$ref": "#/$defs/CapabilityVersionBoundary"
+        },
+        "primaryEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationEvidence"
+          },
+          "maxItems": 8
+        },
+        "applicability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CapabilityApplicability"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "id",
+        "criterion",
+        "label",
+        "meaning",
+        "stage",
+        "actor",
+        "entity",
+        "versionBoundary",
+        "primaryEvidence",
+        "applicability"
+      ],
+      "additionalProperties": false
+    },
+    "ReconciliationV1": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "$ref": "#/$defs/ReconciliationInventory"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReconciliationDisposition"
+          },
+          "maxItems": 500
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditCapability"
+          },
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "inventory",
+        "changes",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

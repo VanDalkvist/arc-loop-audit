@@ -6,15 +6,20 @@ import { join } from 'node:path';
 import baseline from './baseline.json' with { type: 'json' };
 import dictionaryJson from './domain-map.json' with { type: 'json' };
 import questionView from './question-view.json' with { type: 'json' };
+import capabilitiesJson from './capabilities.json' with { type: 'json' };
 import { semanticResultV1Schema, domainMapV1Schema } from './schema-v1.mjs';
 import { semanticResultV2Schema } from './schema-v2.mjs';
+import { semanticResultV3Schema, semanticResultV3JsonSchema, capabilityRegistryV1Schema, capabilityRegistryV1JsonSchema } from './schema-v3.mjs';
+import { canonicalJson, inventoryDigest, normalizeInventory, normalizeCapabilityRegistry, capabilityKey } from '../reconciliation/index.mjs';
 export { semanticResultV1Schema, domainMapV1Schema, semanticResultV1JsonSchema, domainMapV1JsonSchema } from './schema-v1.mjs';
 export { semanticResultV2Schema, semanticResultV2JsonSchema } from './schema-v2.mjs';
+export { semanticResultV3Schema, semanticResultV3JsonSchema, capabilityRegistryV1Schema, capabilityRegistryV1JsonSchema } from './schema-v3.mjs';
+export { capabilityKey, inventoryDigest } from '../reconciliation/index.mjs';
 const dictionary=Schema.decodeUnknownSync(domainMapV1Schema,{onExcessProperty:'error'})(dictionaryJson);
 
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const sha256=s=>createHash('sha256').update(s).digest('hex');
-const canonical=v=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort(compare).map(k=>[k,canonical(v[k])])):v;
+const canonical=canonicalJson;
 const json=v=>JSON.stringify(canonical(v),null,2)+'\n';
 const invalid=()=>new Error('INVALID_SEMANTIC_RESULT');
 // Closed shape rejects raw fields. Original human-written conclusions are expected; the
@@ -52,7 +57,7 @@ function validateUsage(usage,version=1){
   return {...usage,...(usage.scopeEvidence?{scopeEvidence:sortEvidence(usage.scopeEvidence)}:{}),tools};
 }
 
-function validateBody(r,{version,requireCatalog}){
+function validateBody(r,{version,requiredRows}){
   if(r.abilities.length===0||new Set(r.abilities.map(a=>a.id)).size!==r.abilities.length||!r.limitations.every(safeProse))throw invalid();
   for(const [kind,defs] of Object.entries(r.domainDefinitions??{})){
     if(new Set(defs.map(d=>d.id)).size!==defs.length||defs.some(d=>Object.hasOwn(dictionary[kind],d.id)||![d.label,d.definition,...(d.icon?[d.icon]:[])].every(safeProse)||!locatorType(d.source)||!r.abilities.some(a=>(kind==='actors'?a.actor:a.entity)===d.id)))throw invalid();
@@ -71,9 +76,11 @@ function validateBody(r,{version,requireCatalog}){
     if(['observed','partial','negative','not-observed'].includes(a.verdict)&&a.artifactEvidence.length+a.sessionEvidence.length===0)throw invalid();
     if(a.verdict==='negative'&&a.negative.length===0)throw invalid();
   }
-  if(requireCatalog){
-    for(const row of catalogRows){
-      if(!r.abilities.some(a=>same(a,row)&&a.stage===row.stage.title))throw invalid();
+  if(requiredRows){
+    for(const row of requiredRows){
+      const found=r.abilities.find(a=>same(a,row));
+      if(!found||found.stage!==row.stage)throw invalid();
+      if(row.registeredCapability&&found.label!==row.label)throw invalid();
     }
   }
   return canonical({...r,...(r.toolUsage?{toolUsage:validateUsage(r.toolUsage,version)}:{}),...(r.domainDefinitions?{domainDefinitions:Object.fromEntries(Object.entries(r.domainDefinitions).map(([k,v])=>[k,[...v].sort((a,b)=>compare(a.id,b.id))]))}:{}),abilities:[...r.abilities].sort((a,b)=>compare(a.id,b.id)).map(a=>({...a,artifactEvidence:sortEvidence(a.artifactEvidence),sessionEvidence:sortEvidence(a.sessionEvidence),negative:sortEvidence(a.negative),correction:sortEvidence(a.correction)})),limitations:[...r.limitations].sort(compare)});
@@ -81,16 +88,63 @@ function validateBody(r,{version,requireCatalog}){
 
 export function validateHistoricalResult(value){
   let r;try{r=Schema.decodeUnknownSync(semanticResultV1Schema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
-  return validateBody(r,{version:1,requireCatalog:false});
+  return validateBody(r,{version:1,requiredRows:null});
+}
+
+const v2RequiredRows=()=>catalogRows.map(row=>({...row,stage:row.stage.title}));
+export function validateSchemaV2Result(value){
+  let r;try{r=Schema.decodeUnknownSync(semanticResultV2Schema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
+  return validateBody(r,{version:2,requiredRows:v2RequiredRows()});
+}
+
+function validateV3Reconciliation(r){
+  const rec=r.reconciliation;if(!rec||typeof rec!=='object')throw invalid();
+  let inventory,capabilities;
+  try{
+    inventory=normalizeInventory(rec.inventory);
+    capabilities=normalizeCapabilityRegistry({schemaVersion:1,capabilities:rec.capabilities}).capabilities;
+  }catch{throw invalid();}
+  if(inventory.repository!==r.source.repository||inventory.arc!==r.source.arc||inventory.revision!==r.source.revision)throw invalid();
+  if(inventory.changes.some(change=>!safeProse(change.summary)||change.evidence.length===0||!safeEvidence(change.evidence)))throw invalid();
+  const registeredById=new Map(capabilityRegistry.map(capability=>[capability.id,capability]));
+  for(const capability of capabilities){
+    if(!validCapabilityFields(capability)||!registeredById.has(capability.id))throw invalid();
+    if(capabilityKey(capability)!==capabilityKey(registeredById.get(capability.id)))throw invalid();
+  }
+  const changeIds=new Set(inventory.changes.map(change=>change.id));
+  if(rec.changes.length!==changeIds.size)throw invalid();
+  const seen=new Set();const referencedNew=new Set();
+  for(const disposition of rec.changes){
+    if(!changeIds.has(disposition.changeId)||seen.has(disposition.changeId))throw invalid();seen.add(disposition.changeId);
+    if(!safeProse(disposition.reason)||disposition.evidence.length===0||!safeEvidence(disposition.evidence))throw invalid();
+    if(disposition.basis==='existing-criterion'){
+      if(!disposition.criterionId||disposition.capabilityId!==undefined)throw invalid();
+      if(!currentCatalogRows.some(row=>row.id===disposition.criterionId))throw invalid();
+    }else if(disposition.basis==='new-capability'){
+      if(!disposition.capabilityId||disposition.criterionId!==undefined)throw invalid();
+      const declared=capabilities.find(capability=>capability.id===disposition.capabilityId);
+      if(!declared)throw invalid();
+      const ability=r.abilities.find(row=>row.id===declared.id&&row.criterion===declared.criterion&&row.actor===declared.actor&&row.entity===declared.entity);
+      if(!ability||!['observed','partial','negative'].includes(ability.verdict))throw invalid();
+      if(ability.artifactEvidence.length+ability.sessionEvidence.length===0)throw invalid();
+      referencedNew.add(declared.id);
+    }else if(disposition.basis==='excluded'){
+      if(disposition.criterionId!==undefined||disposition.capabilityId!==undefined)throw invalid();
+    }else throw invalid();
+  }
+  for(const declared of capabilities)if(!referencedNew.has(declared.id))throw invalid();
+  return canonical({inventory,changes:[...rec.changes].sort((a,b)=>compare(a.changeId,b.changeId)).map(item=>({...item,evidence:sortEvidence(item.evidence)})),capabilities});
 }
 
 export function validateResult(value){
-  let r;try{r=Schema.decodeUnknownSync(semanticResultV2Schema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
-  return validateBody(r,{version:2,requireCatalog:true});
+  let r;try{r=Schema.decodeUnknownSync(semanticResultV3Schema,{onExcessProperty:'error'})(value);}catch{throw invalid();}
+  const clean=validateBody(r,{version:3,requiredRows:currentCatalogRows.map(row=>({...row,stage:row.stage}))});
+  return canonical({...clean,reconciliation:validateV3Reconciliation(r)});
 }
 
 export function parseStoredResult(value){
   if(value&&typeof value==='object'&&value.schemaVersion===1)return validateHistoricalResult(value);
+  if(value&&typeof value==='object'&&value.schemaVersion===2)return validateSchemaV2Result(value);
   return validateResult(value);
 }
 const historicalUrl=(line)=>`https://github.com/${baseline.reportRepository}/blob/${baseline.reportRevision}/${baseline.reportPath}#L${line}`;
@@ -123,9 +177,25 @@ if(questions.size!==questionView.rows.length||new Set(questionView.rows.map(r=>r
   addedRubric.some(r=>!r.stage||!comparable(r)||!safeProse(r.criterion))||
   ![...questions.values()].every(s=>safeProse(s)&&isQuestion(s)))throw invalid();
 const catalogRows=[...baseline.rows,...addedRubric];
+const allowedStageTitles=new Set([...stages.values()].map(stage=>stage.title));
+let normalizedRegistry;try{normalizedRegistry=normalizeCapabilityRegistry(capabilitiesJson);}catch{throw invalid();}
+export const capabilityRegistry=freeze(normalizedRegistry.capabilities);
+function validCapabilityFields(cap){
+  return [cap.criterion,cap.label,cap.meaning,cap.stage,cap.actor,cap.entity].every(safeProse)&&isQuestion(cap.label)&&allowedStageTitles.has(cap.stage)&&comparable(cap)&&
+    cap.primaryEvidence.length>0&&safeEvidence(cap.primaryEvidence)&&cap.versionBoundary.basis.length>0&&safeEvidence(cap.versionBoundary.basis)&&
+    cap.applicability.every(entry=>safeProse(entry.reason)&&entry.evidence.length>0&&safeEvidence(entry.evidence));
+}
+const catalogIds=new Set(catalogRows.map(row=>row.id));
+for(const cap of capabilityRegistry){
+  if(!validCapabilityFields(cap)||catalogIds.has(cap.id))throw invalid();
+  if(catalogRows.some(row=>row.criterion===cap.criterion&&row.actor===cap.actor&&row.entity===cap.entity))throw invalid();
+}
+const registryCapabilityRows=capabilityRegistry.map(cap=>({id:cap.id,criterion:cap.criterion,label:cap.label,stage:cap.stage,actor:cap.actor,entity:cap.entity,meaning:cap.meaning,registeredCapability:cap}));
+const currentCatalogRows=[...catalogRows.map(row=>({...row,stage:row.stage.title})),...registryCapabilityRows];
 // Blind audit rubric: historic identities plus concrete new product predicates,
 // never previous marks, reasons, source examples or expected answers.
-export const criterionCatalog=freeze(catalogRows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
+export const schemaV2CriterionCatalog=freeze(catalogRows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage:stage.title,actor,entity})));
+export const criterionCatalog=freeze(currentCatalogRows.map(({id,criterion,stage,actor,entity})=>({id,criterion,stage,actor,entity})));
 // Only simple bold domain terms survive; escape other Markdown syntax.
 // Single-star emphasis is not a visible actor badge.
 function questionMarkup(s){
@@ -139,6 +209,36 @@ function questionMarkup(s){
 function display(a,repository){
   const q=questions.get(questionKey(repository,a))??(isQuestion(a.label)?a.label:isQuestion(a.criterion)?a.criterion:null);
   return q===null?'Критерий требует формулировки вопросом: '+escape(a.criterion):questionMarkup(q);
+}
+function renderReconciliation(lines,r){
+  const rec=r.reconciliation;if(!rec)return;
+  const summary=reconciliationSummary(r);
+  lines.push('','**Сверка существенных изменений с каталогом**','');
+  lines.push('Инвентарь \`'+rec.inventory.inventorySha256+'\` (ревизия \`'+rec.inventory.revision+'\`'+(rec.inventory.baseRevision?', база \`'+rec.inventory.baseRevision+'\`':'')+'); изменений — '+summary.changeCount+'; основания: существующий критерий — '+summary.existingCriterion+', новая способность — '+summary.newCapability+', исключение — '+summary.excluded+'.');
+  for(const change of rec.inventory.changes){
+    const disposition=rec.changes.find(item=>item.changeId===change.id);
+    let basis='исключено';
+    if(disposition.basis==='existing-criterion'){
+      const row=currentCatalogRows.find(item=>item.id===disposition.criterionId);
+      basis='существующий критерий \`'+disposition.criterionId+'\`'+(row?' — '+display({...row},baseline.repository):'');
+    }else if(disposition.basis==='new-capability'){
+      const capability=rec.capabilities.find(item=>item.id===disposition.capabilityId);
+      basis='новая способность \`'+disposition.capabilityId+'\`'+(capability?' — '+display(capability,baseline.repository):'');
+    }
+    lines.push('- \`'+change.id+'\` ('+change.kind+'): '+escape(change.summary)+' → '+basis+'; причина: '+escape(disposition.reason)+'. Основания: '+evidenceText([...change.evidence,...disposition.evidence]));
+  }
+}
+function renderCapabilityRegistry(lines){
+  if(!capabilityRegistry.length)return;
+  lines.push('','## Новые способности и границы применимости','');
+  for(const capability of capabilityRegistry){
+    lines.push('','### \`'+escape(capability.id)+'\`','');
+    lines.push(display({...capability},baseline.repository),'');
+    lines.push('- Смысл: '+escape(capability.meaning));
+    lines.push('- Граница версии: \`'+capability.versionBoundary.repository+'@'+capability.versionBoundary.introducedRevision+'\`'+(capability.versionBoundary.introducedTag?' (тег '+escape(capability.versionBoundary.introducedTag)+')':'')+'; основания: '+evidenceText(capability.versionBoundary.basis));
+    lines.push('- Первичные доказательства: '+evidenceText(capability.primaryEvidence));
+    for(const entry of capability.applicability)lines.push('- Применимость к арке '+Number(entry.arc.slice(-6))+': '+marks[entry.verdict]+' — '+escape(entry.reason)+'; основания: '+evidenceText(entry.evidence));
+  }
 }
 const usageLabels={mandate:'Мандат',availability:'Доступность',invocation:'Вызов',result:'Ответ/сигнал',effect:'Последующее действие / результат получателя'};
 const usageStates={directed:'По поручению','self-selected':'Самостоятельный выбор',listed:'Перечислен',configured:'Настроен',available:'Доступен',discovered:'Обнаружен',unavailable:'Недоступен',invoked:'Вызван','not-invoked':'Не наблюдался вызов',signal:'Сигнал получен',ok:'Ответ получен',negative:'Отрицательный сигнал / отказ',verified:'Подтверждено','not-verified':'Не подтверждено',ignored:'Проигнорировано','unnecessary-duplicate':'Ненужный повтор доказан',unknown:'Неизвестно'};
@@ -208,7 +308,7 @@ function namedToolMark(records,mode,completeness){
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256)||compare(a.source.evidenceScope??'',b.source.evidenceScope??'');}
 // One current result covering the 26 baseline predicates per Arc. The inherited
 // matrix is only a fallback for Arcs without such a result; it is not fresh evidence.
-const completeRubric=r=>r.schemaVersion===2&&catalogRows.every(a=>r.abilities.some(x=>same(x,a)&&x.stage===a.stage.title));
+const completeRubric=r=>r.schemaVersion===3?currentCatalogRows.every(a=>r.abilities.some(x=>same(x,a)&&x.stage===a.stage)):r.schemaVersion===2&&catalogRows.every(a=>r.abilities.some(x=>same(x,a)&&x.stage===a.stage.title));
 function selectCurrent(fresh,currentSources){
   if(!Array.isArray(currentSources))throw new Error('CURRENT_RESULT_SELECTION_INVALID');
   const own=fresh.filter(r=>r.source.repository===baseline.repository);
@@ -271,10 +371,17 @@ function visibleReportText(fresh){
       }
     }
     if(r.domainDefinitions)for(const defs of Object.values(r.domainDefinitions))for(const d of defs)parts.push(d.id,d.label,d.definition,d.source);
+    if(r.reconciliation){
+      parts.push(r.reconciliation.inventory.inventorySha256);
+      for(const change of r.reconciliation.inventory.changes){parts.push(change.id,change.kind,change.summary,...visibleEvidence(change.evidence));}
+      for(const item of r.reconciliation.changes){parts.push(item.changeId,item.basis,item.reason,...visibleEvidence(item.evidence));}
+      for(const cap of r.reconciliation.capabilities){parts.push(cap.id,cap.criterion,cap.label,cap.meaning,cap.stage,cap.actor,cap.entity,...visibleEvidence(cap.primaryEvidence),...visibleEvidence(cap.versionBoundary.basis));}
+    }
     parts.push(...r.limitations);
   }
   for(const entry of [...Object.values(domainMap.actors),...Object.values(domainMap.entities)])parts.push(entry.label,entry.definition,entry.source);
   for(const row of questionView.rows)parts.push(row.question);
+  for(const cap of capabilityRegistry){parts.push(cap.id,cap.criterion,cap.label,cap.meaning,cap.stage,cap.actor,cap.entity,...visibleEvidence(cap.primaryEvidence),...visibleEvidence(cap.versionBoundary.basis));for(const entry of cap.applicability)parts.push(entry.arc,entry.verdict,entry.reason,...visibleEvidence(entry.evidence));}
   return parts.filter(s=>typeof s==='string').join('\n');
 }
 function transportSummary(result,visibleText){
@@ -283,10 +390,18 @@ function transportSummary(result,visibleText){
   const unique=[...locators].sort(compare);
   return {records:hidden.length,locators:unique.length,notVisible:unique.filter(l=>!visibleText.includes(l)).length};
 }
+const requiredRowsFor=result=>result.schemaVersion===3?currentCatalogRows:catalogRows;
 const coverageSummary=result=>{
-  const unassessed=catalogRows.filter(a=>!result.abilities.some(x=>same(x,a))).map(a=>a.id);
-  return {assessedCount:catalogRows.length-unassessed.length,total:catalogRows.length,unassessed};
+  const rows=requiredRowsFor(result);
+  const unassessed=rows.filter(a=>!result.abilities.some(x=>same(x,a))).map(a=>a.id);
+  return {assessedCount:rows.length-unassessed.length,total:rows.length,unassessed};
 };
+function reconciliationSummary(result){
+  if(result.schemaVersion!==3)return null;
+  const {inventory,changes,capabilities}=result.reconciliation;
+  return {inventorySha256:inventory.inventorySha256,repository:inventory.repository,arc:inventory.arc,revision:inventory.revision,baseRevision:inventory.baseRevision??null,changeCount:inventory.changes.length,dispositions:changes.length,existingCriterion:changes.filter(item=>item.basis==='existing-criterion').length,newCapability:changes.filter(item=>item.basis==='new-capability').length,excluded:changes.filter(item=>item.basis==='excluded').length,newCapabilities:capabilities.map(capability=>capability.id).sort(compare),complete:inventory.changes.length===changes.length};
+}
+const capabilityApplicabilitySummary=arcId=>capabilityRegistry.map(capability=>({id:capability.id,applicability:capability.applicability.find(entry=>entry.arc===arcId)??null}));
 function changesSummary(result){
   const column=baseline.order.indexOf(Number(result.source.arc.slice(-6)));
   if(column<0)return [];
@@ -300,9 +415,10 @@ function changesSummary(result){
   return changed;
 }
 function buildIntegrity(fresh,selected,visibleText=visibleReportText(fresh)){
-  const arcs=[...selected.values()].sort((a,b)=>compare(a.source.arc,b.source.arc)||compare(identity(a),identity(b))).map(r=>({arc:r.source.arc,...coverageSummary(r),changed:changesSummary(r),transport:transportSummary(r,visibleText)}));
+  const arcs=[...selected.values()].sort((a,b)=>compare(a.source.arc,b.source.arc)||compare(identity(a),identity(b))).map(r=>({arc:r.source.arc,schemaVersion:r.schemaVersion,...coverageSummary(r),changed:changesSummary(r),transport:transportSummary(r,visibleText),reconciliation:reconciliationSummary(r),capabilities:capabilityApplicabilitySummary(r.source.arc)}));
   return {arcs};
 }
+const capabilityRegistrySummary=()=>capabilityRegistry.map(capability=>({id:capability.id,meaning:capability.meaning,versionBoundary:capability.versionBoundary,primaryEvidence:capability.primaryEvidence,applicability:capability.applicability}));
 const columnVisibleText=column=>visibleReportText([column.result])+'\n'+[column.label,column.role,column.evidenceScope,column.provenance].join('\n');
 // Deterministic trust summary for the selected current results: catalog coverage,
 // changed historical cells and exact hidden transport accounting. Explicit columns
@@ -315,12 +431,12 @@ export function reportIntegrity(results,{currentSources=[],columns=[]}={}){
   const explicitColumns=parseColumns(columns,fresh,currentSources);
   const {selected}=selectCurrent(fresh,currentSources);
   const historical=historicalSummary(fresh);
-  if(!explicitColumns)return freeze({...buildIntegrity(fresh,selected),historical});
+  if(!explicitColumns)return freeze({...buildIntegrity(fresh,selected),historical,capabilityRegistry:capabilityRegistrySummary()});
   const explicitArcs=new Set(explicitColumns.map(c=>c.arc));
   const legacySelected=new Map([...selected].filter(([arcId])=>!explicitArcs.has(arcId)));
   const summary=buildIntegrity(fresh,legacySelected);
-  const columnEntries=explicitColumns.map(c=>({key:c.key,arc:c.arc,role:c.role,label:c.label,evidenceScope:c.evidenceScope,provenance:c.provenance,auditId:c.result.source.auditId??null,identity:identity(c.result),source:c.source,...coverageSummary(c.result),changed:changesSummary(c.result),transport:transportSummary(c.result,columnVisibleText(c))}));
-  return freeze({arcs:summary.arcs,columns:columnEntries,historical});
+  const columnEntries=explicitColumns.map(c=>({key:c.key,arc:c.arc,role:c.role,label:c.label,evidenceScope:c.evidenceScope,provenance:c.provenance,auditId:c.result.source.auditId??null,identity:identity(c.result),source:c.source,schemaVersion:c.result.schemaVersion,...coverageSummary(c.result),changed:changesSummary(c.result),transport:transportSummary(c.result,columnVisibleText(c)),reconciliation:reconciliationSummary(c.result),capabilities:capabilityApplicabilitySummary(c.arc)}));
+  return freeze({arcs:summary.arcs,columns:columnEntries,historical,capabilityRegistry:capabilityRegistrySummary()});
 }
 export function renderComparison(results,{includeBaseline=true,currentSources=[],columns=[]}={}){
   if(!Array.isArray(results))throw invalid();
@@ -383,8 +499,9 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
     // not just the old matrix. New exact predicates never inherit old marks.
     const primary=[...baseline.rows];
     if(tableEntries.some(entry=>entry.result))primary.push(...addedRubric);
-    const known=new Set(catalogRows.map(r=>questionKey(baseline.repository,r)));
-    const byId=new Set(catalogRows.map(r=>r.id));
+    for(const row of registryCapabilityRows){const stage=[...stages.values()].find(s=>s.title===row.stage)??{order:7,title:row.stage};primary.push({...row,stage});}
+    const known=new Set(currentCatalogRows.map(r=>questionKey(baseline.repository,r)));
+    const byId=new Set(currentCatalogRows.map(r=>r.id));
     for(const r of activeResults)for(const a of r.abilities){
       const k=questionKey(baseline.repository,a);
       if(known.has(k)||byId.has(a.id)||!comparable(a)||!isQuestion(a.label))continue;
@@ -409,12 +526,14 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       for(const a of rows){
         const q=display(a,baseline.repository);
         const values=tableEntries.map(entry=>{
-          if(entry.result){const found=entry.result.abilities.find(x=>same(x,a));return found?marks[found.verdict]:'?';}
+          const registered=a.registeredCapability?.applicability.find(item=>item.arc===entry.arc);
+          if(entry.result){const found=entry.result.abilities.find(x=>same(x,a));if(found)return marks[found.verdict];if(registered)return marks[registered.verdict];return '?';}
           const n=entry.number,id=arc(n),i=baseline.order.indexOf(n);
+          if(registered)return marks[registered.verdict];
           if(completeByArc.has(id))return '?'; // Multiple current candidates; no inferred chronology.
           if(!a.marks)return '?'; // New predicate never inherits historical values.
           if(i>=0)return a.marks[i]; // No complete same-scope audit; retain inherited column only.
-          const provisional=own.filter(r=>r.source.arc===id&&r.schemaVersion===2);
+          const provisional=own.filter(r=>r.source.arc===id&&[2,3].includes(r.schemaVersion));
           return provisional.length===1?cell(baseline.repository,n,a,provisional):'?'; // Historical v1 slices never vote.
         });
         lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
@@ -447,7 +566,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
         if(current){
           const entry=integrityByArc.get(id);
           lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`'+scopeSuffix(current)+'.');
-          lines.push('- Арка '+n+': охват каталога — '+entry.assessedCount+'/'+entry.total+(entry.unassessed.length?'; неполный охват, не оценено ('+entry.unassessed.length+'): '+entry.unassessed.map(x=>'`'+x+'`').join(', ')+'.':'; все критерии каталога оценены.'));
+          lines.push('- Арка '+n+': охват каталога — '+entry.assessedCount+'/'+entry.total+(entry.unassessed.length?'; неполный охват, не оценено ('+entry.unassessed.length+'): '+entry.unassessed.map(x=>'`'+x+'`').join(', ')+'.':'; все критерии каталога оценены.')+(current.schemaVersion===2&&capabilityRegistry.length?'; это результат schema v2: новые способности показаны для его колонки по границе применимости и не оценивались им.':''));
         }else lines.push('- Арка '+n+': '+pool.length+' результатов, покрывающих 26 базовых критериев, без явного выбора актуального; показано «?», хронология не угадана.');
       }
     }else for(const [id,pool] of completeByArc){
@@ -455,7 +574,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       if(current){
         const entry=integrityByArc.get(id);
         lines.push('- Арка '+n+': актуальный результат — ревизия `'+current.source.revision+'`, снимок `'+current.source.snapshotSha256+'`'+scopeSuffix(current)+'.');
-        lines.push('- Арка '+n+': охват каталога — '+entry.assessedCount+'/'+entry.total+(entry.unassessed.length?'; неполный охват, не оценено ('+entry.unassessed.length+'): '+entry.unassessed.map(x=>'`'+x+'`').join(', ')+'.':'; все критерии каталога оценены.'));
+        lines.push('- Арка '+n+': охват каталога — '+entry.assessedCount+'/'+entry.total+(entry.unassessed.length?'; неполный охват, не оценено ('+entry.unassessed.length+'): '+entry.unassessed.map(x=>'`'+x+'`').join(', ')+'.':'; все критерии каталога оценены.')+(current.schemaVersion===2&&capabilityRegistry.length?'; это результат schema v2: новые способности показаны для его колонки по границе применимости и не оценивались им.':''));
       }else lines.push('- Арка '+n+': '+pool.length+' результатов, покрывающих 26 базовых критериев, без явного выбора актуального; показано «?», хронология не угадана.');
     }
     if(order.length>baseline.order.length)lines.push('Дополнительные арки приведены по номеру; исходная последовательность шести арок сохранена.');
@@ -484,7 +603,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   }else if(!includeBaseline){
     // Explicit no-baseline use remains a scoped comparison of current v2 results.
     // A local unknown actor/entity cannot be unified.
-    const current=fresh.filter(r=>r.schemaVersion===2);
+    const current=fresh.filter(r=>[2,3].includes(r.schemaVersion));
     for(const repo of [...new Set(current.map(r=>r.source.repository))]){
       const pool=current.filter(r=>r.source.repository===repo),order=arcNumbers(pool),rows=[];
       for(const r of pool)for(const a of r.abilities){
@@ -505,6 +624,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
   if(includeBaseline&&(!fresh.length||own.length)){
     lines.push('','## Основания исторических строк','');
     for(const r of baseline.rows)lines.push('- '+escape(r.id)+': '+escape(r.criterion)+' — [критерий]('+historicalUrl(r.criterionLine)+'), [точные основания и ограничения]('+historicalUrl(r.evidenceLine)+').');
+    renderCapabilityRegistry(lines);
   }
   let group=null;
   for(const r of detailed){
@@ -520,6 +640,7 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
       for(const [title,entries] of [['Артефакты',a.artifactEvidence],['Сессия',a.sessionEvidence],['Отрицательное наблюдение',a.negative],['Исправление',a.correction]])if(entries.length)for(const e of entries)lines.push('- '+title+': '+escape(e.summary)+' (`'+e.locator+'`)');
       lines.push('');
     }
+    renderReconciliation(lines,r);
     renderToolUsage(lines,r,column?transportSummary(r,columnVisibleText(column)):transportSummary(r,visibleText));
     if(r.domainDefinitions){lines.push('**Локальные определения**','');for(const defs of Object.values(r.domainDefinitions))for(const d of defs)lines.push('- '+escape(d.id)+': '+escape(d.label)+' — '+escape(d.definition)+' (`'+d.source+'`).');}
     if(r.limitations.length){lines.push('**Границы наблюдения**','');for(const l of r.limitations)lines.push('- '+escape(l));}
