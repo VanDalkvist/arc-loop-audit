@@ -1,6 +1,6 @@
 # Итог arc-000027: полный проверяемый аудит Arc 48 и перенос на Arc 49
 
-Статус: работа опубликована в main (коммит e6e4d0a и последующие нативные записи arc-000027); финальная нативная оценка, наблюдения и Vision reviews сохраняются в .arc-loop/arcs/arc-000027.
+Статус: работа опубликована в main (коммиты e6e4d0a, 50e745a, 2de6cdd и финальный коммит нативных записей arc-000027); arc-000027 имеет нативную оценку decision-000002 reached, шесть подтверждённых фактов run-000002 и завершённые Vision reviews (allConcluded true) по точной ISA vision-000020.
 
 ## Обещание и результат
 
@@ -62,7 +62,8 @@
 
 - Проверка продукта: npm test — verify-real-evidence 9 проверок и 6 unit-тестов, все проходят; npm run arc-loop -- check — 0.43.1 равна latest stable v0.43.1, build identity 9c8adb18….
 - Immutable артефакты: attempt-1 SHA-256 7875fcc5…, attempt-2 SHA-256 15ccc29c…, transfer r1 SHA-256 4420ca90…, transfer r2 SHA-256 f1d659f1…; семь старых v1 файлов побайтно неизменны.
-- Native оценки: Arc 48 decision-000001 reached; Arc 49 decision-000001 reached; финальные observation/assessment и Vision review arc-000027 хранятся в .arc-loop/arcs/arc-000027 и .arc-loop/vision/reviews.
+- Native оценки: Arc 48 decision-000001 reached; Arc 49 decision-000001 reached; arc-000027 прошёл промежуточную decision-000001 open (run-000001: checks 1-5 PASS, check-0006 INCONCLUSIVE) и финальную decision-000002 reached (run-000002: checks 1-6 PASS, resultSha256 7eef63b5…).
+- Vision arc-000027: база vision-000020 SHA-256 eae8487a…; промежуточные retain review-886307, review-113642, review-324703, review-252576, review-107524; финальные retain review-237377, review-988846, review-270392, review-546573, review-544978; vision compare allConcluded true, pending/open/authority/stale/archived пусты; ISA не изменена, прежние подтверждения сохранены.
 - Независимые проверки: reviews.md фиксирует attempt-1 PASS по смыслу с Medium/Low, attempt-2 PASS и повторную проверку исправлений, transfer r1 PASS with findings и r2 PASS; evidence-binding receipts: Arc48 37/37, Arc49 9/9.
 - Проверочные команды и артефакты: scripts/verify-real-evidence.mjs, modules/semantic-result/result-v2.schema.json, docs/contract.md, skills/arc-loop-session-audit/SKILL.md, arc-loop.tools.json (audit-evidence-binding 0.10.0 revision 6285b608…).
 

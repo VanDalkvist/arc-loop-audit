@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000027",
+  "conditionSha256": "1d6980e5785eb4be93f69104906a6ffad3d6d36a524a5af8038764015b4a88ff",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "route.md; коммиты 8695ddf и 32398c7; attempt-1/result-538c9e4b…json SHA-256 7875fcc5…; source snapshot SHA-256 59f0dc6f…",
+        "id": "check-0001",
+        "observed": "Нативное обещание, критерии, контрпример, lessons и план связаны с vision-000020 и опубликованы до измерений; первая immutable попытка Arc 48 сохранена с SHA-256 7875fcc5… и не менялась после ревью.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "dbff0b24d31cce23634b646ee61c391ff59b6fd2d0f7031a11f0d05265d7dc0f",
+  "outcome": "retain",
+  "previousVerification": "Arc26: arc-38-sqlite-audit.md (sha 718e41f3…), arc-44-sqlite-audit.md (sha d1c7e07f…), commit 2465d48, trust-review PASS; review-842963 (open прежнего ISC-1); arc-50-blind-audit.md (bounded PASS/Unknown); подтверждённые факты — check-0001 и check-0003 Arc26, assessment decision-000001. Внутренние поручения лида прямо отличены от естественных, дополнительных условий к probe не добавляем.",
+  "reason": "Arc 27 reached: повторный аудит Arc 48 и перенос Arc 49 подтверждают прежний вывод; новых независимых холодных читателей не добавлялось, поэтому основание сохраняется без изменения ISA.",
+  "reviewId": "review-237377",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c"
+  ],
+  "sequence": 33,
+  "visionBase": {
+    "sha256": "eae8487abbf3accb2fb4ed720b5f5d679936eb5483be9248c93ee10f8e6fd660",
+    "version": "vision-000020"
+  },
+  "visionCriterionId": "ISC-1"
+}

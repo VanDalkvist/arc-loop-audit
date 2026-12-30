@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000027",
+  "conditionSha256": "fdf98491c7af31905db8e7fbd910e90caa778c95fed163964211697211a24118",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "коммиты 461c1ac и e6e4d0a; modules/semantic-result/schema-v2.mjs; scripts/verify-real-evidence.mjs; arc-loop.tools.json revision 6285b608…",
+        "id": "check-0003",
+        "observed": "Корневые причины исправлены в продукте и harness 0.10.0: schema v2 требует все 32 строки, missingFact и continuation только для unknown, исторические v1 неизменяемы, рендер и verify-real-evidence согласованы; npm test проходит 9 проверок и 6 тестов, audit-evidence-binding перепривязан.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "08ae0c6fe0dc4486f3b691dbad40710dbcd1414259613d9d3987647002249f53",
+  "outcome": "retain",
+  "previousVerification": "Arc21/23: comparison.md f89490bf… (1658 строк) побайтно рендерится из comparison-columns.json и 6 реальных результатов; verify-real-evidence 8/8; trust-review, stable-audit-review, stable-blind-a/b/c PASS на de247fc; 26/32, 6 unassessed, changed [12,18,23], excluded 0b4d/b5ed/fresh48/49, 156 baseline marks; реальные ошибки исправлены; синтетика не засчитана.",
+  "reason": "Arc 27 reached: рендер явно показывает 32/32, исторические v1 срезы и исключённые результаты; прежнее подтверждение сохраняется.",
+  "reviewId": "review-270392",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c"
+  ],
+  "sequence": 35,
+  "visionBase": {
+    "sha256": "eae8487abbf3accb2fb4ed720b5f5d679936eb5483be9248c93ee10f8e6fd660",
+    "version": "vision-000020"
+  },
+  "visionCriterionId": "ISC-11"
+}

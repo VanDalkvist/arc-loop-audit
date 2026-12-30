@@ -1,0 +1,63 @@
+{
+  "arcId": "arc-000027",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000027",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000027",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000027",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000027",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000027",
+      "checkId": "check-0005",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000027",
+      "checkId": "check-0006",
+      "criterionId": "ISC-6",
+      "loopId": "loop-000001",
+      "resultSha256": "7eef63b5222b14aad5ed4adc8d1c542bed7369017c062c85a001c3b95a33a03c",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Все шесть критериев подтверждены фактами run-000002: ARC-000027 выполнила полный schema v2 аудит Arc 48, независимые проверки и исправления, повторный аудит, перенос на Arc 49 и main-first публикацию с Vision review.",
+  "verdict": "reached"
+}
