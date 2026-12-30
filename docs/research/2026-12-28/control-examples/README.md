@@ -1,5 +1,7 @@
 # Baseline control examples (historical, not a public API)
 
+> **Исторические синтетические примеры; не засчитываются и не являются активным gate/инструкцией (0.9.0).** Только архив для истории; активная проверка использует реальные сохранённые артефакты.
+
 Provenance: extracted from `arc-loop-audit` baseline `ab5b2afb1b3d0a65c03d4b6b98d0819b16148f43` (v0.2.0, tag `v0.2.0`) and arc records `adf29b3`. These files freeze the exact synthetic inputs and behavioral expectations used before extracting Pi Durable session reading/analytics to the separate `pi-durable-audit` repository.
 
 **Not a contract or schema proposal.** Field names in these baseline snapshots belong to the pre-extraction `arc-loop-audit.snapshot`/`projection` internal API. They must not be published as the new public contract, and consumers must not keep a second field description. The producer/reuse comparison must choose the contract/standards first (JSON Schema 2020-12 + Effect Schema candidate, existing contracts compared on positive and counterexample, one public schema/decoder source, no transitive Pi dependency when importing the schema).

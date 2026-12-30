@@ -14,22 +14,24 @@ Pi Durable reading, session analytics, and the portable [ATIF v2.0](https://atif
 
 Use the Git-distributed [arc-loop-session-audit](skills/arc-loop-session-audit/SKILL.md) skill with its [native session reference](skills/arc-loop-session-audit/references/native-session.md). The agent resolves the project, Arc, revision and related conversations, applies native artifact/history and deterministic session tools, and reads only relevant addressed source events locally through the public SDK. The owner does not prepare a manifest, list thread IDs, or choose separate audit layers. Unresolved target/source or insufficient evidence is explicit.
 
-The agent preserves negative observations separately from corrections, records actual use of Guide, Sensor, Gate, Tool and external commands (not just availability), and submits exact source-linked findings for independent review. The [semantic-result contract](modules/semantic-result/README.md) persists admitted JSON and generates a comparison without manually recoloring it; the generated report states catalog coverage (including unassessed new criteria), historical cell deltas and hidden Pi transport accounting, separates source evidence scope (`evidenceScope`), selects the explicit current source among multiple results for one Arc, and lists excluded admitted results with reasons. Public-Git audits can be published without reopening closed sessions. The operator-only frozen audit control corpus and pure scorer live in `modules/audit-controls/` (not in the runtime package). The [evidence binding Sensor](modules/project-tool/evidence-binding.mjs) checks the selected call/result identities and their observed order; it cannot establish semantic completeness or causality. Refer to the roadmap for work still open on main.
+The agent preserves negative observations separately from corrections, records actual use of Guide, Sensor, Gate, Tool and external commands (not just availability), and submits exact source-linked findings for independent review. The [semantic-result contract](modules/semantic-result/README.md) persists admitted JSON and generates a comparison without manually recoloring it; the generated report states catalog coverage (including unassessed new criteria), historical cell deltas and hidden Pi transport accounting, separates source evidence scope (`evidenceScope`), selects the explicit current source among multiple results for one Arc, and lists excluded admitted results with reasons. Public-Git audits can be published without reopening closed sessions. The active audit path contains no synthetic control corpus, answer keys, mutation fixtures or synthetic test gate; `npm test` verifies real saved artifacts and static package/report invariants. The [evidence binding Sensor](modules/project-tool/evidence-binding.mjs) checks the selected call/result identities and their observed order; it cannot establish semantic completeness or causality. Refer to the roadmap for work still open on main.
 
 The skill is distributed through Git, not packed with the runtime package. Use its full directory at an authorized checkout or exact Git revision in the agent host’s supported skill discovery location.
 
 ## Development and installation
 
-This is a private npm package built from the Git source/reviewed archives. Development on main is `0.8.0`; the last structurally verified compact-map and native-registration release is `0.6.3`, and its ordinary semantic audit process remains an open Arc14 experiment, not an accepted first-pass guarantee. The premature v0.6.2 checkpoint is never used. For new audits use the accepted Git release 0.6.3, with the latest stable producer release exposing `indexToolPairs` (0.4.0 at this release). Historical tags are reproducibility references. See [Changelog](CHANGELOG.md) for release history. New development requires the latest stable Arc Loop Git tag (not branch main), resolved and installed by the existing workspace helper.
+This is a private npm package built from the Git source/reviewed archives. Development on main is `0.9.0`; the last structurally verified compact-map and native-registration release is `0.6.3`, and its ordinary semantic audit process remains an open Arc14 experiment, not an accepted first-pass guarantee. The premature v0.6.2 checkpoint is never used. For new audits use the accepted Git release 0.6.3, with the latest stable producer release exposing `indexToolPairs` (0.4.0 at this release). Historical tags are reproducibility references. See [Changelog](CHANGELOG.md) for release history. New development requires the latest stable Arc Loop Git tag (not branch main), resolved and installed by the existing workspace helper.
 
 From the project checkout:
 
 ```sh
 npm ci --ignore-scripts
-# Install the reviewed producer package for the optional peer and tests.
+# Install the reviewed producer package for the optional peer and real-evidence verification.
 npm install --no-save --save-peer --ignore-scripts /path/to/pi-durable-audit.tgz
 npm run arc-loop -- update
 npm run arc-loop -- check
+# `npm test` runs scripts/verify-real-evidence.mjs directly on real saved artifacts
+# plus static package/report checks; it contains no synthetic fixtures or mutations.
 npm test
 ```
 
@@ -58,11 +60,11 @@ The host also exposes MCP calls. For exact historical acceptance, the [recorded 
 | `@arc-loop/audit/report` | Compact comparison axes, detailed evidence and explicit overlays; paged composition is producer-owned. |
 | `@arc-loop/audit/semantic-result` | Validate/persist admitted conclusions, generate comparison Markdown and report deterministic integrity (coverage, historical delta, hidden transport accounting). The versioned JSON schemas are exposed under this subpath. |
 
-The actual allowlist and dependencies are in [package.json](package.json). APIs, limits, compatibility and pure runtime boundaries are documented in the [consumer contract](docs/contract.md); source-linked research and [control examples](docs/research/2026-12-28/control-examples/) retain the verification details.
+The actual allowlist and dependencies are in [package.json](package.json). APIs, limits, compatibility and pure runtime boundaries are documented in the [consumer contract](docs/contract.md); source-linked research retains historical evidence, while active verification runs on real saved artifacts through `scripts/verify-real-evidence.mjs`.
 
 ## Evidence and privacy boundaries
 
-- Raw SQLite, transcripts, prompts, tool arguments/results, personal paths and secrets remain in the authorized source environment; only sanitized evidence and public metadata-only maps may leave it. Only synthetic inputs and public sources belong in this repository.
+- Raw SQLite, transcripts, prompts, tool arguments/results, personal paths and secrets remain in the authorized source environment; only sanitized evidence and public metadata-only maps may leave it. Active audit code, instructions, tests and package carry no synthetic control fixtures, answer keys, constructed traps or mutations; only public sources and reviewed safe derived artifacts belong in Git, while authorized real session sources remain outside it.
 - Unknown, unsupported, unavailable, not-applicable and not-observed are distinct. Missing evidence is not zero or success; an active declaration is not tool use.
 - Read-only Sensor/report modules do not access a database, network or live capture. The agent-side offline SDK reading and independent semantic interpretation are separate from these deterministic modules.
 - Exact source addresses, preserved original negatives and independent review matter more than output quantity. There are no composite progress scores, causal or ROI claims without evidence, or automated claims of recipient benefit from a passing technical check alone.

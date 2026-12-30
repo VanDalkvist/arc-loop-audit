@@ -51,7 +51,7 @@ test("package version is synchronized across root, ATIF adapter, report, semanti
     assert.ok(pkg.files.includes(`modules/semantic-result/${file}`));
   }
   assert.ok(!pkg.files.includes("modules/semantic-result/generate-schemas.mjs"));
-  assert.ok(pkg.scripts.test.includes("modules/semantic-result/*.test.mjs"));
+  assert.equal(pkg.scripts.test, "node scripts/verify-real-evidence.mjs && node --test modules/report/imports.test.mjs modules/release/index.test.mjs");
   assert.equal(pkg.exports["./pi-reader"], undefined);
   assert.equal(pkg.exports["./projection"], undefined);
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["effect"]);
