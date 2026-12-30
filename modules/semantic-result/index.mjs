@@ -27,25 +27,29 @@ const invalid=()=>new Error('INVALID_SEMANTIC_RESULT');
 function safeProse(s){
   return s.trim()===s&&s.length>0&&!/[\x00-\x1f\x7f<>\\]|(?:^|\s)(?:\/|~\/)\S|(?:\/|\b)(?:Users|home|workspace|tmp)\/[\w.-]+\/|[A-Za-z]:\\|https?:\/\/|(?:gh[pousr]_|github_pat_|sk[-_](?:live|proj|test|ant)|xox[baprs]-|AKIA)[A-Za-z0-9_-]+|Bearer\s+\S+|(?:password|secret|token|api[-_ ]?key)\s*[:=]|CANARY_[A-Z0-9_]{4,}|%[0-9a-f]{2}/iu.test(s);
 }
-function locatorType(s){
+function locatorType(s,exactSession=false){
   if(/(?:gh[pousr]_|github_pat_|sk[-_](?:live|proj|test|ant)|xox[baprs]-|AKIA)[A-Za-z0-9_-]+|CANARY_[A-Z0-9_]{4,}/iu.test(s))return null;
-  if(/^session:[A-Za-z0-9][A-Za-z0-9._-]{0,127}:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(s))return 'session';
+  // Current v3 evidence must name one actual entry. Ranges/windows and opaque
+  // interval-like ids remain readable only in immutable v1/v2 history.
+  if(exactSession){if(/^session:\d{1,16}:\d{1,16}$/u.test(s))return 'session';}
+  else if(/^session:[A-Za-z0-9][A-Za-z0-9._-]{0,127}:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(s))return 'session';
   const m=/^git:([A-Za-z0-9][A-Za-z0-9._-]{0,99}\/[A-Za-z0-9][A-Za-z0-9._-]{0,99})@([a-f0-9]{40}):([A-Za-z0-9._/-]+)#(L[1-9]\d*(?:-L[1-9]\d*)?|\/[A-Za-z0-9._~/-]*)$/u.exec(s);
   if(!m||m[3].startsWith('/')||m[3].split('/').some(p=>!p||p==='.'||p==='..')||/(?:^|\/)(?:\.env(?:\.|$)|\.git\/|node_modules\/|private\/)|\.(?:sqlite3?|db|wal|shm|pem|key)$/iu.test(m[3]))return null;
   return 'artifact';
 }
 function sortEvidence(a){return [...a].sort((a,b)=>compare(json(a),json(b)));}
 const usageFields=['mandate','availability','invocation','result','effect'];
-const safeEvidence=entries=>entries.every(e=>safeProse(e.summary)&&locatorType(e.locator));
+const safeEvidence=(entries,exactSession=false)=>entries.every(e=>safeProse(e.summary)&&locatorType(e.locator,exactSession));
 function validateUsage(usage,version=1){
-  if(!safeProse(usage.scope)||!safeEvidence(usage.scopeEvidence??[])||(usage.completeness==='complete'&&!(usage.scopeEvidence?.length)))throw invalid();
+  const exact=version>=3;
+  if(!safeProse(usage.scope)||!safeEvidence(usage.scopeEvidence??[],exact)||(usage.completeness==='complete'&&!(usage.scopeEvidence?.length)))throw invalid();
   for(const t of usage.tools){
-    if(![t.id,t.name,t.actor,...(t.release?[t.release]:[]),...(t.descriptor?[t.descriptor]:[])].every(safeProse)||!t.identityEvidence.length||!safeEvidence(t.identityEvidence))throw invalid();
+    if(![t.id,t.name,t.actor,...(t.release?[t.release]:[]),...(t.descriptor?[t.descriptor]:[])].every(safeProse)||!t.identityEvidence.length||!safeEvidence(t.identityEvidence,exact))throw invalid();
     if(version>=2){
       if(['Guide','Sensor','Gate','Tool'].includes(t.kind)&&!safeProse(t.package??''))throw invalid();
       if(t.package!==undefined&&!safeProse(t.package))throw invalid();
     }
-    for(const key of usageFields){const stage=t[key];if(!safeEvidence(stage.evidence)||(stage.state!=='unknown'&&!stage.evidence.length))throw invalid();}
+    for(const key of usageFields){const stage=t[key];if(!safeEvidence(stage.evidence,exact)||(stage.state!=='unknown'&&!stage.evidence.length))throw invalid();}
     if(t.invocation.state!=='invoked'&&(t.result.state!=='unknown'||['verified','unnecessary-duplicate'].includes(t.effect.state)))throw invalid();
     if(version>=2&&['verified','unnecessary-duplicate'].includes(t.effect.state)){
       const invLocators=new Set(t.invocation.evidence.map(e=>e.locator));
@@ -58,9 +62,10 @@ function validateUsage(usage,version=1){
 }
 
 function validateBody(r,{version,requiredRows}){
+  const exactSession=version>=3;
   if(r.abilities.length===0||new Set(r.abilities.map(a=>a.id)).size!==r.abilities.length||!r.limitations.every(safeProse))throw invalid();
   for(const [kind,defs] of Object.entries(r.domainDefinitions??{})){
-    if(new Set(defs.map(d=>d.id)).size!==defs.length||defs.some(d=>Object.hasOwn(dictionary[kind],d.id)||![d.label,d.definition,...(d.icon?[d.icon]:[])].every(safeProse)||!locatorType(d.source)||!r.abilities.some(a=>(kind==='actors'?a.actor:a.entity)===d.id)))throw invalid();
+    if(new Set(defs.map(d=>d.id)).size!==defs.length||defs.some(d=>Object.hasOwn(dictionary[kind],d.id)||![d.label,d.definition,...(d.icon?[d.icon]:[])].every(safeProse)||!locatorType(d.source,exactSession)||!r.abilities.some(a=>(kind==='actors'?a.actor:a.entity)===d.id)))throw invalid();
   }
   for(const a of r.abilities){
     if(![a.label,a.criterion,a.stage,a.actor,a.entity,a.reason].every(safeProse))throw invalid();
@@ -70,7 +75,7 @@ function validateBody(r,{version,requiredRows}){
       }else if(a.missingFact!==undefined||a.continuation!==undefined)throw invalid();
     }
     for(const [entries,kind] of [[a.artifactEvidence,'artifact'],[a.sessionEvidence,'session'],[a.negative,null],[a.correction,null]]){
-      if(entries.some(e=>!safeProse(e.summary)||!locatorType(e.locator)||(kind&&locatorType(e.locator)!==kind)))throw invalid();
+      if(entries.some(e=>!safeProse(e.summary)||!locatorType(e.locator,exactSession)||(kind&&locatorType(e.locator,exactSession)!==kind)))throw invalid();
     }
     if(version>=2&&a.artifactEvidence.length+a.sessionEvidence.length===0)throw invalid();
     if(['observed','partial','negative','not-observed'].includes(a.verdict)&&a.artifactEvidence.length+a.sessionEvidence.length===0)throw invalid();
@@ -259,7 +264,7 @@ function namedTool(t){
     if(exact)return {key:toolIdentityKey(t.kind,t.id,pkg),name:t.id,package:t.package??null,kind:t.kind,stage:2};
   }
   if(t.kind==='Tool'&&/^arc-loop [a-z][a-z-]*(?: [a-z][a-z-]*)?$/u.test(t.name)){
-    const stage=t.name==='arc-loop prepare'||t.name==='arc-loop arc create'||t.name==='arc-loop arc plan'?1:t.name.startsWith('arc-loop tools ')?2:t.name.startsWith('arc-loop arc ')?4:t.name.startsWith('arc-loop memory ')?5:t.name.startsWith('arc-loop vision ')?6:null;
+    const stage=t.name==='arc-loop prepare'||t.name==='arc-loop arc create'||t.name==='arc-loop arc plan'?1:t.name.startsWith('arc-loop tools ')?2:t.name.startsWith('arc-loop arc ')?4:t.name.startsWith('arc-loop memory ')?5:t.name.startsWith('arc-loop vision ')?6:t.name.startsWith('arc-loop history ')?4:null;
     if(stage)return {key:toolIdentityKey('Tool',t.name,pkg),name:t.name,package:t.package??null,kind:'Tool',stage};
   }
   // A product-owned callable with its own source-backed descriptor can be
@@ -290,20 +295,6 @@ function renderToolUsage(lines,r,transport){
       for(const field of stages)lines.push(`  - ${usageLabels[field]}: ${usageStates[t[field].state]}${t[field].evidence.length?' — '+evidenceText(t[field].evidence):''}`);
     }
   }
-}
-// Existential, independently evidenced observations only. A negative tool
-// response can still be a successful invocation. Do not infer use or impact
-// from availability or wrapper status, nor universal benefit from one effect.
-function namedToolMark(records,mode,completeness){
-  if(!records?.length)return '?';
-  if(mode==='invocation'){
-    if(records.some(t=>t.invocation.state==='invoked'))return '🟢';
-    if(completeness==='complete'&&records.every(t=>t.invocation.state==='not-invoked'))return '○';
-    return '?';
-  }
-  if(records.some(t=>t.effect.state==='verified'))return '🟢';
-  if(completeness==='complete'&&records.every(t=>t.effect.state==='ignored'))return '🔴';
-  return '?';
 }
 function freshOrder(a,b){return compare(a.source.repository,b.source.repository)||compare(a.source.arc,b.source.arc)||compare(a.source.revision,b.source.revision)||compare(a.source.snapshotSha256,b.source.snapshotSha256)||compare(a.source.evidenceScope??'',b.source.evidenceScope??'');}
 // One current result covering the 26 baseline predicates per Arc. The inherited
@@ -538,17 +529,35 @@ export function renderComparison(results,{includeBaseline=true,currentSources=[]
         });
         lines.push('| '+q+values.map(v=>' | '+v).join('')+' |');
       }
-      for(const [k,t] of namedRows.filter(([,t])=>t.stage===stage)){
+    }
+    if(namedRows.length){
+      lines.push('','## Точные наблюдения инструментов (вне обязательного каталога)','');
+      lines.push('Строки этого раздела сгенерированы из записей `toolUsage` текущих результатов: это не обязательные вопросы каталога и не сопоставимые поперёк арок вопросы. Показаны только колонки, где инструмент реально записан; отсутствие записи в другом столбце не означает невызов — инструмент мог быть неприменим, не исследован или не входить в покрытую область. Состояния различают вызов, полученный ответ, вызов без установленного результата, подтверждённое последующее действие и явную границу полного покрытия. Якоря ведут к точным основаниям (мандат, доступность, вызов, ответ, эффект).');
+      const resultStateLabel={ok:'ответ получен',signal:'сигнал получен',negative:'отрицательный сигнал',unknown:'результат после вызова не установлен'};
+      for(const [k,t] of namedRows){
         const label='**'+escape(t.kind)+'** '+escape(t.name)+(t.package?' ('+escape(t.package)+')':'');
-        for(const [mode,q] of [['invocation','Агент реально вызвал '+label+'?'],...(t.effect?[['effect','После ответа '+label+' подтверждено конкретное последующее действие?']]:[])]){
-          const cells=tableEntries.map(entry=>{
-            const current=entry.result,records=toolsByEntry.get(entry.key)?.get(k);
-            if(!records?.length||!current)return '?';
-            const mark=namedToolMark(records,mode,current.toolUsage?.completeness);
-            return '['+mark+'](#'+namedAnchor(current,k)+')';
-          });
-          lines.push('| '+q+cells.map(v=>' | '+v).join('')+' |');
+        const groups=[];
+        for(const entry of tableEntries){
+          const current=entry.result,records=toolsByEntry.get(entry.key)?.get(k);
+          if(!records?.length||!current)continue;
+          const parts=[];
+          const invoked=records.filter(r=>r.invocation?.state==='invoked');
+          if(invoked.length)parts.push('вызван');
+          else if(current.toolUsage?.completeness==='complete'&&records.every(r=>r.invocation?.state==='not-invoked'))parts.push('не наблюдался вызов (полная покрытая область)');
+          else if(records.every(r=>['listed','configured','available','discovered'].includes(r.invocation?.state)))parts.push('доступен/обнаружен, вызов не установлен');
+          else parts.push('вызов не установлен (недостаточно данных)');
+          if(invoked.length){
+            const resultStates=[...new Set(invoked.map(r=>r.result?.state??'unknown'))];
+            parts.push(...resultStates.map(s=>resultStateLabel[s]??('результат: '+s)));
+            const effStates=[...new Set(records.map(r=>r.effect?.state).filter(s=>s&&s!=='unknown'))];
+            if(effStates.includes('verified'))parts.push('последующее действие подтверждено');
+            else if(effStates.includes('ignored'))parts.push('эффект проигнорирован');
+            else parts.push('эффект не подтверждён');
+          }
+          const colLabel=explicitColumnByResult.get(identity(current))?.label??String(entry.number);
+          groups.push('- Колонка «'+escape(colLabel)+'» (арка '+entry.number+'): '+parts.join('; ')+' — [точные основания](#'+namedAnchor(current,k)+').');
         }
+        lines.push('','### '+label,'',...groups);
       }
     }
     if(namedRows.length)lines.push('','Именованные вопросы проверяют фактический вызов или отдельно наблюдаемое последующее действие, не объявление, не успешность wrapper и не причинность. Цветные ссылки открывают точные основания: мандат, доступность, вызов, ответ и дальнейшее действие. Неоднозначные групповые названия сохранены в основаниях, не выданы за зарегистрированные средства.');

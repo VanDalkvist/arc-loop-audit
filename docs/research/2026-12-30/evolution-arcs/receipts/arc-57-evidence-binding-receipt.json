@@ -2,8 +2,8 @@
   "tool": {
     "id": "audit-evidence-binding",
     "package": "@arc-loop/audit",
-    "version": "0.11.0",
-    "revision": "24f6b3e960b0284de988fa71a64acdb42432dd2ff552b04108760d4d2a82be2b",
+    "version": "0.12.0",
+    "revision": "7ecaf0e2fab9d03929a578899052fa376eeddbc441e1c5a4e38b46f8c9fccefb",
     "role": "sensor",
     "execution": "computational"
   },
@@ -11,13 +11,13 @@
     "tool": "audit-evidence-binding",
     "status": "ok",
     "boundary": "outer-identity-and-observed-order-only",
-    "sourceSha256": "73d16dd976cc17275301483f680f995b4a5053930fcbe22d893dc470c4a08e8c",
-    "candidateSha256": "4aeaa9849ecd80c290dccb28e2010a9dd5ac85c9ceed7d929b2648fdb38b9af1",
-    "metadataSha256": "bdf8d9aec8aaffb722a331ba6a503ff78e91de3f0a2be2af4144c48bcce2640c",
-    "metadataSourceSha256": "73d16dd976cc17275301483f680f995b4a5053930fcbe22d893dc470c4a08e8c",
-    "checkedClaims": 6,
+    "sourceSha256": "436b4221965637966a61f73bf4e5d67103c7a2ee516da6bb4e6401b5f9f9d80f",
+    "candidateSha256": "f14230ca76589e0f6cd777149ebc9f80f3ba8dd75d37302a0e3949a749745068",
+    "metadataSha256": "4040295017788ee5f6b1bbfca6cb43f86a2ed4de8214a02eab531e846160a4ab",
+    "metadataSourceSha256": "436b4221965637966a61f73bf4e5d67103c7a2ee516da6bb4e6401b5f9f9d80f",
+    "checkedClaims": 10,
     "counts": {
-      "matched": 6,
+      "matched": 10,
       "mismatch": 0,
       "unknown": 0
     },
@@ -54,6 +54,30 @@
       },
       {
         "row": 5,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 6,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 7,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 8,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 9,
         "binding": "matched",
         "effectOrder": "later-observed",
         "codes": []

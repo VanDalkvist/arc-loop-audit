@@ -192,3 +192,34 @@ export function groupArcLoopLeads({anchors,coverage}){
   for(const d of coverage){const g=route.get(JSON.stringify([d.threadId,d.toolCallId?'pair':'message',d.toolCallId??d.entryId]));if(g&&d.state==='needs-disposition'){g.missing++;g.uncovered.push(d);}}
   return [...groups.values()].sort((a,b)=>a.threadId.localeCompare(b.threadId)||a.family.localeCompare(b.family)||a.subject.localeCompare(b.subject));
 }
+
+const productFamily=/^(?:arc(?: (?:create|plan|assign|observe|assess|verify|show|list))?|vision (?:show|compare|review|change|record|list)|tools (?:add|disable|enable|archive|remove|list|call(?: .+)?)|memory (?:list|show|archive)|history (?:case|runs|vision|compare)|prepare|assigned|check)$/u;
+/** Compare declared toolUsage records with product-command leads already present
+ * in collected source anchors. Missing entries are navigation leads with exact
+ * addresses to verify in the native pairs, not automatic proof of omission or a
+ * semantic verdict. A claimed complete coverage with missing observed names is
+ * explicitly flagged so it cannot pass unnoticed. No new collector or storage. */
+export function checkToolUsageCompleteness({anchors,result}){
+  const tools=result?.toolUsage?.tools??[];
+  const declared=[...new Set(tools.flatMap(t=>[t.id,t.name]).filter(Boolean))].sort();
+  const known=new Set(declared.map(value=>String(value).toLowerCase()));
+  const observed=new Map();
+  for(const anchor of anchors??[]){
+    if(anchor.priority==='navigation')continue;
+    const children=anchor.children??[];
+    if(children.length&&children.every(c=>/^pi__subagents__tools__(?:send|spawn)$/u.test(c.name)))continue;
+    for(const family of anchor.families??[]){
+      if(!productFamily.test(family))continue;
+      const refs=observed.get(family)??[];
+      refs.push({threadId:anchor.threadId,callEntryId:anchor.callEntryId??null,resultEntryId:anchor.resultEntryId??null,entryId:anchor.entryId??null,outerToolName:anchor.outerToolName??null,children:children.map(c=>c.name)});
+      observed.set(family,refs);
+    }
+  }
+  const missing=[];
+  for(const [family,refs] of observed){
+    const candidates=[family,'arc-loop '+family].map(value=>value.toLowerCase());
+    if(candidates.some(value=>known.has(value))||[...known].some(value=>value.endsWith(' '+family.toLowerCase())))continue;
+    missing.push({family,candidate:'arc-loop '+family,count:refs.length,refs:refs.slice(0,12)});
+  }
+  return {completeness:result?.toolUsage?.completeness??null,declared,observed:[...observed.keys()].sort(),missing,completeButMissing:result?.toolUsage?.completeness==='complete'&&missing.length>0};
+}

@@ -2,8 +2,8 @@
   "tool": {
     "id": "audit-evidence-binding",
     "package": "@arc-loop/audit",
-    "version": "0.11.0",
-    "revision": "24f6b3e960b0284de988fa71a64acdb42432dd2ff552b04108760d4d2a82be2b",
+    "version": "0.12.0",
+    "revision": "7ecaf0e2fab9d03929a578899052fa376eeddbc441e1c5a4e38b46f8c9fccefb",
     "role": "sensor",
     "execution": "computational"
   },
@@ -12,12 +12,12 @@
     "status": "ok",
     "boundary": "outer-identity-and-observed-order-only",
     "sourceSha256": "8e5962fc7cd1b877562a9d194130a74ca61eeaf93f1210dd2fb2dac8d20688cb",
-    "candidateSha256": "0e3f187343739a947903833eb01248d0f6171a74bfcad0eb4c75de4ccc91434e",
-    "metadataSha256": "ebedf73f9c7955d68032eeb537ce2f430049fdbeed7ee0e36028886a614c6cff",
+    "candidateSha256": "b89ae16ba8cb4aacc4775af5e06b32e58760bc7562e7de4c2f72ae459bcf0b38",
+    "metadataSha256": "8b3cc8725746bcd4c6477cf145fe3f94304579dd95d0e660dce2c8f9e29c68f4",
     "metadataSourceSha256": "8e5962fc7cd1b877562a9d194130a74ca61eeaf93f1210dd2fb2dac8d20688cb",
-    "checkedClaims": 5,
+    "checkedClaims": 10,
     "counts": {
-      "matched": 5,
+      "matched": 10,
       "mismatch": 0,
       "unknown": 0
     },
@@ -48,6 +48,36 @@
       },
       {
         "row": 4,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 5,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 6,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 7,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 8,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 9,
         "binding": "matched",
         "effectOrder": "later-observed",
         "codes": []

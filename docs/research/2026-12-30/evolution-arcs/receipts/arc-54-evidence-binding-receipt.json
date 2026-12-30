@@ -2,8 +2,8 @@
   "tool": {
     "id": "audit-evidence-binding",
     "package": "@arc-loop/audit",
-    "version": "0.11.0",
-    "revision": "24f6b3e960b0284de988fa71a64acdb42432dd2ff552b04108760d4d2a82be2b",
+    "version": "0.12.0",
+    "revision": "7ecaf0e2fab9d03929a578899052fa376eeddbc441e1c5a4e38b46f8c9fccefb",
     "role": "sensor",
     "execution": "computational"
   },
@@ -12,12 +12,12 @@
     "status": "ok",
     "boundary": "outer-identity-and-observed-order-only",
     "sourceSha256": "8e5962fc7cd1b877562a9d194130a74ca61eeaf93f1210dd2fb2dac8d20688cb",
-    "candidateSha256": "4bbcac9e57374afabbb048bdf2ccd89c1f717f3082187f6619a45d908a0c8fc2",
-    "metadataSha256": "e34919dd5731c7bb42c263180716b4cab37a78012ee44f883613edf1251aae4f",
+    "candidateSha256": "e702f78d79b3dd88bb9739918c5cf9834ded7a9051d26f913eef298819484f64",
+    "metadataSha256": "5c0534138c53cbd2004f73f708f638ef4c3387903382b3aacbcb1eab8c523726",
     "metadataSourceSha256": "8e5962fc7cd1b877562a9d194130a74ca61eeaf93f1210dd2fb2dac8d20688cb",
-    "checkedClaims": 5,
+    "checkedClaims": 11,
     "counts": {
-      "matched": 5,
+      "matched": 11,
       "mismatch": 0,
       "unknown": 0
     },
@@ -48,6 +48,42 @@
       },
       {
         "row": 4,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 5,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 6,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 7,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 8,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 9,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 10,
         "binding": "matched",
         "effectOrder": "later-observed",
         "codes": []

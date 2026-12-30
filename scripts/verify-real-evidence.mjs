@@ -64,18 +64,24 @@ const TRANSFER_NAME = 'result-e0759e8d945b4909a3dfd9b7859a50aa9324ff2666eeb8b77a
 const TRANSFER_SHA = 'f1d659f1ec35bd57836258c247245b8bf59ada61d4d6243e0be833ef3cbc29fc';
 const TRANSFER_CANDIDATE1_SHA = '4420ca90522d195a14438675564b0a52f700c3b13d2abc76f186466234935154';
 const TRANSFER_RECEIPT_SHA = '2ee41fa5a1d8ee6206f952cc28592ae10c34fd0cfccd5669a5ce3abb0eb01294';
-const COMPARISON_SHA = '98653b15f9dcdaa4e4913ae14bbeb409b355af9228b583404afaab4130e7ca6f';
+const COMPARISON_SHA = '7be9e39fc3bfc78a764d8e02cd983a1115fd06b031b21f57178a017434979127';
 const V3_RESULTS = {
-  'result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json': { sha256: '0e3f187343739a947903833eb01248d0f6171a74bfcad0eb4c75de4ccc91434e', arc: 'arc-000051', revision: '3ebe92a371390142dcb04b3b48aa5b823b7d3d7a', auditId: 'evolution-arc51-audit-2026-12-30', changes: 36, tools: 5, newCapabilities: [] },
-  'result-663215353f3d8d47241071b95e5b9a25bf3d722046dadc0abcd184728ebe663e.json': { sha256: '4bbcac9e57374afabbb048bdf2ccd89c1f717f3082187f6619a45d908a0c8fc2', arc: 'arc-000054', revision: 'cecddb76b83d48943c19660ab1af4fc56c19e0b8', auditId: 'evolution-arc54-audit-2026-12-30', changes: 13, tools: 5, newCapabilities: [] },
-  'result-ef0b03fe16fe1124ff6dd2be861816d3531743c7b6b158e96baac22395f0d45e.json': { sha256: 'b53994dea30492a64b23129b231e59749035d19db28b4ee2394299009368a870', arc: 'arc-000056', revision: '0ea30b7248dc01f05cf62cc136c53e746bcdae43', auditId: 'evolution-arc56-audit-2026-12-30', changes: 31, tools: 7, newCapabilities: ['post-result-next-action-guidance'] },
-  'result-cdbb4b2f5cabb005ec0ced454a0126d953bfbfa323e0b9690ff974d6fcf0ea86.json': { sha256: '4aeaa9849ecd80c290dccb28e2010a9dd5ac85c9ceed7d929b2648fdb38b9af1', arc: 'arc-000057', revision: 'ee2b3b5e3134a8e90d3451cbb4a268257dbb7685', auditId: 'evolution-arc57-audit-2026-12-30', changes: 81, tools: 6, newCapabilities: ['real-evidence-verification-gate'] }
+  'result-47649d1088d120e6b50fc0ed31bd7ff7dcd27f054ca293fe857582684d5be6e8.json': { sha256: 'b89ae16ba8cb4aacc4775af5e06b32e58760bc7562e7de4c2f72ae459bcf0b38', arc: 'arc-000051', revision: '3ebe92a371390142dcb04b3b48aa5b823b7d3d7a', auditId: 'recheck-arc51-2026-12-31', changes: 36, tools: 10, newCapabilities: [] },
+  'result-bfbf8655ec406510425e535915ef618b61be02d3f0b848cf0965607c479fc786.json': { sha256: 'e702f78d79b3dd88bb9739918c5cf9834ded7a9051d26f913eef298819484f64', arc: 'arc-000054', revision: 'cecddb76b83d48943c19660ab1af4fc56c19e0b8', auditId: 'recheck-arc54-2026-12-31', changes: 13, tools: 11, newCapabilities: [] },
+  'result-b78326eeabd73629c32c1e3c0b6916fcf6057536300479fa37c1acae27e4b83d.json': { sha256: '5e3226301541f4daef9608547e036f6e1c7b693d90cf8358945a44df5c1d7c1b', arc: 'arc-000056', revision: '0ea30b7248dc01f05cf62cc136c53e746bcdae43', auditId: 'recheck-arc56-2026-12-31', changes: 31, tools: 14, newCapabilities: ['post-result-next-action-guidance'] },
+  'result-db77152717846cf207eb8284021bddba616dbe90c5f7da17f6668773032dd949.json': { sha256: 'f14230ca76589e0f6cd777149ebc9f80f3ba8dd75d37302a0e3949a749745068', arc: 'arc-000057', revision: 'ee2b3b5e3134a8e90d3451cbb4a268257dbb7685', auditId: 'recheck-arc57-2026-12-31', changes: 81, tools: 10, newCapabilities: ['real-evidence-verification-gate'] }
+};
+const SUPERSEDED_RESULTS = {
+  'result-9ba451dea64e3a4f03c687e7803a8877af8134f984190bdb06f7c7f1cc2ed188.json': '0e3f187343739a947903833eb01248d0f6171a74bfcad0eb4c75de4ccc91434e',
+  'result-663215353f3d8d47241071b95e5b9a25bf3d722046dadc0abcd184728ebe663e.json': '4bbcac9e57374afabbb048bdf2ccd89c1f717f3082187f6619a45d908a0c8fc2',
+  'result-ef0b03fe16fe1124ff6dd2be861816d3531743c7b6b158e96baac22395f0d45e.json': 'b53994dea30492a64b23129b231e59749035d19db28b4ee2394299009368a870',
+  'result-cdbb4b2f5cabb005ec0ced454a0126d953bfbfa323e0b9690ff974d6fcf0ea86.json': '4aeaa9849ecd80c290dccb28e2010a9dd5ac85c9ceed7d929b2648fdb38b9af1'
 };
 const V3_RECEIPTS = {
-  'arc-000051': { file: 'arc-51-evidence-binding-receipt.json', sha256: '38dbb6886c6c95c7e479598ef9bcbf35b3030118dec21621bb060a35901cd4da' },
-  'arc-000054': { file: 'arc-54-evidence-binding-receipt.json', sha256: '3aaa26b526c8285a7103546bf693babf86f895ce6107bc046917b1a21bcca57c' },
-  'arc-000056': { file: 'arc-56-evidence-binding-receipt.json', sha256: '8cbe36eb57341d61dd1a482708d31c960ab44e3f682a53f41221cf2c821cd9c5' },
-  'arc-000057': { file: 'arc-57-evidence-binding-receipt.json', sha256: '0191f2f47dc308219211d5d34c91cf3b0fab98296e09be30fbc2e450e7b83a53' }
+  'arc-000051': { file: 'arc-51-evidence-binding-receipt.json', sha256: 'a7383294604935ebe8655892ef496340990b5730273d86cd696cfed75e2995cd' },
+  'arc-000054': { file: 'arc-54-evidence-binding-receipt.json', sha256: 'bb0fab9c33200acb71c1a0579fae2437275b69684e24c3ea9f881c97bf60843c' },
+  'arc-000056': { file: 'arc-56-evidence-binding-receipt.json', sha256: 'f0c0dc84bb864097970618e7144f52fa62a81f847848e5924fe219469cca361b' },
+  'arc-000057': { file: 'arc-57-evidence-binding-receipt.json', sha256: '82cc17fab02ee439a56863bbcde17184e1877223b54ee723cfd6570e40e441a0' }
 };
 const ATTEMPT1_SHA = '7875fcc5c10a1f361f560cde2014180319efb7154d77dea13427998237f74bd2';
 const HISTORICAL_BASELINE_SHA256 = '973100aff02e14457c9e1474712e2e096ffa488d282e06a5ecb134c00ff5c08c';
@@ -419,7 +425,7 @@ check('schema v3 results for Arcs 51/54/56/57 are complete, reconciled and regis
     const bound = receipt.result ?? receipt;
     assert.equal(receipt.tool.id, 'audit-evidence-binding');
     assert.equal(receipt.tool.package, '@arc-loop/audit');
-    assert.equal(receipt.tool.version, '0.11.0');
+    assert.equal(receipt.tool.version, '0.12.0');
     assert.match(receipt.tool.revision, /^[a-f0-9]{64}$/);
     assert.equal(bound.status, 'ok');
     assert.equal(bound.candidateSha256, expected.sha256);
@@ -474,4 +480,52 @@ check('discovered capabilities enter the same map without losing 48/49 or hardco
 });
 
 
+check('current v3 evidence uses exact session entries and map separates mandatory questions from generated tool observations', () => {
+  const stored = loadStored();
+  for (const [name, expected] of Object.entries(V3_RESULTS)) {
+    const item = stored.find(s => s.name === name);
+    assert.ok(item, name);
+    const locs = [...item.raw.matchAll(/"locator": "(session:[^"]+)"/g)].map(m => m[1]);
+    for (const loc of locs) assert.match(loc, /^session:\d+:\d+$/, name + ':' + loc);
+    const tools = item.result.toolUsage.tools;
+    assert.equal(item.result.toolUsage.completeness, 'complete');
+    assert.ok(tools.length >= 10, name);
+    for (const t of tools) {
+      assert.equal(t.invocation.state, 'invoked', name + ':' + t.id);
+      assert.ok(t.result.state === 'ok' || t.result.state === 'negative', name + ':' + t.id);
+    }
+  }
+  const markdown = readFileSync(join(resultDir, 'comparison.md'), 'utf8');
+  assert.ok(markdown.includes('## Точные наблюдения инструментов (вне обязательного каталога)'));
+  const main = markdown.split('## Точные наблюдения инструментов')[0];
+  assert.equal(main.includes('| Агент реально вызвал'), false);
+  assert.equal(main.includes('comparison-sheet-draft'), false);
+  assert.ok(markdown.includes('### **Guide** comparison-sheet-draft (field-notes-editorial)'));
+  const s2 = main.split('### 2. ')[1].split('### 3. ')[0];
+  const s2rows = s2.split('\n').filter(line => line.startsWith('| ') && !line.startsWith('|---') && !line.includes('Проверяемая способность'));
+  assert.equal(s2rows.length, 9);
+  assert.ok(markdown.includes('- Арка 48: охват каталога — 32/32'));
+  assert.ok(markdown.includes('- Арка 49: охват каталога — 32/32'));
+  for (const [name, sha] of Object.entries(SUPERSEDED_RESULTS)) {
+    const bytes = readFileSync(join(resultDir, 'superseded', name));
+    assert.equal(sha256(bytes), sha, name);
+  }
+  const rows = Object.keys(V3_RESULTS);
+  const result51 = stored.find(s => s.name === rows[0]).result;
+  assert.equal(result51.abilities.find(a => a.id === 'capability-03').verdict, 'not-observed');
+  assert.equal(result51.abilities.find(a => a.id === 'native-tool-availability').verdict, 'not-observed');
+  const result54 = stored.find(s => s.name === rows[1]).result;
+  assert.equal(result54.abilities.find(a => a.id === 'capability-13').verdict, 'observed');
+  assert.equal(result54.abilities.find(a => a.id === 'capability-11').verdict, 'not-observed');
+  assert.equal(result54.abilities.find(a => a.id === 'native-tool-availability').verdict, 'partial');
+  const result56 = stored.find(s => s.name === rows[2]).result;
+  assert.equal(result56.abilities.find(a => a.id === 'capability-13').verdict, 'negative');
+  assert.equal(result56.abilities.find(a => a.id === 'capability-21').verdict, 'negative');
+  assert.ok(result56.abilities.find(a => a.id === 'capability-21').reason.includes('установленный Arc Loop'));
+  const result57 = stored.find(s => s.name === rows[3]).result;
+  assert.equal(result57.abilities.find(a => a.id === 'capability-21').verdict, 'negative');
+  assert.ok(result57.abilities.find(a => a.id === 'capability-21').reason.includes('новый честный запуск'));
+  assert.equal(result57.abilities.find(a => a.id === 'capability-11').verdict, 'not-observed');
+  assert.ok(result56.toolUsage.tools.some(t => t.id === 'arc-loop vision change' && t.invocation.evidence.some(e => e.locator === 'session:80702:92079')));
+});
 console.log(`real-evidence verification passed: ${checks.length} checks`);

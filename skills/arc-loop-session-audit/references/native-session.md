@@ -155,7 +155,7 @@ Use the native invocation arguments and native result separately; read the actua
 For Arc Loop itself, use the actual native CLI `--llms` and `tools --help` from the checked product/toolchain revision as command vocabulary; if the available runtime differs from a historical target, declare the vocabulary a navigation aid, not historical availability. Dynamic product tool names from exact typed result descriptors are additional candidate identities, not proof of invocation. Add only exact product-owned script/operation names obtained from actual primary records. The private source-view aid already has one producer pair index and exact read cache.
 
 ~~~js
-const { arcLoopSurface, collectArcLoopLeads, checkArcLoopCoverage, groupArcLoopLeads } =
+const { arcLoopSurface, collectArcLoopLeads, checkArcLoopCoverage, checkToolUsageCompleteness, groupArcLoopLeads } =
   await import(pathToFileURL(join(auditCheckout,'modules/source-episode/arc-loop-coverage.mjs')).href);
 const surface = arcLoopSurface({llms:nativeCliManifestText,toolsHelp:nativeToolsHelpText});
 const inventory = await collectArcLoopLeads({source,surface,extraCommands:observedProductScriptNames});
@@ -165,6 +165,11 @@ const groups = groupArcLoopLeads({anchors:inventory.anchors,coverage:[]});
 // invocation/result source links. These are navigation gaps, not semantic verdicts.
 const gaps = checkArcLoopCoverage({anchors:inventory.anchors,result:canonicalCandidate,dispositions:reviewedExclusions});
 const reviewedGroups = groupArcLoopLeads({anchors:inventory.anchors,coverage:gaps});
+// Before claiming toolUsage.completeness 'complete': missing named product
+// commands are leads to verify in exact pairs; list every invoked tool or
+// declare partial with the boundary.
+const toolGaps = checkToolUsageCompleteness({anchors:inventory.anchors,result:canonicalCandidate});
+if(toolGaps.completeButMissing) throw new Error('TOOL_USAGE_INCOMPLETE');
 ~~~
 
 Literal shell/JS tokens, returned codes and typed descriptor fields are candidate leads, never automatic proof a command ran or a criterion passed. Actual native nested child name/status only establishes that recorded child, not output or recipient attribution. Read original mandate and recipient's own input/reply via existing exact native IDs; `messageLeads`, `readInput`, `readAssistantReply` offer bounded navigation. `unresolvedPairs`/`inventory.unresolved` explicitly retain missing sources and parsing limits. A `covered` reducer result means exact locators occur in the appropriate predicate or single tool row, not that the claim is true. Keep all exact members in groups; unknown subject does not make events duplicates. `dispositions` can group multiple exact remaining keys with one nonempty explicit reason (`excluded` or `unknown`) only after checking those actual members. Do not ask the owner to prepare keys, and do not save another report. One temporary private navigation handoff between internal specialists may carry these safe source addresses/categories (no raw source, no prior verdict or answer-key omissions); discard after the audit.

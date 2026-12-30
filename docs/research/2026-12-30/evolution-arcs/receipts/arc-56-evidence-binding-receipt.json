@@ -2,8 +2,8 @@
   "tool": {
     "id": "audit-evidence-binding",
     "package": "@arc-loop/audit",
-    "version": "0.11.0",
-    "revision": "24f6b3e960b0284de988fa71a64acdb42432dd2ff552b04108760d4d2a82be2b",
+    "version": "0.12.0",
+    "revision": "7ecaf0e2fab9d03929a578899052fa376eeddbc441e1c5a4e38b46f8c9fccefb",
     "role": "sensor",
     "execution": "computational"
   },
@@ -11,13 +11,13 @@
     "tool": "audit-evidence-binding",
     "status": "ok",
     "boundary": "outer-identity-and-observed-order-only",
-    "sourceSha256": "73d16dd976cc17275301483f680f995b4a5053930fcbe22d893dc470c4a08e8c",
-    "candidateSha256": "b53994dea30492a64b23129b231e59749035d19db28b4ee2394299009368a870",
-    "metadataSha256": "a0b9a5137a889fa957d0abef3174c4ed662a334667aae89e05af1193761112de",
-    "metadataSourceSha256": "73d16dd976cc17275301483f680f995b4a5053930fcbe22d893dc470c4a08e8c",
-    "checkedClaims": 7,
+    "sourceSha256": "436b4221965637966a61f73bf4e5d67103c7a2ee516da6bb4e6401b5f9f9d80f",
+    "candidateSha256": "5e3226301541f4daef9608547e036f6e1c7b693d90cf8358945a44df5c1d7c1b",
+    "metadataSha256": "bad20a05b386d47c3137e8a170d2ec89b3764e665a1fe3a5feaed081b89c953e",
+    "metadataSourceSha256": "436b4221965637966a61f73bf4e5d67103c7a2ee516da6bb4e6401b5f9f9d80f",
+    "checkedClaims": 14,
     "counts": {
-      "matched": 7,
+      "matched": 14,
       "mismatch": 0,
       "unknown": 0
     },
@@ -60,6 +60,48 @@
       },
       {
         "row": 6,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 7,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 8,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 9,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 10,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 11,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 12,
+        "binding": "matched",
+        "effectOrder": "later-observed",
+        "codes": []
+      },
+      {
+        "row": 13,
         "binding": "matched",
         "effectOrder": "later-observed",
         "codes": []
