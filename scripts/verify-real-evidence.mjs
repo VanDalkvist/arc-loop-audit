@@ -140,6 +140,65 @@ check('actual comparison is byte-identical deterministic render and discloses re
   }
 });
 
+check('real session and public-Git columns render separately without replacing each other', () => {
+  const results = Object.keys(REAL_RESULTS).sort().map(name => JSON.parse(readFileSync(join(resultDir, name), 'utf8')));
+  const session = results.find(result => result.source.arc === 'arc-000048' && result.abilities.length === 26 && !result.source.evidenceScope);
+  const git = results.find(result => result.source.evidenceScope === 'public-git');
+  assert.ok(session && git);
+  const columns = [
+    { key: 'arc-000048/session', arc: 'arc-000048', role: 'session', label: '48 · сессия', evidenceScope: 'authorized-session', source: session.source, provenance: 'result-0b4d3b9c — реальный session-аудит Arc 48 (manual-assisted)' },
+    { key: 'arc-000048/public-git', arc: 'arc-000048', role: 'public-git', label: '48 · Git', evidenceScope: 'public-git', source: git.source, provenance: 'result-b8015b4a — реальный public-Git аудит Arc 48' },
+  ];
+  const summary = reportIntegrity(results, { columns });
+  assert.equal(summary.arcs.length, 0);
+  assert.equal(summary.columns.length, 2);
+  const [sessionColumn, gitColumn] = summary.columns;
+  assert.equal(sessionColumn.key, columns[0].key);
+  assert.equal(sessionColumn.assessedCount, 26);
+  assert.equal(sessionColumn.total, 32);
+  assert.deepEqual(sessionColumn.unassessed, UNSASSESSED);
+  assert.equal(sessionColumn.changed.length, 8);
+  assert.deepEqual(sessionColumn.transport, { records: 21, locators: 81, notVisible: 54 });
+  assert.equal(gitColumn.key, columns[1].key);
+  assert.equal(gitColumn.assessedCount, 26);
+  assert.equal(gitColumn.total, 32);
+  assert.deepEqual(gitColumn.unassessed, UNSASSESSED);
+  assert.deepEqual(gitColumn.changed, CHANGED);
+  assert.deepEqual(gitColumn.transport, { records: 0, locators: 0, notVisible: 0 });
+  const markdown = renderComparison(results, { columns });
+  assert.ok(markdown.includes('| Проверяемая способность | 41 | 43 | 47 | 44 | 49 | 48 · сессия | 48 · Git |'));
+  assert.ok(markdown.includes('## Арка 48 — свежие основания (колонка «48 · сессия», authorized-session)'));
+  assert.ok(markdown.includes('## Арка 48 — свежие основания (колонка «48 · Git», public-git)'));
+  assert.ok(!markdown.includes('\n## Арка 48 — свежие основания\n'));
+  for (const [column, revision] of [[columns[0], session.source.revision], [columns[1], git.source.revision]]) {
+    const line = markdown.split('\n').find(item => item.includes('колонка «' + column.label + '» (ключ'));
+    assert.ok(line && line.includes(revision) && line.includes(column.evidenceScope) && line.includes(column.provenance));
+    assert.ok(markdown.includes('колонка «' + column.label + '»: охват каталога — 26/32'));
+  }
+  const changesSection = markdown.split('## Изменения относительно исторической колонки')[1].split('**Термины Arc Loop:**')[0];
+  assert.ok(changesSection.includes('колонка «48 · сессия»: изменено 8 ячеек'));
+  assert.ok(changesSection.includes('колонка «48 · Git»: изменено 3 ячеек'));
+  assert.ok(markdown.includes('### Арка 48 — исключённый результат (ревизия ' + results.find(result => result.abilities.length === 28).source.revision));
+  assert.ok(markdown.includes('### Арка 49 — исключённый результат (ревизия ' + results.find(result => result.source.arc === 'arc-000049').source.revision));
+  assert.ok(!markdown.includes('### Арка 48 — исключённый результат (ревизия ' + session.source.revision));
+  const rowLine = question => markdown.split('\n').find(line => line.startsWith('| ' + question + ' |'));
+  for (const row of baseline.rows) {
+    const question = questionView.rows.find(entry => entry.id === row.id && entry.criterion === row.criterion && entry.actor === row.actor && entry.entity === row.entity).question;
+    const line = rowLine(question);
+    assert.ok(line, row.id);
+    const parts = line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, ''));
+    assert.deepEqual(parts.slice(0, 5), row.marks.slice(0, 5), row.id);
+    assert.equal(parts.length, 7, row.id);
+  }
+  for (const id of UNSASSESSED) {
+    const row = questionView.rows.find(entry => entry.id === id);
+    const line = rowLine(row.question);
+    assert.ok(line, id);
+    const parts = line.split(' | ').slice(1).map(part => part.replace(/ \|$/u, ''));
+    assert.deepEqual(parts.slice(5), ['?', '?'], id);
+  }
+});
+
 check('active audit path has no removed synthetic control/test artifacts', () => {
   const removed = [
     ['modules', ['audit','controls'].join('-')].join('/'),
