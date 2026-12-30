@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000023",
+  "assignmentSha256": "23f99fd3677f4c2ca131dc08448e141b16e846c768b3d13486d9e03d73bd3ec8",
+  "checks": [
+    {
+      "evidence": "primary-evidence.md; stable-blind-a/b/c reports; trust-review FAIL→PASS de247fc",
+      "id": "check-0001",
+      "observed": "Порог ISC-3 не подтверждён: три независимых читателя и первичка провели реальный смысловой аудит, но первая версия карты содержала материальные ошибки (коды 30320/30328, worktree, locator ownership 30031/30033, cap26/cap21) и требовала исправлений; два независимых точных первых аудита с пригодной первой версией без обязательной ручной компенсации не доказаны. Это честный негатив, не закрывать ISC-3.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "producer-replay.md; consumer-real-path.md; primary-evidence.md; trust-review PASS pi-durable-audit 4262133; verify-real-evidence 8/8",
+      "id": "check-0002",
+      "observed": "Реальная детерминированная обработка подтверждена на 7 тредах Arc48 (734/734 пар, 1352 записи, 21 complete фаза), 51/54 окнах и paging 72287 (754 tasks, 512+242), свежем снимке с 3 честными in-flight gap; реальные NO_MATCHING_ASSIGNMENT/MISSING с внешним isError=false различены; реальные повреждённые/неполные границы не наблюдались и оставлены Unknown, без синтетики.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "comparison.md f89490bf…; comparison-columns.json; verify-real-evidence 8/8; trust-review/stable-audit-review/stable-blind-a/b/c PASS",
+      "id": "check-0003",
+      "observed": "Активный отчёт/карта честно показывает границы выбранного результата на реальных арках: 26/32 с шестью названными неоценёнными и ?, 3 обоснованные дельты для обеих колонок, 4 исключённых результата с причинами, transcript hidden transport 21/81/54 в session-колонке и 0/0/0 в Git, 156 исторических отметок сохранены; ложные/устаревшие утверждения исправлены и подтверждены независимыми ревьюерами (PASS de247fc); старые результаты не переписаны.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "primary-evidence.md; route.md; stable-blind-b/c reports; 54 cc1d5cd doc-only; comparison.md excluded/Unknown",
+      "id": "check-0004",
+      "observed": "Проверка опирается только на реальные арки и первичные свидетельства: независимый повтор stable-blind-a/b/c на эквивалентном входе сошёлся после исправлений; реальные иные/ложнопохожие случаи (doc-only cc1d5cd, issue04→05, старые/новые пины, 0.40.0→0.40.1) отвергаются/меняют вывод; реальное изменение основания меняет нужную строку; неполный вход (Arc50 нет трассы, in-flight gaps, 6 критериев, cap23, addb5c16) даёт Unknown; негативы сохранены; синтетика не засчитывалась.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
